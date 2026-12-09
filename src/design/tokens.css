@@ -1,0 +1,113 @@
+/*
+ * Token màu & khoảng cách của Virtuosolo — "phòng tập bằng gỗ".
+ * Mọi màu trong app lấy từ đây (qua var(--c-*) hoặc lớp Tailwind bg-bg, text-ink, …).
+ */
+:root {
+  color-scheme: light;
+  /* spruce: nền kem ấm */
+  --c-bg: #f4ecdd;
+  --c-surface: #fbf6ec;
+  --c-surface-2: #ebe0cb;
+  --c-line: #d6c6a6;
+  /* ebony: chữ nâu đen */
+  --c-ink: #2a1c12;
+  --c-ink-soft: #5e4a3a;
+  --c-ink-faint: #6e5a48;
+  /* varnish: vecni hổ phách / nâu đỏ */
+  --c-accent: #7a3b1d;
+  --c-accent-hover: #632d14;
+  --c-accent-ink: #fff8ee;
+  --c-accent-soft: #e9cdb0;
+  /* rosin: vàng mật */
+  --c-rosin: #b8801a;
+  /* rosin-ink: dùng cho chữ/biểu tượng (đạt AA); --c-rosin chỉ để trang trí */
+  --c-rosin-ink: #6f4a06;
+  --c-rosin-soft: #f0dfae;
+  /* trạng thái cao độ */
+  --c-good: #4a6b2a;
+  --c-good-soft: #dbe6c3;
+  --c-near: #75500a;
+  --c-near-soft: #f3e0a8;
+  --c-bad: #a8361f;
+  --c-bad-soft: #f1cfc4;
+  --c-focus: #1f5fa8;
+  /* thanh gỗ (thanh trên mobile): luôn là tông gỗ tối */
+  /* ebony: gỗ đen của mặt phím/đuôi đàn — luôn tối ở cả hai giao diện */
+  --c-ebony: #2a1c12;
+  --c-wood: #6b3218;
+  --c-wood-ink: #fff3df;
+  --c-shadow: 42 28 18;
+
+  --font-display: 'Fraunces Variable', 'Georgia', serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.375rem;
+  --space-gutter: 1rem;
+  --tap: 2.75rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-bg: #1c130d;
+  --c-surface: #271b13;
+  --c-surface-2: #34261b;
+  --c-line: #4d3a29;
+  --c-ink: #f3e6d0;
+  --c-ink-soft: #cdb89b;
+  --c-ink-faint: #b09b80;
+  --c-accent: #d98a4e;
+  --c-accent-hover: #e89c61;
+  --c-accent-ink: #1c130d;
+  --c-accent-soft: #4a2e1c;
+  --c-rosin: #e0b04a;
+  --c-rosin-ink: #e0b04a;
+  --c-rosin-soft: #4a3a14;
+  --c-good: #9cc468;
+  --c-good-soft: #2d3a1a;
+  --c-near: #e3b04b;
+  --c-near-soft: #473512;
+  --c-bad: #ef8a72;
+  --c-bad-soft: #4a2219;
+  --c-focus: #7db4ee;
+  --c-ebony: #120b07;
+  --c-wood: #3a2316;
+  --c-wood-ink: #f3e6d0;
+  --c-shadow: 0 0 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
+    color-scheme: dark;
+    --c-bg: #1c130d;
+    --c-surface: #271b13;
+    --c-surface-2: #34261b;
+    --c-line: #4d3a29;
+    --c-ink: #f3e6d0;
+    --c-ink-soft: #cdb89b;
+    --c-ink-faint: #b09b80;
+    --c-accent: #d98a4e;
+    --c-accent-hover: #e89c61;
+    --c-accent-ink: #1c130d;
+    --c-accent-soft: #4a2e1c;
+    --c-rosin: #e0b04a;
+    --c-rosin-ink: #e0b04a;
+  --c-rosin-ink: #e0b04a;
+    --c-rosin-soft: #4a3a14;
+    --c-good: #9cc468;
+    --c-good-soft: #2d3a1a;
+    --c-near: #e3b04b;
+    --c-near-soft: #473512;
+    --c-bad: #ef8a72;
+    --c-bad-soft: #4a2219;
+    --c-focus: #7db4ee;
+    --c-ebony: #120b07;
+  --c-wood: #3a2316;
+    --c-wood-ink: #f3e6d0;
+  --c-ebony: #120b07;
+  --c-wood: #3a2316;
+  --c-wood-ink: #f3e6d0;
+    --c-shadow: 0 0 0;
+  }
+}

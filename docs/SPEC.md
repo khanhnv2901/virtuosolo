@@ -37,7 +37,7 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 6. **Giáo trình**: Chặng 0, 1, 2 đầy đủ nội dung tiếng Việt (xem §5); Chặng 3+ hiện dưới dạng "sắp ra mắt".
 7. **Tiến độ**: đánh dấu checklist, hoàn thành bài, mở khoá bài sau, chuỗi ngày tập, tổng phút tập; lưu localStorage; xuất/nhập/xoá dữ liệu.
 8. Cài đặt: giao diện sáng/tối/theo hệ thống, A4, ngưỡng cent.
-9. CI, deploy GitHub Pages, quy trình release.
+9. CI, quy trình release (`dist/` tĩnh phục vụ được bằng bất kỳ máy chủ tĩnh nào).
 
 ### v0.2.0 — "Luyện tập có phản hồi"
 - Trình chơi bài tập: bản nhạc (abcjs, nguồn ABC), con trỏ chạy theo nhịp, đếm vào, chấm cao độ từng nốt qua micro, ba chế độ phản hồi, báo cáo sau mỗi lượt (nốt nào hay cao/thấp).
@@ -56,8 +56,8 @@ Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, th
 
 | Lớp | Lựa chọn | Lý do |
 |---|---|---|
-| Build | Vite + React + TypeScript (strict), pnpm | Tĩnh, nhanh, deploy Pages đơn giản |
-| Router | React Router, `BrowserRouter` với `basename` = base của Vite; build copy `index.html` → `404.html` | Deep link hoạt động trên GitHub Pages |
+| Build | Vite + React + TypeScript (strict), pnpm | Tĩnh, nhanh, phục vụ bằng bất kỳ máy chủ tĩnh nào |
+| Router | React Router, `BrowserRouter` với `basename` = base của Vite; build copy `index.html` → `404.html` | Deep link hoạt động trên máy chủ tĩnh không có rewrite (cấu hình fallback về `index.html` thì không cần `404.html`) |
 | Style | Tailwind CSS v4 + token CSS variables | Hệ thiết kế nhất quán, sáng/tối |
 | State | Zustand + `persist` (localStorage), schema có `version` + `migrate` | Không backend; nâng cấp dữ liệu an toàn |
 | Nhận diện cao độ | `pitchy` (McLeod Pitch Method) | MPM ổn định với nhạc cụ dây, ít lỗi quãng tám hơn FFT/YIN thô |
@@ -66,7 +66,7 @@ Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, th
 | Font | `@fontsource` tự host: **Fraunces** (tiêu đề), **Be Vietnam Pro** (nội dung) | Be Vietnam Pro hiển thị dấu tiếng Việt chuẩn; không gọi CDN ngoài |
 | Test | Vitest + Testing Library; Playwright (Chromium) cho e2e | xem §7 |
 
-Base path: đọc từ biến môi trường `VITE_BASE` (mặc định `/`); CI deploy Pages đặt `/virtuosolo/`.
+Base path: đọc từ biến môi trường `VITE_BASE` (mặc định `/`); khi phục vụ dưới một đường dẫn con (vd. `/virtuosolo/`) thì build với `VITE_BASE=/virtuosolo/`.
 
 ### Cấu trúc thư mục
 
@@ -96,7 +96,7 @@ Quy tắc phụ thuộc: `music/` và `audio/pitch/` là code thuần, không im
 
 - **Micro**: `getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })`. Ba bộ lọc này làm hỏng tín hiệu nhạc cụ — bắt buộc tắt.
 - **Một** `AudioContext` cho toàn app, tạo/`resume()` trong handler của cử chỉ người dùng (chính sách autoplay, nhất là iOS Safari). Dừng stream micro khi rời màn hình hoặc tab ẩn.
-- **Detector**: lấy mẫu miền thời gian qua `AnalyserNode` (`fftSize` 2048 ở 44.1/48 kHz ≈ 43–46 ms, chứa ≥8 chu kỳ của G3 196 Hz), chạy theo `requestAnimationFrame`. Chỉ nhận kết quả khi: RMS vượt cổng nhiễu, `clarity ≥ 0.9`, tần số trong 180–3600 Hz. Làm mượt bằng trung vị 5 khung; nốt hiển thị có trễ (hysteresis) để không nhấp nháy giữa hai nốt.
+- **Detector**: lấy mẫu miền thời gian qua `AnalyserNode` (`fftSize` 2048 ở 44.1/48 kHz ≈ 43–46 ms, chứa ≥8 chu kỳ của G3 196 Hz), chạy theo `requestAnimationFrame`. Chỉ nhận kết quả khi: RMS vượt cổng nhiễu, `clarity ≥ 0.9`, tần số trong 140–3600 Hz (sàn 140 Hz để dây Sol chùng tới khoảng −300 cent vẫn đọc được; khi đó cửa sổ chứa ≥6 chu kỳ). Làm mượt bằng trung vị 5 khung; nốt hiển thị có trễ (hysteresis) để không nhấp nháy giữa hai nốt.
 - **Chống lỗi quãng tám**: nếu khung mới lệch đúng ~1 quãng tám so với trung vị đang ổn định thì cần ≥3 khung liên tiếp mới chấp nhận.
 - **Metronome**: lập lịch bằng `AudioContext.currentTime` với lookahead (timer ~25 ms, lịch trước ~100 ms). Không dùng `setInterval` để định thời điểm phát tiếng. Hình ảnh đồng bộ theo thời gian audio.
 - **Âm mẫu/drone**: oscillator + lowpass + envelope mềm (không click khi bật/tắt). Không dùng file mẫu âm thanh có bản quyền.
@@ -157,7 +157,11 @@ type ProgressV1 = {
   settings: { theme: 'system'|'light'|'dark'; a4: number; tolGood: number; tolNear: number; lang: 'vi' };
 };
 ```
-Thời gian tập = thời gian có mặt trên màn bài học/công cụ khi tab đang hiển thị (làm tròn phút). Chuỗi ngày = số ngày liên tiếp có ≥ 5 phút. Bài sau mở khi bài trước `completedAt` có giá trị; người dùng có thể "mở khoá hết" trong cài đặt (tôn trọng người đã biết chơi).
+Thời gian tập = thời gian có mặt trên màn bài học/công cụ khi tab đang hiển thị (làm tròn phút). Chuỗi ngày = số ngày liên tiếp có ≥ 5 phút, đếm lùi từ hôm nay; nếu hôm nay chưa đủ 5 phút nhưng hôm qua đủ thì chuỗi vẫn được giữ (hôm nay còn kịp tập). Thời gian chỉ tính trên màn bài học và các màn công cụ (không tính màn Tiến độ, Cài đặt…). Bài sau mở khi bài trước `completedAt` có giá trị; người dùng có thể "mở khoá hết" trong cài đặt (tôn trọng người đã biết chơi).
+
+**`unlockAll`**: cờ này nằm cùng store (`persist`, khóa `virtuosolo.progress`) ở mức ngoài `ProgressV1`, được xuất/nhập cùng dữ liệu và bị xoá khi "Xoá toàn bộ dữ liệu".
+
+**Ràng buộc cài đặt**: `a4` ∈ [438, 445]; `tolGood` ∈ [3, 30]; `tolNear` ∈ [`tolGood` + 5, 60] — vùng "gần" luôn rộng hơn vùng "chuẩn" ít nhất 5 cent. Store và dữ liệu nhập đều được chuẩn hoá theo các giới hạn này.
 
 ## 7. Chất lượng
 
@@ -172,5 +176,5 @@ Thời gian tập = thời gian có mặt trên màn bài học/công cụ khi t
 - Nhánh `main` luôn phát hành được. Việc làm trên nhánh `feat/*` / `fix/*` → PR → CI xanh → review → merge (squash).
 - Commit theo Conventional Commits. Phiên bản theo SemVer; `CHANGELOG.md` cập nhật trong PR.
 - CI (`.github/workflows/ci.yml`): lint, typecheck, test, build, e2e trên mọi PR và push `main`.
-- Deploy (`deploy.yml`): push `main` → build với `VITE_BASE=/virtuosolo/` → GitHub Pages.
+- Triển khai: chưa gắn với một nhà cung cấp cụ thể; `dist/` là site tĩnh thuần, đặt lên máy chủ tĩnh bất kỳ (nhớ đặt `VITE_BASE` nếu không ở gốc tên miền).
 - Release (`release.yml`): tag `v*` → build → GitHub Release kèm `dist` nén và ghi chú từ CHANGELOG.

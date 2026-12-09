@@ -1,0 +1,62 @@
+/** Kiểu dữ liệu giáo trình. Mọi chuỗi hiển thị là tiếng Việt. */
+
+export type StageId = 0 | 1 | 2 | 3 | 4
+
+export interface Stage {
+  id: StageId
+  title: string
+  summary: string
+  /** true → chưa có bài, hiện "sắp ra mắt" */
+  comingSoon?: boolean
+}
+
+/** Công cụ nhúng được trong bài. */
+export type ToolId = 'tuner' | 'metronome' | 'drone' | 'fingerboard'
+
+/** Sơ đồ SVG tự vẽ (src/content/violin/diagrams). */
+export type DiagramId =
+  | 'violin-parts'
+  | 'bow-parts'
+  | 'bow-hold'
+  | 'bow-contact-point'
+  | 'elbow-levels'
+  | 'posture-angle'
+  | 'left-wrist'
+
+export type Block =
+  | { type: 'heading'; text: string }
+  | { type: 'p'; text: string }
+  | { type: 'steps'; title?: string; items: string[] }
+  | { type: 'list'; title?: string; items: string[] }
+  /** Cảnh báo an toàn / lỗi thường gặp */
+  | { type: 'warning'; title: string; text: string }
+  | { type: 'tip'; title?: string; text: string }
+  | { type: 'diagram'; id: DiagramId; caption: string }
+  | {
+      type: 'tool'
+      tool: ToolId
+      caption: string
+      /** Gợi ý cấu hình ban đầu của công cụ nhúng */
+      preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string }
+    }
+
+export interface SelfCheckItem {
+  /** Duy nhất trong bài, ổn định (lưu trong tiến độ) */
+  id: string
+  text: string
+}
+
+export interface Lesson {
+  /** "0.1", "2.5"… duy nhất toàn giáo trình */
+  id: string
+  stage: StageId
+  title: string
+  minutes: number
+  goals: string[]
+  blocks: Block[]
+  /** Checklist tự kiểm (khoảng trống #2) — không rỗng */
+  selfCheck: SelfCheckItem[]
+  practice: { text: string; minutes: number }
+  /** Điều kiện tự xác nhận để mở bài sau — không rỗng */
+  passCriteria: string[]
+}

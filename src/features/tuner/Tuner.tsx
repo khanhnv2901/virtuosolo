@@ -1,0 +1,375 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { MicGate } from '../../audio/MicGate'
+import { unlockAudio } from '../../audio/engine'
+import { Drone, playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
+import { useMicPitch } from '../../audio/useMicPitch'
+import { useWakeLock } from '../../audio/useWakeLock'
+import { ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, InfoIcon, NoteLabel, Notice, PlayIcon, Segmented, SpeakerIcon, StopIcon } from '../../design'
+import { t } from '../../i18n'
+import { midiToHz } from '../../music/notes'
+import { VIOLIN_STRINGS, nearestString, type ViolinString } from '../../music/violin'
+import { useProgress } from '../../store/progress'
+import { Gauge } from './Gauge'
+import { verdictFor, verdictTone, type Verdict } from './verdict'
+
+type Mode = 'auto' | 'manual'
+/** look = Nhìn (kim trực tiếp), self = Tự nghe (ẩn kim, hiện kết quả sau), listen = Nghe (âm nền, không kim) */
+export type TunerFeedback = 'look' | 'self' | 'listen'
+
+/** Quá ngưỡng này (cent) so với dây gần nhất → coi là một nốt khác, không phải dây chạy lệch. */
+const FAR_CENTS = 100
+
+const VERDICT_TEXT: Record<Verdict, string> = {
+  'in-tune': t.tuner.inTune,
+  'near-low': t.tuner.nearLow,
+  'near-high': t.tuner.nearHigh,
+  low: t.tuner.tooLow,
+  high: t.tuner.tooHigh,
+}
+
+export interface TunerProps {
+  initialFeedback?: TunerFeedback
+  /** Bản gọn khi nhúng trong bài học */
+  compact?: boolean
+  /** Hiện tiêu đề trang (h1) — tự thu gọn khi đang nghe để gauge + dây vừa một màn hình */
+  pageHeader?: boolean
+}
+
+export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = false }: TunerProps) {
+  const settings = useProgress((s) => s.settings)
+  const { a4, tolGood, tolNear } = settings
+  const mic = useMicPitch(a4)
+  const [mode, setMode] = useState<Mode>('auto')
+  const [feedback, setFeedback] = useState<TunerFeedback>(initialFeedback)
+  const [manualId, setManualId] = useState<ViolinString['id']>('A')
+  const [playing, setPlaying] = useState<ViolinString['id'] | null>(null)
+  const [droneOn, setDroneOn] = useState(false)
+  const toneRef = useRef<ToneHandle | null>(null)
+  const droneRef = useRef<Drone | null>(null)
+  const playTimer = useRef<number>(0)
+
+  const listening = mic.state === 'listening'
+  useWakeLock(listening || droneOn)
+
+  useEffect(
+    () => () => {
+      toneRef.current?.stop()
+      droneRef.current?.stop()
+      window.clearTimeout(playTimer.current)
+    },
+    [],
+  )
+
+  // Vào chế độ Nghe thì tắt micro; rời chế độ Nghe thì tắt âm nền (trong onChange bên dưới).
+  const stopMic = mic.stop
+  useEffect(() => {
+    if (feedback === 'listen') stopMic()
+  }, [feedback, stopMic])
+
+  useEffect(() => {
+    const onHide = () => {
+      if (document.hidden) {
+        droneRef.current?.stop()
+        setDroneOn(false)
+      }
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
+
+  const reading = mic.reading
+  const manualString = VIOLIN_STRINGS.find((s) => s.id === manualId) as ViolinString
+  const manualSelect = mode === 'manual' || feedback === 'listen'
+
+  // Dây mục tiêu + độ lệch cent.
+  const match = useMemo(() => {
+    if (!reading) return null
+    if (mode === 'manual') {
+      const target = midiToHz(manualString.midi, a4)
+      return { string: manualString, cents: 1200 * Math.log2(reading.hz / target) }
+    }
+    return nearestString(reading.hz, a4, Infinity)
+  }, [reading, mode, manualString, a4])
+
+  // Tự nhận dây: nếu nốt cách dây gần nhất > 100 cent thì đó không phải "dây lệch" mà là một nốt khác —
+  // hiện tên nốt đang nghe thay vì lời khuyên vặn lên/xuống.
+  const far = mode === 'auto' && !!match && !!reading && Math.abs(match.cents) > FAR_CENTS
+  const verdict = match && !far ? verdictFor(match.cents, tolGood, tolNear) : null
+  const tone = verdict ? verdictTone(verdict) : 'idle'
+  const roundedCents = match ? Math.round(match.cents) : 0
+
+  // "Tự nghe": ghi nốt gần nhất; chỉ hiện kết quả SAU KHI nốt kết thúc.
+  const lastMatchRef = useRef<{ name: string; cents: number; far?: boolean } | null>(null)
+  const [selfResult, setSelfResult] = useState<{ name: string; cents: number; far?: boolean } | null>(null)
+  useEffect(() => {
+    if (match) {
+      lastMatchRef.current = far && reading ? { name: `${reading.solfege} (${reading.name})`, cents: 0, far: true } : { name: `${match.string.solfege} (${match.string.noteName})`, cents: Math.round(match.cents) }
+    } else if (lastMatchRef.current) {
+      setSelfResult(lastMatchRef.current)
+      lastMatchRef.current = null
+    }
+  }, [match, far, reading])
+
+  const looking = feedback === 'look'
+  const selfMode = feedback === 'self'
+  // Mọi thứ lộ ra ngoài (chip sáng, aria-live) chỉ khi ở chế độ Nhìn.
+  const revealLive = looking
+
+  // aria-live có tiết lưu: tối đa 1 lần / 1,5 s.
+  const farText = far && reading && match ? t.tuner.farFromString(reading.solfege, match.string.solfege, Math.round(match.cents)) : ''
+  const farHint = far && match ? t.tuner.farHint(match.cents < 0, match.string.id, match.string.solfege) : ''
+  const announceText = revealLive ? (farText ? `${farText}. ${farHint}` : (match && verdict ? `${match.string.solfege}. ${VERDICT_TEXT[verdict]}` : '')) : ''
+  const announceRef = useRef('')
+  const [announce, setAnnounce] = useState('')
+  useEffect(() => {
+    announceRef.current = announceText
+  }, [announceText])
+  useEffect(() => {
+    const id = window.setInterval(() => setAnnounce((cur) => (cur === announceRef.current ? cur : announceRef.current)), 1500)
+    return () => window.clearInterval(id)
+  }, [])
+  const selfAnnounce =
+    selfMode && !match && selfResult ? (selfResult.far ? t.tuner.selfResultFar(selfResult.name) : `${t.tuner.selfResult(selfResult.name, selfResult.cents)}. ${VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}`) : ''
+
+  async function playString(s: ViolinString) {
+    toneRef.current?.stop()
+    window.clearTimeout(playTimer.current)
+    if (playing === s.id) {
+      setPlaying(null)
+      return
+    }
+    const ctx = await unlockAudio()
+    toneRef.current = playReferenceTone(ctx, midiToHz(s.midi, a4), 3)
+    setPlaying(s.id)
+    playTimer.current = window.setTimeout(() => setPlaying(null), 3300)
+  }
+
+  async function toggleDrone() {
+    if (droneOn) {
+      droneRef.current?.stop()
+      setDroneOn(false)
+      return
+    }
+    const ctx = await unlockAudio()
+    if (!droneRef.current) droneRef.current = new Drone(ctx)
+    droneRef.current.start(midiToHz(manualString.midi, a4), false)
+    setDroneOn(true)
+  }
+
+  function selectString(id: ViolinString['id']) {
+    setManualId(id)
+    const s = VIOLIN_STRINGS.find((x) => x.id === id) as ViolinString
+    if (droneOn) droneRef.current?.update(midiToHz(s.midi, a4), false)
+  }
+
+  // Chip chỉ sáng khi người dùng được phép thấy kết quả (Nhìn), hoặc là dây đang chọn (thủ công/Nghe).
+  const highlightedId = manualSelect ? manualId : revealLive && listening && !far ? match?.string.id : undefined
+  const bigName = match ? match.string : mode === 'manual' ? manualString : null
+  const showHeading = pageHeader && !(listening && !compact)
+
+  return (
+    <div className="grid gap-4 short:grid-cols-2 short:items-start short:gap-x-6 short:gap-y-3">
+      {pageHeader && <h1 className={showHeading ? 'short:hidden' : 'sr-only'}>{t.tuner.title}</h1>}
+      {pageHeader && !listening && <p className="-mt-2 max-w-prose text-ink-soft short:hidden">{t.tuner.intro}</p>}
+
+      {/* A — điều khiển */}
+      <div className="space-y-2 short:col-start-2 short:row-start-1">
+        <Segmented
+          label={t.tuner.feedbackLabel}
+          value={feedback}
+          onChange={(f) => {
+            setFeedback(f)
+            setSelfResult(null)
+            if (f !== 'listen') {
+              droneRef.current?.stop()
+              setDroneOn(false)
+            }
+          }}
+          options={[
+            { value: 'look', label: t.tuner.feedbackLook, hint: listening ? undefined : t.tuner.feedbackLookHint },
+            { value: 'self', label: t.tuner.feedbackSelf, hint: listening ? undefined : t.tuner.feedbackSelfHint },
+            { value: 'listen', label: t.tuner.feedbackListen, hint: t.tuner.feedbackListenHint },
+          ]}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          {feedback !== 'listen' && (
+            <Segmented
+              label={t.tuner.modeLabel}
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: 'auto', label: t.tuner.modeAuto },
+                { value: 'manual', label: t.tuner.modeManual },
+              ]}
+            />
+          )}
+          {listening && (
+            <Button variant="secondary" onClick={mic.stop} icon={<StopIcon size={18} />}>
+              {t.mic.stopListening}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* B — hiển thị */}
+      <div className="short:col-start-1 short:row-span-2 short:row-start-1">
+        {feedback === 'listen' ? (
+          <div className="rounded-[var(--radius-lg)] border border-line bg-surface-2 p-5 text-center">
+            <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.5rem]">
+              {manualString.id}
+              <span className="ml-1 align-top text-2xl text-ink-soft">{manualString.noteName.slice(1)}</span>
+            </p>
+            <p className="font-display text-lg text-ink-soft">
+              {manualString.solfege} · {manualString.noteName}
+            </p>
+            <Button className="mt-4" size="lg" onClick={() => void toggleDrone()} aria-pressed={droneOn} icon={droneOn ? <StopIcon /> : <PlayIcon />}>
+              {droneOn ? t.tuner.listenStop : t.tuner.listenStart}
+            </Button>
+            <p role="status" className="mt-3 text-sm text-ink-soft">
+              {droneOn ? t.tuner.listenPlaying(manualString.solfege, manualString.noteName) : t.tuner.listenPick}
+            </p>
+          </div>
+        ) : (
+          <MicGate state={mic.state} onStart={mic.start}>
+            {looking ? (
+              <div>
+                <Gauge
+                  className="mx-auto block w-full max-w-xs short:max-w-[15rem]"
+                  cents={match && !far ? match.cents : null}
+                  tolGood={tolGood}
+                  tolNear={tolNear}
+                  tone={tone}
+                  ariaLabel={far ? farText : match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, VERDICT_TEXT[verdict]) : t.tuner.noSignal}
+                />
+                <div className="-mt-1 text-center">
+                  <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.25rem]" aria-hidden="true">
+                    {far && reading ? <NoteLabel letter={reading.letter} octave={reading.octave} /> : bigName ? bigName.id : '–'}
+                    {!far && bigName && <span className="ml-1 align-top text-2xl text-ink-soft">{bigName.noteName.slice(1)}</span>}
+                  </p>
+                  <p className="font-display text-lg text-ink-soft">
+                    {far ? farText : bigName ? `${bigName.solfege} · ${bigName.noteName}` : mic.silentTooLong ? t.mic.listeningNoSignal : t.tuner.noSignal}
+                  </p>
+                  <div
+                    className={[
+                      'mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-base font-bold sm:text-lg',
+                      tone === 'good' && 'border-good bg-good-soft text-good',
+                      tone === 'near' && 'border-near bg-near-soft text-near',
+                      tone === 'bad' && 'border-bad bg-bad-soft text-bad',
+                      tone === 'idle' && 'border-line bg-surface-2 text-ink-faint',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {far && <InfoIcon size={20} />}
+                    {verdict === 'in-tune' && <CheckIcon size={20} />}
+                    {(verdict === 'low' || verdict === 'near-low') && <ArrowUpIcon size={20} />}
+                    {(verdict === 'high' || verdict === 'near-high') && <ArrowDownIcon size={20} />}
+                    <span>{far && match ? t.tuner.farPillLabel(match.string.solfege, Math.round(match.cents)) : verdict ? VERDICT_TEXT[verdict] : t.tuner.noSignal}</span>
+                    {match && !far && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
+                  </div>
+                  {far && match && (
+                    <p className={['mx-auto mt-2 max-w-sm text-sm font-semibold', match.string.id === 'E' && match.cents > 0 ? 'text-bad' : 'text-ink'].join(' ')}>{farHint}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-[var(--radius-lg)] border border-dashed border-line bg-surface-2 p-6 text-center">
+                {/* Tự nghe: khi có âm thanh thì KHÔNG lộ dây, nốt hay cent. */}
+                {match ? (
+                  <p className="text-ink-soft">{t.tuner.selfHidden}</p>
+                ) : selfResult ? (
+                  <>
+                    {selfResult.far ? (
+                      <p className="font-display text-2xl">{t.tuner.selfResultFar(selfResult.name)}</p>
+                    ) : (
+                      <>
+                        <p className="font-display text-2xl">{t.tuner.selfResult(selfResult.name, selfResult.cents)}</p>
+                        <p className="mt-2 text-lg font-semibold">{VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}</p>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-ink-soft">{t.mic.listeningNoSignal}</p>
+                )}
+              </div>
+            )}
+            {!compact && (
+              <div
+                className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
+                role="meter"
+                aria-label={t.tuner.levelLabel}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(mic.level * 100)}
+              >
+                <div className="h-full bg-rosin transition-[width] duration-100" style={{ width: `${mic.level * 100}%` }} />
+              </div>
+            )}
+          </MicGate>
+        )}
+        <div aria-live="polite" className="sr-only">
+          {announceText ? announce : selfAnnounce}
+        </div>
+      </div>
+
+      {/* C — bốn dây (luôn hiện để nghe âm mẫu, kể cả khi chưa bật micro) */}
+      <section aria-label={t.tuner.stringsLabel} className="short:col-start-2 short:row-start-2">
+        <div className="grid grid-cols-4 gap-2 sm:gap-4">
+          {VIOLIN_STRINGS.map((s) => {
+            const active = highlightedId === s.id
+            const detected = revealLive && listening && !far && match?.string.id === s.id
+            const body = (
+              <>
+                <span className="font-num text-3xl leading-none sm:text-4xl">{s.id}</span>
+                <span className="text-xs text-ink-soft">
+                  {s.solfege} · {s.noteName}
+                </span>
+              </>
+            )
+            const cls = [
+              'flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-t-[var(--radius-md)] border-2 px-1 py-2 transition-colors',
+              active ? 'border-rosin bg-rosin-soft text-ink shadow-[0_0_0_4px_color-mix(in_srgb,var(--c-rosin)_30%,transparent)]' : 'border-line bg-surface',
+              manualSelect && manualId === s.id ? '!border-accent !bg-accent-soft' : '',
+            ].join(' ')
+            return (
+              <div key={s.id} className="flex flex-col">
+                {manualSelect ? (
+                  <button type="button" className={cls} aria-pressed={manualId === s.id} aria-label={t.tuner.stringButton(s.solfege, s.noteName)} onClick={() => selectString(s.id)}>
+                    {body}
+                  </button>
+                ) : (
+                  <div className={cls} role="img" aria-label={t.tuner.stringButton(s.solfege, s.noteName) + (detected ? t.tuner.detectedSuffix : '')}>
+                    {body}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void playString(s)}
+                  aria-pressed={playing === s.id}
+                  aria-label={playing === s.id ? t.tuner.stopReference : t.tuner.referenceFor(s.solfege, s.noteName)}
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-b-[var(--radius-md)] border-2 border-t-0 border-line bg-surface-2 text-sm font-semibold text-accent hover:bg-accent-soft"
+                >
+                  {playing === s.id ? <StopIcon size={18} /> : <SpeakerIcon size={20} />}
+                  <span className="sr-only sm:not-sr-only">{playing === s.id ? t.common.stop : t.tuner.listen}</span>
+                </button>
+              </div>
+            )
+          })}
+        </div>
+        {!compact && (
+          <p className="mt-2 text-sm text-ink-soft short:hidden">
+            {t.tuner.a4Label}: <strong>{a4} {t.common.hz}</strong>
+          </p>
+        )}
+      </section>
+
+      {!compact && (
+        <div className="short:hidden">
+          <Notice tone="warn" title={t.tuner.safetyTitle}>
+            {t.tuner.safetyBody}
+          </Notice>
+        </div>
+      )}
+    </div>
+  )
+}

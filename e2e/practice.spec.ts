@@ -197,7 +197,7 @@ test.describe('dữ liệu V1 và cài đặt mới', () => {
     await expect(page.getByRole('radio', { name: 'Tự nghe' })).toHaveAttribute('aria-checked', 'true')
     await page.getByRole('radio', { name: '20 phút' }).click()
     await page.goto('/tien-do')
-    await expect(page.getByText('1/23')).toBeVisible()
+    await expect(page.getByText('1/28')).toBeVisible()
     await expect(page.getByText(/25\s*(ph|phút)/).first()).toBeVisible()
     const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('virtuosolo.progress'))) ?? '{}') as { version: number; state: { version: number; settings: { sessionMinutes: number; a4: number }; exercises: unknown; log: unknown[] } }
     expect(stored.version).toBe(3)

@@ -40,9 +40,10 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 9. CI, quy trình release (`dist/` tĩnh phục vụ được bằng bất kỳ máy chủ tĩnh nào).
 
 ### v0.2.0 — "Luyện tập có phản hồi"
-- Trình chơi bài tập: bản nhạc (abcjs, nguồn ABC), con trỏ chạy theo nhịp, đếm vào, chấm cao độ từng nốt qua micro, ba chế độ phản hồi, báo cáo sau mỗi lượt (nốt nào hay cao/thấp).
-- Giáo trình Chặng 3–4 (ngón tay trái, âm giai La trưởng/Rê trưởng/Sol trưởng, bài dân ca).
+- Trình chơi bài tập: bản nhạc (abcjs), con trỏ chạy theo nhịp, đếm vào, chấm cao độ từng nốt qua micro, ba chế độ phản hồi, báo cáo sau mỗi lượt (nốt nào hay cao/thấp).
+- Giáo trình Chặng 3–4 (ngón tay trái, âm giai La trưởng/Rê trưởng/Sol trưởng, giai điệu dân gian thuộc phạm vi công cộng).
 - Buổi tập hằng ngày dựng sẵn (khởi động → kỹ thuật → bài) + nhật ký.
+- Thiết kế chi tiết: §9.
 
 ### v0.3.0 — "Tự nhìn mình"
 - Gương camera với đường gióng tư thế, tự quay & phát lại, so sánh với checklist.
@@ -141,9 +142,32 @@ Mỗi bài (`Lesson`) là dữ liệu có kiểu: `id`, `stage`, `title`, `minut
 - **2.4 Bốn dây, bốn mức khuỷu tay** — mỗi dây một độ cao khuỷu tay phải; chuyển dây êm; bài tập dây buông với metronome (nốt tròn → trắng → đen ở 60 BPM).
 - **2.5 Nhịp và trường độ trên dây buông** — chia vĩ: cả vĩ cho nốt dài, nửa vĩ cho nốt ngắn; các mẫu tiết tấu cơ bản; nhúng metronome.
 
-### Chặng 3+ (v0.2, v0.1 chỉ hiện đề mục)
-- Chặng 3: Ngón tay trái — mẫu ngón "2 sát 3" trên dây A và E, rồi D và G; La trưởng, Rê trưởng một quãng tám; bài đầu tiên.
-- Chặng 4: Mẫu ngón "2 thấp", Sol trưởng hai quãng tám, luyến (slur), ngón 4.
+### Chặng 3 — Ngón tay trái (v0.2)
+
+Mẫu ngón **"2 sát 3"** (2 cao): dây buông → ngón 1 một cung, ngón 1 → 2 một cung, ngón 2 → 3 **nửa cung** (hai ngón chạm nhau). Trên dây A: A4–B4–C♯5–D5; dây E: E5–F♯5–G♯5–A5; dây D: D4–E4–F♯4–G4; dây G: G3–A3–B3–C4.
+
+- **3.1 Đặt ngón tay đầu tiên** — móng tay cắt ngắn; ngón cong, bấm bằng đầu ngón, vừa đủ lực để dây chạm mặt phím (không bóp); ngón cái vẫn lỏng như bài 1.4. Ngón 1 trên dây A = B4 (Si), cách dây buông một cung. Tìm vị trí bằng tai trước (drone La), kiểm tra bằng tuner sau. Băng dán đánh dấu vị trí ngón là trợ giúp tạm thời, tuỳ chọn — mục tiêu là bỏ đi. Bài tập: La–Si luân phiên.
+- **3.2 Ngón 2 và ngón 3 trên dây A** — C♯5 và D5; ngón 2 và 3 sát nhau. **Giữ ngón dưới khi đặt ngón trên** (đặt ngón 3 thì ngón 1, 2 vẫn nằm trên dây). Kiểm tra ngón 3 bằng cộng hưởng: D5 đúng thì dây Rê buông rung theo, tiếng đàn vang hẳn lên. Bài tập: 0-1-2-3-2-1-0.
+- **3.3 Cùng mẫu trên dây E** — F♯5, G♯5, A5; ngón 3 (A5) đúng thì dây La buông rung theo. Khuỷu tay trái đưa nhẹ sang phải khi xuống dây trầm, sang trái khi lên dây cao.
+- **3.4 Âm giai La trưởng một quãng tám** — A4→A5 (dây A: 0 1 2 3, dây E: 0 1 2 3) lên và xuống, nốt trắng ở 60 BPM, tập với drone La.
+- **3.5 Dây Rê và dây Sol; âm giai Rê trưởng** — cùng mẫu ngón; ngón 3 trên dây Rê (G4) cộng hưởng với dây Sol buông. Rê trưởng một quãng tám D4→D5 (dây D: 0 1 2 3, dây A: 0 1 2 3).
+- **3.6 Những giai điệu đầu tiên** — giai điệu chỉ dùng ngón 0–3, mẫu "2 sát 3", giọng La trưởng hoặc Rê trưởng.
+
+### Chặng 4 — Mở rộng bàn tay trái (v0.2)
+
+Mẫu ngón **"2 thấp"**: ngón 1 → 2 **nửa cung** (ngón 2 sát ngón 1), ngón 2 → 3 một cung. Trên dây A: C5 (Đô tự nhiên); dây E: G5 (Sol tự nhiên).
+
+- **4.1 Ngón 2 thấp** — phân biệt bằng tai C♯5 và C5 trên dây A; ngón 1 và 3 không đổi chỗ, chỉ ngón 2 dịch. Bài tập đối chiếu: Si–Đô♯–Si–Đô.
+- **4.2 Âm giai Sol trưởng hai quãng tám** — G3→G5: dây G và D dùng "2 sát 3" (0 1 2 3), dây A và E dùng "2 thấp" (dây A: 0 1 2 3 = A B C D; dây E: 0 1 2 = E F♯ G).
+- **4.3 Luyến (slur)** — hai nốt trong một đường vĩ, rồi bốn nốt; chia đều chiều dài vĩ cho các nốt; ngón tay đổi nốt đúng lúc, vĩ không dừng.
+- **4.4 Ngón 4** — ngón út trên dây A = E5, **cùng cao độ với dây Mi buông** (dây D → A4, dây G → D4): so trực tiếp với dây buông bên cạnh. Ngón út cong, không duỗi khoá; nếu bàn tay nhỏ, cho phép cả bàn tay xoay nhẹ về phía ngón út thay vì căng duỗi. Nhắc nghỉ khi mỏi — đây là bài dễ gây căng nhất.
+- **4.5 Giai điệu tổng hợp** — giai điệu giọng Sol trưởng dùng cả hai mẫu ngón, có luyến.
+
+Chặng 5+ hiện "sắp ra mắt".
+
+### Kho giai điệu (v0.2)
+
+Chỉ dùng giai điệu **chắc chắn thuộc phạm vi công cộng** và **chép đúng nốt**: «Ah! vous dirai-je, maman» (dân gian Pháp, thế kỷ 18), «Frère Jacques», «Au clair de la lune», «Hot Cross Buns», chủ đề «Ode an die Freude» (Beethoven, 1824), «Mary Had a Little Lamb» (thập niên 1830). Tự chọn giọng và soạn ngón cho hợp mẫu ngón của chặng. Tên bài hiển thị kèm nguồn gốc. **Dân ca Việt Nam chưa đưa vào v0.2**: chỉ thêm khi có bản ký âm đã được người biết nhạc đối chiếu — không ký âm theo trí nhớ.
 
 **Nội dung phải chính xác về sư phạm và an toàn.** Bài hát chỉ dùng giai điệu thuộc phạm vi công cộng (dân ca, giai điệu cổ điển), tự soạn lại; không chép từ giáo trình có bản quyền.
 
@@ -163,6 +187,34 @@ Thời gian tập = thời gian có mặt trên màn bài học/công cụ khi t
 
 **Ràng buộc cài đặt**: `a4` ∈ [438, 445]; `tolGood` ∈ [3, 30]; `tolNear` ∈ [`tolGood` + 5, 60] — vùng "gần" luôn rộng hơn vùng "chuẩn" ít nhất 5 cent. Store và dữ liệu nhập đều được chuẩn hoá theo các giới hạn này.
 
+### ProgressV2 (v0.2)
+
+```ts
+type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
+  version: 2;
+  settings: ProgressV1['settings'] & {
+    sessionMinutes: 10 | 15 | 20 | 30;          // mặc định 15
+    exerciseFeedback: 'listen' | 'look' | 'self'; // mặc định 'self'
+  };
+  /** Kết quả theo bài tập; chỉ lưu tóm tắt, không lưu từng khung cao độ */
+  exercises: Record<string, {
+    runs: number;
+    best: { accuracy: number; bpm: number; date: string };
+    last: { accuracy: number; bpm: number; date: string };
+    /** độ lệch trung bình (cent, có dấu) theo từng cao độ MIDI ở lượt gần nhất */
+    tendency: Record<number, number>;
+  }>;
+  /** Nhật ký buổi tập, mới nhất ở cuối, giữ tối đa 400 mục */
+  log: {
+    date: string; minutes: number;
+    items: { kind: 'lesson' | 'exercise' | 'tool'; ref: string; accuracy?: number }[];
+    feel?: 1 | 2 | 3;        // khó · vừa · dễ
+    note?: string;           // ≤ 280 ký tự
+  }[];
+};
+```
+`migrate` nâng V1 → V2 không mất dữ liệu; nhập dữ liệu chấp nhận cả V1 và V2, chuẩn hoá và cắt bỏ trường lạ như ở v0.1. `accuracy` ∈ [0, 1] = (số nốt "chuẩn" + "gần") / số nốt được chấm.
+
 ## 7. Chất lượng
 
 - `pnpm lint` (ESLint + typescript-eslint), `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e` đều phải xanh trước khi merge.
@@ -178,3 +230,87 @@ Thời gian tập = thời gian có mặt trên màn bài học/công cụ khi t
 - CI (`.github/workflows/ci.yml`): lint, typecheck, test, build, e2e trên mọi PR và push `main`.
 - Triển khai: chưa gắn với một nhà cung cấp cụ thể; `dist/` là site tĩnh thuần, đặt lên máy chủ tĩnh bất kỳ (nhớ đặt `VITE_BASE` nếu không ở gốc tên miền).
 - Release (`release.yml`): tag `v*` → build → GitHub Release kèm `dist` nén và ghi chú từ CHANGELOG.
+
+## 9. v0.2.0 — thiết kế chi tiết
+
+### 9.1 Mô hình bài tập (`src/music/exercise.ts`, thuần)
+
+```ts
+type ExerciseNote = {
+  midi: number | null;                 // null = dấu lặng
+  beats: number;                       // theo phách của nhịp (nốt đen = 1 ở x/4)
+  string?: 'G' | 'D' | 'A' | 'E';
+  finger?: 0 | 1 | 2 | 3 | 4;
+  bow?: 'down' | 'up';
+  slur?: 'start' | 'end';
+};
+type Exercise = {
+  id: string;                          // ổn định, lưu trong tiến độ
+  title: string; origin?: string;      // nguồn gốc giai điệu
+  kind: 'open' | 'pattern' | 'scale' | 'song';
+  stage: StageId;
+  key: string;                         // vd 'A', 'D', 'G' (giọng trưởng)
+  meter: [number, number];
+  bpm: number; bpmMin: number; bpmMax: number;
+  notes: ExerciseNote[];
+};
+```
+
+- **Danh sách nốt có kiểu là nguồn sự thật**; chuỗi ABC được **sinh ra** từ đó bằng hàm thuần `toAbc(exercise)` (có test) rồi đưa cho abcjs vẽ. Không viết ABC tay, không phân tích ABC ngược lại — tránh hai nguồn lệch nhau.
+- Hàm thuần `timeline(exercise, bpm)` trả về cửa sổ thời gian từng nốt (giây, tính từ phách đầu sau đếm vào). Con trỏ, metronome và chấm điểm **cùng dùng một đồng hồ** `AudioContext.currentTime` qua bộ lập lịch lookahead sẵn có — không dùng timing callback của abcjs.
+- Dữ liệu bài tập nằm ở `src/content/violin/exercises/`; test nội dung kiểm tra: id duy nhất, tổng phách khớp số ô nhịp, mọi nốt nằm trong tầm thế tay 1 (G3–B5), `string`/`finger` khớp với `midi` theo `src/music/violin.ts`, bài nào được bài học tham chiếu cũng tồn tại.
+- Số ngón in trên nốt (0–4) và ký hiệu vĩ ⊓/V hiển thị trên bản nhạc; có nút ẩn/hiện số ngón.
+- abcjs nằm trong chunk tải lười của trình chơi; JS ban đầu vẫn ≤ 200 kB gzip.
+
+### 9.2 Chấm cao độ (`src/audio/pitch/scoring.ts`, thuần)
+
+Đầu vào: các khung `{ t, hz | null }` từ detector (t theo đồng hồ audio, đã trừ độ trễ) và cửa sổ nốt từ `timeline`. Với mỗi nốt không phải dấu lặng:
+
+1. Bỏ **25 % đầu** cửa sổ (tối đa 150 ms — lúc đổi vĩ/đặt ngón) và **10 % cuối**.
+2. Nếu số khung có cao độ < 30 % phần còn lại → `missed` ("chưa nghe thấy").
+3. Lấy **trung vị** độ lệch cent so với nốt đích. |lệch| > 50 → `wrong` ("sai nốt", kèm tên nốt nghe được); ngược lại xếp `good` / `near` / `off` theo `tolGood` / `tolNear`, kèm hướng cao/thấp.
+4. Nốt ngắn hơn 250 ms sau khi cắt không đủ khung thì `missed`, không đoán.
+
+Độ trễ: trừ `baseLatency + outputLatency` của AudioContext (nếu trình duyệt cung cấp) cộng một hằng số phân tích (nửa cửa sổ + trễ bộ lọc trung vị); phần cắt 25 % đầu hấp thụ sai số còn lại. Không làm màn hiệu chỉnh độ trễ ở v0.2.
+
+Tổng kết lượt: `accuracy`, số nốt từng loại, và **khuynh hướng theo cao độ** — vd "Đô♯ (ngón 2 dây La) thường thấp 18 cent" — chỉ nêu khi cao độ đó xuất hiện ≥ 2 lần và trung bình vượt `tolGood`. Unit test bằng chuỗi khung tổng hợp: đúng, lệch ±15/±30, sai nốt, im lặng, vào trễ 100 ms, rung nhẹ, lẫn khung nhiễu.
+
+### 9.3 Trình chơi bài tập (`src/features/practice/`)
+
+Đường dẫn: `/luyen-tap` (thư viện bài tập theo chặng, kèm kết quả tốt nhất) và `/luyen-tap/:exerciseId`. Bài học nhúng bài tập qua block mới `{ type: 'exercise'; exerciseId; caption }`.
+
+Trạng thái: sẵn sàng → đếm vào (1 ô nhịp, đọc số trên màn hình) → đang chơi → báo cáo. Dừng được bất cứ lúc nào; tab ẩn thì dừng và tắt micro; giữ màn hình sáng khi đang chơi. Điều khiển: tempo (`bpmMin`–`bpmMax`, mặc định chậm), tiếng metronome bật/tắt, drone chủ âm bật/tắt, chế độ phản hồi.
+
+| Chế độ | Khi đang chơi | Micro |
+|---|---|---|
+| **Nghe** | Máy đàn mẫu bằng synth, con trỏ chạy; người học nghe (và có thể đàn theo) | tắt, không chấm |
+| **Nhìn** | Con trỏ + chỉ báo lệch cent trực tiếp; mỗi nốt được tô kết quả ngay khi vừa xong | bật |
+| **Tự nghe** (mặc định) | Chỉ con trỏ và metronome, **không** có bất kỳ dấu hiệu đúng/sai nào | bật, chấm ngầm |
+
+Báo cáo sau lượt (cả "Nhìn" và "Tự nghe"): bản nhạc với từng nốt mang ký hiệu kết quả (✓ chuẩn, ↑/↓ gần và lệch kèm số cent, ✕ sai nốt, – chưa nghe thấy — hình dạng + chữ, không chỉ màu), một câu tóm tắt, tối đa ba khuynh hướng, và **một** lời khuyên hành động (vd "tập lại ô 2 với drone La ở 50 BPM"). Giọng động viên, không chấm điểm kiểu trò chơi, không sao/huy hiệu. Trước khi xem báo cáo ở chế độ "Tự nghe", hỏi người học một câu tự đánh giá ("Bạn nghe thấy nốt nào chưa chuẩn?") — có nút bỏ qua.
+
+Drone khi đang chấm: tiếng loa lọt vào micro làm sai kết quả → bật drone thì hiện lời nhắc dùng tai nghe; không tự động chặn.
+
+Các trạng thái micro (từ chối, không thiết bị…) dùng lại như tuner; không có micro vẫn dùng được chế độ "Nghe".
+
+### 9.4 Buổi tập hằng ngày & nhật ký
+
+Hàm thuần `buildSession(progress, date, minutes)` (đặt trong `src/store/` hoặc `src/music/`, có test, **tất định theo ngày**):
+
+- Trước khi xong Chặng 2: buổi tập = lên dây → bài học đang dở → ôn checklist bài trước.
+- Từ Chặng 3: **Khởi động** (~20 %: lên dây, dây buông kéo dài) → **Kỹ thuật** (~35 %: bài tập `pattern`/`scale` của chặng hiện tại, ưu tiên bài có `last.accuracy` thấp nhất hoặc lâu chưa tập) → **Bài** (~45 %: bài học đang dở hoặc một giai điệu).
+- Thời lượng theo `settings.sessionMinutes`.
+
+Màn "Hôm nay" (`/`) hiển thị buổi tập của ngày thành các bước; mỗi bước mở bài tập/bài học tương ứng rồi quay lại; giữa các khối có lời nhắc thả lỏng (vai, cổ, ngón cái hai tay). Kết thúc buổi: hỏi cảm nhận (khó · vừa · dễ) và ghi chú tuỳ chọn → ghi một mục `log`. Người học bỏ bước hay kết thúc sớm đều được, không trách.
+
+Nhật ký hiển thị ở `/tien-do`: danh sách theo ngày (phút, các mục đã tập, độ chính xác, ghi chú) và đường xu hướng độ chính xác theo từng bài tập (SVG tự vẽ, token màu).
+
+### 9.5 Việc tồn từ v0.1 làm kèm
+
+- Bản đồ cần đàn ở màn 390 px: vùng chạm ngón 2 và 3 không còn chồng nhau (mỗi vùng ≥ 44 px theo chiều chạm, hoặc tách theo chiều còn lại).
+- Chặng 3, 4 bỏ nhãn "sắp ra mắt"; thêm đề mục Chặng 5 "sắp ra mắt".
+
+### 9.6 Kiểm thử v0.2
+
+- Unit: `toAbc`, `timeline`, `scoring`, `buildSession`, migrate V1→V2, nhập V1/V2, hợp lệ nội dung bài tập và bài học Chặng 3–4.
+- E2E (micro giả 440 Hz): chạy bài dây La buông ở "Tự nghe" → trong lúc chơi không có chỉ báo đúng/sai → báo cáo mọi nốt "chuẩn"; một bài có nốt khác La → báo "sai nốt" cho các nốt đó; chế độ "Nghe" không xin quyền micro; kết quả còn sau khi tải lại; buổi tập hôm nay chạy hết một lượt và sinh một mục nhật ký; dữ liệu V1 trong localStorage được nâng cấp không mất.

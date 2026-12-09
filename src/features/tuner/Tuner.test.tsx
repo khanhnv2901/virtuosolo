@@ -33,10 +33,23 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
   it('Tự nhận dây: nốt xa dây buông (Si4 ≈ +200 cent so với La) hiện tên nốt, không khuyên vặn lên/xuống', () => {
     setReading(493.88)
     render(<Tuner initialFeedback="look" />)
-    expect(screen.getByText('Nốt khác, không phải dây buông')).toBeInTheDocument()
+    expect(screen.getAllByText(/Cách dây La/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Nếu là dây La buông: cao quá/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Đang ở nốt Si4/).length).toBeGreaterThan(0)
-    expect(screen.queryByText(/vặn xuống|vặn lên/)).toBeNull()
     expect(screen.queryByRole('img', { name: /đang nhận/ })).toBeNull()
+  })
+
+  it('Tự nhận dây: G3 chùng −150 cent: hiện nốt, khoảng cách và lời khuyên có điều kiện (vặn lên từng chút)', () => {
+    setReading(196 * Math.pow(2, -150 / 1200) * 1)
+    render(<Tuner initialFeedback="look" />)
+    expect(screen.getAllByText(/Nếu bạn đang gảy dây Sol buông: dây đang chùng nhiều, vặn lên từng chút/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/không phải dây lệch/)).toBeNull()
+  })
+
+  it('Tự nhận dây: E5 cao +150 cent → cảnh báo mạnh cho dây Mi', () => {
+    setReading(659.26 * Math.pow(2, 150 / 1200))
+    render(<Tuner initialFeedback="look" />)
+    expect(screen.getAllByText(/dây Mi rất dễ đứt — nới xuống ngay/).length).toBeGreaterThan(0)
   })
 
   it('Tự nhận dây: dây Mi vặn quá cao (khoảng Sol5) vẫn báo tên nốt', () => {

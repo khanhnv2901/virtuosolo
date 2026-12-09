@@ -58,24 +58,14 @@ function buildVoice(ctx: AudioContext, hz: number, destination: AudioNode) {
   tri.frequency.value = hz
   const triGain = ctx.createGain()
   triGain.gain.value = 0.5
-  // vibrato rất nhẹ cho đỡ "máy"
-  const lfo = ctx.createOscillator()
-  lfo.frequency.value = 5
-  const lfoGain = ctx.createGain()
-  lfoGain.gain.value = hz * 0.0025
-  lfo.connect(lfoGain)
-  lfoGain.connect(saw.frequency)
-  lfoGain.connect(tri.frequency)
-
   saw.connect(sawGain).connect(lowpass)
   tri.connect(triGain).connect(lowpass)
-  const oscillators = [saw, tri, lfo]
+  const oscillators = [saw, tri]
   return {
     env,
     oscillators,
     setFrequency(newHz: number, at: number, glide = 0.03) {
       for (const o of [saw, tri]) o.frequency.setTargetAtTime(newHz, at, glide)
-      lfoGain.gain.setTargetAtTime(newHz * 0.0025, at, glide)
       lowpass.frequency.setTargetAtTime(Math.min(4200, newHz * 6), at, glide)
     },
     start(at: number) {

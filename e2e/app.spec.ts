@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test'
-
 test.describe('điều hướng và deep link', () => {
   test('các màn chính mở được qua thanh điều hướng', async ({ page }) => {
     await page.goto('/')

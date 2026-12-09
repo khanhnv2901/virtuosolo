@@ -9,7 +9,7 @@
 ### Thêm mới
 - Khung ứng dụng Vite + React + TypeScript (strict), React Router với `basename` theo `VITE_BASE`, `404.html` cho deep link trên máy chủ tĩnh không có rewrite.
 - Hệ thiết kế "phòng tập bằng gỗ": token màu sáng/tối, font Fraunces + Be Vietnam Pro tự host, thanh điều hướng dưới (mobile) / thanh bên (desktop).
-- Lên dây violin: nhận diện cao độ bằng micro (pitchy/MPM), tự nhận dây G/D/A/E hoặc chọn tay, âm mẫu từng dây, chế độ phản hồi Nhìn / Tự nghe, đủ trạng thái micro.
+- Lên dây violin: nhận diện cao độ bằng micro (pitchy/MPM), tự nhận dây G/D/A/E hoặc chọn tay, âm mẫu từng dây, đủ trạng thái micro.
 - Metronome 30–240 BPM, nhịp 2/4 3/4 4/4 6/8, nhấn phách mạnh, tap tempo, bộ lập lịch lookahead theo đồng hồ audio.
 - Drone: chọn nốt + quãng tám, tuỳ chọn quãng 5.
 - Bản đồ cần đàn thế tay 1: mẫu "2 cao" / "2 thấp", nghe nốt, khuông nhạc.

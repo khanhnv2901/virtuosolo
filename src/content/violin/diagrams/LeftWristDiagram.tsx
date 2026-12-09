@@ -76,7 +76,7 @@ export function LeftWristDiagram() {
         <g stroke="var(--c-good)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
           <path d="M 94 115 L 94 139 M 90 119 L 94 114 L 98 119 M 90 135 L 94 140 L 98 135" />
         </g>
-        <text x={12} y={132} fontSize={13} fontWeight={600} fill="var(--c-ink)" textAnchor="end" {...HALO} transform="translate(74 0)">
+        <text x={20} y={132} fontSize={12} fontWeight={600} fill="var(--c-ink)" textAnchor="start" {...HALO}>
           khoảng trống
         </text>
       </Panel>

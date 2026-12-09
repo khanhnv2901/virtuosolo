@@ -91,7 +91,7 @@ export function BowHoldDiagram() {
       <DoubleStroke d="M 214 92 L 322 56" width={34} />
 
       {/* ngón cái (phía bên kia thân vĩ): cong, đầu ngón chạm chỗ nối gốc – thân vĩ */}
-      <Finger d="M 186 232 C 152 242 120 232 110 204" w={14} opacity={0.85} />
+      <Finger d="M 186 232 C 152 242 118 222 110 184" w={12} opacity={0.85} />
 
       {/* gốc vĩ, thân vĩ, lông vĩ */}
       <Hair x1={104} x2={368} y={196} />
@@ -142,8 +142,6 @@ export function BowHoldDiagram() {
       {/* bàn tay phía sau, mờ */}
       <rect x={110} y={290} width={170} height={44} rx={22} fill="var(--c-accent-soft)" fillOpacity={0.55} stroke="var(--c-accent)" strokeOpacity={0.5} strokeWidth={1.6} transform="rotate(6 235 312)" />
 
-      {/* gốc vĩ lớn + lông vĩ + thân vĩ */}
-      <Hair x1={128} x2={372} y={398} />
       <path
         d="M 34 362 L 132 362 Q 140 386 132 410 L 52 410 Q 30 410 32 388 Z"
         fill="var(--c-ebony)"
@@ -163,7 +161,10 @@ export function BowHoldDiagram() {
       <Finger d="M 158 302 C 158 324 156 338 152 350" w={15} />
 
       {/* ngón cái: cong, đầu ngón chạm chỗ nối gốc – thân vĩ, ở phía dưới */}
-      <Finger d="M 262 432 C 206 436 160 416 142 378" w={16} />
+      <Finger d="M 262 432 C 206 436 160 408 142 368" w={14} />
+
+      {/* lông vĩ vẽ SAU ngón cái: lông che ngón cái, đầu ngón cái dừng phía trên lông */}
+      <Hair x1={128} x2={372} y={398} />
 
       {/* chỗ nối gốc - thân vĩ */}
       <circle cx={141} cy={372} r={15} fill="none" stroke="var(--c-accent)" strokeWidth={1.8} strokeDasharray="4 3" />

@@ -84,9 +84,15 @@ export const vi = {
     tooHigh: 'Cao quá — vặn xuống',
     nearLow: 'Hơi thấp — chỉnh lên một chút',
     nearHigh: 'Hơi cao — chỉnh xuống một chút',
-    farFromString: (note: string, stringName: string, cents: number) => `Đang ở nốt ${note}, cách dây ${stringName} ${Math.abs(cents)} cent ${cents > 0 ? 'về phía cao' : 'về phía thấp'} — đây là nốt khác, không phải dây lệch`,
-    farPill: 'Nốt khác, không phải dây buông',
-    selfResultFar: (name: string) => `Nốt vừa rồi: ${name} — không phải một dây buông`,
+    farFromString: (note: string, stringName: string, cents: number) => `Đang ở nốt ${note}, cách dây ${stringName} ${Math.abs(cents)} cent ${cents > 0 ? 'về phía cao' : 'về phía thấp'}`,
+    farHint: (below: boolean, stringId: string, stringName: string) =>
+      below
+        ? `Nếu bạn đang gảy dây ${stringName} buông: dây đang chùng nhiều, vặn lên từng chút.`
+        : stringId === 'E'
+          ? 'Nếu là dây Mi buông: cao quá, dây Mi rất dễ đứt — nới xuống ngay và giữ mặt xa dây.'
+          : `Nếu là dây ${stringName} buông: cao quá — nới xuống ngay.`,
+    farPillLabel: (stringName: string, cents: number) => `Cách dây ${stringName} ${cents > 0 ? '+' : ''}${cents} cent`,
+    selfResultFar: (name: string) => `Nốt vừa rồi: ${name}, cách xa mọi dây buông`,
     noString: 'Nốt này không gần dây buông nào',
     noSignal: 'Chưa nghe thấy nốt nào',
     selfHidden: 'Kim đang ẩn để bạn tự nghe. Dừng kéo một nhịp để xem kết quả.',

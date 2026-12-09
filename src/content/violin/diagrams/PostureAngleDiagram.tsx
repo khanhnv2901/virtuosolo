@@ -112,10 +112,10 @@ export function PostureAngleDiagram() {
       <line x1={162} y1={404} x2={380} y2={404} stroke="var(--c-accent)" strokeWidth={1.4} strokeDasharray="5 5" />
       <Label x={380} y={378} anchor="end" text="Cuộn xoắn" />
       <Leader from={[330, 384]} to={[326, 395]} />
-      <Note x={380} y={430} anchor="end">
+      <Note x={380} y={474} anchor="end">
         ngang tầm mũi hoặc cằm
       </Note>
-      <Note x={380} y={448} anchor="end">
+      <Note x={380} y={492} anchor="end">
         mặt hơi cúi về phía đàn
       </Note>
       <Note x={80} y={536} anchor="middle">

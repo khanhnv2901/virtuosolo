@@ -30,4 +30,7 @@ export function makeSineWav(hz: number, seconds: number, sampleRate = 48000): Bu
 export default function globalSetup(): void {
   mkdirSync('e2e/.generated', { recursive: true })
   writeFileSync('e2e/.generated/a4-440hz.wav', makeSineWav(440, 10))
+  // G3 chùng 150 cent và E5 cao 150 cent — để kiểm tra lời khuyên khi nốt xa dây buông.
+  writeFileSync('e2e/.generated/g3-minus150.wav', makeSineWav(196 * Math.pow(2, -150 / 1200), 10))
+  writeFileSync('e2e/.generated/e5-plus150.wav', makeSineWav(659.255 * Math.pow(2, 150 / 1200), 10))
 }

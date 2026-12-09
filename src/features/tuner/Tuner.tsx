@@ -66,6 +66,17 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
     if (feedback === 'listen') stopMic()
   }, [feedback, stopMic])
 
+  useEffect(() => {
+    const onHide = () => {
+      if (document.hidden) {
+        droneRef.current?.stop()
+        setDroneOn(false)
+      }
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
+
   const reading = mic.reading
   const manualString = VIOLIN_STRINGS.find((s) => s.id === manualId) as ViolinString
   const manualSelect = mode === 'manual' || feedback === 'listen'
@@ -106,7 +117,8 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
 
   // aria-live có tiết lưu: tối đa 1 lần / 1,5 s.
   const farText = far && reading && match ? t.tuner.farFromString(reading.solfege, match.string.solfege, Math.round(match.cents)) : ''
-  const announceText = revealLive ? (farText || (match && verdict ? `${match.string.solfege}. ${VERDICT_TEXT[verdict]}` : '')) : ''
+  const farHint = far && match ? t.tuner.farHint(match.cents < 0, match.string.id, match.string.solfege) : ''
+  const announceText = revealLive ? (farText ? `${farText}. ${farHint}` : (match && verdict ? `${match.string.solfege}. ${VERDICT_TEXT[verdict]}` : '')) : ''
   const announceRef = useRef('')
   const [announce, setAnnounce] = useState('')
   useEffect(() => {
@@ -252,9 +264,12 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                     {verdict === 'in-tune' && <CheckIcon size={20} />}
                     {(verdict === 'low' || verdict === 'near-low') && <ArrowUpIcon size={20} />}
                     {(verdict === 'high' || verdict === 'near-high') && <ArrowDownIcon size={20} />}
-                    <span>{far ? t.tuner.farPill : verdict ? VERDICT_TEXT[verdict] : t.tuner.noSignal}</span>
+                    <span>{far && match ? t.tuner.farPillLabel(match.string.solfege, Math.round(match.cents)) : verdict ? VERDICT_TEXT[verdict] : t.tuner.noSignal}</span>
                     {match && !far && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
                   </div>
+                  {far && match && (
+                    <p className={['mx-auto mt-2 max-w-sm text-sm font-semibold', match.string.id === 'E' && match.cents > 0 ? 'text-bad' : 'text-ink'].join(' ')}>{farHint}</p>
+                  )}
                 </div>
               </div>
             ) : (

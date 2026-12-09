@@ -18,9 +18,14 @@
 - **Câu hỏi "Bạn đang ở chặng nào?"** ở màn Hôm nay khi bật mở khoá hết mà chưa hoàn thành bài nào; buổi tập dựng theo chặng đã chọn.
 
 ### Thay đổi
+- Chấm cao độ: đuôi lượt chơi và thời gian chờ chấm từng nốt ở "Nhìn" dài thêm theo độ trễ (tự tính + bù tay).
 - **Tiến độ V3**: `settings.lang`, `settings.latencyOffsetMs`, `settings.startStage`; V1/V2 nâng lên V3 không mất dữ liệu (người dùng cũ giữ tiếng Việt); nhập chấp nhận V1–V3; xuất ra V3.
 - `NoteInfo.solfege`, mô tả mẫu ngón và ghi chú nhịp metronome rời khỏi mã thuần vào từ điển; `t` là proxy tới ngôn ngữ hiện tại.
-- Lưu ý: kho giai điệu chưa thêm bài mới ở bản này (xem `docs/SPEC.md` §5) — chỉ thêm khi đối chiếu được từng nốt.
+- **Không có giai điệu mới trong bản này.** Mục "kho giai điệu mở rộng" của v0.3.0 chưa được thực hiện: các bài dự kiến (Hänschen klein, Go Tell Aunt Rhody, Long, Long Ago, Oh! Susanna, Amazing Grace, điệp khúc Jingle Bells, Auld Lang Syne, Au clair de la lune trọn bài) chưa được đối chiếu từng nốt và độ dài với một bản gốc đáng tin, nên theo quy tắc "không chắc thì bỏ" (SPEC §5) không bài nào được thêm. Kho giai điệu vẫn như v0.2.0; các bài sẽ vào khi có người biết nhạc đối chiếu.
+- Âm giai La và Rê trưởng có thêm bản **nốt đen** (`scale-a-major-1oct-quarters`, `scale-d-major-1oct-quarters`); biến thể luyến của chúng sinh từ bản nốt đen (luyến 4 = 4 phách một đường vĩ, thay vì 8).
+- Bản tiếng Việt và tiếng Anh đều là chunk nạp riêng (không bản nào kéo theo bản kia); `pnpm check:size` (chạy trong CI) kiểm tra ngân sách JS ban đầu ≤ 200 kB gzip cho từng ngôn ngữ. Nếu chunk ngôn ngữ không nạp được thì app quay về tiếng Việt thay vì trắng trang.
+- Tự quay: micro được mở **trước** khi đếm ngược (hộp xin quyền hiện lúc người học còn ở máy), có pha "đang bật micro", huỷ / rời trang / rời tab ở bất kỳ lúc nào đều trả micro ngay (kể cả khi lời xin micro còn treo); nút Dừng/Huỷ lớn nằm ngay trên video; chạm đúp "Quay" không tự huỷ.
+- Chặng đã chọn (`startStage`) áp dụng cho cả bài đang dở: bài chưa hoàn thành đầu tiên tại hoặc sau chặng đó (buổi tập và thẻ "Tiếp tục học").
 
 ## [0.2.0] - 2026-12-09
 

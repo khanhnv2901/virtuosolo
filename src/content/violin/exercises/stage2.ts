@@ -1,11 +1,10 @@
-import type { Exercise } from '../../../music/exercise'
+import type { ExerciseData } from '../../../music/exercise'
 import { notes } from './dsl'
 
 /** Chặng 2: dây buông có vĩ — luyện kéo đều, nghe cao độ của chính dây buông. */
-export const stage2Exercises: Exercise[] = [
+export const stage2Exercises: ExerciseData[] = [
   {
     id: 'open-a-quarters',
-    title: 'Dây La buông, nốt đen',
     kind: 'open',
     stage: 2,
     key: 'A',
@@ -17,7 +16,6 @@ export const stage2Exercises: Exercise[] = [
   },
   {
     id: 'open-strings-up-down',
-    title: 'Bốn dây buông, đi lên rồi đi xuống',
     kind: 'open',
     stage: 2,
     key: 'C',

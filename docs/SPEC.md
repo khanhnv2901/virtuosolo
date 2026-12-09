@@ -345,7 +345,7 @@ Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư th�
 
 ### 10.2 Tự quay và xem lại
 
-- `MediaRecorder` trên stream camera + micro (micro vẫn tắt ba bộ lọc như §3). Chọn `mimeType` theo `isTypeSupported` (webm/vp9, webm/vp8, mp4); không hỗ trợ → trạng thái giải thích, gương vẫn dùng được.
+- `MediaRecorder` trên stream camera + micro (micro vẫn tắt ba bộ lọc như §3). Micro được mở **trước** khi đếm ngược (pha `starting`, để hộp xin quyền hiện khi người học còn ở máy) và đóng ngay khi quay xong, huỷ, rời tab hay rời trang — mọi `await` có thẻ thế hệ nên micro xin trễ cũng bị trả ngay. Chọn `mimeType` theo `isTypeSupported` (webm/vp9, webm/vp8, mp4); không hỗ trợ → trạng thái giải thích, gương vẫn dùng được.
 - Hẹn giờ trước khi quay 3/5/10 giây (để kịp cầm đàn), đếm ngược lớn đọc được từ 2 m; đoạn quay tối đa 60 giây, tự dừng; nút dừng lớn.
 - **Đoạn quay chỉ nằm trong bộ nhớ** (Blob URL), mất khi rời trang; không lưu localStorage/IndexedDB, không tải lên đâu. Có nút "Tải về máy" và "Xoá". Giữ tối đa 3 đoạn gần nhất, thu hồi URL khi xoá/rời trang.
 - **Xem lại bên cạnh checklist**: phát lại (lật gương giống lúc quay, tốc độ 0.5×/1×, lặp, tua từng 5 giây) đặt cạnh `selfCheck` của bài đang học (trên điện thoại: video trên, checklist dưới). Khi mở từ công cụ độc lập thì chọn bài để lấy checklist. Đánh dấu checklist ở đây ghi vào tiến độ như trong bài.
@@ -358,12 +358,13 @@ Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư th�
 - Tên nốt: tiếng Việt giữ "La (A)", tiếng Anh dùng chữ cái. Thuật ngữ tiếng Anh theo cách gọi chuẩn của giới violin (down-bow, frog, first position, low 2…).
 - `settings.lang: 'vi' | 'en'`; lần đầu mở: `vi` nếu ngôn ngữ trình duyệt bắt đầu bằng `vi`, ngược lại `en`. Đổi trong Cài đặt, áp dụng ngay, cập nhật `<html lang>` và `<title>`. Đường dẫn giữ nguyên (không dịch URL).
 - Bản tiếng Anh là bản dịch đầy đủ, giọng người thầy kiên nhẫn, không dịch máy từng chữ.
-- Triển khai: `t` (`src/i18n/index.ts`) là proxy tới từ điển của ngôn ngữ hiện tại; tiếng Anh (từ điển + giáo trình + tên bài tập) là các chunk riêng nạp bằng `import()` khi chọn English (và lúc khởi động nếu đã chọn), nên JS ban đầu của bản tiếng Việt không chứa chữ tiếng Anh. Đổi ngôn ngữ nạp gói mới rồi dựng lại cả cây React. Tên nốt dùng `pitchClassName` / `noteName` / `stringName` (Do-Re-Mi ở `vi`, chữ cái ở `en`). Mã thuần (`music/`, `audio/`) không còn chuỗi hiển thị (`NoteInfo.solfege`, mô tả mẫu ngón và ghi chú nhịp metronome chuyển vào từ điển).
+- Triển khai: `t` (`src/i18n/index.ts`) là proxy tới từ điển của ngôn ngữ hiện tại; tiếng Anh (từ điển + giáo trình + tên bài tập) là các chunk riêng nạp bằng `import()` (và lúc khởi động theo ngôn ngữ đã chọn); tiếng Việt cũng là chunk riêng, nên không bản nào kéo theo bản kia và `pnpm check:size` (CI) kiểm tra ngân sách 200 kB gzip cho từng ngôn ngữ. Nạp lỗi thì quay về tiếng Việt. Đổi ngôn ngữ nạp gói mới rồi dựng lại cả cây React. Tên nốt dùng `pitchClassName` / `noteName` / `stringName` (Do-Re-Mi ở `vi`, chữ cái ở `en`). Mã thuần (`music/`, `audio/`) không còn chuỗi hiển thị (`NoteInfo.solfege`, mô tả mẫu ngón và ghi chú nhịp metronome chuyển vào từ điển).
 
 ### 10.4 Chặng 5 và kho giai điệu
 
 - `Exercise.kind` thêm `'arpeggio'`. Bài tập mới: hợp âm rải La/Rê/Đô trưởng một quãng tám, Sol trưởng hai quãng tám; âm giai Đô trưởng; các biến thể luyến 2/luyến 4 cho âm giai (sinh bằng hàm thuần từ âm giai gốc, có test).
 - `buildSession`: từ Chặng 5, khối Kỹ thuật xoay vòng âm giai/hợp âm rải theo ngày (mỗi ngày một giọng).
+- Âm giai La và Rê trưởng có thêm bản nốt đen (`scale-a-major-1oct-quarters`, `scale-d-major-1oct-quarters`); biến thể luyến của chúng sinh từ bản nốt đen để luyến 4 không dài quá 4 phách một đường vĩ.
 - Biến thể luyến: hàm thuần `slurVariant(exercise, 2 | 4, meta)` (`src/music/exercise.ts`) gom nốt liền nhau thành dấu luyến, mỗi nhóm một đường vĩ, dấu lặng cắt nhóm. `buildSession` từ Chặng 5: giọng của ngày = `[A, D, G, C][ngày mod 4]` (chỉ tính các giọng đã có bài tập được giới thiệu), khối Kỹ thuật = hợp âm rải + một âm giai của giọng đó (luân phiên bản gốc / luyến 2 / luyến 4).
 - Thư viện `/luyen-tap` lọc được theo loại (dây buông, mẫu ngón, âm giai, hợp âm rải, giai điệu).
 - Giai điệu mới theo "Kho giai điệu" §5, gắn vào chặng phù hợp với mẫu ngón mà bài dùng.
@@ -378,7 +379,7 @@ Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư th�
 
 ### 10.7 Việc tồn làm kèm
 
-- Người dùng bật `unlockAll` mà chưa hoàn thành bài nào: màn "Hôm nay" hỏi một lần "Bạn đang ở chặng nào?" và dựng buổi tập theo chặng đã chọn. Lưu trong `settings.startStage` (`0`–`5`, `null` = chưa hỏi), đổi lại được ở Cài đặt hoặc nút "Đổi chặng" trên màn Hôm nay; `buildSession` chỉ dùng nó khi chưa có bài nào hoàn thành.
+- Người dùng bật `unlockAll` mà chưa hoàn thành bài nào: màn "Hôm nay" hỏi một lần "Bạn đang ở chặng nào?" và dựng buổi tập theo chặng đã chọn. Lưu trong `settings.startStage` (`0`–`5`, `null` = chưa hỏi), đổi lại được ở Cài đặt hoặc nút "Đổi chặng" trên màn Hôm nay; bài đang dở = bài chưa hoàn thành đầu tiên **tại hoặc sau** chặng đó (cho cả `buildSession` và thẻ "Tiếp tục học"), kể cả khi đã hoàn thành vài bài.
 
 ### 10.8 Kiểm thử v0.3
 

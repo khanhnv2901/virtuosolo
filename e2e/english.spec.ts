@@ -146,3 +146,22 @@ test.describe('Bù trễ micro', () => {
     await expect(page.getByLabel('Bù trễ micro')).toHaveValue('120')
   })
 })
+
+test.describe('Cài đặt: chặng và tiêu điểm', () => {
+  test('câu hỏi chặng trong Cài đặt có tên chặng và chưa chọn mục nào khi chưa trả lời', async ({ page }) => {
+    await page.addInitScript(unlockAll)
+    await page.goto('/cai-dat')
+    const group = page.getByRole('radiogroup', { name: 'Bạn đang ở chặng nào?' })
+    await expect(group.getByRole('radio', { name: /^4 · Mẫu ngón "2 thấp" và luyến/ })).toBeVisible()
+    await expect(group.locator('[aria-checked="true"]')).toHaveCount(0)
+    await group.getByRole('radio', { name: /^3 · / }).click()
+    await expect(group.locator('[aria-checked="true"]')).toHaveCount(1)
+  })
+
+  test('đổi ngôn ngữ trả tiêu điểm về ô chọn ngôn ngữ', async ({ page }) => {
+    await page.goto('/cai-dat')
+    await page.getByRole('radio', { name: 'English' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'English' })).toBeFocused()
+  })
+})

@@ -1,128 +1,90 @@
-import type { Exercise } from '../../music/exercise'
-import { exercises } from './exercises'
+import type { Exercise, ExerciseData } from '../../music/exercise'
+import { exerciseData } from './exercises'
 import { SLUR_SUFFIX } from './exercises/stage5'
-import { stage0Lessons } from './stage0'
-import { stage1Lessons } from './stage1'
-import { stage2Lessons } from './stage2'
-import { stage3Lessons } from './stage3'
-import { stage4Lessons } from './stage4'
-import { stage5Lessons } from './stage5'
+import { lessonIds } from './lessonIds'
 import type { Lesson, Stage } from './types'
 
-export { exercises } from './exercises'
+export { lessonIds } from './lessonIds'
 export type { Block, DiagramId, Lesson, SelfCheckItem, Stage, StageId, ToolId } from './types'
 
 export type ContentLang = 'vi' | 'en'
 
-/** Đề mục các chặng bằng tiếng Việt. Chặng 6 "sắp ra mắt". */
-export const stages: readonly Stage[] = [
-  { id: 0, title: 'Làm quen với cây đàn', summary: 'Gọi tên các bộ phận, chuẩn bị đàn và vĩ, lên dây an toàn.' },
-  { id: 1, title: 'Tư thế và tiếng đàn đầu tiên', summary: 'Đứng, ngồi, đặt đàn lên vai, gảy dây buông — chưa dùng vĩ.' },
-  { id: 2, title: 'Cây vĩ', summary: 'Cầm vĩ, kéo ra tiếng sạch trên dây buông, bốn dây và tiết tấu cơ bản.' },
-  {
-    id: 3,
-    title: 'Ngón tay trái',
-    summary: 'Mẫu ngón "2 sát 3", La trưởng và Rê trưởng một quãng tám, những giai điệu đầu tiên.',
-  },
-  {
-    id: 4,
-    title: 'Mẫu ngón "2 thấp" và luyến',
-    summary: 'Sol trưởng hai quãng tám, luyến (slur) và ngón 4.',
-  },
-  {
-    id: 5,
-    title: 'Âm giai và hợp âm rải',
-    summary: 'Hợp âm rải La, Rê, Sol, Đô trưởng, vòng âm giai hằng ngày và kho giai điệu mở rộng.',
-  },
-  {
-    id: 6,
-    title: 'Sắp ra mắt',
-    summary: 'Thêm giọng, đổi thế tay và rung ngón đang được chuẩn bị.',
-    comingSoon: true,
-  },
-]
-
-/** Giáo trình tiếng Việt (nguồn gốc cấu trúc). */
-export const lessons: readonly Lesson[] = [
-  ...stage0Lessons,
-  ...stage1Lessons,
-  ...stage2Lessons,
-  ...stage3Lessons,
-  ...stage4Lessons,
-  ...stage5Lessons,
-]
-
-/** Mã bài theo thứ tự — giống nhau ở mọi ngôn ngữ (test khớp cấu trúc kiểm tra). */
-export const lessonIds: readonly string[] = lessons.map((l) => l.id)
-
-// ---------- Ngôn ngữ hiện tại ----------
-
-interface EnglishPack {
+/** Gói giáo trình của một ngôn ngữ: chữ của bài học, các chặng, tên và nguồn gốc bài tập. */
+export interface ContentPack {
   lessons: readonly Lesson[]
   stages: readonly Stage[]
   exerciseText: Record<string, { title: string; origin?: string }>
 }
 
+const packs: Partial<Record<ContentLang, ContentPack>> = {}
+let currentLang: ContentLang = 'vi'
+
 interface Cache {
+  lang: ContentLang
   lessons: readonly Lesson[]
   stages: readonly Stage[]
   exercises: readonly Exercise[]
   byId: Map<string, Lesson>
   exById: Map<string, Exercise>
 }
-
-let currentLang: ContentLang = 'vi'
-let english: EnglishPack | null = null
 let cache: Cache | null = null
 
-/** Nạp giáo trình tiếng Anh (chunk riêng, chỉ khi cần) rồi chuyển ngôn ngữ. */
+/** Nạp (nếu cần) gói của `lang` — mỗi ngôn ngữ là một chunk riêng — rồi chuyển sang ngôn ngữ đó. */
 export async function loadContentLanguage(lang: ContentLang): Promise<void> {
-  if (lang === 'en' && !english) {
-    const m = await import('./en')
-    english = { lessons: m.lessonsEn, stages: m.stagesEn, exerciseText: m.exerciseTextEn }
+  if (!packs[lang]) {
+    if (lang === 'en') {
+      const m = await import('./en')
+      packs.en = { lessons: m.lessonsEn, stages: m.stagesEn, exerciseText: m.exerciseTextEn }
+    } else {
+      const m = await import('./vi')
+      packs.vi = { lessons: m.lessonsVi, stages: m.stagesVi, exerciseText: m.exerciseTextVi }
+    }
   }
   setContentLanguage(lang)
 }
 
-/** Đặt ngôn ngữ (với `en` thì gói tiếng Anh phải đã nạp; nếu chưa thì dùng tiếng Việt). */
+/** Đặt ngôn ngữ (gói phải đã nạp/đăng ký; chưa có thì giữ ngôn ngữ cũ). */
 export function setContentLanguage(lang: ContentLang): void {
-  const next: ContentLang = lang === 'en' && english ? 'en' : 'vi'
-  if (next !== currentLang) cache = null
-  currentLang = next
+  if (!packs[lang]) return
+  if (lang !== currentLang) cache = null
+  currentLang = lang
 }
 
-/** Dùng cho test: gắn gói tiếng Anh có sẵn. */
-export function registerEnglishContent(pack: EnglishPack): void {
-  english = pack
+/** Đăng ký sẵn một gói (dùng cho test, nơi không nạp động). */
+export function registerContentPack(lang: ContentLang, pack: ContentPack): void {
+  packs[lang] = pack
   cache = null
 }
 
-function localizedExercise(ex: Exercise): Exercise {
-  if (currentLang !== 'en' || !english) return ex
-  const direct = english.exerciseText[ex.id]
-  if (direct) {
-    const out: Exercise = { ...ex, title: direct.title }
-    if (direct.origin !== undefined) out.origin = direct.origin
-    else delete out.origin
-    return out
-  }
-  // Biến thể luyến: tên bài gốc + hậu tố
-  const m = /^(.*)-slur([24])$/.exec(ex.id)
-  const baseText = m ? english.exerciseText[m[1] as string] : undefined
-  if (m && baseText) return { ...ex, title: baseText.title + SLUR_SUFFIX.en[Number(m[2]) as 2 | 4] }
-  return ex
+function titleFor(pack: ContentPack, id: string, lang: ContentLang): { title: string; origin?: string } {
+  const direct = pack.exerciseText[id]
+  if (direct) return direct
+  // Biến thể luyến: tên âm giai gốc + hậu tố
+  const m = /^(.*)-slur([24])$/.exec(id)
+  const base = m ? pack.exerciseText[m[1] as string] : undefined
+  if (m && base) return { title: base.title + SLUR_SUFFIX[lang][Number(m[2]) as 2 | 4] }
+  return { title: id }
 }
 
+function localize(ex: ExerciseData, pack: ContentPack, lang: ContentLang): Exercise {
+  const text = titleFor(pack, ex.id, lang)
+  const out: Exercise = { ...ex, title: text.title }
+  if (text.origin !== undefined) out.origin = text.origin
+  return out
+}
+
+const EMPTY: ContentPack = { lessons: [], stages: [], exerciseText: {} }
+
 function data(): Cache {
-  if (cache) return cache
-  const useEn = currentLang === 'en' && english !== null
-  const ls = useEn && english ? english.lessons : lessons
-  const exs = exercises.map(localizedExercise)
+  if (cache && cache.lang === currentLang) return cache
+  const pack = packs[currentLang] ?? EMPTY
+  const exs = exerciseData.map((e) => localize(e, pack, currentLang))
   cache = {
-    lessons: ls,
-    stages: useEn && english ? english.stages : stages,
+    lang: currentLang,
+    lessons: pack.lessons,
+    stages: pack.stages,
     exercises: exs,
-    byId: new Map(ls.map((l) => [l.id, l])),
+    byId: new Map(pack.lessons.map((l) => [l.id, l])),
     exById: new Map(exs.map((e) => [e.id, e])),
   }
   return cache

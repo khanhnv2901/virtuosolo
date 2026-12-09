@@ -1,0 +1,9 @@
+/** Mã bài theo thứ tự — giống nhau ở mọi ngôn ngữ (test khớp cấu trúc vi/en kiểm tra). Giữ ở đây để store không phải nạp chữ. */
+export const lessonIds: readonly string[] = [
+  '0.1', '0.2', '0.3',
+  '1.1', '1.2', '1.3', '1.4',
+  '2.1', '2.2', '2.3', '2.4', '2.5',
+  '3.1', '3.2', '3.3', '3.4', '3.5', '3.6',
+  '4.1', '4.2', '4.3', '4.4', '4.5',
+  '5.1', '5.2', '5.3', '5.4', '5.5',
+]

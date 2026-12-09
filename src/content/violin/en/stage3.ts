@@ -109,7 +109,7 @@ export const stage3LessonsEn: Lesson[] = [
       minutes: 10,
     },
     passCriteria: [
-      'I play the “A string: alternating A – B” exercise at 60 BPM in “By ear” mode with at least 70% accuracy (notes rated “in tune” and “close” count, based on the cent thresholds in Settings).',
+      'I play the “A string: A – B back and forth” exercise at 60 BPM in “By ear” mode with at least 70% accuracy (notes rated “in tune” and “close” count, based on the cent thresholds in Settings).',
       'My left hand stays relaxed throughout, with no pain and no squeezing of the neck.',
     ],
   },
@@ -402,7 +402,7 @@ export const stage3LessonsEn: Lesson[] = [
         items: [
           'Hot Cross Buns (A major) — English folk tune, a street vendor’s cry from the 18th century. Just three notes, C♯, B and A, which makes it a good place to start.',
           'Au clair de la lune, opening phrase (A major) — French folk song, 18th century.',
-          'Ah! vous dirai-je, maman (A major) — French folk song, 18th century, better known abroad with the words “Twinkle, Twinkle, Little Star”.',
+          'Ah! vous dirai-je, maman (A major) — French folk song, 18th century, known in English as “Twinkle, Twinkle, Little Star”.',
           'Mary Had a Little Lamb (D major) — 1830s.',
           'Frère Jacques (D major) — French folk song, 18th century. It has eighth notes and a low A (A3), played with finger 1 on the G string.',
         ],

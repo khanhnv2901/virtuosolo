@@ -1,4 +1,4 @@
-import { useCallback, useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { aimGuide, applyGuideKey, guideEndpoints, placeGuide, type Guide, type GuideSpec, type Point, type Size } from '../../geometry/guides'
 import { t } from '../../i18n'
 
@@ -18,6 +18,8 @@ function handleRadius(size: Size): number {
  */
 export function GuideOverlay({ guides, size, onChange }: { guides: readonly GuideItem[]; size: Size; onChange: (next: GuideItem) => void }) {
   const drag = useRef<{ id: string; mode: 'move' | 'rotate'; grab: Point } | null>(null)
+  /** Phía của núm xoay so với tâm (+1 theo hướng đường, −1 ngược lại); đổi khi kéo qua tâm để núm không nhảy. */
+  const [sides, setSides] = useState<Record<string, 1 | -1>>({})
 
   const toNormalized = useCallback(
     (e: PointerEvent<SVGElement>): Point => {
@@ -38,7 +40,14 @@ export function GuideOverlay({ guides, size, onChange }: { guides: readonly Guid
     if (!d || d.id !== g.id) return
     const p = toNormalized(e)
     if (d.mode === 'move') onChange({ ...g, ...placeGuide(g, { x: p.x + d.grab.x, y: p.y + d.grab.y }) })
-    else onChange({ ...g, ...aimGuide(g, p, size) })
+    else {
+      const next = aimGuide(g, p, size)
+      // Núm theo sát con trỏ: nếu con trỏ ở phía đối diện hướng đường thì đổi phía.
+      const rad = (next.angle * Math.PI) / 180
+      const dot = (p.x - g.cx) * size.w * Math.cos(rad) + (p.y - g.cy) * size.h * Math.sin(rad)
+      setSides((m) => ({ ...m, [g.id]: dot >= 0 ? 1 : -1 }))
+      onChange({ ...g, ...next })
+    }
   }
   const end = (e: PointerEvent<SVGElement>) => {
     drag.current = null
@@ -64,8 +73,16 @@ export function GuideOverlay({ guides, size, onChange }: { guides: readonly Guid
         const cx = g.cx * size.w
         const cy = g.cy * size.h
         const rad = (g.angle * Math.PI) / 180
-        const hx = cx + Math.cos(rad) * radius
-        const hy = cy + Math.sin(rad) * radius
+        // Núm xoay nằm trong khung: nếu phía mặc định ra ngoài thì lật sang phía kia.
+        const inside = (sgn: 1 | -1) => {
+          const x = cx + sgn * Math.cos(rad) * radius
+          const y = cy + sgn * Math.sin(rad) * radius
+          return x >= 24 && x <= size.w - 24 && y >= 24 && y <= size.h - 24
+        }
+        const preferred = sides[g.id] ?? 1
+        const sign: 1 | -1 = inside(preferred) || !inside(preferred === 1 ? -1 : 1) ? preferred : preferred === 1 ? -1 : 1
+        const hx = cx + sign * Math.cos(rad) * radius
+        const hy = cy + sign * Math.sin(rad) * radius
         const label = t.mirror.guideLabels[g.labelKey]
         const x = Math.round(g.cx * 100)
         const y = Math.round(g.cy * 100)
@@ -75,6 +92,7 @@ export function GuideOverlay({ guides, size, onChange }: { guides: readonly Guid
             key={g.id}
             tabIndex={0}
             role="group"
+            aria-roledescription={t.mirror.guideRole}
             aria-label={t.mirror.guideAria(label, angle, x, y)}
             data-testid={`guide-${g.id}`}
             data-angle={angle}

@@ -1,11 +1,12 @@
-import { vi, type Dictionary } from './vi'
+import type { Dictionary } from './vi'
 
 export type Lang = 'vi' | 'en'
 export const LANGS: readonly Lang[] = ['vi', 'en']
 
-let current: Dictionary = vi
+/** Từ điển đã nạp. Mỗi ngôn ngữ là một chunk riêng nên không bản nào kéo theo bản kia. */
+const loaded: Partial<Record<Lang, Dictionary>> = {}
+let current: Dictionary = {} as Dictionary
 let currentLang: Lang = 'vi'
-let english: Dictionary | null = null
 
 /**
  * Từ điển đang dùng. Đây là proxy tới từ điển của ngôn ngữ hiện tại, nên mọi chỗ `t.x.y` đọc đúng ngôn ngữ ở thời điểm
@@ -27,23 +28,21 @@ export function getLanguage(): Lang {
 
 /** Nạp (nếu cần) và đặt từ điển cho `lang`. */
 export async function loadDictionary(lang: Lang): Promise<void> {
-  if (lang === 'en' && !english) english = (await import('./en')).en
+  if (!loaded[lang]) loaded[lang] = lang === 'en' ? (await import('./en')).en : (await import('./vi')).vi
   setDictionary(lang)
 }
 
+/** Đặt từ điển đã nạp/đăng ký; chưa có thì giữ nguyên. */
 export function setDictionary(lang: Lang): void {
-  if (lang === 'en' && english) {
-    current = english
-    currentLang = 'en'
-  } else {
-    current = vi
-    currentLang = 'vi'
-  }
+  const d = loaded[lang]
+  if (!d) return
+  current = d
+  currentLang = lang
 }
 
-/** Dùng cho test: gắn từ điển tiếng Anh có sẵn. */
-export function registerEnglishDictionary(d: Dictionary): void {
-  english = d
+/** Đăng ký sẵn một từ điển (dùng cho test, nơi không nạp động). */
+export function registerDictionary(lang: Lang, d: Dictionary): void {
+  loaded[lang] = d
 }
 
 // ---------- Tên nốt theo ngôn ngữ ----------

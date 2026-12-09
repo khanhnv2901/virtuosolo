@@ -39,7 +39,13 @@ function Player({ clip }: { clip: Clip }) {
           key={clip.id}
           src={clip.url}
           playsInline
+          preload="metadata"
           loop={loop}
+          onLoadedMetadata={(e) => {
+            // Clip webm không có độ dài: nhích tới 0,01 s để hiện khung hình đầu thay vì ô đen.
+            const v = e.currentTarget
+            if (v.currentTime === 0) v.currentTime = 0.01
+          }}
           aria-label={t.mirror.playbackLabel}
           data-testid="clip-video"
           data-mirrored={clip.mirrored ? 'true' : 'false'}

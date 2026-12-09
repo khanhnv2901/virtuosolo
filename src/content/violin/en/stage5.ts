@@ -33,10 +33,10 @@ export const stage5LessonsEn: Lesson[] = [
       {
         type: 'steps',
         items: [
-          'Play the open A4 and, while it is still ringing, set your second finger on C♯5 without bowing it yet.',
-          'Play C♯5. As soon as the bow changes, bring your right elbow up to the E-string level so the bow is ready to cross to E5.',
-          'Cross to the open E5, then set your third finger in place before you play A5.',
-          'Come back down in reverse order, still preparing finger and elbow one note ahead.',
+          'Play the open A4. While it is still ringing, hold your second finger ready just above the C♯5 spot, without touching the string (touching it now would change the note that is sounding).',
+          'When it is time to change notes, drop the finger onto C♯5 and play it. At the end of the C♯5, before the bow changes, lower your right elbow to the E-string level so the bow is ready to cross to E5.',
+          'Cross to the open E5. While it rings, hold your third finger ready just above the A5 spot, then drop it as you change notes.',
+          'Come back down in reverse: raise your right elbow to the A-string level before the bow crosses, and keep preparing your finger one note ahead.',
         ],
       },
       {
@@ -60,7 +60,7 @@ export const stage5LessonsEn: Lesson[] = [
     selfCheck: [
       { id: 'arp-defined', text: 'I can say which degrees of the scale make up an arpeggio.' },
       { id: 'a-major-notes', text: 'I can play A4 – C♯5 – E5 – A5 on the right strings with the right fingers.' },
-      { id: 'prepare-finger', text: 'I set my finger down before I play that note.' },
+      { id: 'prepare-finger', text: 'I hold my finger ready above the next note and drop it only as the note changes.' },
       { id: 'prepare-elbow', text: 'My right elbow reaches the new string level before the bow crosses.' },
       { id: 'relaxed', text: 'My left hand and shoulders stay relaxed through the jumps.' },
     ],
@@ -68,7 +68,7 @@ export const stage5LessonsEn: Lesson[] = [
       text: 'Play slowly, one note at a time, with the A drone, checking each preparation step. Then run the arpeggio at 60 BPM in “By ear” mode.',
       minutes: 10,
     },
-    passCriteria: ['I run “A major arpeggio” at 60 BPM in “By ear” mode and reach 70% accuracy or better.'],
+    passCriteria: ['I run “A major arpeggio (one octave)” at 60 BPM in “By ear” mode and reach 70% accuracy or better.'],
   },
   {
     id: '5.2',
@@ -126,7 +126,7 @@ export const stage5LessonsEn: Lesson[] = [
       text: 'Play the D major scale, then the D major arpeggio, two runs of each at 60 BPM with the D drone.',
       minutes: 10,
     },
-    passCriteria: ['I run “D major arpeggio” at 60 BPM in “By ear” mode and reach 70% accuracy or better.'],
+    passCriteria: ['I run “D major arpeggio (one octave)” at 60 BPM in “By ear” mode and reach 70% accuracy or better.'],
   },
   {
     id: '5.3',
@@ -140,7 +140,7 @@ export const stage5LessonsEn: Lesson[] = [
     blocks: [
       {
         type: 'p',
-        text: 'The G major arpeggio travels across all four strings, from the lowest open G up to a high G on the E string. Because it leaps between strings, it is the best exercise there is for practising finger preparation and bow-arm level.',
+        text: 'The G major arpeggio travels across all four strings, from the lowest open G up to a high G on the E string. Because it leaps between strings, it is the best exercise there is for practicing finger preparation and bow-arm level.',
       },
       {
         type: 'list',
@@ -166,12 +166,12 @@ export const stage5LessonsEn: Lesson[] = [
       {
         type: 'tip',
         title: 'Break it up',
-        text: 'If it feels hard, practise it in halves: G3 – B3 – D4 – G4 first, then G4 – B4 – D5 – G5, and only then join them. Going down more slowly than up is perfectly fine.',
+        text: 'If it feels hard, practice it in halves: G3 – B3 – D4 – G4 first, then G4 – B4 – D5 – G5, and only then join them. Going down more slowly than up is perfectly fine.',
       },
       {
         type: 'warning',
         title: 'The E string',
-        text: 'On the E string, bow lightly and keep the violin away from your face: the thin string breaks easily if you adjust it with the peg. Don’t press the low second finger down too hard.',
+        text: 'On the E string, bow lightly and evenly: the thin string whistles easily if you press hard. Don’t press the low second finger down too hard.',
       },
     ],
     selfCheck: [
@@ -181,7 +181,7 @@ export const stage5LessonsEn: Lesson[] = [
       { id: 'g-arp-relaxed', text: 'My shoulders and neck stay relaxed through the string crossings.' },
     ],
     practice: {
-      text: 'Practise in halves with the G drone, then join them. Run the exercise at 60 BPM in “By ear” mode, resting between runs.',
+      text: 'Practice in halves with the G drone, then join them. Run the exercise at 60 BPM in “By ear” mode, resting between runs.',
       minutes: 12,
     },
     passCriteria: ['I run “G major arpeggio (two octaves)” at 60 BPM in “By ear” mode and reach 70% accuracy or better.'],
@@ -233,7 +233,7 @@ export const stage5LessonsEn: Lesson[] = [
       {
         type: 'tip',
         title: 'Let your ear lead',
-        text: 'If the F sounds too high or too low, compare it with the open D string and the C drone before you place the finger. A note that is in tune sits comfortably against the drone.',
+        text: 'If the F sounds too high or too low, compare it with the C drone, or with the open A string (F and A form a major third, which sounds smooth when both are in tune), before you place the finger. A note that is in tune sits comfortably against the drone.',
       },
     ],
     selfCheck: [
@@ -243,7 +243,7 @@ export const stage5LessonsEn: Lesson[] = [
       { id: 'c-relaxed', text: 'My left hand stays relaxed and my thumb is not squeezing the neck.' },
     ],
     practice: {
-      text: 'Practise the C major scale with the C drone, then the arpeggio, two runs of each at 60 BPM.',
+      text: 'Practice the C major scale with the C drone, then the arpeggio, two runs of each at 60 BPM.',
       minutes: 12,
     },
     passCriteria: [
@@ -257,19 +257,19 @@ export const stage5LessonsEn: Lesson[] = [
     title: 'The daily scale routine',
     minutes: 20,
     goals: [
-      'Know a four-step way to practise a scale, from long notes to slur four.',
+      'Know a four-step way to practice a scale, from long notes to slur four.',
       'Pick one key a day and listen for the open strings ringing along.',
     ],
     blocks: [
       {
         type: 'p',
-        text: 'Scales are the daily bread of nearly every violinist. Their value lies in how you practise them: the same scale, with four different bowings for four different purposes.',
+        text: 'Scales are the daily bread of nearly every violinist. Their value lies in how you practice them: the same scale, with four different bowings for four different purposes.',
       },
       {
         type: 'steps',
         title: 'The four-step routine',
         items: [
-          'Long notes with a drone: one slow bow per note, listening for each note to blend with the drone.',
+          'Long notes with a drone: one slow bow per note (half notes), listening for each note to blend with the drone.',
           'Quarter notes: one bow per note, alternating down and up, evenly.',
           'Slur two: two notes in one bow.',
           'Slur four: four notes in one bow, sharing the bow evenly among them.',
@@ -278,7 +278,12 @@ export const stage5LessonsEn: Lesson[] = [
       {
         type: 'exercise',
         exerciseId: 'scale-a-major-1oct',
-        caption: 'Steps 1 and 2: the A major scale in long notes, then quarter notes. Use the A drone.',
+        caption: 'Step 1: the A major scale in long notes (half notes). Use the A drone.',
+      },
+      {
+        type: 'exercise',
+        exerciseId: 'scale-a-major-1oct-quarters',
+        caption: 'Step 2: the A major scale in quarter notes, one bow per note.',
       },
       {
         type: 'exercise',
@@ -305,11 +310,11 @@ export const stage5LessonsEn: Lesson[] = [
     selfCheck: [
       { id: 'cycle-four-steps', text: 'I can name the four steps of the scale routine.' },
       { id: 'slur-bow-even', text: 'In slur two and slur four, I share the bow evenly and the bow doesn’t stop.' },
-      { id: 'resonance-heard', text: 'I hear the open strings ringing along on G, D, A and E.' },
-      { id: 'one-key-a-day', text: 'I know I practise one key a day, and I remember today’s key.' },
+      { id: 'resonance-heard', text: 'I hear the open string of the same name ring along when a note is in tune (in A major: A, E and D).' },
+      { id: 'one-key-a-day', text: 'I know I practice one key a day, and I remember today’s key.' },
     ],
     practice: {
-      text: 'Practise the A major scale through all four steps with the A drone. Two runs per step, resting and relaxing between runs.',
+      text: 'Practice the A major scale through all four steps with the A drone. Two runs per step, resting and relaxing between runs.',
       minutes: 12,
     },
     passCriteria: ['I run “A major scale, one octave — slur 2” at 60 BPM in “By ear” mode and reach 70% accuracy or better.'],

@@ -1,4 +1,4 @@
-import type { Lesson } from './types'
+import type { Lesson } from '../types'
 
 export const stage4Lessons: Lesson[] = [
   {
@@ -85,7 +85,7 @@ export const stage4Lessons: Lesson[] = [
       minutes: 10,
     },
     passCriteria: [
-      'Tôi chạy bài "Si – Đô♯ – Si – Đô" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.',
+      'Tôi chạy bài "Si – Đô♯ – Si – Đô (đối chiếu ngón 2 cao và thấp)" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.',
       'Tôi tự nghe ra được khi nào ngón 2 đang là Đô♯ và khi nào là Đô.',
     ],
   },

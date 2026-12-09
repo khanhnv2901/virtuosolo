@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { getExercise, lessons } from '../content/violin'
+import { getExercise } from '../content/violin'
+import { lessonsVi as lessons } from '../content/violin/vi'
+import { currentLessonId } from './progress'
 import { buildSession, dayOrdinal, STAGE5_KEYS, type SessionInput } from './session'
 
 const done = (...ids: string[]): SessionInput['lessons'] => Object.fromEntries(ids.map((id) => [id, { checks: [], completedAt: '2026-01-01T00:00:00Z' }]))
@@ -68,9 +70,17 @@ describe('buildSession với chặng người học chọn (SPEC §10.7)', () =>
     expect(plan.phase).toBe('foundation')
     expect(plan.steps.some((s) => s.ref === '1.1')).toBe(true)
   })
-  it('đã hoàn thành bài thì bỏ qua chặng đã chọn', () => {
-    const plan = buildSession({ lessons: done('0.1'), exercises: {}, startStage: 5 }, '2026-06-02', 15)
-    expect(plan.steps.some((s) => s.ref === '0.2')).toBe(true)
+  it('đã hoàn thành vài bài thì vẫn tính từ chặng đã chọn (không quay về bài 0.1)', () => {
+    const plan = buildSession({ lessons: done('4.1'), exercises: {}, startStage: 4 }, '2026-06-02', 15)
+    expect(plan.steps.some((s) => s.ref === '0.1')).toBe(false)
+    expect(plan.steps.some((s) => s.ref === '4.2') || plan.phase === 'practice').toBe(true)
+    const later = buildSession({ lessons: done('0.1', '5.1'), exercises: {}, startStage: 5 }, '2026-06-02', 15)
+    expect(later.steps.some((s) => s.ref === '0.2')).toBe(false)
+  })
+  it('currentLessonId: bài chưa hoàn thành đầu tiên tại hoặc sau chặng đã chọn', () => {
+    expect(currentLessonId({ lessons: done('4.1', '4.2') }, undefined, 4)).toBe('4.3')
+    expect(currentLessonId({ lessons: done('4.1') }, undefined, null)).toBe('0.1')
+    expect(currentLessonId({ lessons: done('5.1', '5.2', '5.3', '5.4', '5.5') }, undefined, 5)).toBeNull()
   })
   it('không chọn (null) thì như người mới', () => {
     const plan = buildSession({ lessons: {}, exercises: {}, startStage: null }, '2026-06-02', 15)

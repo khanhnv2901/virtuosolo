@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { en } from './en'
-import { noteName, pitchClassName, registerEnglishDictionary, setDictionary, stringName, t } from '.'
+import { noteName, pitchClassName, registerDictionary, setDictionary, stringName, t } from '.'
 import { vi } from './vi'
 
 const VI_CHARS = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
@@ -49,7 +49,8 @@ describe('từ điển vi / en', () => {
 })
 
 describe('chuyển ngôn ngữ và tên nốt', () => {
-  registerEnglishDictionary(en)
+  registerDictionary('vi', vi)
+  registerDictionary('en', en)
   afterEach(() => setDictionary('vi'))
 
   it('proxy t đọc từ điển của ngôn ngữ hiện tại', () => {

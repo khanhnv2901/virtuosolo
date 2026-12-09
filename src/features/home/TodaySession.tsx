@@ -116,7 +116,7 @@ export function TodaySession() {
   return (
     <Card className="space-y-4" data-testid="today-session">
       {title}
-      {askStage && startStage !== null && (
+      {unlockAll && startStage !== null && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           {t.today.stageQuestionCurrent(startStage)}
           {!active && (

@@ -16,7 +16,7 @@ export const exerciseTextEn: Record<string, ExerciseText> = {
   'scale-d-major-1oct': { title: 'D major scale, one octave' },
   'song-twinkle-a': {
     title: 'Ah! vous dirai-je, maman (A major)',
-    origin: 'French folk tune, 18th century — better known abroad as “Twinkle, Twinkle, Little Star”',
+    origin: 'French folk tune, 18th century — known in English as “Twinkle, Twinkle, Little Star”',
   },
   'song-hot-cross-buns-a': { title: 'Hot Cross Buns (A major)', origin: 'English street cry, 18th century' },
   'song-au-clair-a': { title: 'Au clair de la lune — first phrase (A major)', origin: 'French folk tune, 18th century' },
@@ -25,11 +25,13 @@ export const exerciseTextEn: Record<string, ExerciseText> = {
   'a-low2-contrast': { title: 'B – C♯ – B – C (comparing high 2 and low 2)' },
   'scale-g-major-2oct': { title: 'G major scale, two octaves' },
   'slur-a-major': { title: 'Slurs in twos, then fours (A major)' },
-  'finger4-vs-open': { title: 'Fourth finger against the neighbouring open string (D major)' },
+  'finger4-vs-open': { title: 'Fourth finger against the neighboring open string (D major)' },
   'song-ode-g': { title: 'Ode to Joy (Ode an die Freude) — main theme (G major)', origin: 'Beethoven, Symphony No. 9, 1824' },
   'arp-a-major': { title: 'A major arpeggio (one octave)' },
   'arp-d-major': { title: 'D major arpeggio (one octave)' },
   'arp-g-major-2oct': { title: 'G major arpeggio (two octaves)' },
   'arp-c-major': { title: 'C major arpeggio (one octave)' },
   'scale-c-major-1oct': { title: 'C major scale, one octave' },
+  'scale-a-major-1oct-quarters': { title: 'A major scale, one octave — quarter notes' },
+  'scale-d-major-1oct-quarters': { title: 'D major scale, one octave — quarter notes' },
 }

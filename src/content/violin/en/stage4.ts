@@ -85,7 +85,7 @@ export const stage4LessonsEn: Lesson[] = [
       minutes: 10,
     },
     passCriteria: [
-      'I run the “B – C♯ – B – C” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
+      'I run the “B – C♯ – B – C (comparing high 2 and low 2)” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
       'I can hear for myself when my second finger is playing C♯ and when it is playing C.',
     ],
   },
@@ -246,7 +246,7 @@ export const stage4LessonsEn: Lesson[] = [
     passCriteria: [
       'I can hear that the sound is smooth between the slurred notes: no gaps, no bow jerks.',
       'I can hear that the notes within a slur are equally loud.',
-      'I run the “Slur two, then slur four (A major)” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
+      'I run the “Slurs in twos, then fours (A major)” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
     ],
   },
   {
@@ -327,7 +327,7 @@ export const stage4LessonsEn: Lesson[] = [
     },
     passCriteria: [
       'I compare the fourth finger with the neighboring open string and can hear for myself that the two sounds match.',
-      'I run the “Fourth finger versus the neighboring open string (D major)” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
+      'I run the “Fourth finger against the neighboring open string (D major)” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
       'My hands aren’t sore or stiff after practicing.',
     ],
   },
@@ -402,7 +402,7 @@ export const stage4LessonsEn: Lesson[] = [
       minutes: 12,
     },
     passCriteria: [
-      'I run the “Ode to Joy (Ode an die Freude) — theme (G major)” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
+      'I run the “Ode to Joy (Ode an die Freude) — main theme (G major)” exercise at 60 BPM in By ear mode and reach at least 70% accuracy.',
       'I can play the whole piece without tension in my hands or shoulders.',
     ],
   },

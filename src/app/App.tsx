@@ -73,6 +73,7 @@ export function App() {
     void applyLanguage(lang).then(() => {
       if (!cancelled) setShown(getLanguage())
     })
+    // Nếu ngôn ngữ yêu cầu không nạp được, `getLanguage()` vẫn là ngôn ngữ đang hiển thị (tiếng Việt) và app tiếp tục chạy.
     return () => {
       cancelled = true
     }

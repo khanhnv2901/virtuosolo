@@ -51,4 +51,21 @@ describe('bù trễ micro chỉnh tay (SPEC §10.5)', () => {
     expect(frames[0]?.t).toBeCloseTo(5 - lat, 9)
     r.stop()
   })
+  it('đuôi và thời gian chờ chấm từng nốt dài thêm theo độ trễ (kể cả +300 ms)', async () => {
+    const make = async (offset: number) => {
+      const r = new ExerciseRunner({ exercise, bpm: 120, mode: 'look', metronome: false, score, latencyOffsetMs: offset }, vi.fn())
+      await r.start()
+      return r
+    }
+    const a = await make(0)
+    const b = await make(300)
+    expect(b.tailSeconds() - a.tailSeconds()).toBeCloseTo(0.3, 6)
+    expect(b.tailSeconds()).toBeGreaterThan(0.35 + 0.3)
+    a.stop()
+    b.stop()
+    // độ lệch âm không rút ngắn đuôi dưới mức cơ bản
+    const c = await make(-100)
+    expect(c.tailSeconds()).toBeGreaterThanOrEqual(0.35)
+    c.stop()
+  })
 })

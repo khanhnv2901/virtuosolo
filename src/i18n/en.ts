@@ -79,14 +79,14 @@ export const en: Dictionary = {
     listenStart: 'Start reference tone',
     listenStop: 'Stop reference tone',
     listenPlaying: (solfege: string) =>
-      `Holding a reference tone for string ${solfege}. Play your open string and listen until the two sounds match.`,
+      `Holding a reference tone for the ${solfege} string. Play your open string and listen until the two sounds match.`,
     listenPick: 'Pick a string, then start the reference tone.',
     feedbackLookHint: 'The needle moves live as you play',
     feedbackSelfHint: 'Needle hidden while you play; the result appears after you stop',
     stringsLabel: 'The four open strings',
     playReference: 'Play reference tone',
     stopReference: 'Stop reference tone',
-    referenceFor: (solfege: string) => `Reference tone for string ${solfege}`,
+    referenceFor: (solfege: string) => `Reference tone for the ${solfege} string`,
     inTune: 'In tune',
     tooLow: 'Too low — tighten',
     tooHigh: 'Too high — loosen',
@@ -100,7 +100,7 @@ export const en: Dictionary = {
         : stringId === 'E'
           ? 'If this is the open E string: it’s too high, and the E string snaps easily — loosen it right away and keep your face away from the string.'
           : `If this is the open ${stringName} string: it’s too high — loosen it right away.`,
-    farPillLabel: (stringName: string, cents: number) => `From ${stringName} string ${cents > 0 ? '+' : ''}${cents} cents`,
+    farPillLabel: (stringName: string, cents: number) => `${cents > 0 ? '+' : ''}${cents} cents from the ${stringName} string`,
     selfResultFar: (name: string) => `Last note: ${name}, far from any open string`,
     noString: 'This note isn’t close to any open string',
     noSignal: 'No note heard',
@@ -116,12 +116,12 @@ export const en: Dictionary = {
     a4Label: 'A4 frequency',
     safetyTitle: 'Tuning safely',
     safetyBody:
-      'Prefer the fine tuners. Only use the pegs when you’re far off, turn a little at a time, and push the peg in as you turn. Always tune from low to high, in the order A → D → G → E, and keep your face away from the E string.',
-    stringButton: (solfege: string) => `String ${solfege}`,
+      'Prefer the fine tuners. Only use the pegs when you’re far off, turn a little at a time, and push the peg in as you turn. Always bring a string up to its note from below (if you overshoot, go back under the note and come up again), tune in the order A → D → G → E, and keep your face away from the E string.',
+    stringButton: (solfege: string) => `${solfege} string`,
     stringName: (id: string) => id,
     introListen: 'Pick a string and start the reference tone; play your open string alongside it and listen until the two sounds match.',
     introSelf: 'Play an open string. The needle is hidden while you play; pause for a moment to see whether the string is low or high.',
-    pickString: (solfege: string) => `Pick string ${solfege} to tune`,
+    pickString: (solfege: string) => `Pick the ${solfege} string to tune`,
   },
   metronome: {
     title: 'Metronome',
@@ -201,7 +201,7 @@ export const en: Dictionary = {
     halfStepNote: 'Two fingers side by side are a half step apart.',
     legend:
       'The small number is the finger, the large letter is the note name; an empty circle at the nut is an open string. The yellow area marks two fingers side by side (a half step).',
-    position: (s: string, f: string, note: string) => `String ${s}, ${f}: ${note}`,
+    position: (s: string, f: string, note: string) => `${s} string, ${f}: ${note}`,
     mapAria: 'Violin fingerboard, first position',
   },
   learn: {
@@ -571,13 +571,13 @@ export const en: Dictionary = {
     presetLabel: 'Guide set',
     presets: { front: 'Front view', side: 'Side view', bow: 'Straight bow', free: 'Free' },
     presetHints: {
-      front: 'A vertical line through your centre and a line across your shoulders: are they level, and do they stay down?',
+      front: 'A vertical line through your center and a line across your shoulders: are they level, and do they stay down?',
       side: 'A horizontal line to check the violin is level, and a vertical line to check your back and neck are straight.',
       bow: 'Place the line on the bridge; while you bow, the bow should always stay parallel to this line.',
       free: 'Two lines of your own — put them wherever you want to compare.',
     },
     guideLabels: {
-      axis: 'Centre line',
+      axis: 'Center line',
       shoulders: 'Shoulder line',
       level: 'Violin level line',
       spine: 'Back and neck line',
@@ -601,6 +601,8 @@ export const en: Dictionary = {
     cancelCountdown: 'Cancel',
     countdownAria: (n: number) => `Recording starts in ${n} ${n === 1 ? 'second' : 'seconds'}`,
     recordingNow: 'Recording',
+    startingMic: 'Turning on the microphone…',
+    guideRole: 'guide line',
     elapsed: (s: number, max: number) => `${s} / ${max} seconds`,
     limitReached: 'Reached 60 seconds, stopped automatically.',
     soundNote: 'The clip includes sound (microphone on, unfiltered).',
@@ -609,7 +611,8 @@ export const en: Dictionary = {
     recordError: 'Could not record. The mirror still works — try again later.',
     clipsTitle: 'Your clips',
     clipsEmpty: 'No clips yet. Record a few seconds to watch back.',
-    clipsNote: 'Kept only in this page’s memory and gone when you leave. The 3 most recent clips are kept.',
+    clipsNote:
+      'Kept only in this page’s memory and gone when you leave. The 3 most recent clips are kept. The downloaded file is the raw camera picture (not mirrored), while playback here is mirrored as when you recorded.',
     clipLabel: (n: number, s: number) => `Clip ${n} · ${s} s`,
     download: 'Download to device',
     deleteClip: 'Delete',

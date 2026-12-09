@@ -5,7 +5,7 @@ import { parseNote } from '../../../music/notes'
 import { FINGER_PATTERNS, VIOLIN_STRINGS } from '../../../music/violin'
 import { METERS } from '../../../audio/metronome/scheduler'
 import { notes } from './dsl'
-import { exercises } from './index'
+import { exerciseData as exercises } from './index'
 import { getExercise } from '..'
 
 const LOW = parseNote('G3')
@@ -101,7 +101,7 @@ describe('bài tập', () => {
         expect(open).toBe(false)
       })
       it('abcjs đọc được chuỗi ABC sinh ra, đủ số nốt và lặng, không cảnh báo', () => {
-        const tune = ABCJS.parseOnly(toAbc(ex))[0]
+        const tune = ABCJS.parseOnly(toAbc({ ...ex, title: ex.id }))[0]
         expect(tune).toBeDefined()
         expect(tune?.warnings ?? []).toEqual([])
         const lines = (tune?.lines ?? []) as { staff?: { voices: { el_type: string }[][] }[] }[]
@@ -110,7 +110,7 @@ describe('bài tập', () => {
       })
       if (ex.kind === 'song') {
         it('bài hát có nguồn gốc', () => {
-          expect(ex.origin?.length ?? 0).toBeGreaterThan(5)
+          expect(getExercise(ex.id)?.origin?.length ?? 0).toBeGreaterThan(5)
         })
       }
     })

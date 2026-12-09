@@ -22,6 +22,9 @@ function FocusOnMount({ children }: { children: ReactNode }) {
   )
 }
 
+/** Đổi ngôn ngữ dựng lại cả cây: đặt cờ để trang Cài đặt trả tiêu điểm về ô chọn ngôn ngữ sau khi dựng lại. */
+let refocusLanguage = false
+
 export default function SettingsPage() {
   const settings = useProgress((s) => s.settings)
   const unlockAll = useProgress((s) => s.unlockAll)
@@ -35,6 +38,12 @@ export default function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [pendingImport, setPendingImport] = useState<unknown>(null)
   const current = useProgress.getState
+  const langBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!refocusLanguage) return
+    refocusLanguage = false
+    langBox.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus()
+  }, [])
 
   function doExport() {
     const data = { ...exportData(), unlockAll }
@@ -95,15 +104,20 @@ export default function SettingsPage() {
         </div>
         <div>
           <p className="mb-2 font-medium">{t.settings.language}</p>
+          <div ref={langBox}>
           <Segmented<Lang>
             label={t.settings.language}
             value={settings.lang}
-            onChange={(lang) => update({ lang })}
+            onChange={(lang) => {
+              if (lang !== settings.lang) refocusLanguage = true
+              update({ lang })
+            }}
             options={[
               { value: 'vi', label: t.settings.langVi },
               { value: 'en', label: t.settings.langEn },
             ]}
           />
+          </div>
           <p className="mt-1 text-sm text-ink-soft">{t.settings.languageHint}</p>
         </div>
       </Card>
@@ -170,7 +184,7 @@ export default function SettingsPage() {
               label={t.today.stageQuestionTitle}
               value={settings.startStage === null ? '' : String(settings.startStage)}
               onChange={(v) => update({ startStage: Number(v) as 0 | 1 | 2 | 3 | 4 | 5 })}
-              options={getStages().filter((s) => !s.comingSoon).map((s) => ({ value: String(s.id), label: String(s.id) }))}
+              options={getStages().filter((s) => !s.comingSoon).map((s) => ({ value: String(s.id), label: `${s.id} · ${s.title}` }))}
             />
           </div>
         )}

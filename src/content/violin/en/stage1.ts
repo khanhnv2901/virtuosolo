@@ -49,7 +49,7 @@ export const stage1LessonsEn: Lesson[] = [
       },
       {
         type: 'p',
-        text: 'You can practise in front of a mirror, or ask someone to take a photo from the side so you can see whether your back and head are straight. It doesn’t have to be perfect – just comfortable and balanced.',
+        text: 'You can practice in front of a mirror, or ask someone to take a photo from the side so you can see whether your back and head are straight. It doesn’t have to be perfect – just comfortable and balanced.',
       },
     ],
     selfCheck: [

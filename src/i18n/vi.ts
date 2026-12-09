@@ -110,7 +110,7 @@ export const vi = {
     a4Label: 'Tần số La (A4)',
     safetyTitle: 'Lên dây an toàn',
     safetyBody:
-      'Ưu tiên chốt chỉnh tinh. Chỉ dùng trục khi lệch nhiều, vặn từng chút và vừa vặn vừa ấn trục vào. Luôn lên dây từ dưới lên, thứ tự La → Rê → Sol → Mi, và giữ mặt xa dây Mi.',
+      'Ưu tiên chốt chỉnh tinh. Chỉ dùng trục khi lệch nhiều, vặn từng chút và vừa vặn vừa ấn trục vào. Luôn đưa dây lên tới nốt từ phía dưới (nếu lỡ vặn quá thì hạ xuống dưới nốt rồi lên lại), theo thứ tự La → Rê → Sol → Mi, và giữ mặt xa dây Mi.',
     stringButton: (solfege: string, note: string) => `Dây ${solfege}, ${note}`,
     stringName: (id: string, solfege: string) => `${id} (${solfege})`,
     introListen: 'Chọn một dây rồi bật âm nền; kéo dây buông của bạn cạnh nó và nghe cho hai âm trùng nhau.',
@@ -584,6 +584,8 @@ export const vi = {
     cancelCountdown: 'Huỷ',
     countdownAria: (n: number) => `Quay sau ${n} giây`,
     recordingNow: 'Đang quay',
+    startingMic: 'Đang bật micro…',
+    guideRole: 'đường gióng',
     elapsed: (s: number, max: number) => `${s} / ${max} giây`,
     limitReached: 'Đã đủ 60 giây, đã tự dừng.',
     soundNote: 'Đoạn quay có cả tiếng đàn (micro mở, không lọc).',
@@ -592,7 +594,8 @@ export const vi = {
     recordError: 'Không quay được. Gương vẫn dùng bình thường — thử lại sau.',
     clipsTitle: 'Đoạn quay của bạn',
     clipsEmpty: 'Chưa có đoạn nào. Quay vài giây để xem lại.',
-    clipsNote: 'Chỉ nằm trong bộ nhớ của trang này và mất khi bạn rời đi. Giữ tối đa 3 đoạn gần nhất.',
+    clipsNote:
+      'Chỉ nằm trong bộ nhớ của trang này và mất khi bạn rời đi. Giữ tối đa 3 đoạn gần nhất. Tệp tải về là hình gốc từ camera (không lật gương), còn khi xem lại ở đây hình được lật như lúc quay.',
     clipLabel: (n: number, s: number) => `Đoạn ${n} · ${s} giây`,
     download: 'Tải về máy',
     deleteClip: 'Xoá',

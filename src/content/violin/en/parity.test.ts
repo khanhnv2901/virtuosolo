@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { exercises, lessons, stages } from '..'
+import { getExercises } from '..'
+import { lessonsVi as lessons, stagesVi as stages } from '../vi'
 import { SLUR_BASE_IDS } from '../exercises/stage5'
 import { exerciseTextEn, lessonsEn, stagesEn } from '.'
 import type { Block, Lesson } from '../types'
 
+const exercises = getExercises()
 const VI_CHARS = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
 /** Tên riêng gốc Pháp được phép có dấu (Frère Jacques…). */const isVietnamese = (s: string): boolean => VI_CHARS.test(s.replaceAll('Frère', 'Frere'))
 
@@ -111,5 +113,13 @@ describe('tên bài tập tiếng Anh', () => {
     const ids = new Set(exercises.map((e) => e.id))
     for (const id of Object.keys(exerciseTextEn)) expect(ids.has(id), id).toBe(true)
     for (const id of SLUR_BASE_IDS) expect(exerciseTextEn[id], id).toBeDefined()
+  })
+})
+
+describe('chính tả Mỹ nhất quán trong bản tiếng Anh', () => {
+  it('không còn dạng Anh (practise, centre, neighbour, colour…)', () => {
+    const uk = /\b(practis\w*|centre\w*|neighbour\w*|colour\w*|favour\w*|grey|whilst|metre|programme|towards|behaviour|recognis\w*|realis\w*|organis\w*)\b/i
+    const all = [...lessonsEn.flatMap(strings), ...Object.values(exerciseTextEn).flatMap((t) => [t.title, t.origin ?? ''])]
+    expect(all.filter((s) => uk.test(s))).toEqual([])
   })
 })

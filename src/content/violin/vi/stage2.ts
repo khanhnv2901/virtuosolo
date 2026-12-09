@@ -1,4 +1,4 @@
-import type { Lesson } from './types'
+import type { Lesson } from '../types'
 
 export const stage2Lessons: Lesson[] = [
   {
@@ -304,7 +304,7 @@ export const stage2Lessons: Lesson[] = [
         tool: 'metronome',
         preset: { bpm: 60 },
         caption:
-          'Metronome ở 60 BPM. Mỗi tiếng tích là một phách. Bốn mức độ dài nốt bên dưới dựa trên số phách này.',
+          'Metronome ở 60 BPM. Mỗi tiếng tích là một phách. Ba mức độ dài nốt bên dưới dựa trên số phách này.',
       },
       {
         type: 'list',

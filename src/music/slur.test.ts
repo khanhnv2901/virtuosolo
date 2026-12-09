@@ -1,6 +1,6 @@
 import ABCJS from 'abcjs'
 import { describe, expect, it } from 'vitest'
-import { exercises, getExercise } from '../content/violin'
+import { getExercise, getExercises } from '../content/violin'
 import { SLUR_BASE_IDS } from '../content/violin/exercises/stage5'
 import { slurVariant, toAbc, totalBeats, type Exercise } from './exercise'
 import { parseNote } from './notes'
@@ -75,7 +75,7 @@ describe('các biến thể luyến của âm giai trong nội dung', () => {
     }
   })
   it('abcjs vẽ được bản ABC của biến thể, không cảnh báo', () => {
-    for (const ex of exercises.filter((e) => /-slur[24]$/.test(e.id))) {
+    for (const ex of getExercises().filter((e) => /-slur[24]$/.test(e.id))) {
       const tune = ABCJS.parseOnly(toAbc(ex))[0]
       expect(tune?.warnings ?? [], ex.id).toEqual([])
     }
@@ -108,6 +108,25 @@ describe('bài tập Chặng 5 theo đặc tả', () => {
     for (const id of ['arp-a-major', 'arp-d-major', 'arp-g-major-2oct', 'arp-c-major']) {
       expect(getExercise(id)?.kind).toBe('arpeggio')
       expect(getExercise(id)?.stage).toBe(5)
+    }
+  })
+})
+
+describe('biến thể luyến không dài quá 4 phách một đường vĩ', () => {
+  it('âm giai La và Rê trưởng sinh từ bản nốt đen; luyến 2 = 2 phách, luyến 4 = 4 phách một vĩ', () => {
+    for (const id of ['scale-a-major-1oct', 'scale-d-major-1oct']) {
+      expect(getExercise(`${id}-quarters`)?.notes.every((x) => x.beats <= 2)).toBe(true)
+      for (const size of [2, 4]) {
+        const v = getExercise(`${id}-slur${size}`)
+        let beats = 0
+        let max = 0
+        for (const x of v?.notes ?? []) {
+          if (x.slur === 'start' || (!x.slur && x.bow)) beats = 0
+          beats += x.beats
+          if (x.slur === 'end' || (!x.slur && x.bow)) max = Math.max(max, beats)
+        }
+        expect(max, `${id} luyến ${size}`).toBeLessThanOrEqual(4)
+      }
     }
   })
 })

@@ -119,7 +119,7 @@ export const diagramsEn: DiagramsDictionary = {
     title: 'Left wrist: straight and collapsed',
     desc: 'Two pictures of the left hand seen from the side, holding the neck horizontally at the top. The left picture has a check mark and shows the right way: the forearm and hand lie on one straight diagonal line, the wrist is straight; the neck rests lightly on the tip of the thumb below and by the base of the index finger draped over the top, leaving a small gap, marked with arrows, between the neck and the web of the thumb and index finger. The right picture has a cross and shows the mistake: the forearm is nearly level and then the wrist bends sharply up, the neck sinks into the web between thumb and index finger so there is no gap, and the thumb and index finger squeeze the neck, with arrows showing the squeeze.',
     heading: 'Left hand seen from the side',
-    rightTitle: 'Right',
+    rightTitle: 'Correct',
     rightLines: ['Straight wrist, light hand', 'Neck rests lightly, a gap', 'remains above the web'],
     wrongTitle: 'Wrong',
     wrongLines: ['Bent wrist, leaning on neck', 'Neck sinks into the web,', 'gripped tightly'],

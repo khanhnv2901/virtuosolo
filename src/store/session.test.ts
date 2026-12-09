@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { lessons, getExercise } from '../content/violin'
+import { getExercise } from '../content/violin'
+import { lessonsVi as lessons } from '../content/violin/vi'
 import { buildSession, dayOrdinal, type SessionInput } from './session'
 
 const none: SessionInput = { lessons: {}, exercises: {} }
@@ -126,7 +127,7 @@ describe('buildSession — từ Chặng 3', () => {
     const plan = buildSession(all, '2026-05-04', 15)
     const tech = plan.steps.filter((s) => s.block === 'technique')
     expect(tech.length).toBeGreaterThan(0)
-    for (const s of tech) expect(getExercise(s.ref)?.stage).toBeGreaterThanOrEqual(5)
+    for (const s of tech) expect(['scale', 'arpeggio']).toContain(getExercise(s.ref)?.kind)
   })
   it('id bước duy nhất và href hợp lệ', () => {
     const plan = buildSession({ lessons: upTo('3.5'), exercises: {} }, '2026-05-04', 30)

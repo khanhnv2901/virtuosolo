@@ -11,7 +11,12 @@ registerSW({ immediate: true })
 const root = document.getElementById('root')
 if (root) {
   // Nạp đúng ngôn ngữ trước khi dựng giao diện để không nháy sai ngôn ngữ.
-  void applyLanguage(useProgress.getState().settings.lang).then(() => {
+  void applyLanguage(useProgress.getState().settings.lang).then((applied) => {
+    if (applied === null) {
+      // Không nạp được cả tiếng Việt: hiện thông báo tối thiểu thay vì trang trắng.
+      root.textContent = 'Could not load the app. Please check your connection and reload the page.'
+      return
+    }
     createRoot(root).render(
       <StrictMode>
         <App />

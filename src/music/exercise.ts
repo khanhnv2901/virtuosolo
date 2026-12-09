@@ -22,6 +22,9 @@ export interface ExerciseNote {
 
 export type ExerciseKind = 'open' | 'pattern' | 'scale' | 'arpeggio' | 'song'
 
+/** Dữ liệu bài tập không kèm chữ (tên, nguồn gốc nằm ở gói ngôn ngữ). */
+export type ExerciseData = Omit<Exercise, 'title' | 'origin'>
+
 export interface Exercise {
   /** Ổn định, lưu trong tiến độ */
   id: string
@@ -71,7 +74,7 @@ export function barIndexOfNotes(exercise: Pick<Exercise, 'notes' | 'meter'>): nu
  * nốt lẻ còn lại ở cuối mỗi đoạn không luyến. Mỗi nhóm luyến hoặc nốt lẻ là MỘT đường vĩ; vĩ xuống/lên luân phiên,
  * bắt đầu bằng xuống và đặt lại sau dấu lặng. Hàm thuần, không đổi bài gốc; nốt, dây, ngón giữ nguyên.
  */
-export function slurVariant(base: Exercise, size: 2 | 4, meta: { id: string; title: string }): Exercise {
+export function slurVariant<T extends { id: string; notes: ExerciseNote[] }>(base: T, size: 2 | 4, meta: { id: string; title?: string }): T {
   const out: ExerciseNote[] = []
   let bow: 'down' | 'up' = 'down'
   let i = 0
@@ -98,7 +101,9 @@ export function slurVariant(base: Exercise, size: 2 | 4, meta: { id: string; tit
     bow = bow === 'down' ? 'up' : 'down'
     i = end
   }
-  return { ...base, id: meta.id, title: meta.title, notes: out }
+  const result: T = { ...base, id: meta.id, notes: out }
+  if (meta.title !== undefined) Object.assign(result, { title: meta.title })
+  return result
 }
 
 // ---------- Giọng ----------

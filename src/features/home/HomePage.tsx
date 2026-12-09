@@ -16,7 +16,9 @@ const quickLinks = () => [
 export default function HomePage() {
   const lessonsProgress = useProgress((s) => s.lessons)
   const sessions = useProgress((s) => s.sessions)
-  const currentId = currentLessonId({ lessons: lessonsProgress })
+  const unlockAll = useProgress((s) => s.unlockAll)
+  const startStage = useProgress((s) => s.settings.startStage)
+  const currentId = currentLessonId({ lessons: lessonsProgress }, undefined, unlockAll ? startStage : null)
   const current = currentId ? getLesson(currentId) : undefined
   const started = Object.keys(lessonsProgress).length > 0
   const streak = computeStreak(sessions)

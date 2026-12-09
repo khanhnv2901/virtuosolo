@@ -195,12 +195,16 @@ export function isLessonUnlocked(
   return !!progress.lessons[order[i - 1] as string]?.completedAt
 }
 
-/** Bài tiếp theo nên học: bài mở đầu tiên chưa hoàn thành. */
+/**
+ * Bài tiếp theo nên học: bài đầu tiên chưa hoàn thành. Với `fromStage` (người dùng mở khoá hết và tự chọn chặng, SPEC §10.7)
+ * chỉ xét các bài từ chặng đó trở đi — bài chưa hoàn thành đầu tiên tại hoặc sau chặng đã chọn.
+ */
 export function currentLessonId(
   progress: Pick<ProgressV1, 'lessons'>,
   order: readonly string[] = allLessonIds,
+  fromStage: number | null = null,
 ): string | null {
-  return order.find((id) => !progress.lessons[id]?.completedAt) ?? null
+  return order.find((id) => (fromStage === null || Number(id.split('.')[0]) >= fromStage) && !progress.lessons[id]?.completedAt) ?? null
 }
 
 // ---------- Chuẩn hoá cài đặt ----------

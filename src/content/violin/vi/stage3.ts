@@ -1,4 +1,4 @@
-import type { Lesson } from './types'
+import type { Lesson } from '../types'
 
 const PLAYER_TIP =
   'Trình chơi có ba chế độ phản hồi. "Nghe" để máy đàn mẫu cho bạn nghe trước. "Nhìn" hiện kim lệch cent trực tiếp. "Tự nghe" ẩn mọi dấu hiệu đúng sai lúc chơi, chỉ cho xem báo cáo sau khi dừng. Hãy nghe mẫu trước, tập vài lượt với "Nhìn", rồi chuyển sang "Tự nghe" để tai tự lo, đó mới là mục tiêu.'

@@ -3,12 +3,13 @@ import { expect, test, type Page } from '@playwright/test'
 /** Theo dõi mọi stream do getUserMedia trả về để kiểm tra track đã dừng chưa. */
 async function trackStreams(page: Page) {
   await page.addInitScript(() => {
-    const w = window as unknown as { __streams: MediaStream[]; __denyVideo?: boolean }
+    const w = window as unknown as { __streams: MediaStream[]; __denyVideo?: boolean; __delayAudioMs?: number }
     w.__streams = []
     const md = navigator.mediaDevices
     const orig = md.getUserMedia.bind(md)
     md.getUserMedia = async (c?: MediaStreamConstraints) => {
       if (c?.video && w.__denyVideo) throw new DOMException('denied', 'NotAllowedError')
+      if (c?.audio && !c.video && w.__delayAudioMs) await new Promise((r) => setTimeout(r, w.__delayAudioMs))
       const s = await orig(c)
       w.__streams.push(s)
       return s
@@ -175,5 +176,74 @@ test.describe('Gương camera (camera giả của Chromium)', () => {
     await page.getByTestId('record-stop').click()
     await expect(page.getByTestId('clip-video')).toBeVisible({ timeout: 10_000 })
     expect(external).toEqual([])
+  })
+
+  test('B1: huỷ trong lúc đang xin micro (trễ 3 s) → micro không bao giờ còn mở, không có đoạn quay', async ({ page }) => {
+    await trackStreams(page)
+    await page.addInitScript(() => {
+      ;(window as unknown as { __delayAudioMs: number }).__delayAudioMs = 3000
+    })
+    await openMirror(page)
+    await page.getByTestId('record-start').click()
+    await expect(page.getByTestId('recording-starting')).toBeVisible()
+    await page.waitForTimeout(900) // qua khoảng chống chạm đúp
+    await page.getByTestId('overlay-cancel').click()
+    await expect(page.getByTestId('record-start')).toBeVisible()
+    await page.waitForTimeout(3600) // micro trễ về sau khi đã huỷ
+    const audioLive = await page.evaluate(() =>
+      (window as unknown as { __streams: MediaStream[] }).__streams.flatMap((s) => s.getAudioTracks()).filter((t) => t.readyState === 'live').length,
+    )
+    expect(audioLive).toBe(0)
+    await expect(page.getByTestId('recording-badge')).toHaveCount(0)
+    await expect(page.getByTestId('record-start')).toBeVisible()
+    await expect(page.getByTestId('clip-video')).toHaveCount(0)
+  })
+
+  test('B1: rời trang trong lúc đang xin micro (trễ 3 s) → không còn track nào mở trên trang kế', async ({ page }) => {
+    await trackStreams(page)
+    await page.addInitScript(() => {
+      ;(window as unknown as { __delayAudioMs: number }).__delayAudioMs = 3000
+    })
+    await openMirror(page)
+    await page.getByTestId('record-start').click()
+    await expect(page.getByTestId('recording-starting')).toBeVisible()
+    await page.getByRole('navigation', { name: 'Điều hướng chính' }).first().getByRole('link', { name: 'Học' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Học violin' })).toBeVisible()
+    for (const wait of [1000, 2500, 3000]) {
+      await page.waitForTimeout(wait)
+      expect(await liveTracks(page)).toBe(0)
+    }
+  })
+
+  test('chạm đúp "Bắt đầu quay" không tự huỷ lượt quay', async ({ page }) => {
+    await openMirror(page)
+    await page.getByTestId('record-start').dblclick()
+    await page.waitForTimeout(300)
+    await expect(page.getByTestId('record-start')).toHaveCount(0)
+    await expect(page.getByTestId('record-cancel')).toBeVisible()
+    await expect(page.getByTestId('recording-badge')).toBeVisible({ timeout: 10_000 })
+    await page.getByTestId('overlay-stop').click()
+    await expect(page.getByTestId('clip-video')).toBeVisible({ timeout: 10_000 })
+  })
+
+  test('nút Dừng/Huỷ lớn nằm trên video, thấy được ở 390×844 và 844×390', async ({ page }) => {
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: h })
+      await openMirror(page)
+      await page.getByTestId('record-start').click()
+      const cancel = page.getByTestId('overlay-cancel')
+      await expect(cancel).toBeVisible()
+      await page.waitForTimeout(800)
+      const video = page.getByTestId('mirror-video')
+      await video.scrollIntoViewIfNeeded()
+      const box = await cancel.boundingBox()
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+      expect(box && box.y >= 0 && box.y + box.height <= h).toBe(true)
+      await cancel.click()
+      await page.getByTestId('camera-stop').click()
+    }
   })
 })

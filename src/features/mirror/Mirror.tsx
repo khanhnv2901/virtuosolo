@@ -75,7 +75,8 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
   const [flipped, setFlipped] = useState(true)
   const [preset, setPreset] = useState<GuidePresetId>(initialGuide)
   const [guides, setGuides] = useState<GuideItem[]>(() => toItems(initialGuide))
-  const [showGuides, setShowGuides] = useState(true)
+  // Bài 2.1 (bộ "tự do" trên cận cảnh bàn tay): mặc định ẩn đường gióng để đỡ rối; bật lại bằng công tắc.
+  const [showGuides, setShowGuides] = useState(!(lessonId && initialGuide === 'free'))
   const [timer, setTimer] = useState<TimerSeconds>(3)
   const recorder = useRecorder(camera.stream, flipped)
   useEffect(() => {
@@ -152,12 +153,38 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
               />
               {showGuides && <GuideOverlay guides={guides} size={size} onChange={change} />}
 
+              {rec === 'starting' && (
+                <div className="absolute inset-0 grid place-items-center bg-black/45 text-center text-white" role="status" data-testid="recording-starting">
+                  <span className="px-6 text-xl font-semibold">{t.mirror.startingMic}</span>
+                </div>
+              )}
               {rec === 'countdown' && (
                 <div className="absolute inset-0 grid place-items-center bg-black/45" role="status" aria-live="assertive" aria-label={t.mirror.countdownAria(recorder.countdown)}>
                   <span className="font-num text-[10rem] font-bold leading-none text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.8)]" data-testid="countdown">
                     {recorder.countdown}
                   </span>
                 </div>
+              )}
+              {(rec === 'starting' || rec === 'countdown') && (
+                <button
+                  type="button"
+                  onClick={recorder.cancel}
+                  data-testid="overlay-cancel"
+                  className="absolute bottom-3 left-1/2 min-h-14 -translate-x-1/2 rounded-[var(--radius-md)] bg-surface px-8 text-lg font-semibold text-ink shadow-lg"
+                >
+                  {t.mirror.cancelCountdown}
+                </button>
+              )}
+              {rec === 'recording' && (
+                <button
+                  type="button"
+                  onClick={recorder.stop}
+                  data-testid="overlay-stop"
+                  className="absolute bottom-3 left-1/2 flex min-h-14 -translate-x-1/2 items-center gap-2 rounded-[var(--radius-md)] bg-bad px-8 text-lg font-semibold text-accent-ink shadow-lg"
+                >
+                  <StopIcon size={24} />
+                  {t.mirror.recordStop}
+                </button>
               )}
               {rec === 'recording' && (
                 <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-white" data-testid="recording-badge">
@@ -172,26 +199,6 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
           </div>
 
           <div className="space-y-5">
-            <section aria-label={t.mirror.guidesTitle}>
-              <h2 className="text-lg">{t.mirror.guidesTitle}</h2>
-              <Segmented
-                className="mt-2"
-                label={t.mirror.presetLabel}
-                value={preset}
-                onChange={choosePreset}
-                options={GUIDE_PRESET_IDS.map((id) => ({ value: id, label: t.mirror.presets[id] }))}
-              />
-              <p className="mt-2 text-sm text-ink-soft">{t.mirror.presetHints[preset]}</p>
-              <p className="mt-2 text-sm text-ink-soft">{t.mirror.guideHelp}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => setGuides(toItems(preset).map((g) => (flipped ? { ...g, ...mirrorGuide(g) } : g)))} data-testid="guides-reset">
-                  {t.mirror.resetGuides}
-                </Button>
-              </div>
-              <Toggle checked={showGuides} onChange={setShowGuides} label={t.mirror.showGuides} />
-              <Toggle checked={flipped} onChange={toggleFlip} label={t.mirror.flip} hint={t.mirror.flipHint} />
-            </section>
-
             <section aria-label={t.mirror.recordTitle}>
               <h2 className="text-lg">{t.mirror.recordTitle}</h2>
               <p className="mt-1 text-sm text-ink-soft">{t.mirror.recordHint}</p>
@@ -217,7 +224,7 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                       </Button>
                     </>
                   )}
-                  {rec === 'countdown' && (
+                  {(rec === 'countdown' || rec === 'starting') && (
                     <Button size="lg" variant="secondary" className="mt-3 w-full" onClick={recorder.cancel} data-testid="record-cancel">
                       {t.mirror.cancelCountdown}
                     </Button>
@@ -239,6 +246,26 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                   )}
                 </>
               )}
+            </section>
+
+            <section aria-label={t.mirror.guidesTitle}>
+              <h2 className="text-lg">{t.mirror.guidesTitle}</h2>
+              <Segmented
+                className="mt-2"
+                label={t.mirror.presetLabel}
+                value={preset}
+                onChange={choosePreset}
+                options={GUIDE_PRESET_IDS.map((id) => ({ value: id, label: t.mirror.presets[id] }))}
+              />
+              <p className="mt-2 text-sm text-ink-soft">{t.mirror.presetHints[preset]}</p>
+              <p className="mt-2 text-sm text-ink-soft">{t.mirror.guideHelp}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => setGuides(toItems(preset).map((g) => (flipped ? { ...g, ...mirrorGuide(g) } : g)))} data-testid="guides-reset">
+                  {t.mirror.resetGuides}
+                </Button>
+              </div>
+              <Toggle checked={showGuides} onChange={setShowGuides} label={t.mirror.showGuides} />
+              <Toggle checked={flipped} onChange={toggleFlip} label={t.mirror.flip} hint={t.mirror.flipHint} />
             </section>
 
             <div className="flex flex-wrap gap-2">

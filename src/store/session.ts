@@ -34,8 +34,8 @@ export interface SessionInput {
   lessons: Record<string, LessonProgress>
   exercises: Record<string, ExerciseProgress>
   /**
-   * Chặng người học tự chọn (SPEC §10.7). Chỉ dùng khi CHƯA hoàn thành bài nào (người đã mở khoá hết nhưng chưa học
-   * trong app): buổi tập dựng như thể bài đầu của chặng đó là bài đang dở.
+   * Chặng người học tự chọn (SPEC §10.7; người gọi chỉ truyền khi đã mở khoá hết). Bài đang dở là bài chưa hoàn thành đầu
+   * tiên tại hoặc sau chặng này, kể cả sau khi đã hoàn thành vài bài.
    */
   startStage?: StageId | null
 }
@@ -107,9 +107,7 @@ function rank<T extends { id: string }>(items: readonly T[], progress: SessionIn
 export function buildSession(progress: SessionInput, date: Date | string, minutes: number): SessionPlan {
   const dateKey = typeof date === 'string' ? date : localDateKey(date)
   const ordinal = dayOrdinal(dateKey)
-  const noneDone = !Object.values(progress.lessons).some((l) => l.completedAt)
-  const chosen = noneDone && progress.startStage != null ? getLessons().find((l) => l.stage === progress.startStage) : undefined
-  const currentId = chosen ? chosen.id : currentLessonId(progress)
+  const currentId = currentLessonId(progress, undefined, progress.startStage ?? null)
   const current = currentId ? getLesson(currentId) : undefined
 
   // ----- Trước Chặng 3: lên dây → bài đang dở → ôn checklist bài trước -----

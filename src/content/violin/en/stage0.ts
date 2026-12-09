@@ -86,7 +86,7 @@ export const stage0LessonsEn: Lesson[] = [
   {
     id: '0.2',
     stage: 0,
-    title: 'Getting ready to practise',
+    title: 'Getting ready to practice',
     minutes: 15,
     goals: [
       'Attach the shoulder rest correctly.',
@@ -96,7 +96,7 @@ export const stage0LessonsEn: Lesson[] = [
     blocks: [
       {
         type: 'p',
-        text: 'A good practice session starts with proper preparation and ends with putting the instrument away properly. These little jobs only take a few minutes, but they make practising more comfortable and keep your violin and bow in good shape for years.',
+        text: 'A good practice session starts with proper preparation and ends with putting the instrument away properly. These little jobs only take a few minutes, but they make practicing more comfortable and keep your violin and bow in good shape for years.',
       },
       { type: 'heading', text: 'Attaching the shoulder rest' },
       {
@@ -269,7 +269,7 @@ export const stage0LessonsEn: Lesson[] = [
       { id: 'bridge-upright', text: 'I looked at the violin from the side and the bridge is standing upright.' },
     ],
     practice: {
-      text: 'Detune the strings slightly, then tune all four in the order A, D, G, E using the Tuner. Finish by checking the A string again. Tune like this every day before you practise.',
+      text: 'Detune the strings slightly, then tune all four in the order A, D, G, E using the Tuner. Finish by checking the A string again. Tune like this every day before you practice.',
       minutes: 10,
     },
     passCriteria: [

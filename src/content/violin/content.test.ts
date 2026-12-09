@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { getExercise, getLesson, lessons, nextLesson, stages } from './index'
+import { getExercise, getLesson, nextLesson } from './index'
+import { lessonsVi as lessons, stagesVi as stages } from './vi'
 import { presetGuides } from '../../geometry/guides'
 import type { DiagramId, ToolId } from './types'
 

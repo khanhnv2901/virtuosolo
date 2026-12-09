@@ -1,4 +1,4 @@
-import type { Lesson } from './types'
+import type { Lesson } from '../types'
 
 const PLAYER_TIP =
   'Hãy nghe mẫu ở chế độ "Nghe" trước, tập vài lượt với "Nhìn" để biết nốt nào hay lệch, rồi chuyển sang "Tự nghe" để tai tự lo. Nghỉ giữa các lượt, và dừng hẳn nếu tay hay cổ bị đau.'
@@ -33,10 +33,10 @@ export const stage5Lessons: Lesson[] = [
       {
         type: 'steps',
         items: [
-          'Chơi A4 buông, và trong lúc nó còn vang, đặt sẵn ngón 2 lên C♯5 mà chưa kéo.',
-          'Kéo C♯5. Ngay khi vĩ đổi, đưa khuỷu tay phải lên mức dây Mi để vĩ sẵn sàng sang E5.',
-          'Sang E5 buông, rồi đặt ngón 3 sẵn trước khi chơi A5.',
-          'Đi xuống theo thứ tự ngược lại, vẫn chuẩn bị ngón và khuỷu tay trước một nốt.',
+          'Chơi A4 buông. Trong lúc nó còn vang, giữ ngón 2 sẵn sàng ngay phía trên chỗ C♯5, chưa chạm dây (chạm xuống lúc này sẽ đổi nốt đang vang).',
+          'Đến lúc đổi nốt, đặt ngón 2 xuống đúng chỗ C♯5 rồi kéo. Ở cuối nốt C♯5, trước khi đổi vĩ, hạ khuỷu tay phải xuống mức dây Mi để vĩ sẵn sàng sang E5.',
+          'Sang E5 buông. Trong lúc nó vang, giữ ngón 3 sẵn sàng phía trên chỗ A5, rồi đặt xuống đúng lúc đổi nốt.',
+          'Đi xuống theo thứ tự ngược lại: nâng khuỷu tay phải lên mức dây La trước khi vĩ sang dây La, và luôn chuẩn bị ngón trước một nốt.',
         ],
       },
       {
@@ -60,7 +60,7 @@ export const stage5Lessons: Lesson[] = [
     selfCheck: [
       { id: 'arp-defined', text: 'Tôi nói được hợp âm rải gồm những bậc nào của âm giai.' },
       { id: 'a-major-notes', text: 'Tôi chơi được A4 – C♯5 – E5 – A5 trên đúng dây và đúng ngón.' },
-      { id: 'prepare-finger', text: 'Tôi đặt sẵn ngón trước khi kéo nốt đó.' },
+      { id: 'prepare-finger', text: 'Tôi giữ ngón sẵn sàng phía trên chỗ nốt kế tiếp và chỉ đặt xuống đúng lúc đổi nốt.' },
       { id: 'prepare-elbow', text: 'Khuỷu tay phải tới mức dây mới trước khi vĩ sang dây.' },
       { id: 'relaxed', text: 'Tay trái và vai vẫn thả lỏng khi nhảy quãng.' },
     ],
@@ -68,7 +68,7 @@ export const stage5Lessons: Lesson[] = [
       text: 'Chơi chậm từng nốt với drone La, kiểm tra từng bước chuẩn bị. Sau đó chạy bài hợp âm rải ở 60 BPM, chế độ Tự nghe.',
       minutes: 10,
     },
-    passCriteria: ['Tôi chạy bài "Hợp âm rải La trưởng" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.'],
+    passCriteria: ['Tôi chạy bài "Hợp âm rải La trưởng (một quãng tám)" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.'],
   },
   {
     id: '5.2',
@@ -126,7 +126,7 @@ export const stage5Lessons: Lesson[] = [
       text: 'Chơi âm giai Rê trưởng, rồi hợp âm rải Rê trưởng, mỗi bài hai lượt ở 60 BPM với drone Rê.',
       minutes: 10,
     },
-    passCriteria: ['Tôi chạy bài "Hợp âm rải Rê trưởng" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.'],
+    passCriteria: ['Tôi chạy bài "Hợp âm rải Rê trưởng (một quãng tám)" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.'],
   },
   {
     id: '5.3',
@@ -171,7 +171,7 @@ export const stage5Lessons: Lesson[] = [
       {
         type: 'warning',
         title: 'Dây Mi',
-        text: 'Ở dây Mi, kéo vĩ nhẹ và giữ đàn xa mặt: dây mảnh dễ đứt nếu bạn chỉnh bằng trục. Đừng ép ngón 2 thấp quá mạnh.',
+        text: 'Trên dây Mi, kéo vĩ nhẹ và đều: dây mảnh nên dễ rít nếu ép mạnh. Đừng ép ngón 2 thấp xuống quá mạnh.',
       },
     ],
     selfCheck: [
@@ -184,7 +184,7 @@ export const stage5Lessons: Lesson[] = [
       text: 'Tập từng nửa với drone Sol, rồi nối lại. Chạy bài ở 60 BPM, chế độ Tự nghe, nghỉ giữa các lượt.',
       minutes: 12,
     },
-    passCriteria: ['Tôi chạy bài "Hợp âm rải Sol trưởng, hai quãng tám" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.'],
+    passCriteria: ['Tôi chạy bài "Hợp âm rải Sol trưởng (hai quãng tám)" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.'],
   },
   {
     id: '5.4',
@@ -233,7 +233,7 @@ export const stage5Lessons: Lesson[] = [
       {
         type: 'tip',
         title: 'Tai dẫn đường',
-        text: 'Nếu Fa nghe cao quá hoặc thấp quá, so nó với dây Rê buông và drone Đô trước, rồi đặt ngón. Cao độ đúng nghe "ngồi" vững cùng nốt nền.',
+        text: 'Nếu Fa nghe cao quá hoặc thấp quá, hãy so nó với drone Đô, hoặc với dây La buông (Fa và La cách nhau một quãng ba trưởng, nghe hoà khi đúng). Cao độ đúng nghe "ngồi" vững cùng nốt nền.',
       },
     ],
     selfCheck: [
@@ -248,7 +248,7 @@ export const stage5Lessons: Lesson[] = [
     },
     passCriteria: [
       'Tôi chạy bài "Âm giai Đô trưởng, một quãng tám" ở 60 BPM, chế độ Tự nghe, và đạt độ chính xác từ 70%.',
-      'Tôi chạy bài "Hợp âm rải Đô trưởng" với độ chính xác từ 70%.',
+      'Tôi chạy bài "Hợp âm rải Đô trưởng (một quãng tám)" với độ chính xác từ 70%.',
     ],
   },
   {
@@ -269,7 +269,7 @@ export const stage5Lessons: Lesson[] = [
         type: 'steps',
         title: 'Vòng bốn bước',
         items: [
-          'Nốt dài với drone: mỗi nốt một đường vĩ chậm, nghe nốt hoà vào nốt nền.',
+          'Nốt dài với drone: mỗi nốt một đường vĩ chậm (nốt trắng), nghe nốt hoà vào nốt nền.',
           'Nốt đen: mỗi nốt một đường vĩ, xuống và lên luân phiên, đều tay.',
           'Luyến hai: hai nốt trong một đường vĩ.',
           'Luyến bốn: bốn nốt trong một đường vĩ, chia đều vĩ cho các nốt.',
@@ -278,7 +278,12 @@ export const stage5Lessons: Lesson[] = [
       {
         type: 'exercise',
         exerciseId: 'scale-a-major-1oct',
-        caption: 'Bước 1 và 2: âm giai La trưởng bằng nốt dài rồi nốt đen. Dùng drone La.',
+        caption: 'Bước 1: âm giai La trưởng bằng nốt dài (nốt trắng). Dùng drone La.',
+      },
+      {
+        type: 'exercise',
+        exerciseId: 'scale-a-major-1oct-quarters',
+        caption: 'Bước 2: âm giai La trưởng bằng nốt đen, mỗi nốt một đường vĩ.',
       },
       {
         type: 'exercise',
@@ -305,7 +310,7 @@ export const stage5Lessons: Lesson[] = [
     selfCheck: [
       { id: 'cycle-four-steps', text: 'Tôi nói được bốn bước của vòng âm giai.' },
       { id: 'slur-bow-even', text: 'Ở luyến hai và luyến bốn, tôi chia đều vĩ cho các nốt và vĩ không dừng.' },
-      { id: 'resonance-heard', text: 'Tôi nghe thấy dây buông rung theo ở các nốt Sol, Rê, La, Mi.' },
+      { id: 'resonance-heard', text: 'Tôi nghe thấy dây buông cùng tên rung theo khi nốt tương ứng đúng cao độ (ở La trưởng: La, Mi, Rê).' },
       { id: 'one-key-a-day', text: 'Tôi biết mỗi ngày tập một giọng và nhớ giọng hôm nay.' },
     ],
     practice: {

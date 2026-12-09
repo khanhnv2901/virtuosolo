@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          VITE_BASE: /virtuosolo/
+      - name: Đóng gói dist
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          (cd dist && zip -r "../virtuosolo-${VERSION}-dist.zip" .)
+      - name: Trích ghi chú từ CHANGELOG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="$VERSION" '
+            $0 ~ "^## \[" v "\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then echo "Phát hành ${GITHUB_REF_NAME}" > release-notes.md; fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          files: virtuosolo-*-dist.zip

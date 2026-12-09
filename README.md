@@ -4,10 +4,14 @@ Trang web cho người **tự học violin**: lên dây, giữ nhịp, luyện c
 
 - Đặc tả sản phẩm và kiến trúc: [docs/SPEC.md](docs/SPEC.md)
 - Quy ước phát triển: [CLAUDE.md](CLAUDE.md)
+- Lịch sử thay đổi: [CHANGELOG.md](CHANGELOG.md)
 
 ## Phát triển
 
 ```
 pnpm install
-pnpm dev
+pnpm dev          # máy chủ phát triển
+pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e
 ```
+
+Build cho GitHub Pages: `VITE_BASE=/virtuosolo/ pnpm build`. Biểu tượng PWA sinh bằng `node scripts/gen-icons.mjs`.

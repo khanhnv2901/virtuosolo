@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { t } from '../../i18n'
-import { A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type Theme } from '../../store/progress'
+import { validateImport, hasProgress, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type Theme } from '../../store/progress'
 
 
 export default function SettingsPage() {
@@ -15,6 +15,8 @@ export default function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ tone: 'good' | 'danger'; text: string } | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [pendingImport, setPendingImport] = useState<unknown>(null)
+  const current = useProgress.getState
 
   function doExport() {
     const data = { ...exportData(), unlockAll }
@@ -27,13 +29,27 @@ export default function SettingsPage() {
     URL.revokeObjectURL(url)
   }
 
+  function applyImport(raw: unknown) {
+    const ok = importData(raw)
+    if (ok && typeof raw === 'object' && raw !== null && (raw as { unlockAll?: unknown }).unlockAll === true) setUnlockAll(true)
+    setMessage(ok ? { tone: 'good', text: t.settings.importOk } : { tone: 'danger', text: t.settings.importFail })
+    setPendingImport(null)
+  }
+
   async function onFile(file: File | undefined) {
     if (!file) return
+    setPendingImport(null)
     try {
       const raw: unknown = JSON.parse(await file.text())
-      const ok = importData(raw)
-      if (ok && typeof raw === 'object' && raw !== null && (raw as { unlockAll?: unknown }).unlockAll === true) setUnlockAll(true)
-      setMessage(ok ? { tone: 'good', text: t.settings.importOk } : { tone: 'danger', text: t.settings.importFail })
+      if (!validateImport(raw)) {
+        setMessage({ tone: 'danger', text: t.settings.importFail })
+      } else if (hasProgress(current())) {
+        // Đã có tiến độ: hỏi trước khi ghi đè.
+        setMessage(null)
+        setPendingImport(raw)
+      } else {
+        applyImport(raw)
+      }
     } catch {
       setMessage({ tone: 'danger', text: t.settings.importFail })
     }
@@ -101,6 +117,23 @@ export default function SettingsPage() {
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
         </div>
+        {pendingImport !== null && (
+          <Notice
+            tone="warn"
+            role="alert"
+            title={t.settings.importConfirmTitle}
+            action={
+              <div className="flex flex-wrap gap-3">
+                <Button onClick={() => applyImport(pendingImport)}>{t.settings.importConfirmYes}</Button>
+                <Button variant="secondary" onClick={() => setPendingImport(null)}>
+                  {t.common.cancel}
+                </Button>
+              </div>
+            }
+          >
+            {t.settings.importConfirmBody}
+          </Notice>
+        )}
         {message && (
           <Notice tone={message.tone} role="status">
             {message.text}

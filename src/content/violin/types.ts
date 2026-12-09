@@ -14,7 +14,14 @@ export interface Stage {
 export type ToolId = 'tuner' | 'metronome' | 'drone' | 'fingerboard'
 
 /** Sơ đồ SVG tự vẽ (src/content/violin/diagrams). */
-export type DiagramId = 'violin-parts' | 'bow-parts' | 'bow-hold' | 'bow-contact-point' | 'elbow-levels'
+export type DiagramId =
+  | 'violin-parts'
+  | 'bow-parts'
+  | 'bow-hold'
+  | 'bow-contact-point'
+  | 'elbow-levels'
+  | 'posture-angle'
+  | 'left-wrist'
 
 export type Block =
   | { type: 'heading'; text: string }

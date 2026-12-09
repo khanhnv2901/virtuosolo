@@ -15,6 +15,23 @@ describe('violin', () => {
     const names = ([0, 1, 2, 3, 4] as const).map((f) => fingerPosition(a, f, 'low2', 440).note.name)
     expect(names).toEqual(['A4', 'B4', 'C5', 'D5', 'E5'])
   })
+  it('mẫu "2 thấp" trên dây Sol: ngón 2 viết là Si♭3 (không phải La♯3)', () => {
+    const g = VIOLIN_STRINGS[0]!
+    const p = fingerPosition(g, 2, 'low2', 440)
+    expect(p.note.name).toBe('B♭3')
+    expect(p.note.solfege).toBe('Si♭3')
+    expect(p.midi).toBe(58)
+    const names = ([0, 1, 2, 3, 4] as const).map((f) => fingerPosition(g, f, 'low2', 440).note.name)
+    expect(names).toEqual(['G3', 'A3', 'B♭3', 'C4', 'D4'])
+  })
+  it('mẫu "2 thấp" trên các dây khác không có dấu hoá: Rê → Fa, La → Đô, Mi → Sol', () => {
+    const second = VIOLIN_STRINGS.slice(1).map((s) => fingerPosition(s, 2, 'low2', 440).note.name)
+    expect(second).toEqual(['F4', 'C5', 'G5'])
+  })
+  it('mẫu "2 cao" vẫn dùng dấu thăng (F♯, C♯, G♯)', () => {
+    const second = VIOLIN_STRINGS.slice(1).map((s) => fingerPosition(s, 2, 'high2', 440).note.name)
+    expect(second).toEqual(['F♯4', 'C♯5', 'G♯5'])
+  })
   it('ngón 4 trùng dây buông kế tiếp (G→D, D→A, A→E)', () => {
     const map = firstPositionMap('high2', 440)
     for (let i = 0; i < 3; i++) {

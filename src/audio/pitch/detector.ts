@@ -22,7 +22,7 @@ export const DEFAULT_TRACKER_OPTIONS: TrackerOptions = {
   a4: DEFAULT_A4,
   rmsGate: 0.01,
   clarityThreshold: 0.9,
-  minHz: 180,
+  minHz: 140,
   maxHz: 3600,
   medianSize: 5,
   octaveConfirmFrames: 3,

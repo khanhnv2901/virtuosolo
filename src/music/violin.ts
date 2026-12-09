@@ -74,7 +74,9 @@ export function fingerPosition(
 ): FingerPosition {
   const semitones = FINGER_PATTERNS[pattern].offsets[finger]
   const midi = s.midi + semitones
-  return { string: s, finger, midi, note: midiToNote(midi), hz: midiToHz(midi, a4), semitones }
+  // Ngón hạ thấp (mẫu "2 thấp", ngón 2) viết bằng dấu giáng: vd. dây Sol → Si♭3, không phải La♯3.
+  const lowered = pattern === 'low2' && finger === 2
+  return { string: s, finger, midi, note: midiToNote(midi, lowered), hz: midiToHz(midi, a4), semitones }
 }
 
 /** Toàn bộ bản đồ: 4 dây × 5 vị trí (buông + 4 ngón). */

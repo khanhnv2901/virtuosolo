@@ -4,7 +4,7 @@ import { unlockAudio } from '../../audio/engine'
 import { Drone, playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
 import { useMicPitch } from '../../audio/useMicPitch'
 import { useWakeLock } from '../../audio/useWakeLock'
-import { ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, Notice, PlayIcon, Segmented, SpeakerIcon, StopIcon } from '../../design'
+import { ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, InfoIcon, NoteLabel, Notice, PlayIcon, Segmented, SpeakerIcon, StopIcon } from '../../design'
 import { t } from '../../i18n'
 import { midiToHz } from '../../music/notes'
 import { VIOLIN_STRINGS, nearestString, type ViolinString } from '../../music/violin'
@@ -15,6 +15,9 @@ import { verdictFor, verdictTone, type Verdict } from './verdict'
 type Mode = 'auto' | 'manual'
 /** look = Nhìn (kim trực tiếp), self = Tự nghe (ẩn kim, hiện kết quả sau), listen = Nghe (âm nền, không kim) */
 export type TunerFeedback = 'look' | 'self' | 'listen'
+
+/** Quá ngưỡng này (cent) so với dây gần nhất → coi là một nốt khác, không phải dây chạy lệch. */
+const FAR_CENTS = 100
 
 const VERDICT_TEXT: Record<Verdict, string> = {
   'in-tune': t.tuner.inTune,
@@ -74,24 +77,27 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       const target = midiToHz(manualString.midi, a4)
       return { string: manualString, cents: 1200 * Math.log2(reading.hz / target) }
     }
-    return nearestString(reading.hz, a4)
+    return nearestString(reading.hz, a4, Infinity)
   }, [reading, mode, manualString, a4])
 
-  const verdict = match ? verdictFor(match.cents, tolGood, tolNear) : null
+  // Tự nhận dây: nếu nốt cách dây gần nhất > 100 cent thì đó không phải "dây lệch" mà là một nốt khác —
+  // hiện tên nốt đang nghe thay vì lời khuyên vặn lên/xuống.
+  const far = mode === 'auto' && !!match && !!reading && Math.abs(match.cents) > FAR_CENTS
+  const verdict = match && !far ? verdictFor(match.cents, tolGood, tolNear) : null
   const tone = verdict ? verdictTone(verdict) : 'idle'
   const roundedCents = match ? Math.round(match.cents) : 0
 
   // "Tự nghe": ghi nốt gần nhất; chỉ hiện kết quả SAU KHI nốt kết thúc.
-  const lastMatchRef = useRef<{ name: string; cents: number } | null>(null)
-  const [selfResult, setSelfResult] = useState<{ name: string; cents: number } | null>(null)
+  const lastMatchRef = useRef<{ name: string; cents: number; far?: boolean } | null>(null)
+  const [selfResult, setSelfResult] = useState<{ name: string; cents: number; far?: boolean } | null>(null)
   useEffect(() => {
     if (match) {
-      lastMatchRef.current = { name: `${match.string.solfege} (${match.string.noteName})`, cents: Math.round(match.cents) }
+      lastMatchRef.current = far && reading ? { name: `${reading.solfege} (${reading.name})`, cents: 0, far: true } : { name: `${match.string.solfege} (${match.string.noteName})`, cents: Math.round(match.cents) }
     } else if (lastMatchRef.current) {
       setSelfResult(lastMatchRef.current)
       lastMatchRef.current = null
     }
-  }, [match])
+  }, [match, far, reading])
 
   const looking = feedback === 'look'
   const selfMode = feedback === 'self'
@@ -99,7 +105,8 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
   const revealLive = looking
 
   // aria-live có tiết lưu: tối đa 1 lần / 1,5 s.
-  const announceText = revealLive && match && verdict ? `${match.string.solfege}. ${VERDICT_TEXT[verdict]}` : ''
+  const farText = far && reading && match ? t.tuner.farFromString(reading.solfege, match.string.solfege, Math.round(match.cents)) : ''
+  const announceText = revealLive ? (farText || (match && verdict ? `${match.string.solfege}. ${VERDICT_TEXT[verdict]}` : '')) : ''
   const announceRef = useRef('')
   const [announce, setAnnounce] = useState('')
   useEffect(() => {
@@ -110,7 +117,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
     return () => window.clearInterval(id)
   }, [])
   const selfAnnounce =
-    selfMode && !match && selfResult ? `${t.tuner.selfResult(selfResult.name, selfResult.cents)}. ${VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}` : ''
+    selfMode && !match && selfResult ? (selfResult.far ? t.tuner.selfResultFar(selfResult.name) : `${t.tuner.selfResult(selfResult.name, selfResult.cents)}. ${VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}`) : ''
 
   async function playString(s: ViolinString) {
     toneRef.current?.stop()
@@ -144,7 +151,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
   }
 
   // Chip chỉ sáng khi người dùng được phép thấy kết quả (Nhìn), hoặc là dây đang chọn (thủ công/Nghe).
-  const highlightedId = manualSelect ? manualId : revealLive && listening ? match?.string.id : undefined
+  const highlightedId = manualSelect ? manualId : revealLive && listening && !far ? match?.string.id : undefined
   const bigName = match ? match.string : mode === 'manual' ? manualString : null
   const showHeading = pageHeader && !(listening && !compact)
 
@@ -216,19 +223,19 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
               <div>
                 <Gauge
                   className="mx-auto block w-full max-w-xs short:max-w-[15rem]"
-                  cents={match ? match.cents : null}
+                  cents={match && !far ? match.cents : null}
                   tolGood={tolGood}
                   tolNear={tolNear}
                   tone={tone}
-                  ariaLabel={match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, VERDICT_TEXT[verdict]) : t.tuner.noSignal}
+                  ariaLabel={far ? farText : match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, VERDICT_TEXT[verdict]) : t.tuner.noSignal}
                 />
                 <div className="-mt-1 text-center">
                   <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.25rem]" aria-hidden="true">
-                    {bigName ? bigName.id : '–'}
-                    {bigName && <span className="ml-1 align-top text-2xl text-ink-soft">{bigName.noteName.slice(1)}</span>}
+                    {far && reading ? <NoteLabel letter={reading.letter} octave={reading.octave} /> : bigName ? bigName.id : '–'}
+                    {!far && bigName && <span className="ml-1 align-top text-2xl text-ink-soft">{bigName.noteName.slice(1)}</span>}
                   </p>
                   <p className="font-display text-lg text-ink-soft">
-                    {bigName ? `${bigName.solfege} · ${bigName.noteName}` : mic.silentTooLong ? t.mic.listeningNoSignal : t.tuner.noSignal}
+                    {far ? farText : bigName ? `${bigName.solfege} · ${bigName.noteName}` : mic.silentTooLong ? t.mic.listeningNoSignal : t.tuner.noSignal}
                   </p>
                   <div
                     className={[
@@ -241,11 +248,12 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                       .filter(Boolean)
                       .join(' ')}
                   >
+                    {far && <InfoIcon size={20} />}
                     {verdict === 'in-tune' && <CheckIcon size={20} />}
                     {(verdict === 'low' || verdict === 'near-low') && <ArrowUpIcon size={20} />}
                     {(verdict === 'high' || verdict === 'near-high') && <ArrowDownIcon size={20} />}
-                    <span>{verdict ? VERDICT_TEXT[verdict] : t.tuner.noSignal}</span>
-                    {match && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
+                    <span>{far ? t.tuner.farPill : verdict ? VERDICT_TEXT[verdict] : t.tuner.noSignal}</span>
+                    {match && !far && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
                   </div>
                 </div>
               </div>
@@ -256,8 +264,14 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   <p className="text-ink-soft">{t.tuner.selfHidden}</p>
                 ) : selfResult ? (
                   <>
-                    <p className="font-display text-2xl">{t.tuner.selfResult(selfResult.name, selfResult.cents)}</p>
-                    <p className="mt-2 text-lg font-semibold">{VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}</p>
+                    {selfResult.far ? (
+                      <p className="font-display text-2xl">{t.tuner.selfResultFar(selfResult.name)}</p>
+                    ) : (
+                      <>
+                        <p className="font-display text-2xl">{t.tuner.selfResult(selfResult.name, selfResult.cents)}</p>
+                        <p className="mt-2 text-lg font-semibold">{VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}</p>
+                      </>
+                    )}
                   </>
                 ) : (
                   <p className="text-ink-soft">{t.mic.listeningNoSignal}</p>
@@ -288,7 +302,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
         <div className="grid grid-cols-4 gap-2 sm:gap-4">
           {VIOLIN_STRINGS.map((s) => {
             const active = highlightedId === s.id
-            const detected = revealLive && listening && match?.string.id === s.id
+            const detected = revealLive && listening && !far && match?.string.id === s.id
             const body = (
               <>
                 <span className="font-num text-3xl leading-none sm:text-4xl">{s.id}</span>

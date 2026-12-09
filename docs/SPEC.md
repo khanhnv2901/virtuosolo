@@ -96,7 +96,7 @@ Quy tắc phụ thuộc: `music/` và `audio/pitch/` là code thuần, không im
 
 - **Micro**: `getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })`. Ba bộ lọc này làm hỏng tín hiệu nhạc cụ — bắt buộc tắt.
 - **Một** `AudioContext` cho toàn app, tạo/`resume()` trong handler của cử chỉ người dùng (chính sách autoplay, nhất là iOS Safari). Dừng stream micro khi rời màn hình hoặc tab ẩn.
-- **Detector**: lấy mẫu miền thời gian qua `AnalyserNode` (`fftSize` 2048 ở 44.1/48 kHz ≈ 43–46 ms, chứa ≥8 chu kỳ của G3 196 Hz), chạy theo `requestAnimationFrame`. Chỉ nhận kết quả khi: RMS vượt cổng nhiễu, `clarity ≥ 0.9`, tần số trong 180–3600 Hz. Làm mượt bằng trung vị 5 khung; nốt hiển thị có trễ (hysteresis) để không nhấp nháy giữa hai nốt.
+- **Detector**: lấy mẫu miền thời gian qua `AnalyserNode` (`fftSize` 2048 ở 44.1/48 kHz ≈ 43–46 ms, chứa ≥8 chu kỳ của G3 196 Hz), chạy theo `requestAnimationFrame`. Chỉ nhận kết quả khi: RMS vượt cổng nhiễu, `clarity ≥ 0.9`, tần số trong 140–3600 Hz (sàn 140 Hz để dây Sol chùng tới khoảng −300 cent vẫn đọc được; khi đó cửa sổ chứa ≥6 chu kỳ). Làm mượt bằng trung vị 5 khung; nốt hiển thị có trễ (hysteresis) để không nhấp nháy giữa hai nốt.
 - **Chống lỗi quãng tám**: nếu khung mới lệch đúng ~1 quãng tám so với trung vị đang ổn định thì cần ≥3 khung liên tiếp mới chấp nhận.
 - **Metronome**: lập lịch bằng `AudioContext.currentTime` với lookahead (timer ~25 ms, lịch trước ~100 ms). Không dùng `setInterval` để định thời điểm phát tiếng. Hình ảnh đồng bộ theo thời gian audio.
 - **Âm mẫu/drone**: oscillator + lowpass + envelope mềm (không click khi bật/tắt). Không dùng file mẫu âm thanh có bản quyền.

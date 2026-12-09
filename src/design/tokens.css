@@ -32,6 +32,8 @@
   --c-bad-soft: #f1cfc4;
   --c-focus: #1f5fa8;
   /* thanh gỗ (thanh trên mobile): luôn là tông gỗ tối */
+  /* ebony: gỗ đen của mặt phím/đuôi đàn — luôn tối ở cả hai giao diện */
+  --c-ebony: #2a1c12;
   --c-wood: #6b3218;
   --c-wood-ink: #fff3df;
   --c-shadow: 42 28 18;
@@ -69,6 +71,7 @@
   --c-bad: #ef8a72;
   --c-bad-soft: #4a2219;
   --c-focus: #7db4ee;
+  --c-ebony: #120b07;
   --c-wood: #3a2316;
   --c-wood-ink: #f3e6d0;
   --c-shadow: 0 0 0;
@@ -99,8 +102,10 @@
     --c-bad: #ef8a72;
     --c-bad-soft: #4a2219;
     --c-focus: #7db4ee;
-    --c-wood: #3a2316;
+    --c-ebony: #120b07;
+  --c-wood: #3a2316;
     --c-wood-ink: #f3e6d0;
+  --c-ebony: #120b07;
   --c-wood: #3a2316;
   --c-wood-ink: #f3e6d0;
     --c-shadow: 0 0 0;

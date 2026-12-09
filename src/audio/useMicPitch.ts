@@ -42,6 +42,9 @@ export function useMicPitch(a4: number): MicPitch {
   const sessionRef = useRef<MicSession | null>(null)
   const rafRef = useRef<number>(0)
   const a4Ref = useRef(a4)
+  /** Tăng mỗi lần stop/unmount/start mới: mọi `await` trong start() kiểm tra để không mở micro "mồ côi". */
+  const genRef = useRef(0)
+  const pendingRef = useRef(false)
 
   useEffect(() => {
     a4Ref.current = a4
@@ -49,6 +52,8 @@ export function useMicPitch(a4: number): MicPitch {
   }, [a4])
 
   const stop = useCallback(() => {
+    genRef.current++
+    pendingRef.current = false
     cancelAnimationFrame(rafRef.current)
     sessionRef.current?.close()
     sessionRef.current = null
@@ -60,12 +65,21 @@ export function useMicPitch(a4: number): MicPitch {
   }, [])
 
   const start = useCallback(async () => {
-    if (sessionRef.current) return
+    if (sessionRef.current || pendingRef.current) return
+    const gen = ++genRef.current
+    pendingRef.current = true
     setState('requesting')
     try {
       // Phải gọi đồng bộ trong cử chỉ người dùng để iOS Safari cho phép phát/ghi âm.
       const ctx = await unlockAudio()
+      if (gen !== genRef.current) return
       const session = await openMic(ctx)
+      if (gen !== genRef.current) {
+        // Người dùng đã rời màn hình / tab ẩn trong lúc chờ quyền: tắt micro ngay.
+        session.close()
+        return
+      }
+      pendingRef.current = false
       sessionRef.current = session
       const tracker = new PitchTracker({ a4: a4Ref.current })
       trackerRef.current = tracker
@@ -89,6 +103,8 @@ export function useMicPitch(a4: number): MicPitch {
       }
       rafRef.current = requestAnimationFrame(tick)
     } catch (err) {
+      if (gen !== genRef.current) return
+      pendingRef.current = false
       sessionRef.current = null
       if (err instanceof MicError) setState(err.kind === 'unsupported' ? 'unsupported' : err.kind)
       else setState('error')
@@ -103,6 +119,10 @@ export function useMicPitch(a4: number): MicPitch {
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
+      // Cố ý đọc giá trị mới nhất lúc dọn dẹp (không phải một node DOM).
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      genRef.current++
+      pendingRef.current = false
       cancelAnimationFrame(rafRef.current)
       sessionRef.current?.close()
       sessionRef.current = null

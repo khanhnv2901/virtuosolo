@@ -1,13 +1,17 @@
-import { DiagramFrame, Label, Leader, Note } from './common'
+import { DiagramFrame, Leader, Note, TwoLineLabel } from './common'
 
-const W = 400
-const H = 556
+const W = 420
+const H = 560
 
-/** Thân đàn (nửa phải lấy đối xứng). Toạ độ cục bộ, tâm x = 190. */
+/**
+ * Thân đàn có hai khuỷu C (eo) với bốn góc nhọn: nửa trái viết tay, nửa phải lấy đối xứng.
+ * Toạ độ cục bộ, tâm x = 190.
+ */
 const BODY =
-  'M 190 210 C 165 210 142 218 140 245 C 138 268 155 282 158 300 C 150 312 122 322 120 375 ' +
-  'C 118 430 150 470 190 470 C 230 470 262 430 260 375 C 258 322 230 312 222 300 ' +
-  'C 225 282 242 268 240 245 C 238 218 215 210 190 210 Z'
+  'M 190 205 C 160 205 137 214 137 246 C 137 262 143 272 146 282 C 160 288 160 332 143 338 ' +
+  'C 125 345 121 380 123 410 C 126 450 155 475 190 475 ' +
+  'C 225 475 254 450 257 410 C 259 380 255 345 237 338 C 220 332 220 288 234 282 ' +
+  'C 237 272 243 262 243 246 C 243 214 220 205 190 205 Z'
 
 function spiral(cx: number, cy: number): string {
   const pts: string[] = []
@@ -32,16 +36,16 @@ export function ViolinPartsDiagram() {
     <DiagramFrame
       width={W}
       height={H}
-      maxWidth={420}
+      maxWidth={440}
       title="Các bộ phận của cây violin"
-      desc="Cây violin nhìn từ phía trước, đầu cuộn xoắn hướng lên. Từ trên xuống: cuộn xoắn, hộp trục có bốn trục lên dây, cần đàn phủ mặt phím, thân đàn có hai lỗ f hai bên ngựa đàn, đuôi đàn có chốt chỉnh tinh trên dây cuối đàn và đệm cằm bên trái. Bốn dây từ trái sang phải là Sol (G), Rê (D), La (A), Mi (E), từ trầm đến cao."
+      desc="Cây violin nhìn từ phía trước, đầu cuộn xoắn hướng lên. Từ trên xuống: cuộn xoắn (scroll), hộp trục có bốn trục lên dây (pegs), cần đàn (neck) là phần gỗ nối hộp trục với thân đàn, mặt phím (fingerboard) là thanh gỗ đen phủ lên cần đàn và kéo dài xuống thân đàn. Thân đàn có hai khuỷ C thắt lại ở eo, hai lỗ f (f-holes) hai bên ngựa đàn (bridge), đuôi đàn có bốn chốt chỉnh tinh (fine tuners) trên dây cuối đàn, và đệm cằm (chinrest) bên trái. Bốn dây từ trái sang phải là Sol (G), Rê (D), La (A), Mi (E), từ trầm đến cao."
     >
-      <g transform="translate(10 0)">
-        {/* cần đàn (nằm dưới mặt phím) */}
-        <rect x={177} y={100} width={26} height={125} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
+      <g transform="translate(20 0)">
+        {/* cần đàn: gỗ lộ ra hai bên mặt phím */}
+        <rect x={176} y={108} width={28} height={112} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
         {/* hộp trục + cuộn xoắn */}
         <rect x={175} y={46} width={30} height={66} rx={9} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
-        <rect x={186} y={58} width={8} height={46} rx={4} fill="var(--c-ink)" fillOpacity={0.3} />
+        <rect x={186} y={58} width={8} height={46} rx={4} fill="var(--c-accent)" fillOpacity={0.35} />
         <circle cx={190} cy={32} r={17} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} />
         <circle cx={190} cy={32} r={13.5} fill="none" stroke="var(--c-accent)" strokeOpacity={0.35} strokeWidth={1} />
         <path d={spiral(190, 32)} fill="none" stroke="var(--c-accent)" strokeWidth={2} strokeLinecap="round" />
@@ -50,7 +54,7 @@ export function ViolinPartsDiagram() {
         <path d={BODY} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} strokeLinejoin="round" />
         <path
           d={BODY}
-          transform="translate(190 340) scale(0.92) translate(-190 -340)"
+          transform="translate(190 340) scale(0.93) translate(-190 -340)"
           fill="none"
           stroke="var(--c-accent)"
           strokeOpacity={0.5}
@@ -59,31 +63,29 @@ export function ViolinPartsDiagram() {
         />
 
         {/* đệm cằm (bên trái, nhô ra mép đàn) */}
-        <g transform="rotate(-10 156 448)">
-          <ellipse cx={156} cy={448} rx={26} ry={15} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
-          <ellipse cx={156} cy={448} rx={18} ry={8.5} fill="none" stroke="var(--c-accent)" strokeOpacity={0.45} strokeWidth={1.2} />
+        <g transform="rotate(-10 150 450)">
+          <ellipse cx={150} cy={450} rx={26} ry={15} fill="var(--c-surface-2)" stroke="var(--c-accent)" strokeWidth={2} />
+          <ellipse cx={150} cy={450} rx={18} ry={8.5} fill="none" stroke="var(--c-accent)" strokeOpacity={0.45} strokeWidth={1.2} />
         </g>
 
         {/* dây cuối đàn */}
         <path
           d="M 180 420 L 200 420 Q 208 440 211 458 Q 190 467 169 458 Q 172 440 180 420 Z"
-          fill="var(--c-ink)"
-          fillOpacity={0.85}
-          stroke="var(--c-ink)"
-          strokeWidth={1.5}
+          fill="var(--c-ebony)"
+          stroke="var(--c-ink-soft)"
+          strokeWidth={1.8}
           strokeLinejoin="round"
         />
 
-        {/* mặt phím */}
+        {/* mặt phím: bắt đầu từ lược đàn, phủ lên cần và thân đàn */}
         <path
-          d="M 182 104 L 198 104 L 206 336 L 174 336 Z"
-          fill="var(--c-ink)"
-          fillOpacity={0.88}
-          stroke="var(--c-ink)"
+          d="M 182 118 L 198 118 L 206 336 L 174 336 Z"
+          fill="var(--c-ebony)"
+          stroke="var(--c-ink-soft)"
           strokeWidth={2}
           strokeLinejoin="round"
         />
-        <rect x={181} y={101} width={18} height={4} rx={1.5} fill="var(--c-surface-2)" stroke="var(--c-ink)" strokeWidth={0.8} />
+        <rect x={181} y={114} width={18} height={5} rx={1.5} fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth={1} />
 
         {/* bốn dây */}
         {STRINGS.map((s, i) => {
@@ -93,7 +95,7 @@ export function ViolinPartsDiagram() {
           return (
             <path
               key={s.id}
-              d={`M ${xn} 108 L ${xb} ${stringY[i]} L ${xt} 444`}
+              d={`M ${xn} 118 L ${xb} ${stringY[i]} L ${xt} 444`}
               fill="none"
               stroke="var(--c-rosin)"
               strokeWidth={1.1}
@@ -170,39 +172,39 @@ export function ViolinPartsDiagram() {
         })}
       </g>
 
-      {/* nhãn bên phải */}
-      <Leader from={[234, 32]} to={[216, 32]} />
-      <Label x={238} y={32} text="Cuộn xoắn" term="scroll" />
-      <Leader from={[234, 150]} to={[211, 150]} />
-      <Label x={238} y={150} text="Cần đàn" term="neck" />
-      <Leader from={[234, 196]} to={[206, 198]} />
-      <Label x={238} y={196} text="Mặt phím" />
-      <Leader from={[282, 340]} via={[220, 340]} to={[220, 384]} />
-      <Label x={286} y={340} text="Ngựa đàn" />
-      <Leader from={[278, 447]} to={[214, 447]} />
-      <Label x={282} y={447} text="Chốt chỉnh tinh" />
+      {/* nhãn bên phải (toạ độ đã cộng 20 của khung bên trên) */}
+      <Leader from={[260, 32]} to={[229, 32]} />
+      <TwoLineLabel x={266} y={25} text="Cuộn xoắn" term="scroll" />
+      <Leader from={[260, 150]} to={[222, 150]} />
+      <TwoLineLabel x={266} y={143} text="Cần đàn" term="neck" />
+      <Leader from={[260, 252]} via={[238, 252]} to={[221, 252]} />
+      <TwoLineLabel x={266} y={245} text="Mặt phím" term="fingerboard" />
+      <Leader from={[320, 340]} via={[240, 340]} to={[232, 386]} />
+      <TwoLineLabel x={326} y={333} text="Ngựa đàn" term="bridge" />
+      <Leader from={[304, 447]} to={[229, 447]} />
+      <TwoLineLabel x={310} y={440} text="Chốt chỉnh tinh" term="fine tuners" />
 
       {/* nhãn bên trái */}
-      <Leader from={[146, 68]} to={[158, 68]} />
-      <Label x={142} y={68} anchor="end" text="Trục lên dây" term="pegs" />
-      <Leader from={[122, 372]} to={[171, 372]} />
-      <Label x={118} y={372} anchor="end" text="Lỗ f" />
-      <Leader from={[122, 449]} to={[138, 449]} />
-      <Label x={118} y={449} anchor="end" text="Đệm cằm" />
+      <Leader from={[150, 68]} to={[165, 68]} />
+      <TwoLineLabel x={144} y={67} anchor="end" text="Trục lên dây" term="pegs" />
+      <Leader from={[130, 372]} to={[181, 372]} />
+      <TwoLineLabel x={124} y={358} anchor="end" text="Lỗ f" term="f-holes" />
+      <Leader from={[128, 456]} to={[148, 452]} />
+      <TwoLineLabel x={122} y={448} anchor="end" text="Đệm cằm" term="chinrest" />
 
       {/* bốn dây */}
-      <Note x={200} y={492} anchor="middle">
+      <Note x={210} y={494} anchor="middle">
         Bốn dây, từ thấp đến cao (nhìn từ phía trước đàn)
       </Note>
       {STRINGS.map((s, i) => {
-        const x = 24 + i * 90
+        const x = 30 + i * 92
         return (
           <g key={s.id}>
-            <rect x={x} y={506} width={82} height={30} rx={15} fill="var(--c-surface-2)" stroke="var(--c-accent)" strokeWidth={1.5} />
-            <text x={x + 41} y={525} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--c-ink)">
+            <rect x={x} y={508} width={84} height={30} rx={15} fill="var(--c-surface-2)" stroke="var(--c-accent)" strokeWidth={1.5} />
+            <text x={x + 42} y={527} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--c-ink)">
               {s.id}
               <tspan dx={5} fontWeight={400} fill="var(--c-ink-soft)">
-                {' '}· {s.name}
+                {' '}· {s.name}
               </tspan>
             </text>
           </g>

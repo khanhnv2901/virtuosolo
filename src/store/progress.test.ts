@@ -6,6 +6,8 @@ import {
   isLessonUnlocked,
   localDateKey,
   migrateProgress,
+  validateImport,
+  hasProgress,
   totalMinutes,
   type Session,
 } from './progress'
@@ -138,5 +140,40 @@ describe('updateSettings', () => {
     expect(s.tolNear).toBeGreaterThanOrEqual(s.tolGood + 5)
     useProgress.getState().updateSettings({ tolGood: 3, tolNear: 3 })
     expect(useProgress.getState().settings.tolNear).toBe(8)
+  })
+})
+
+describe('validateImport (nhập dữ liệu)', () => {
+  const valid = { version: 1, lessons: { '0.1': { checks: ['a'], completedAt: '2026-01-01T00:00:00Z' } }, sessions: [{ date: '2026-01-01', minutes: 10 }], settings: { theme: 'dark', a4: 442, tolGood: 8, tolNear: 20, lang: 'vi' } }
+  it('chấp nhận dữ liệu v1 đầy đủ', () => {
+    expect(validateImport(valid)?.settings.a4).toBe(442)
+  })
+  it('từ chối JSON không liên quan', () => {
+    expect(validateImport({ name: 'my-other-app', items: [1, 2] })).toBeNull()
+    expect(validateImport({})).toBeNull()
+    expect(validateImport([])).toBeNull()
+    expect(validateImport(null)).toBeNull()
+    expect(validateImport('x')).toBeNull()
+  })
+  it('từ chối thiếu version, sai version hoặc thiếu trường', () => {
+    expect(validateImport({ lessons: {}, sessions: [], settings: {} })).toBeNull()
+    expect(validateImport({ ...valid, version: 2 })).toBeNull()
+    expect(validateImport({ ...valid, version: 0 })).toBeNull()
+    expect(validateImport({ ...valid, lessons: undefined })).toBeNull()
+    expect(validateImport({ ...valid, sessions: {} })).toBeNull()
+  })
+  it('hasProgress', () => {
+    expect(hasProgress(emptyProgress())).toBe(false)
+    expect(hasProgress({ lessons: {}, sessions: [{ date: '2026-01-01', minutes: 5 }] })).toBe(true)
+  })
+  it('importData từ chối và KHÔNG thay đổi store', async () => {
+    const { useProgress } = await import('./progress')
+    useProgress.getState().resetAll()
+    useProgress.getState().addPractice(10)
+    expect(useProgress.getState().importData({ name: 'other' })).toBe(false)
+    expect(useProgress.getState().sessions.length).toBe(1)
+    expect(useProgress.getState().importData(valid)).toBe(true)
+    expect(useProgress.getState().sessions[0]?.minutes).toBe(10)
+    useProgress.getState().resetAll()
   })
 })

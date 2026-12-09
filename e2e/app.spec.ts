@@ -54,6 +54,18 @@ test.describe('tuner với micro giả 440 Hz', () => {
   })
 })
 
+test.describe('tuner "Tự nghe"', () => {
+  test('không lộ dây/nốt/cent khi đang có âm thanh', async ({ page }) => {
+    await page.goto('/cong-cu/len-day')
+    await page.getByRole('radio', { name: 'Tự nghe' }).click()
+    await page.getByRole('button', { name: 'Bật micro' }).click()
+    await expect(page.getByText(/Kim đang ẩn/)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('img', { name: /đang nhận/ })).toHaveCount(0)
+    await expect(page.getByText(/cent/)).toHaveCount(0)
+    await expect(page.locator('[aria-live="polite"]').first()).toHaveText('')
+  })
+})
+
 test.describe('công cụ âm thanh', () => {
   test('metronome bắt đầu và dừng, đổi BPM', async ({ page }) => {
     await page.goto('/cong-cu/metronome')
@@ -131,5 +143,47 @@ test.describe('PWA', () => {
     await page.goto('/hoc')
     await expect(page.getByRole('heading', { level: 1, name: 'Học violin' })).toBeVisible()
     await context.setOffline(false)
+  })
+})
+
+test.describe('nhập dữ liệu', () => {
+  test('tệp JSON không liên quan bị từ chối, tiến độ giữ nguyên', async ({ page }) => {
+    await page.goto('/hoc/0.1')
+    await expect(page.getByRole('heading', { level: 1, name: 'Các bộ phận của đàn và vĩ' })).toBeVisible()
+    const boxes = page.getByRole('checkbox')
+    for (let i = 0; i < (await boxes.count()); i++) await boxes.nth(i).check({ force: true })
+    await page.getByRole('button', { name: 'Tôi đã đạt — hoàn thành bài' }).click()
+    await expect(page.getByText('Bạn đã hoàn thành bài này')).toBeVisible()
+
+    await page.goto('/cai-dat')
+    await page.getByTestId('import-file').setInputFiles({
+      name: 'khac.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ name: 'my-other-app', items: [1, 2] })),
+    })
+    await expect(page.getByText(/Tệp không hợp lệ/)).toBeVisible()
+    await expect(page.getByText('Đã nhập dữ liệu.')).toHaveCount(0)
+    await page.goto('/hoc/0.2')
+    await expect(page.getByText('Bài này chưa mở')).toHaveCount(0)
+  })
+
+  test('tệp hợp lệ khi đã có tiến độ → hỏi xác nhận trước khi ghi đè', async ({ page }) => {
+    await page.goto('/hoc/0.1')
+    await expect(page.getByRole('heading', { level: 1, name: 'Các bộ phận của đàn và vĩ' })).toBeVisible()
+    await page.getByRole('checkbox').first().check({ force: true })
+    await page.goto('/cai-dat')
+    // có tiến độ (đã tick 1 mục) nhưng chưa có phút/bài xong → thêm phiên tập để hasProgress đúng
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('virtuosolo.progress') ?? '{}')
+      raw.state.sessions = [{ date: '2026-01-01', minutes: 10 }]
+      localStorage.setItem('virtuosolo.progress', JSON.stringify(raw))
+    })
+    await page.reload()
+    const valid = { version: 1, lessons: {}, sessions: [], settings: { theme: 'light', a4: 442, tolGood: 10, tolNear: 25, lang: 'vi' } }
+    await page.getByTestId('import-file').setInputFiles({ name: 'ok.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(valid)) })
+    await expect(page.getByText('Thay thế tiến độ hiện tại?')).toBeVisible()
+    await page.getByRole('button', { name: 'Thay thế bằng dữ liệu trong tệp' }).click()
+    await expect(page.getByText('Đã nhập dữ liệu.')).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   })
 })

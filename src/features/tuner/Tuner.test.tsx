@@ -30,6 +30,21 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
     expect(screen.getByText(/cent/)).toBeInTheDocument()
   })
 
+  it('Tự nhận dây: nốt xa dây buông (Si4 ≈ +200 cent so với La) hiện tên nốt, không khuyên vặn lên/xuống', () => {
+    setReading(493.88)
+    render(<Tuner initialFeedback="look" />)
+    expect(screen.getByText('Nốt khác, không phải dây buông')).toBeInTheDocument()
+    expect(screen.getAllByText(/Đang ở nốt Si4/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/vặn xuống|vặn lên/)).toBeNull()
+    expect(screen.queryByRole('img', { name: /đang nhận/ })).toBeNull()
+  })
+
+  it('Tự nhận dây: dây Mi vặn quá cao (khoảng Sol5) vẫn báo tên nốt', () => {
+    setReading(784)
+    render(<Tuner initialFeedback="look" />)
+    expect(screen.getAllByText(/Đang ở nốt Sol5/).length).toBeGreaterThan(0)
+  })
+
   it('Tự nghe: có âm thanh → không chip nào "đang nhận", không tên nốt, không cent, aria-live trống', () => {
     setReading(440)
     const { container } = render(<Tuner initialFeedback="self" />)

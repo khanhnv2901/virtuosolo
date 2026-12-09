@@ -94,6 +94,12 @@ export const stage1Lessons: Lesson[] = [
         ],
       },
       {
+        type: 'diagram',
+        id: 'posture-angle',
+        caption:
+          'Nhìn từ trên xuống, đàn chếch sang trái khoảng 45 độ so với phía trước. Nhìn từ bên cạnh, cuộn xoắn nằm ngang tầm mũi hoặc cằm, mặt hơi cúi về phía đàn.',
+      },
+      {
         type: 'warning',
         title: 'Hàm tựa, không ép cằm',
         text: 'Hàm chỉ tựa nhẹ vào đệm cằm, đừng dùng cằm ép mạnh xuống. Ép mạnh sẽ làm cổ đau, vai căng và đầu óc mệt.',
@@ -251,12 +257,18 @@ export const stage1Lessons: Lesson[] = [
         title: 'Đặt tay trái',
         items: [
           'Đặt đàn lên vai đúng tư thế như Bài 1.2.',
-          'Đưa tay trái lên, đặt cần đàn vào kẽ giữa ngón cái và ngón trỏ.',
+          'Đưa tay trái lên. Cần đàn tựa nhẹ vào cạnh gốc ngón trỏ và đầu ngón cái; giữa cần đàn và kẽ ngón cái–trỏ có một khoảng trống nhỏ, đừng để cần đàn lọt xuống kẽ tay.',
           'Cổ tay giữ thẳng với cẳng tay, không gập vào để đỡ cần đàn.',
           'Ngón cái đặt ở phía đối diện khoảng ngón trỏ, mềm và hơi cong, không ấn mạnh.',
           'Các ngón còn lại hơi cong tự nhiên, treo nhẹ phía trên các dây, chưa bấm.',
           'Khuỷu tay trái đưa vào phía dưới thân đàn, không để tay giơ ra ngoài.',
         ],
+      },
+      {
+        type: 'diagram',
+        id: 'left-wrist',
+        caption:
+          'Bên trái: cổ tay thẳng với cẳng tay, cần đàn tựa nhẹ vào cạnh gốc ngón trỏ và đầu ngón cái, còn một khoảng trống nhỏ phía trên kẽ tay. Bên phải: cổ tay gập, cần đàn lọt xuống kẽ ngón cái–trỏ và bị bóp chặt.',
       },
       {
         type: 'warning',
@@ -287,6 +299,7 @@ export const stage1Lessons: Lesson[] = [
     selfCheck: [
       { id: 'wrist-straight', text: 'Cổ tay trái tôi thẳng, không gập vào để đỡ cần đàn.' },
       { id: 'thumb-opposite-index', text: 'Ngón cái trái đối diện khoảng ngón trỏ.' },
+      { id: 'can-dan-khong-lot-ke-tay', text: 'Giữa cần đàn và kẽ ngón cái–trỏ còn một khoảng trống nhỏ, cần đàn không lọt xuống kẽ tay.' },
       { id: 'no-squeeze', text: 'Tôi không bóp cần đàn, tay tôi vẫn cảm thấy nhẹ.' },
       { id: 'elbow-under', text: 'Khuỷu tay trái nằm dưới thân đàn, không dang ra.' },
       { id: 'fingers-curved', text: 'Các ngón tay trái cong tự nhiên, không duỗi cứng.' },

@@ -29,7 +29,7 @@ export const stage0Lessons: Lesson[] = [
         items: [
           'Cuộn xoắn (scroll): phần cuộn tròn ở đầu đàn, đẹp nhất cây đàn.',
           'Trục lên dây (peg): bốn chiếc trục gỗ ở đầu đàn, dùng để lên dây khi lệch nhiều.',
-          'Cần đàn (neck) và mặt phím (fingerboard): phần dài bằng gỗ đen, nơi sau này ngón tay trái sẽ bấm. Violin không có phím chắn như guitar.',
+          'Cần đàn (neck) là phần gỗ dài nối thân đàn với hộp trục; mặt phím (fingerboard) là thanh gỗ đen dán phía trên cần đàn, nơi sau này ngón tay trái sẽ bấm. Violin không có phím chắn như guitar.',
           'Ngựa đàn (bridge): miếng gỗ mỏng nâng dây lên và truyền rung động xuống thân đàn.',
           'Lỗ f (f-hole): hai khe hình chữ f hai bên ngựa đàn, giúp tiếng đàn thoát ra.',
           'Chốt chỉnh tinh (fine tuner): bốn ốc nhỏ ở đuôi đàn, mỗi ốc chỉnh một dây từng chút một.',
@@ -106,7 +106,7 @@ export const stage0Lessons: Lesson[] = [
       {
         type: 'steps',
         items: [
-          'Đặt đàn nằm úp mặt lưng lên một mặt phẳng mềm, ví dụ chiếc khăn gấp.',
+          'Úp mặt đàn xuống một mặt phẳng mềm, ví dụ chiếc khăn gấp, lưng đàn hướng lên.',
           'Gắn hai chân của đệm vai vào hai mép dưới của thân đàn, một bên gần đuôi đàn và một bên phía cần đàn.',
           'Đảm bảo chân đệm bám vào mép đàn chắc chắn, không lỏng lẻo.',
           'Lật đàn lại và kiểm tra nhẹ: đệm không xê dịch, không đè vào chốt chỉnh tinh.',

@@ -15,7 +15,7 @@ interface DiagramFrameProps {
   children: ReactNode
 }
 
-/** Khung <svg> chung: văn bản thay thế, nền thẻ, phông chữ của app. */
+/** Khung <svg> chung: văn bản thay thế, căn giữa, không viền riêng (trang bài học đã bọc hình trong khung), phông chữ của app. */
 export function DiagramFrame({ width, height, maxWidth, title, desc, children }: DiagramFrameProps) {
   const uid = useId()
   const titleId = `${uid}-title`
@@ -26,20 +26,10 @@ export function DiagramFrame({ width, height, maxWidth, title, desc, children }:
       width="100%"
       role="img"
       aria-labelledby={`${titleId} ${descId}`}
-      style={{ maxWidth, height: 'auto', display: 'block', fontFamily: 'var(--font-body)' }}
+      style={{ maxWidth, height: 'auto', display: 'block', margin: '0 auto', fontFamily: 'var(--font-body)' }}
     >
       <title id={titleId}>{title}</title>
       <desc id={descId}>{desc}</desc>
-      <rect
-        x={0.5}
-        y={0.5}
-        width={width - 1}
-        height={height - 1}
-        rx={16}
-        fill="var(--c-surface)"
-        stroke="var(--c-line)"
-        strokeWidth={1}
-      />
       {children}
     </svg>
   )
@@ -148,5 +138,70 @@ export function DoubleStroke({ d, width }: { d: string; width: number }) {
       <path d={d} stroke="var(--c-accent)" strokeWidth={width + 4} />
       <path d={d} stroke="var(--c-accent-soft)" strokeWidth={width} />
     </g>
+  )
+}
+
+/** Biểu tượng đúng (dấu tích) — luôn đi kèm chữ, không chỉ dựa vào màu. */
+export function CheckIcon({ cx, cy, r = 10 }: { cx: number; cy: number; r?: number }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill="var(--c-good-soft)" stroke="var(--c-good)" strokeWidth={1.6} />
+      <path
+        d={`M ${cx - r * 0.45} ${cy + r * 0.02} L ${cx - r * 0.1} ${cy + r * 0.38} L ${cx + r * 0.5} ${cy - r * 0.34}`}
+        fill="none"
+        stroke="var(--c-good)"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
+  )
+}
+
+/** Biểu tượng sai (dấu nhân). */
+export function CrossIcon({ cx, cy, r = 10 }: { cx: number; cy: number; r?: number }) {
+  const k = r * 0.38
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill="var(--c-bad-soft)" stroke="var(--c-bad)" strokeWidth={1.6} />
+      <path
+        d={`M ${cx - k} ${cy - k} L ${cx + k} ${cy + k} M ${cx + k} ${cy - k} L ${cx - k} ${cy + k}`}
+        fill="none"
+        stroke="var(--c-bad)"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+      />
+    </g>
+  )
+}
+
+interface TwoLineLabelProps {
+  x: number
+  /** Tâm dọc của dòng đầu. */
+  y: number
+  anchor?: 'start' | 'middle' | 'end'
+  text: string
+  term: string
+}
+
+/** Nhãn hai dòng: tên tiếng Việt đậm, thuật ngữ tiếng Anh trong ngoặc ở dòng dưới. */
+export function TwoLineLabel({ x, y, anchor = 'start', text, term }: TwoLineLabelProps) {
+  return (
+    <text
+      x={x}
+      y={y + 4.8}
+      textAnchor={anchor}
+      fontSize={LABEL_SIZE}
+      fontWeight={600}
+      fill="var(--c-ink)"
+      stroke="var(--c-surface)"
+      strokeWidth={3}
+      paintOrder="stroke"
+    >
+      {text}
+      <tspan x={x} dy={16} fontWeight={400} fill="var(--c-ink-soft)">
+        ({term})
+      </tspan>
+    </text>
   )
 }

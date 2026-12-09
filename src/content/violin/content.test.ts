@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getLesson, lessons, nextLesson, stages } from './index'
 import type { DiagramId, ToolId } from './types'
 
-const DIAGRAMS: DiagramId[] = ['violin-parts', 'bow-parts', 'bow-hold', 'bow-contact-point', 'elbow-levels']
+const DIAGRAMS: DiagramId[] = ['violin-parts', 'bow-parts', 'bow-hold', 'bow-contact-point', 'elbow-levels', 'posture-angle', 'left-wrist']
 const TOOLS: ToolId[] = ['tuner', 'metronome', 'drone', 'fingerboard']
 
 describe('nội dung giáo trình', () => {

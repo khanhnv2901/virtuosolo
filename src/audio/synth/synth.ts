@@ -22,7 +22,23 @@ export function scheduleTick(ctx: AudioContext, time: number, accent: 0 | 1 | 2)
   osc.stop(time + 0.08)
 }
 
-/** Dựng một "giọng" nhạc cụ dây: sawtooth + triangle qua lowpass. */
+/**
+ * Dừng một AudioParam êm: giữ nguyên giá trị đang chạy rồi giảm về 0.
+ * Dùng cancelAndHoldAtTime nếu có (giữ đúng giá trị giữa đường dốc); nếu không thì
+ * đọc giá trị hiện tại (an toàn trên trình duyệt trả giá trị trực tiếp).
+ */
+function fadeOutParam(param: AudioParam, from: number, seconds: number): void {
+  const p = param as AudioParam & { cancelAndHoldAtTime?: (t: number) => AudioParam }
+  if (typeof p.cancelAndHoldAtTime === 'function') {
+    p.cancelAndHoldAtTime(from)
+  } else {
+    param.cancelScheduledValues(from)
+    param.setValueAtTime(param.value, from)
+  }
+  param.linearRampToValueAtTime(0, from + seconds)
+}
+
+/** Dựng một "giọng nhạc cụ dây: sawtooth + triangle qua lowpass. */
 function buildVoice(ctx: AudioContext, hz: number, destination: AudioNode) {
   const lowpass = ctx.createBiquadFilter()
   lowpass.type = 'lowpass'
@@ -92,9 +108,7 @@ export function playReferenceTone(ctx: AudioContext, hz: number, durationSec = 2
       if (stopped) return
       stopped = true
       const t = ctx.currentTime
-      voice.env.gain.cancelScheduledValues(t)
-      voice.env.gain.setValueAtTime(voice.env.gain.value, t)
-      voice.env.gain.linearRampToValueAtTime(0, t + 0.12)
+      fadeOutParam(voice.env.gain, t, 0.12)
       voice.stop(t + 0.15)
     },
   }
@@ -146,9 +160,7 @@ export class Drone {
     if (!out) return
     const voices = this.voices
     const t = this.ctx.currentTime
-    out.gain.cancelScheduledValues(t)
-    out.gain.setValueAtTime(out.gain.value, t)
-    out.gain.linearRampToValueAtTime(0, t + 0.3)
+    fadeOutParam(out.gain, t, 0.3)
     for (const v of voices) v.stop(t + 0.35)
     this.voices = []
     this.out = null

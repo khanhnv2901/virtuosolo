@@ -151,6 +151,20 @@ export function migrateProgress(raw: unknown): ProgressV1 | null {
   return base
 }
 
+/**
+ * Kiểm tra NGHIÊM tệp nhập: phải là dữ liệu Virtuosolo v1 (version === 1 và đủ lessons/sessions/settings
+ * đúng kiểu). Tệp JSON không liên quan bị từ chối thay vì âm thầm xoá tiến độ.
+ */
+export function validateImport(raw: unknown): ProgressV1 | null {
+  if (!isRecord(raw) || raw.version !== CURRENT_VERSION) return null
+  if (!isRecord(raw.lessons) || !Array.isArray(raw.sessions) || !isRecord(raw.settings)) return null
+  return migrateProgress(raw)
+}
+
+export function hasProgress(p: Pick<ProgressV1, 'lessons' | 'sessions'>): boolean {
+  return Object.keys(p.lessons).length > 0 || p.sessions.length > 0
+}
+
 // ---------- Store ----------
 
 interface Actions {
@@ -217,7 +231,7 @@ export const useProgress = create<ProgressStore>()(
         }),
       setUnlockAll: (value) => set({ unlockAll: value }),
       importData: (raw) => {
-        const data = migrateProgress(raw)
+        const data = validateImport(raw)
         if (!data) return false
         set({ ...data })
         return true

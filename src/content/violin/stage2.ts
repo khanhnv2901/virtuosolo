@@ -350,7 +350,7 @@ export const stage2Lessons: Lesson[] = [
         items: [
           'Cả vĩ cho nốt dài: đi từ gốc đến đầu vĩ để nốt kéo trọn nhiều phách.',
           'Nửa vĩ cho nốt ngắn: dùng một nửa chiều dài vĩ, cho các nốt ngắn hơn.',
-          'Vĩ càng được dùng nhiều thì càng phải kéo chậm để nốt giữ được nhịp.',
+          'Nốt càng dài thì kéo vĩ càng chậm, để vĩ đủ dài cho cả nốt; cùng một khoảng thời gian mà dùng nhiều vĩ hơn thì vĩ phải đi nhanh hơn.',
         ],
       },
       {

@@ -1,14 +1,14 @@
-import { NOTE_LETTERS, midiToNote } from '../../music/notes'
+import { midiToNote } from '../../music/notes'
 import { t } from '../../i18n'
 
 const LETTER_INDEX: Record<string, number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 }
 
 /** Số bậc khuông (0 = dòng kẻ dưới cùng E4, mỗi bậc = nửa khoảng cách dòng) và có dấu thăng không. */
-export function staffStep(midi: number): { step: number; sharp: boolean } {
-  const n = midiToNote(midi)
+export function staffStep(midi: number, preferFlat = false): { step: number; accidental: string } {
+  const n = midiToNote(midi, preferFlat)
   const base = n.letter.charAt(0)
   const diatonic = n.octave * 7 + (LETTER_INDEX[base] as number)
-  return { step: diatonic - (4 * 7 + 2), sharp: n.letter.length > 1 && NOTE_LETTERS.includes(n.letter) }
+  return { step: diatonic - (4 * 7 + 2), accidental: n.letter.length > 1 ? n.letter.charAt(1) : '' }
 }
 
 const SPACING = 14 // khoảng cách dòng
@@ -35,10 +35,10 @@ function clefPath(cx: number, g: number, u: number): string {
   ].join(' ')
 }
 
-export function Staff({ midi }: { midi: number | null }) {
+export function Staff({ midi, preferFlat = false }: { midi: number | null; preferFlat?: boolean }) {
   const lines = [0, 2, 4, 6, 8]
   const y = (step: number) => BOTTOM - (step * SPACING) / 2
-  const note = midi === null ? null : staffStep(midi)
+  const note = midi === null ? null : staffStep(midi, preferFlat)
   const noteX = 190
   const ledger: number[] = []
   if (note) {
@@ -57,9 +57,9 @@ export function Staff({ midi }: { midi: number | null }) {
           {ledger.map((s) => (
             <line key={s} x1={noteX - 18} x2={noteX + 18} y1={y(s)} y2={y(s)} stroke="var(--c-ink-soft)" strokeWidth="1.4" />
           ))}
-          {note.sharp && (
+          {note.accidental && (
             <text x={noteX - 34} y={y(note.step) + 7} fontSize="22" fontWeight="700" fill="var(--c-accent)">
-              ♯
+              {note.accidental}
             </text>
           )}
           <ellipse cx={noteX} cy={y(note.step)} rx="9.5" ry="7" transform={`rotate(-18 ${noteX} ${y(note.step)})`} fill="var(--c-accent)" />

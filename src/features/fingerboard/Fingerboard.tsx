@@ -143,7 +143,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
           ) : (
             <p className="py-4 text-ink-soft">{t.fingerboard.pickPrompt}</p>
           )}
-          <Staff midi={picked ? picked.midi : null} />
+          <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
         </Card>
       </div>
       {!compact && <p className="text-sm text-ink-soft">{t.fingerboard.legend}</p>}

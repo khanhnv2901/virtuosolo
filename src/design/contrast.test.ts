@@ -72,3 +72,29 @@ describe('giao diện tối theo hệ thống khớp với data-theme="dark"', (
     for (const k of Object.keys(dark)) expect(media[k], k).toBe(dark[k])
   })
 })
+
+const MATERIALS = ['c-mat-ebony', 'c-mat-stick', 'c-mat-hair', 'c-mat-varnish'] as const
+
+for (const [name, theme] of [['sáng', light], ['tối', dark], ['tối theo hệ thống', media]] as const) {
+  describe(`vật liệu trong sơ đồ — giao diện ${name}`, () => {
+    for (const bg of ['c-bg', 'c-surface', 'c-surface-2'] as const) {
+      it(`viền vật liệu trên ${bg} ≥ 3:1 (đồ hoạ không phải chữ)`, () => {
+        expect(contrast(theme['c-mat-edge'] as string, theme[bg] as string)).toBeGreaterThanOrEqual(3)
+      })
+    }
+    for (const m of MATERIALS) {
+      it(`${m} giữ đúng màu vật thật (cùng giá trị ở giao diện sáng) và có viền nhìn thấy`, () => {
+        expect(theme[m], m).toBe(light[m])
+        // vật liệu + viền phải tách khỏi nền: hoặc bản thân đủ tương phản, hoặc viền đủ tương phản.
+        const best = Math.max(contrast(theme[m] as string, theme['c-surface'] as string), contrast(theme['c-mat-edge'] as string, theme['c-surface'] as string))
+        expect(best).toBeGreaterThanOrEqual(3)
+      })
+    }
+    it('khối đen (ebony) trong sơ đồ vẫn tối: độ sáng < 0,05', () => {
+      expect(lum(theme['c-mat-ebony'] as string)).toBeLessThan(0.05)
+    })
+    it('lông vĩ vẫn sáng: độ sáng > 0,7', () => {
+      expect(lum(theme['c-mat-hair'] as string)).toBeGreaterThan(0.7)
+    })
+  })
+}

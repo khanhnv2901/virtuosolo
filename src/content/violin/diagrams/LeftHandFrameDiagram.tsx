@@ -1,53 +1,76 @@
-import { DiagramFrame, DoubleStroke, Label, Leader, NumberBadge, Note } from './common'
+import { DiagramFrame, DoubleStroke, Leader, NumberBadge, Note } from './common'
 
-/** Khung tay trái nhìn từ bên cạnh: cẳng tay – cổ tay thẳng, ngón cái phía dưới cần, ngón cong phía trên dây. */
+/**
+ * Khung tay trái nhìn từ bên cạnh. Thân đàn ở bên trái, cần đàn nằm ngang; cẳng tay và bàn tay nằm trên một đường
+ * thẳng từ khuỷu (dưới thân đàn) lên cổ tay; ngón cái là một hình riêng ở dưới cần, đối diện ngón 1–2;
+ * hai ngón cong từ trên rơi xuống dây. Nhãn nằm ở lề bên phải / phía dưới, nối bằng đường mảnh tới đúng bộ phận.
+ */
 export function LeftHandFrameDiagram() {
   return (
     <DiagramFrame
       width={400}
-      height={330}
+      height={350}
       maxWidth={440}
       title="Khung tay trái"
-      desc="Bàn tay trái nhìn từ bên cạnh, cần đàn nằm ngang phía trên. Cẳng tay và cổ tay nằm trên một đường thẳng chếch lên. Ngón cái nằm phía dưới cần đàn, đối diện khoảng giữa ngón trỏ và ngón giữa, rất lỏng. Bốn ngón cong như móc, đầu ngón rơi xuống dây theo phương thẳng đứng. Khuỷu tay nằm dưới thân đàn, không kẹp vào người."
+      desc="Bàn tay trái nhìn từ bên cạnh. Thân đàn ở bên trái, cần đàn nằm ngang phía trên. Khuỷu tay nằm dưới thân đàn; cẳng tay và cổ tay nằm trên một đường thẳng nét đứt chếch lên tới bàn tay. Ngón cái là một hình riêng nằm dưới cần đàn, đầu ngón cái chạm nhẹ vào cần, đối diện khoảng giữa ngón 1 và ngón 2, rất lỏng. Ngón 1 và ngón 2 cong, đầu ngón rơi xuống dây theo phương thẳng đứng từ phía trên."
     >
-      <Note x={200} y={16} anchor="middle" size={13.5} weight={600} fill="var(--c-ink)">
+      <Note x={200} y={16} anchor="middle" size={15.2} weight={600} fill="var(--c-ink)">
         Khung tay trái nhìn từ bên cạnh
       </Note>
 
-      {/* cần đàn + dây */}
-      <rect x={110} y={100} width={270} height={16} rx={6} fill="var(--c-line)" stroke="var(--c-ink-soft)" strokeWidth={1.8} />
-      <line x1={110} y1={99} x2={380} y2={99} stroke="var(--c-ink-soft)" strokeWidth={2.4} />
-      <Note x={380} y={134} anchor="end" size={13}>
-        về phía thân đàn →
+      {/* thân đàn (trái), cần đàn, dây */}
+      <ellipse cx={58} cy={118} rx={50} ry={58} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.2} />
+      <Note x={58} y={118} anchor="middle" size={15.2} weight={700} fill="var(--c-mat-hair)">
+        thân đàn
+      </Note>
+      <rect x={104} y={102} width={156} height={15} rx={6} fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={2} />
+      <line x1={104} y1={101} x2={260} y2={101} stroke="var(--c-ink-soft)" strokeWidth={2.2} />
+
+      {/* cẳng tay → cổ tay → bàn tay: một đường thẳng từ khuỷu */}
+      <DoubleStroke d="M 62 262 L 176 188" width={30} />
+      <ellipse cx={208} cy={166} rx={38} ry={26} transform="rotate(-32 208 166)" fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.6} />
+      <line x1={36} y1={278} x2={236} y2={148} stroke="var(--c-ink-soft)" strokeWidth={1.4} strokeDasharray="5 5" />
+      <circle cx={62} cy={262} r={13} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={2} />
+
+      {/* ngón cái: hình riêng dưới cần, đầu ngón chạm cần, đối diện ngón 1–2 */}
+      <DoubleStroke d="M 214 184 C 232 172 246 150 252 124" width={15} />
+      <circle cx={252} cy={120} r={8} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.4} />
+
+      {/* ngón 1 và 2: cong từ trên, đầu ngón rơi xuống dây */}
+      <DoubleStroke d="M 196 148 C 202 126 218 108 238 98" width={12} />
+      <DoubleStroke d="M 218 152 C 232 130 252 110 272 98" width={12} />
+      <NumberBadge cx={236} cy={76} n={1} r={11} />
+      <NumberBadge cx={272} cy={76} n={2} r={11} />
+
+      {/* nhãn ở lề, đường nối mảnh tới đúng bộ phận */}
+      <Leader from={[288, 100]} to={[276, 100]} />
+      <Note x={292} y={96} size={15.2} fill="var(--c-ink)" weight={600}>
+        ngón cong,
+      </Note>
+      <Note x={292} y={114} size={15.2} fill="var(--c-ink)" weight={600}>
+        bấm đầu ngón
       </Note>
 
-      {/* cẳng tay, cổ tay thẳng */}
-      <DoubleStroke d="M 30 292 L 98 214" width={30} />
-      <DoubleStroke d="M 98 214 L 152 152" width={34} />
-      <line x1={14} y1={310} x2={190} y2={108} stroke="var(--c-ink-soft)" strokeOpacity={0.7} strokeWidth={1.2} strokeDasharray="4 4" />
-      {/* ngón cái phía dưới cần */}
-      <DoubleStroke d="M 150 156 C 168 146 180 136 186 120" width={12} />
-      {/* các ngón cong từ trên */}
-      <DoubleStroke d="M 164 146 L 182 118 C 196 96 214 74 232 72 C 240 71 246 76 246 86 L 246 97" width={11} />
-      <DoubleStroke d="M 176 150 L 200 124 C 216 104 250 82 270 80 C 278 80 282 86 282 96 L 282 97" width={11} />
+      <Leader from={[288, 166]} to={[258, 134]} />
+      <Note x={292} y={162} size={15.2} fill="var(--c-ink)" weight={600}>
+        ngón cái lỏng,
+      </Note>
+      <Note x={292} y={180} size={15.2} fill="var(--c-ink)" weight={600}>
+        đối diện 1–2
+      </Note>
 
-      <Leader from={[40, 56]} to={[238, 92]} via={[130, 56]} />
-      <Label x={40} y={46} text="ngón cong, bấm bằng đầu ngón" />
-      <NumberBadge cx={246} cy={86} n={1} r={9} />
-      <NumberBadge cx={282} cy={92} n={2} r={9} />
+      <Leader from={[176, 262]} to={[138, 215]} />
+      <Note x={180} y={266} size={15.2} fill="var(--c-ink)" weight={600}>
+        cổ tay thẳng
+      </Note>
 
-      <Leader from={[236, 172]} to={[188, 120]} via={[236, 150]} />
-      <Label x={216} y={186} text="ngón cái lỏng," />
-      <Label x={216} y={206} text="đối diện ngón 1–2" />
+      <Leader from={[88, 306]} to={[64, 274]} />
+      <Note x={92} y={310} size={15.2} fill="var(--c-ink)" weight={600}>
+        khuỷu tay dưới thân đàn
+      </Note>
 
-      <Leader from={[34, 224]} to={[120, 190]} />
-      <Label x={14} y={236} text="cổ tay thẳng" />
-
-      <Leader from={[150, 290]} to={[40, 288]} />
-      <Label x={155} y={296} text="khuỷu tay dưới thân đàn" />
-
-      <Note x={200} y={322} anchor="middle" size={13}>
-        Tay nhẹ như cầm quả trứng, không bóp cần đàn
+      <Note x={200} y={338} anchor="middle" size={15.2}>
+        Tay nhẹ như cầm quả trứng, không bóp cần
       </Note>
     </DiagramFrame>
   )

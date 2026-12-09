@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { ReactNode } from 'react'
 
 /** Cỡ chữ nhãn (đơn vị viewBox; viewBox rộng ~400 nên ≥ 13 vẫn đọc được trên điện thoại 360px). */
-export const LABEL_SIZE = 13.5
+export const LABEL_SIZE = 15.2
 
 export type Point = readonly [number, number]
 
@@ -104,7 +104,7 @@ interface NoteProps {
 }
 
 /** Dòng chữ phụ (chú thích, tiêu đề nhỏ). */
-export function Note({ x, y, anchor = 'start', size = 13, weight = 400, fill = 'var(--c-ink-soft)', children }: NoteProps) {
+export function Note({ x, y, anchor = 'start', size = 15.2, weight = 400, fill = 'var(--c-ink-soft)', children }: NoteProps) {
   return (
     <text x={x} y={y + 4.6} textAnchor={anchor} fontSize={size} fontWeight={weight} fill={fill}>
       {children}
@@ -124,7 +124,7 @@ export function NumberBadge({ cx, cy, n, r = 10 }: BadgeProps) {
   return (
     <g>
       <circle cx={cx} cy={cy} r={r} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={1.5} />
-      <text x={cx} y={cy + 4.8} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--c-accent-ink)">
+      <text x={cx} y={cy + 4.8} textAnchor="middle" fontSize={15.2} fontWeight={700} fill="var(--c-accent-ink)">
         {n}
       </text>
     </g>

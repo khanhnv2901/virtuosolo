@@ -1,4 +1,4 @@
-import type { Lesson } from './types'
+import type { Lesson } from '../types'
 
 const PLAYER_TIP =
   'Trình chơi có ba chế độ phản hồi. "Nghe" để máy đàn mẫu cho bạn nghe trước. "Nhìn" hiện kim lệch cent trực tiếp. "Tự nghe" ẩn mọi dấu hiệu đúng sai lúc chơi, chỉ cho xem báo cáo sau khi dừng. Hãy nghe mẫu trước, tập vài lượt với "Nhìn", rồi chuyển sang "Tự nghe" để tai tự lo, đó mới là mục tiêu.'
@@ -37,6 +37,13 @@ export const stage3Lessons: Lesson[] = [
         type: 'warning',
         title: 'Không bóp cần đàn',
         text: 'Lực bấm chỉ cần vừa đủ để dây chạm mặt phím. Nếu ngón cái ép vào cần để "đối lực" với ngón bấm, bàn tay sẽ nhanh mỏi và cứng. Nếu thấy tay run, đau hay chuột rút, hãy dừng, rũ tay và nghỉ ít nhất một phút.',
+      },
+      {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'side' },
+        caption:
+          'Đứng nghiêng trước camera: đường ngang giúp bạn thấy đàn có giữ ngang không, và đường dọc cho thấy lưng và cổ có thẳng không khi ngón tay trái bắt đầu làm việc. Quay vài giây để xem lại cổ tay và khuỷu tay.',
       },
       { type: 'heading', text: 'Ngón 1 trên dây La' },
       {

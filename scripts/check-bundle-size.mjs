@@ -1,0 +1,38 @@
+/**
+ * Kiểm tra ngân sách JS ban đầu (SPEC §7): ≤ 200 kB gzip cho MỖI ngôn ngữ.
+ * JS ban đầu = các tệp JS được `dist/index.html` nạp ngay + các chunk của ngôn ngữ đó (`vi-*.js` hoặc `en-*.js`:
+ * từ điển và giáo trình). Mỗi ngôn ngữ là chunk riêng nên không bản nào kéo theo bản kia.
+ * Chạy sau `pnpm build`.
+ */
+import { readdirSync, readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+
+const BUDGET = 200_000
+const dist = new URL('../dist/', import.meta.url)
+const gz = (file) => gzipSync(readFileSync(new URL(file, dist)), { level: 9 }).length
+
+const html = readFileSync(new URL('index.html', dist), 'utf8')
+const initial = [...new Set([...html.matchAll(/assets\/[^"']+\.js/g)].map((m) => m[0]))]
+const assets = readdirSync(new URL('assets/', dist))
+let failed = false
+const base = initial.reduce((sum, f) => sum + gz(f), 0)
+
+for (const lang of ['vi', 'en']) {
+  const other = lang === 'vi' ? 'en' : 'vi'
+  const own = assets.filter((f) => f.startsWith(`${lang}-`) && f.endsWith('.js')).map((f) => `assets/${f}`)
+  if (own.length === 0) {
+    console.error(`Không thấy chunk ngôn ngữ "${lang}"`)
+    failed = true
+    continue
+  }
+  // Chunk ban đầu không được chứa chữ của ngôn ngữ kia (chunk ngôn ngữ nạp động riêng).
+  if (initial.some((f) => f.startsWith(`assets/${other}-`))) {
+    console.error(`JS ban đầu đang kéo theo chunk "${other}"`)
+    failed = true
+  }
+  const total = base + own.reduce((sum, f) => sum + gz(f), 0)
+  const ok = total <= BUDGET
+  console.log(`${lang}: ${(total / 1000).toFixed(1)} kB gzip (ngân sách ${BUDGET / 1000} kB) ${ok ? 'OK' : 'VƯỢT'}`)
+  if (!ok) failed = true
+}
+process.exit(failed ? 1 : 0)

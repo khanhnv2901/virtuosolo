@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
+import { getStages } from '../../content/violin'
 import { t } from '../../i18n'
-import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type SessionMinutes, type Theme } from '../../store/progress'
+import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type Lang, type SessionMinutes, type Theme, LATENCY_MAX, LATENCY_MIN } from '../../store/progress'
 
 
 /** Hộp xác nhận: tự cuộn vào giữa màn hình và nhận focus khi vừa hiện (người dùng bàn phím/đọc màn hình không bị bỏ lại). */
@@ -21,6 +22,9 @@ function FocusOnMount({ children }: { children: ReactNode }) {
   )
 }
 
+/** Đổi ngôn ngữ dựng lại cả cây: đặt cờ để trang Cài đặt trả tiêu điểm về ô chọn ngôn ngữ sau khi dựng lại. */
+let refocusLanguage = false
+
 export default function SettingsPage() {
   const settings = useProgress((s) => s.settings)
   const unlockAll = useProgress((s) => s.unlockAll)
@@ -34,6 +38,12 @@ export default function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [pendingImport, setPendingImport] = useState<unknown>(null)
   const current = useProgress.getState
+  const langBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!refocusLanguage) return
+    refocusLanguage = false
+    langBox.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus()
+  }, [])
 
   function doExport() {
     const data = { ...exportData(), unlockAll }
@@ -92,6 +102,24 @@ export default function SettingsPage() {
             ]}
           />
         </div>
+        <div>
+          <p className="mb-2 font-medium">{t.settings.language}</p>
+          <div ref={langBox}>
+          <Segmented<Lang>
+            label={t.settings.language}
+            value={settings.lang}
+            onChange={(lang) => {
+              if (lang !== settings.lang) refocusLanguage = true
+              update({ lang })
+            }}
+            options={[
+              { value: 'vi', label: t.settings.langVi },
+              { value: 'en', label: t.settings.langEn },
+            ]}
+          />
+          </div>
+          <p className="mt-1 text-sm text-ink-soft">{t.settings.languageHint}</p>
+        </div>
       </Card>
 
       <Card className="space-y-5">
@@ -109,7 +137,12 @@ export default function SettingsPage() {
           <p className="text-sm text-ink-soft">{t.settings.rangeMinMax(settings.tolGood + TOL_GAP, TOL_NEAR_MAX)}</p>
         </div>
         <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>
-        <Button variant="secondary" onClick={() => update({ a4: DEFAULT_SETTINGS.a4, tolGood: DEFAULT_SETTINGS.tolGood, tolNear: DEFAULT_SETTINGS.tolNear })}>
+        <div>
+          <Slider label={t.settings.latency} value={settings.latencyOffsetMs} min={LATENCY_MIN} max={LATENCY_MAX} step={5} format={t.settings.latencyValue} onChange={(latencyOffsetMs) => update({ latencyOffsetMs })} />
+          <p className="text-sm text-ink-soft">{t.settings.latencyRange(LATENCY_MIN, LATENCY_MAX)}</p>
+          <p className="mt-1 text-sm text-ink-soft">{t.settings.latencyHint}</p>
+        </div>
+        <Button variant="secondary" onClick={() => update({ a4: DEFAULT_SETTINGS.a4, tolGood: DEFAULT_SETTINGS.tolGood, tolNear: DEFAULT_SETTINGS.tolNear, latencyOffsetMs: DEFAULT_SETTINGS.latencyOffsetMs })}>
           {t.settings.reset}
         </Button>
       </Card>
@@ -144,6 +177,17 @@ export default function SettingsPage() {
       <Card className="space-y-3">
         <h2>{t.settings.learning}</h2>
         <Toggle checked={unlockAll} onChange={setUnlockAll} label={t.settings.unlockAll} hint={t.settings.unlockAllHint} />
+        {unlockAll && (
+          <div>
+            <p className="mb-2 font-medium">{t.today.stageQuestionTitle}</p>
+            <Segmented<string>
+              label={t.today.stageQuestionTitle}
+              value={settings.startStage === null ? '' : String(settings.startStage)}
+              onChange={(v) => update({ startStage: Number(v) as 0 | 1 | 2 | 3 | 4 | 5 })}
+              options={getStages().filter((s) => !s.comingSoon).map((s) => ({ value: String(s.id), label: `${s.id} · ${s.title}` }))}
+            />
+          </div>
+        )}
       </Card>
 
       <Card className="space-y-4">

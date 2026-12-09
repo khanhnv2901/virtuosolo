@@ -4,12 +4,12 @@ import { Link, useParams } from 'react-router'
 import { ExerciseEmbedContext, ToolEmbedContext } from '../../app/embedContext'
 import { diagramComponents } from '../../content/violin/diagrams'
 import { getExercise, getLesson, nextLesson, previousLesson, type Block, type Lesson } from '../../content/violin'
-import { AlertIcon, ArrowLeftIcon, Button, Card, CheckIcon, ChevronRightIcon, InfoIcon, Notice, PageHeader, ProgressBar } from '../../design'
+import { AlertIcon, ArrowLeftIcon, Button, Card, CheckIcon, ChecklistItems, ChevronRightIcon, InfoIcon, Notice, PageHeader, ProgressBar } from '../../design'
 import { t } from '../../i18n'
 import { isLessonUnlocked, useProgress } from '../../store/progress'
 import { usePracticeTimer } from '../../store/usePracticeTimer'
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, lessonId }: { block: Block; lessonId: string }) {
   const embeds = useContext(ToolEmbedContext)
   const exerciseEmbed = useContext(ExerciseEmbedContext)
   switch (block.type) {
@@ -95,7 +95,7 @@ function BlockView({ block }: { block: Block }) {
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{t.learn.toolEmbed}</p>
           <p className="mb-4 mt-1">{block.caption}</p>
           <Suspense fallback={<p>{t.app.loading}</p>}>
-            <Tool preset={block.preset} />
+            <Tool preset={block.preset} lessonId={lessonId} />
           </Suspense>
         </section>
       )
@@ -113,28 +113,9 @@ function SelfCheck({ lesson }: { lesson: Lesson }) {
     <Card>
       <h2>{t.learn.selfCheck}</h2>
       <p className="mt-1 text-ink-soft">{t.learn.selfCheckHint}</p>
-      <ul className="mt-4 space-y-1">
-        {lesson.selfCheck.map((c) => {
-          const checked = checks.includes(c.id)
-          return (
-            <li key={c.id}>
-              <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-[var(--radius-sm)] p-2 hover:bg-surface-2">
-                <input type="checkbox" checked={checked} onChange={() => toggle(lesson.id, c.id)} className="peer sr-only" />
-                <span
-                  aria-hidden="true"
-                  className={[
-                    'mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-[0.3rem] border-2 transition-colors peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--c-focus)]',
-                    checked ? 'border-accent bg-accent text-accent-ink' : 'border-ink-faint bg-surface',
-                  ].join(' ')}
-                >
-                  {checked && <CheckIcon size={16} strokeWidth={3.5} />}
-                </span>
-                <span className="text-ink">{c.text}</span>
-              </label>
-            </li>
-          )
-        })}
-      </ul>
+      <div className="mt-4">
+        <ChecklistItems items={lesson.selfCheck} checked={checks} onToggle={(id) => toggle(lesson.id, id)} />
+      </div>
       <div className="mt-3 flex items-center gap-3">
         <div className="flex-1">
           <ProgressBar value={done} max={lesson.selfCheck.length} label={t.learn.selfCheck} />
@@ -224,7 +205,7 @@ export default function LessonPage() {
 
       <div className="space-y-5">
         {lesson.blocks.map((b, i) => (
-          <BlockView key={i} block={b} />
+          <BlockView key={i} block={b} lessonId={lesson.id} />
         ))}
       </div>
 

@@ -1,22 +1,20 @@
-import type { Exercise } from '../../../music/exercise'
+import type { ExerciseData } from '../../../music/exercise'
 import { notes } from './dsl'
 
-type Base = Pick<Exercise, 'kind' | 'stage' | 'meter' | 'bpm' | 'bpmMin' | 'bpmMax'>
+type Base = Pick<ExerciseData, 'kind' | 'stage' | 'meter' | 'bpm' | 'bpmMin' | 'bpmMax'>
 
 const PATTERN: Base = { kind: 'pattern', stage: 4, meter: [4, 4], bpm: 60, bpmMin: 40, bpmMax: 100 }
 
 /** Chặng 4: mẫu "2 thấp", Sol trưởng hai quãng tám, luyến, ngón 4. */
-export const stage4Exercises: Exercise[] = [
+export const stage4Exercises: ExerciseData[] = [
   {
     id: 'a-low2-contrast',
-    title: 'Si – Đô♯ – Si – Đô (đối chiếu ngón 2 cao và thấp)',
     ...PATTERN,
     key: 'A',
     notes: notes('B4:2 C#5:2 | B4:2 C5:2 | B4 C#5 B4 C5 | A4:4'),
   },
   {
     id: 'scale-g-major-2oct',
-    title: 'Âm giai Sol trưởng, hai quãng tám',
     kind: 'scale',
     stage: 4,
     key: 'G',
@@ -28,22 +26,18 @@ export const stage4Exercises: Exercise[] = [
   },
   {
     id: 'slur-a-major',
-    title: 'Luyến hai nốt rồi bốn nốt (La trưởng)',
     ...PATTERN,
     key: 'A',
     notes: notes('(A4:2 B4:2) | (C#5:2 D5:2) | (D5:2 C#5:2) | (B4:2 A4:2) | (A4 B4 C#5 D5) | (D5 C#5 B4 A4) | A4:4', { bows: true }),
   },
   {
     id: 'finger4-vs-open',
-    title: 'Ngón 4 so với dây buông bên cạnh (Rê trưởng)',
     ...PATTERN,
     key: 'D',
     notes: notes('D5 E5:3@A4 | E5:4 | G4 A4:3@D4 | A4:4'),
   },
   {
     id: 'song-ode-g',
-    title: 'Ode an die Freude — chủ đề (Sol trưởng)',
-    origin: 'Beethoven, Giao hưởng số 9, 1824',
     kind: 'song',
     stage: 4,
     key: 'G',

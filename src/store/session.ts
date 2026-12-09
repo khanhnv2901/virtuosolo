@@ -2,8 +2,7 @@
  * Buổi tập hằng ngày dựng sẵn (SPEC §9.4). Hàm thuần, TẤT ĐỊNH theo ngày: cùng tiến độ + cùng ngày + cùng thời lượng
  * luôn cho cùng một buổi tập.
  */
-import { exercises as allExercises, type StageId } from '../content/violin'
-import { lessons, getLesson, lessonIndex, previousLesson } from '../content/violin'
+import { getExercises, getLesson, getLessons, lessonIds, lessonIndex, previousLesson, type StageId } from '../content/violin'
 import { t } from '../i18n'
 import { currentLessonId, localDateKey, type ExerciseProgress, type LessonProgress } from './progress'
 
@@ -34,7 +33,15 @@ export interface SessionPlan {
 export interface SessionInput {
   lessons: Record<string, LessonProgress>
   exercises: Record<string, ExerciseProgress>
+  /**
+   * Chặng người học tự chọn (SPEC §10.7; người gọi chỉ truyền khi đã mở khoá hết). Bài đang dở là bài chưa hoàn thành đầu
+   * tiên tại hoặc sau chặng này, kể cả sau khi đã hoàn thành vài bài.
+   */
+  startStage?: StageId | null
 }
+
+/** Giọng xoay vòng của khối Kỹ thuật từ Chặng 5 (mỗi ngày một giọng). */
+export const STAGE5_KEYS = ['A', 'D', 'G', 'C'] as const
 
 /** Số thứ tự ngày (đủ để xoay vòng tất định). */
 export function dayOrdinal(dateKey: string): number {
@@ -44,7 +51,7 @@ export function dayOrdinal(dateKey: string): number {
 
 /** Bài học đầu tiên nhắc tới một bài tập (để biết bài tập "mở" từ lúc nào). */
 function introducingLessonIndex(exerciseId: string): number {
-  for (const l of lessons) {
+  for (const l of getLessons()) {
     if (l.blocks.some((b) => b.type === 'exercise' && b.exerciseId === exerciseId)) return lessonIndex(l.id)
   }
   return -1
@@ -100,7 +107,7 @@ function rank<T extends { id: string }>(items: readonly T[], progress: SessionIn
 export function buildSession(progress: SessionInput, date: Date | string, minutes: number): SessionPlan {
   const dateKey = typeof date === 'string' ? date : localDateKey(date)
   const ordinal = dayOrdinal(dateKey)
-  const currentId = currentLessonId(progress)
+  const currentId = currentLessonId(progress, undefined, progress.startStage ?? null)
   const current = currentId ? getLesson(currentId) : undefined
 
   // ----- Trước Chặng 3: lên dây → bài đang dở → ôn checklist bài trước -----
@@ -119,8 +126,9 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   }
 
   // ----- Từ Chặng 3: Khởi động (20 %) → Kỹ thuật (35 %) → Bài (45 %) -----
-  const stage: StageId = current ? current.stage : 4
-  const currentIdx = current ? lessonIndex(current.id) : lessons.length
+  const stage: StageId = current ? current.stage : 5
+  const currentIdx = current ? lessonIndex(current.id) : lessonIds.length
+  const allExercises = getExercises()
   const warm = Math.round(minutes * 0.2)
   const tech = Math.round(minutes * 0.35)
   const piece = minutes - warm - tech
@@ -136,13 +144,27 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
     const idx = introducingLessonIndex(e.id)
     return idx === -1 ? e.stage <= stage : idx <= currentIdx
   }
-  const technical = allExercises.filter((e) => (e.kind === 'pattern' || e.kind === 'scale') && reached(e))
-  let pool = technical.filter((e) => e.stage === stage)
-  if (pool.length === 0) pool = technical.filter((e) => e.stage >= 3)
-  const ranked = rank(pool, progress, ordinal)
-  const techCount = Math.min(ranked.length, tech >= 8 ? 2 : 1)
+  const technical = allExercises.filter((e) => (e.kind === 'pattern' || e.kind === 'scale' || e.kind === 'arpeggio') && reached(e))
+  const techPicks: typeof technical = []
+  if (stage >= 5) {
+    // Từ Chặng 5: mỗi ngày một giọng (La → Rê → Sol → Đô…), mỗi giọng một hợp âm rải + một âm giai (luân phiên gốc / luyến 2 / luyến 4).
+    const withKey = STAGE5_KEYS.filter((k) => technical.some((e) => e.key === k && (e.kind === 'scale' || e.kind === 'arpeggio')))
+    const key = withKey.length > 0 ? withKey[ordinal % withKey.length] : undefined
+    const ofKey = technical.filter((e) => e.key === key && (e.kind === 'scale' || e.kind === 'arpeggio'))
+    const arpeggio = ofKey.find((e) => e.kind === 'arpeggio')
+    const scales = ofKey.filter((e) => e.kind === 'scale')
+    const scale = scales.length > 0 ? scales[Math.floor(ordinal / Math.max(1, withKey.length)) % scales.length] : undefined
+    if (arpeggio) techPicks.push(arpeggio)
+    if (scale) techPicks.push(scale)
+  }
+  if (techPicks.length === 0) {
+    let pool = technical.filter((e) => e.stage === stage)
+    if (pool.length === 0) pool = technical.filter((e) => e.stage >= 3)
+    techPicks.push(...rank(pool, progress, ordinal))
+  }
+  const techCount = Math.min(techPicks.length, tech >= 8 ? 2 : 1)
   for (let i = 0; i < techCount; i++) {
-    const ex = ranked[i]
+    const ex = techPicks[i]
     if (ex) steps.push(exerciseStep('technique', ex, Math.max(1, Math.floor(tech / techCount))))
   }
 

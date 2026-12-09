@@ -14,7 +14,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',
-    permissions: ['microphone'],
+    locale: 'vi-VN',
+    permissions: ['microphone', 'camera'],
     launchOptions: {
       args: [
         '--use-fake-ui-for-media-stream',

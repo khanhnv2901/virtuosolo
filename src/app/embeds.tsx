@@ -10,6 +10,7 @@ const LazyTuner = lazy(() => import('../features/tuner').then((m) => ({ default:
 const LazyMetronome = lazy(() => import('../features/metronome').then((m) => ({ default: m.Metronome })))
 const LazyDrone = lazy(() => import('../features/drone').then((m) => ({ default: m.Drone })))
 const LazyPlayer = lazy(() => import('../features/practice').then((m) => ({ default: m.ExercisePlayer })))
+const LazyMirror = lazy(() => import('../features/mirror').then((m) => ({ default: m.Mirror })))
 const LazyFingerboard = lazy(() => import('../features/fingerboard').then((m) => ({ default: m.Fingerboard })))
 
 /**
@@ -66,11 +67,16 @@ function FingerboardEmbed() {
   return <LazyFingerboard compact />
 }
 
+function MirrorEmbed({ preset, lessonId }: ToolEmbedProps) {
+  return <LazyMirror compact initialGuide={preset?.guide} lessonId={lessonId} />
+}
+
 export const toolEmbeds: Partial<Record<ToolId, ComponentType<ToolEmbedProps>>> = {
   tuner: TunerEmbed,
   metronome: MetronomeEmbed,
   drone: DroneEmbed,
   fingerboard: FingerboardEmbed,
+  mirror: MirrorEmbed,
 }
 
 /** Bài tập có chấm nhúng trong bài học. */

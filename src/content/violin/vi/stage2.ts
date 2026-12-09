@@ -1,4 +1,4 @@
-import type { Lesson } from './types'
+import type { Lesson } from '../types'
 
 export const stage2Lessons: Lesson[] = [
   {
@@ -63,6 +63,13 @@ export const stage2Lessons: Lesson[] = [
         type: 'tip',
         title: 'Thử bằng gương',
         text: 'Nhìn bàn tay trong gương, đối chiếu với sơ đồ. Nếu ngón nào thẳng đơ, chỉ cần để nó cong lại là đủ.',
+      },
+      {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'free' },
+        caption:
+          'Đưa bàn tay cầm vĩ lại gần camera và so với sơ đồ: ngón cái và ngón út có cong không? Quay vài giây rồi xem lại từng ngón bên cạnh checklist.',
       },
     ],
     selfCheck: [
@@ -204,12 +211,20 @@ export const stage2Lessons: Lesson[] = [
         type: 'steps',
         title: 'Bài tập trước gương',
         items: [
-          'Đứng nghiêng người để gương nhìn thấy đường vĩ từ một bên, hoặc đặt gương ở góc dễ nhìn thấy vĩ và ngựa đàn.',
-          'Đặt vĩ lên dây A ở nửa giữa, nhìn cho vĩ song song với ngựa đàn.',
+          'Đặt điện thoại hoặc máy tính sao cho camera nhìn thấy cả vĩ và ngựa đàn (đứng nghiêng người hoặc đặt máy ở góc chéo). Mở gương bên dưới.',
+          'Đặt vĩ lên dây A ở nửa giữa, rồi kéo đường gióng cho trùng với ngựa đàn trong hình.',
+          'Khi kéo, vĩ phải luôn song song với đường gióng đó.',
           'Kéo xuống thật chậm, mắt nhìn vĩ. Vĩ có chạy lệch không?',
           'Đẩy lên chậm, vẫn kiểm tra đường vĩ.',
           'Nếu vĩ lệch, dừng lại, đưa vĩ về vị trí và thử lại, từ từ.',
         ],
+      },
+      {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'bow' },
+        caption:
+          'Gương có đường gióng "Vĩ thẳng": đặt đường trùng với ngựa đàn rồi kéo chậm. Quay một đoạn ngắn và xem lại với tốc độ 0,5× bên cạnh checklist để thấy vĩ có lệch không.',
       },
       {
         type: 'tip',
@@ -289,7 +304,7 @@ export const stage2Lessons: Lesson[] = [
         tool: 'metronome',
         preset: { bpm: 60 },
         caption:
-          'Metronome ở 60 BPM. Mỗi tiếng tích là một phách. Bốn mức độ dài nốt bên dưới dựa trên số phách này.',
+          'Metronome ở 60 BPM. Mỗi tiếng tích là một phách. Ba mức độ dài nốt bên dưới dựa trên số phách này.',
       },
       {
         type: 'list',

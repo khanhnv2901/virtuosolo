@@ -199,3 +199,51 @@ export const MetronomeIcon = (p: IconProps) => (
     <circle cx="13.600" cy="10.500" r="1.200" fill="currentColor" />
   </Base>
 )
+
+export const MirrorIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="5" y="3" width="14" height="14" rx="7" />
+    <path d="M12 17v4" />
+    <path d="M8.5 21h7" />
+    <path d="M9 9.5c.8-1 1.8-1.5 3-1.5" />
+  </Base>
+)
+
+export const RecordIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="7" />
+    <circle cx="12" cy="12" r="3" fill="currentColor" />
+  </Base>
+)
+
+export const DownloadIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 4v11" />
+    <path d="m7.5 11 4.5 4.5 4.5-4.5" />
+    <path d="M5 19.5h14" />
+  </Base>
+)
+
+export const TrashIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M5 7h14" />
+    <path d="M9.5 7V4.5h5V7" />
+    <path d="M7 7l.8 12.5h8.4L17 7" />
+  </Base>
+)
+
+export const SwitchCameraIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 8.5V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5" />
+    <path d="M20 15.5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5" />
+    <path d="m8 11.5-3.5-3-3.5 3" transform="translate(2 0)" />
+    <path d="m16 12.5 3.5 3 3.5-3" transform="translate(-2 0)" />
+  </Base>
+)
+
+export const PauseIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M9 5v14" strokeWidth={3} />
+    <path d="M15 5v14" strokeWidth={3} />
+  </Base>
+)

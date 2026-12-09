@@ -107,7 +107,7 @@ describe('ExerciseRunner — một đồng hồ audio cho đếm vào, con trỏ
       r.addFrame(t, inPiece ? 440 : null)
       if (Math.round(t * 60) % 2 === 0) vi.advanceTimersByTime(30)
     }
-    advanceTo(T0 + 2 + 0.4)
+    advanceTo(T0 + 2 + 0.35 + latency + 0.1)
     expect(onFinish).toHaveBeenCalledTimes(1)
     expect(r.currentPhase).toBe('done')
     const results = r.results()

@@ -19,6 +19,8 @@ export interface RunnerConfig {
   /** Tiếng tick trong lúc chơi (đếm vào luôn có tiếng) */
   metronome: boolean
   score: ScoreOptions
+  /** Bù trễ micro chỉnh tay (ms, có thể âm), cộng vào độ trễ tự tính — SPEC §10.5. Mặc định 0. */
+  latencyOffsetMs?: number
 }
 
 export interface RunSnapshot {
@@ -73,11 +75,11 @@ export class ExerciseRunner {
   /** Độ trễ bù cho khung micro: đầu vào + đầu ra + phân tích (nửa cửa sổ + trễ bộ lọc trung vị ~2 khung). */
   frameLatency(): number {
     const ctx = this.ctx
-    if (!ctx) return 0
+    if (!ctx) return (this.cfg.latencyOffsetMs ?? 0) / 1000
     const base = ctx.baseLatency || 0
     const out = (ctx as AudioContext & { outputLatency?: number }).outputLatency || 0
     const analysis = 1024 / ctx.sampleRate + 2 / 60
-    return base + out + analysis
+    return base + out + analysis + (this.cfg.latencyOffsetMs ?? 0) / 1000
   }
 
   /** Gọi trong cử chỉ người dùng. */
@@ -125,7 +127,13 @@ export class ExerciseRunner {
       }
     }
     if (this.phase === 'countin' && now >= this.t0) this.phase = 'playing'
-    if (now >= this.t0 + this.tl.total + TAIL_SECONDS) this.finish()
+    // Khung micro của nốt cuối đến muộn hơn đúng độ trễ (tự tính + bù tay) nên đuôi cũng dài thêm tương ứng.
+    if (now >= this.t0 + this.tl.total + this.tailSeconds()) this.finish()
+  }
+
+  /** Thời gian chờ thêm sau nốt cuối để nhận đủ khung micro. */
+  tailSeconds(): number {
+    return TAIL_SECONDS + Math.max(0, this.frameLatency())
   }
 
   private finish(): void {
@@ -195,7 +203,7 @@ export class ExerciseRunner {
     const out: NoteResult[] = []
     for (const n of this.tl.notes) {
       if (n.midi === null) continue
-      if (now - this.t0 < n.end + 0.12) break
+      if (now - this.t0 < n.end + 0.12 + Math.max(0, this.frameLatency())) break
       out.push(scoreNote({ index: n.index, midi: n.midi, start: this.t0 + n.start, end: this.t0 + n.end, tag: this.tagOf(n.index) }, this.frames, this.cfg.score))
     }
     return out

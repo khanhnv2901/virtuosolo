@@ -19,8 +19,6 @@ describe('notes', () => {
   it('tên nốt', () => {
     expect(midiToNote(60).name).toBe('C4')
     expect(midiToNote(61).name).toBe('C♯4')
-    expect(midiToNote(55).solfege).toBe('Sol3')
-    expect(midiToNote(69).solfege).toBe('La4')
     expect(midiToNote(-1).letter).toBe('B')
   })
   it('cent', () => {

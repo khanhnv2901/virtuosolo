@@ -2,7 +2,7 @@
  * Mô hình bài tập: danh sách nốt có kiểu là nguồn sự thật. Chuỗi ABC được SINH RA từ đó (`toAbc`),
  * không viết tay và không phân tích ngược. Module thuần — không React, không DOM.
  */
-import { midiToNote, parseNote } from './notes'
+import { parseNote } from './notes'
 
 export type StageId = 0 | 1 | 2 | 3 | 4 | 5
 
@@ -20,13 +20,18 @@ export interface ExerciseNote {
   slur?: 'start' | 'end'
 }
 
+export type ExerciseKind = 'open' | 'pattern' | 'scale' | 'arpeggio' | 'song'
+
+/** Dữ liệu bài tập không kèm chữ (tên, nguồn gốc nằm ở gói ngôn ngữ). */
+export type ExerciseData = Omit<Exercise, 'title' | 'origin'>
+
 export interface Exercise {
   /** Ổn định, lưu trong tiến độ */
   id: string
   title: string
   /** Nguồn gốc giai điệu (chỉ với bài hát) */
   origin?: string
-  kind: 'open' | 'pattern' | 'scale' | 'song'
+  kind: ExerciseKind
   stage: StageId
   /** Giọng trưởng: 'C' | 'G' | 'D' | 'A' | 'E' | 'F' | 'Bb' */
   key: string
@@ -62,6 +67,45 @@ export function barIndexOfNotes(exercise: Pick<Exercise, 'notes' | 'meter'>): nu
   return out
 }
 
+// ---------- Biến thể luyến ----------
+
+/**
+ * Sinh biến thể luyến từ một bài tập gốc (âm giai): gom `size` nốt liên tiếp (không có dấu lặng ở giữa) vào một dấu luyến,
+ * nốt lẻ còn lại ở cuối mỗi đoạn không luyến. Mỗi nhóm luyến hoặc nốt lẻ là MỘT đường vĩ; vĩ xuống/lên luân phiên,
+ * bắt đầu bằng xuống và đặt lại sau dấu lặng. Hàm thuần, không đổi bài gốc; nốt, dây, ngón giữ nguyên.
+ */
+export function slurVariant<T extends { id: string; notes: ExerciseNote[] }>(base: T, size: 2 | 4, meta: { id: string; title?: string }): T {
+  const out: ExerciseNote[] = []
+  let bow: 'down' | 'up' = 'down'
+  let i = 0
+  while (i < base.notes.length) {
+    const first = base.notes[i] as ExerciseNote
+    if (first.midi === null) {
+      out.push({ ...first })
+      bow = 'down'
+      i++
+      continue
+    }
+    let end = i
+    while (end < base.notes.length && end - i < size && (base.notes[end] as ExerciseNote).midi !== null) end++
+    const count = end - i
+    for (let k = 0; k < count; k++) {
+      const note: ExerciseNote = { ...(base.notes[i + k] as ExerciseNote) }
+      delete note.slur
+      delete note.bow
+      if (k === 0) note.bow = bow
+      if (count > 1 && k === 0) note.slur = 'start'
+      if (count > 1 && k === count - 1) note.slur = 'end'
+      out.push(note)
+    }
+    bow = bow === 'down' ? 'up' : 'down'
+    i = end
+  }
+  const result: T = { ...base, id: meta.id, notes: out }
+  if (meta.title !== undefined) Object.assign(result, { title: meta.title })
+  return result
+}
+
 // ---------- Giọng ----------
 
 interface KeyInfo {
@@ -93,7 +137,7 @@ export function isKnownKey(key: string): boolean {
 /** Dấu hoá của khoá nhạc: chữ cái → -1 | 0 | +1. */
 function keySignature(key: string): Record<string, number> {
   const info = KEYS[key]
-  if (!info) throw new Error(`Giọng không được hỗ trợ: ${key}`)
+  if (!info) throw new Error(`Unsupported key: ${key}`)
   const sig: Record<string, number> = { C: 0, D: 0, E: 0, F: 0, G: 0, A: 0, B: 0 }
   if (info.accidentals > 0) for (const l of SHARP_ORDER.slice(0, info.accidentals)) sig[l] = 1
   if (info.accidentals < 0) for (const l of FLAT_ORDER.slice(0, -info.accidentals)) sig[l] = -1
@@ -103,12 +147,12 @@ function keySignature(key: string): Record<string, number> {
 /** Cao độ MIDI của chủ âm trong tầm violin, thế tay 1: A→A4, D→D4, G→G3, E→E4, C→C4, F→F4, Bb→B♭3. */
 export function tonicMidi(key: string): number {
   const info = KEYS[key]
-  if (!info) throw new Error(`Giọng không được hỗ trợ: ${key}`)
+  if (!info) throw new Error(`Unsupported key: ${key}`)
   const sig = keySignature(key)
   const pc = (LETTER_PC[info.tonic] as number) + (sig[info.tonic] as number)
   const table: Record<string, number> = { A: parseNote('A4'), D: parseNote('D4'), G: parseNote('G3'), E: parseNote('E4'), C: parseNote('C4'), F: parseNote('F4'), Bb: parseNote('Bb3') }
   const m = table[key] as number
-  if (((m % 12) + 12) % 12 !== ((pc % 12) + 12) % 12) throw new Error(`Bảng chủ âm sai cho giọng ${key}`)
+  if (((m % 12) + 12) % 12 !== ((pc % 12) + 12) % 12) throw new Error(`Wrong tonic table for key ${key}`)
   return m
 }
 
@@ -130,7 +174,7 @@ function gcd(a: number, b: number): number {
 /** Độ dài ABC (đơn vị L:1/x) từ số phách; hỗ trợ bội của 1/8 phách. */
 export function abcLength(beats: number): string {
   const eighths = Math.round(beats * 8)
-  if (eighths <= 0 || Math.abs(eighths - beats * 8) > 1e-6) throw new Error(`Độ dài nốt không hợp lệ: ${beats}`)
+  if (eighths <= 0 || Math.abs(eighths - beats * 8) > 1e-6) throw new Error(`Invalid note length: ${beats}`)
   const g = gcd(eighths, 8)
   const num = eighths / g
   const den = 8 / g
@@ -267,7 +311,3 @@ export function timeline(exercise: Pick<Exercise, 'notes'>, bpm: number): Timeli
   return { notes, total: beat * spb, secondsPerBeat: spb }
 }
 
-/** Tên nốt hiển thị ngắn (Do-Re-Mi + quãng tám), vd "La4". */
-export function noteLabel(midi: number): string {
-  return midiToNote(midi).solfege
-}

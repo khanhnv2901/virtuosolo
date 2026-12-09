@@ -171,7 +171,7 @@ test.describe('buổi tập hôm nay và nhật ký', () => {
 })
 
 test.describe('dữ liệu V1 và cài đặt mới', () => {
-  test('dữ liệu V1 trong localStorage được nâng cấp lên V2, không mất gì', async ({ page }) => {
+  test('dữ liệu V1 trong localStorage được nâng cấp lên V3, không mất gì', async ({ page }) => {
     await page.addInitScript(() => {
       if (localStorage.getItem('virtuosolo.progress')) return
       localStorage.setItem(
@@ -197,16 +197,16 @@ test.describe('dữ liệu V1 và cài đặt mới', () => {
     await expect(page.getByRole('radio', { name: 'Tự nghe' })).toHaveAttribute('aria-checked', 'true')
     await page.getByRole('radio', { name: '20 phút' }).click()
     await page.goto('/tien-do')
-    await expect(page.getByText('1/23')).toBeVisible()
+    await expect(page.getByText('1/28')).toBeVisible()
     await expect(page.getByText(/25\s*(ph|phút)/).first()).toBeVisible()
     const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('virtuosolo.progress'))) ?? '{}') as { version: number; state: { version: number; settings: { sessionMinutes: number; a4: number }; exercises: unknown; log: unknown[] } }
-    expect(stored.version).toBe(2)
-    expect(stored.state.version).toBe(2)
+    expect(stored.version).toBe(3)
+    expect(stored.state.version).toBe(3)
     expect(stored.state.settings).toMatchObject({ a4: 442, sessionMinutes: 20 })
     expect(stored.state.log).toEqual([])
   })
 
-  test('xuất dữ liệu là V2 và nhập lại được cả V1 lẫn V2', async ({ page }) => {
+  test('xuất dữ liệu là V3 và nhập lại được cả V1 lẫn V3', async ({ page }) => {
     await page.goto('/cai-dat')
     const v1 = { version: 1, lessons: { '0.1': { checks: [], completedAt: '2026-01-01T00:00:00Z' } }, sessions: [{ date: '2026-01-01', minutes: 10 }], settings: { theme: 'light', a4: 441, tolGood: 10, tolNear: 25, lang: 'vi' } }
     await page.getByTestId('import-file').setInputFiles({ name: 'v1.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(v1)) })
@@ -217,7 +217,7 @@ test.describe('dữ liệu V1 và cài đặt mới', () => {
     const path = await download.path()
     const { readFileSync } = await import('node:fs')
     const exported = JSON.parse(readFileSync(path, 'utf8')) as { version: number; settings: { a4: number; sessionMinutes: number }; exercises: unknown; log: unknown }
-    expect(exported.version).toBe(2)
+    expect(exported.version).toBe(3)
     expect(exported.settings).toMatchObject({ a4: 441, sessionMinutes: 15 })
     expect(exported.exercises).toEqual({})
     expect(exported.log).toEqual([])
@@ -252,12 +252,13 @@ test.describe('bản đồ cần đàn ở màn 390 px', () => {
 })
 
 test.describe('giáo trình và thư viện', () => {
-  test('Chặng 3–4 hết "sắp ra mắt"; có đề mục Chặng 5', async ({ page }) => {
+  test('Chặng 3–5 hết "sắp ra mắt"; đề mục Chặng 6 sắp ra mắt', async ({ page }) => {
     await page.goto('/hoc')
     await expect(page.getByText('3.1 · Đặt ngón tay đầu tiên')).toBeVisible()
     await expect(page.getByText('4.5 · Giai điệu tổng hợp')).toBeVisible()
-    await expect(page.getByText('Chặng 5')).toBeVisible()
-    await expect(page.getByText('Sắp ra mắt')).toHaveCount(1)
+    await expect(page.getByText('5.5 · Vòng âm giai hằng ngày')).toBeVisible()
+    await expect(page.getByText('Chặng 6')).toBeVisible()
+    await expect(page.getByText('Sắp ra mắt').first()).toBeVisible()
   })
   test('thư viện bài tập liệt kê theo chặng', async ({ page }) => {
     await page.goto('/luyen-tap')

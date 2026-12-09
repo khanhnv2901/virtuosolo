@@ -1,3 +1,4 @@
+import { pitchClassName, t } from '../../../i18n'
 import { DiagramFrame, Note } from './common'
 
 export interface StripFinger {
@@ -6,13 +7,11 @@ export interface StripFinger {
   /** Số nửa cung từ dây buông */
   semis: number
   letter: string
-  solfege: string
 }
 
 export interface StripGap {
   from: number
   to: number
-  label: string
   half: boolean
 }
 
@@ -23,8 +22,9 @@ interface Props {
   fingers: StripFinger[]
   gaps: StripGap[]
   /** Nốt đối chiếu vẽ nét đứt (không dùng màu để phân biệt) */
-  ghost?: { semis: number; letter: string; solfege: string; caption: string }
-  footer: string
+  ghost?: { semis: number; letter: string; caption: string }
+  /** Các dòng chú thích cuối hình. */
+  footer: readonly string[]
 }
 
 const X0 = 70
@@ -34,7 +34,8 @@ const xs = (semis: number): number => X0 + semis * PER
 
 /** Dải cần đàn nhìn từ trên xuống, dây La, vẽ các ngón và khoảng cách giữa chúng. */
 export function PatternStrip({ title, desc, heading, fingers, gaps, ghost, footer }: Props) {
-  const FOOT_LINES = [...footer.split('; '), 'Vòng rỗng = dây buông; chấm số = ngón bấm', 'Nét liền = nửa cung, nét đứt = một cung']
+  const d = t.diagrams.patternStrip
+  const FOOT_LINES = [...footer, d.legendOpen, d.legendLines]
   const FOOT_Y = 250
   return (
     <DiagramFrame width={400} height={FOOT_Y + FOOT_LINES.length * 20 + 6} maxWidth={440} title={title} desc={desc}>
@@ -45,11 +46,11 @@ export function PatternStrip({ title, desc, heading, fingers, gaps, ghost, foote
       <rect x={X0 - 10} y={STRING_Y - 26} width={290} height={52} rx={6} fill="var(--c-surface-2)" stroke="var(--c-line)" strokeWidth={1.5} />
       <rect x={X0 - 14} y={STRING_Y - 26} width={8} height={52} rx={2} fill="var(--c-ink)" />
       <Note x={X0 - 14} y={STRING_Y + 100} anchor="start" size={15.2}>
-        đầu cần
+        {d.nutLabel}
       </Note>
       <line x1={X0 - 6} x2={X0 + 276} y1={STRING_Y} y2={STRING_Y} stroke="var(--c-ink-soft)" strokeWidth={3} strokeLinecap="round" />
       <Note x={X0 + 276} y={STRING_Y + 100} anchor="end" size={15.2}>
-        về phía ngựa đàn →
+        {d.bridgeDirection}
       </Note>
 
       {/* khoảng cách */}
@@ -61,7 +62,7 @@ export function PatternStrip({ title, desc, heading, fingers, gaps, ghost, foote
           <g key={`${g.from}-${g.to}`}>
             <path d={`M ${a} ${y + 8} L ${a} ${y} L ${b} ${y} L ${b} ${y + 8}`} fill="none" stroke="var(--c-ink-soft)" strokeWidth={1.6} strokeDasharray={g.half ? '0' : '5 3'} />
             <text x={(a + b) / 2} y={y - 6} textAnchor="middle" fontSize={15.2} fontWeight={g.half ? 700 : 400} fill="var(--c-ink)">
-              {g.label}
+              {g.half ? '½' : d.whole}
             </text>
           </g>
         )
@@ -74,11 +75,13 @@ export function PatternStrip({ title, desc, heading, fingers, gaps, ghost, foote
             ✕
           </text>
           <text x={xs(ghost.semis)} y={STRING_Y + 36} textAnchor="middle" fontSize={15.2} fill="var(--c-ink-soft)">
-            {ghost.solfege}
+            {pitchClassName(ghost.letter)}
           </text>
-          <text x={xs(ghost.semis)} y={STRING_Y + 51} textAnchor="middle" fontSize={15.2} fill="var(--c-ink-soft)">
-            ({ghost.letter})
-          </text>
+          {pitchClassName(ghost.letter) !== ghost.letter && (
+            <text x={xs(ghost.semis)} y={STRING_Y + 51} textAnchor="middle" fontSize={15.2} fill="var(--c-ink-soft)">
+              ({ghost.letter})
+            </text>
+          )}
           <text x={xs(ghost.semis)} y={STRING_Y + 68} textAnchor="middle" fontSize={15.2} fill="var(--c-ink-soft)">
             {ghost.caption}
           </text>
@@ -98,11 +101,13 @@ export function PatternStrip({ title, desc, heading, fingers, gaps, ghost, foote
             </>
           )}
           <text x={xs(f.semis)} y={STRING_Y + 36} textAnchor="middle" fontSize={15.2} fontWeight={600} fill="var(--c-ink)">
-            {f.solfege}
+            {pitchClassName(f.letter)}
           </text>
-          <text x={xs(f.semis)} y={STRING_Y + 51} textAnchor="middle" fontSize={15.2} fill="var(--c-ink-soft)">
-            ({f.letter})
-          </text>
+          {pitchClassName(f.letter) !== f.letter && (
+            <text x={xs(f.semis)} y={STRING_Y + 51} textAnchor="middle" fontSize={15.2} fill="var(--c-ink-soft)">
+              ({f.letter})
+            </text>
+          )}
         </g>
       ))}
 

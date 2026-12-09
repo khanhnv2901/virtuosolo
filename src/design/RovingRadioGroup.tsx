@@ -25,10 +25,9 @@ export function RovingRadioGroup<T extends string | number>({
   itemClassName: (active: boolean, option: RadioOption<T>) => string
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const activeIndex = Math.max(
-    0,
-    options.findIndex((o) => o.value === value),
-  )
+  /** −1 khi giá trị chưa khớp lựa chọn nào (không có mục nào được chọn). */
+  const matched = options.findIndex((o) => o.value === value)
+  const activeIndex = Math.max(0, matched)
 
   function onKeyDown(e: KeyboardEvent) {
     const n = options.length
@@ -46,7 +45,7 @@ export function RovingRadioGroup<T extends string | number>({
   return (
     <div role="radiogroup" aria-label={label} aria-labelledby={labelledBy} className={className} onKeyDown={onKeyDown}>
       {options.map((o, i) => {
-        const active = i === activeIndex
+        const active = i === matched
         return (
           <button
             key={String(o.value)}
@@ -56,7 +55,7 @@ export function RovingRadioGroup<T extends string | number>({
             type="button"
             role="radio"
             aria-checked={active}
-            tabIndex={active ? 0 : -1}
+            tabIndex={i === activeIndex ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={itemClassName(active, o)}
           >

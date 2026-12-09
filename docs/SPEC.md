@@ -46,8 +46,11 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Thiết kế chi tiết: §9.
 
 ### v0.3.0 — "Tự nhìn mình"
-- Gương camera với đường gióng tư thế, tự quay & phát lại, so sánh với checklist.
-- Tiếng Anh. Âm giai & hợp âm rải. Kho bài mở rộng.
+- Gương camera với đường gióng tư thế, tự quay & phát lại bên cạnh checklist của bài.
+- Tiếng Anh (giao diện và toàn bộ giáo trình).
+- Chặng 5: âm giai & hợp âm rải. Kho giai điệu mở rộng.
+- Bù trễ micro chỉnh tay cho phần chấm cao độ.
+- Thiết kế chi tiết: §10.
 
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
@@ -163,11 +166,19 @@ Mẫu ngón **"2 thấp"**: ngón 1 → 2 **nửa cung** (ngón 2 sát ngón 1),
 - **4.4 Ngón 4** — ngón út trên dây A = E5, **cùng cao độ với dây Mi buông** (dây D → A4, dây G → D4): so trực tiếp với dây buông bên cạnh. Ngón út cong, không duỗi khoá; nếu bàn tay nhỏ, cho phép cả bàn tay xoay nhẹ về phía ngón út thay vì căng duỗi. Nhắc nghỉ khi mỏi — đây là bài dễ gây căng nhất.
 - **4.5 Giai điệu tổng hợp** — giai điệu giọng Sol trưởng đi qua hai dây (dây Rê và dây La với "2 thấp", chuyển dây Rê ↔ La đúng nhịp), có luyến. (Chủ đề «Ode an die Freude» ở Sol trưởng không có nốt ngón 2 trên dây Sol/Rê nên không dùng "2 sát 3"; mẫu đó đã luyện ở 4.2.)
 
-Chặng 5+ hiện "sắp ra mắt".
+### Chặng 5 — Âm giai và hợp âm rải (v0.3)
+
+- **5.1 Hợp âm rải là gì; La trưởng** — hợp âm rải (arpeggio) = bậc 1–3–5–8 của âm giai. La trưởng: A4–C♯5–E5–A5 (dây A: 0, 2; dây E: 0, 3). Nhảy quãng 3 và đổi dây: chuẩn bị ngón và mức khuỷu tay **trước** khi vĩ tới.
+- **5.2 Rê trưởng** — âm giai ôn lại + hợp âm rải D4–F♯4–A4–D5.
+- **5.3 Sol trưởng hai quãng tám** — hợp âm rải G3–B3–D4–G4–B4–D5–G5 (dây G: 0, 2; dây D: 0, 3; dây A: 1, 3; dây E: 2 thấp).
+- **5.4 Đô trưởng một quãng tám** — C4→C5: dây G ngón 3; dây D: 0, 1, 2 **thấp** (Fa tự nhiên), 3; dây A: 0, 1, 2 thấp. Lần đầu dùng "2 thấp" trên dây Rê. Hợp âm rải C4–E4–G4–C5.
+- **5.5 Vòng âm giai hằng ngày** — cách tập một âm giai: nốt dài với drone → nốt đen → luyến 2 → luyến 4; mỗi ngày một giọng; nghe cộng hưởng dây buông ở các nốt Sol, Rê, La, Mi.
+
+Chặng 6 ("Sắp ra mắt": thêm giọng, đổi thế tay, rung ngón) hiện "sắp ra mắt". Bài tập Chặng 5 và id: `arp-a-major`, `arp-d-major`, `arp-g-major-2oct`, `arp-c-major`, `scale-c-major-1oct`, cùng biến thể luyến `<id>-slur2` / `<id>-slur4` của các âm giai La, Rê, Sol, Đô trưởng (sinh bằng `slurVariant`).
 
 ### Kho giai điệu (v0.2)
 
-Chỉ dùng giai điệu **chắc chắn thuộc phạm vi công cộng** và **chép đúng nốt**: «Ah! vous dirai-je, maman» (dân gian Pháp, thế kỷ 18), «Frère Jacques», «Au clair de la lune», «Hot Cross Buns», chủ đề «Ode an die Freude» (Beethoven, 1824), «Mary Had a Little Lamb» (thập niên 1830). Tự chọn giọng và soạn ngón cho hợp mẫu ngón của chặng. Tên bài hiển thị kèm nguồn gốc. Trong v0.2: «Au clair de la lune» chỉ có **đoạn đầu** (4 ô nhịp, tên bài ghi rõ "đoạn đầu") vì phần giữa chưa được đối chiếu chắc chắn; mỗi bài hát có test đối chiếu độc lập với bản gốc viết ở Đô trưởng (khoảng cách giữa các nốt + độ dài). **Dân ca Việt Nam chưa đưa vào v0.2**: chỉ thêm khi có bản ký âm đã được người biết nhạc đối chiếu — không ký âm theo trí nhớ.
+Chỉ dùng giai điệu **chắc chắn thuộc phạm vi công cộng** và **chép đúng nốt**: «Ah! vous dirai-je, maman» (dân gian Pháp, thế kỷ 18), «Frère Jacques», «Au clair de la lune», «Hot Cross Buns», chủ đề «Ode an die Freude» (Beethoven, 1824), «Mary Had a Little Lamb» (thập niên 1830). Tự chọn giọng và soạn ngón cho hợp mẫu ngón của chặng. Tên bài hiển thị kèm nguồn gốc. Trong v0.2: «Au clair de la lune» chỉ có **đoạn đầu** (4 ô nhịp, tên bài ghi rõ "đoạn đầu") vì phần giữa chưa được đối chiếu chắc chắn; mỗi bài hát có test đối chiếu độc lập với bản gốc viết ở Đô trưởng (khoảng cách giữa các nốt + độ dài). Dự kiến cho v0.3 (cùng điều kiện — không chắc từng nốt thì bỏ): «Hänschen klein» (Lightly Row), «Go Tell Aunt Rhody», «Long, Long Ago» (Bayly, 1833), «Oh! Susanna» (Foster, 1848), «Amazing Grace» (New Britain, 1829), điệp khúc «Jingle Bells» (Pierpont, 1857), «Auld Lang Syne»; «Au clair de la lune» trọn bài ở giọng Sol trưởng. **Trong bản phát hành v0.3.0 chưa bài nào trong danh sách này được thêm**: người soạn không đối chiếu được từng nốt và độ dài với một bản gốc đáng tin, nên theo quy tắc "không chắc thì bỏ" tất cả đều để lại cho bản sau, khi có người biết nhạc đối chiếu. **Dân ca Việt Nam vẫn chưa đưa vào**: chỉ thêm khi có bản ký âm đã được người biết nhạc đối chiếu — không ký âm theo trí nhớ.
 
 **Nội dung phải chính xác về sư phạm và an toàn.** Bài hát chỉ dùng giai điệu thuộc phạm vi công cộng (dân ca, giai điệu cổ điển), tự soạn lại; không chép từ giáo trình có bản quyền.
 
@@ -316,3 +327,62 @@ Nhật ký hiển thị ở `/tien-do`: danh sách theo ngày (phút, các mục
 
 - Unit: `toAbc`, `timeline`, `scoring`, `buildSession`, migrate V1→V2, nhập V1/V2, hợp lệ nội dung bài tập và bài học Chặng 3–4.
 - E2E (micro giả 440 Hz): chạy bài dây La buông ở "Tự nghe" → trong lúc chơi không có chỉ báo đúng/sai → báo cáo mọi nốt "chuẩn"; một bài có nốt khác La → báo "sai nốt" cho các nốt đó; chế độ "Nghe" không xin quyền micro; kết quả còn sau khi tải lại; buổi tập hôm nay chạy hết một lượt và sinh một mục nhật ký; dữ liệu V1 trong localStorage được nâng cấp không mất.
+
+## 10. v0.3.0 — thiết kế chi tiết
+
+### 10.1 Gương camera (`src/features/mirror/`, `/cong-cu/guong`)
+
+Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư thế** — công cụ chỉ giúp người học tự nhìn.
+
+- `getUserMedia({ video: { facingMode: 'user' } })`; hình hiển thị **lật gương** (như soi gương thật); nút đổi camera nếu có nhiều hơn một. Hình ảnh không bao giờ rời máy — nói rõ ở màn xin quyền. Dừng mọi track khi rời màn hình hoặc tab ẩn. Đủ các trạng thái quyền như micro (§3).
+- **Đường gióng** (lớp SVG phủ trên video, token màu, nét đủ tương phản trên mọi nền): mỗi đường kéo được và xoay được bằng chạm/chuột **và** bàn phím (mũi tên dịch, Shift+mũi tên xoay), có nút đặt lại. Các bộ có sẵn:
+  - *Chính diện*: trục dọc giữa người + đường ngang vai (hai vai ngang nhau, không nhún).
+  - *Nhìn nghiêng*: đường ngang để so độ ngang của đàn + trục dọc lưng–cổ.
+  - *Vĩ thẳng*: một đường người học tự đặt trùng với ngựa đàn; khi kéo, vĩ phải luôn song song đường này.
+  - *Tự do*: hai đường tuỳ ý.
+- Mã thuần cho hình học đường gióng (dịch, xoay, giới hạn trong khung, lật gương toạ độ) đặt ở `src/music/` hoặc một thư mục thuần mới `src/geometry/`, có unit test.
+- Bài học nhúng gương qua `ToolId` mới `'mirror'` với `preset.guide`; thêm vào bài 1.2, 1.4, 2.1, 2.3 (thay lời khuyên "gương đứng nghiêng"), 3.1.
+
+### 10.2 Tự quay và xem lại
+
+- `MediaRecorder` trên stream camera + micro (micro vẫn tắt ba bộ lọc như §3). Micro được mở **trước** khi đếm ngược (pha `starting`, để hộp xin quyền hiện khi người học còn ở máy) và đóng ngay khi quay xong, huỷ, rời tab hay rời trang — mọi `await` có thẻ thế hệ nên micro xin trễ cũng bị trả ngay. Chọn `mimeType` theo `isTypeSupported` (webm/vp9, webm/vp8, mp4); không hỗ trợ → trạng thái giải thích, gương vẫn dùng được.
+- Hẹn giờ trước khi quay 3/5/10 giây (để kịp cầm đàn), đếm ngược lớn đọc được từ 2 m; đoạn quay tối đa 60 giây, tự dừng; nút dừng lớn.
+- **Đoạn quay chỉ nằm trong bộ nhớ** (Blob URL), mất khi rời trang; không lưu localStorage/IndexedDB, không tải lên đâu. Có nút "Tải về máy" và "Xoá". Giữ tối đa 3 đoạn gần nhất, thu hồi URL khi xoá/rời trang.
+- **Xem lại bên cạnh checklist**: phát lại (lật gương giống lúc quay, tốc độ 0.5×/1×, lặp, tua từng 5 giây) đặt cạnh `selfCheck` của bài đang học (trên điện thoại: video trên, checklist dưới). Khi mở từ công cụ độc lập thì chọn bài để lấy checklist. Đánh dấu checklist ở đây ghi vào tiến độ như trong bài.
+- Thời gian ở màn gương được tính vào thời gian tập như các công cụ khác.
+
+### 10.3 Tiếng Anh
+
+- `src/i18n/en.ts` cùng kiểu với `vi.ts` (thiếu khoá = lỗi biên dịch). Giáo trình và bài tập có bản tiếng Anh song song (`src/content/violin/en/`); test bắt buộc **khớp cấu trúc**: cùng id bài, cùng số và loại block, cùng id `selfCheck`, cùng tham chiếu sơ đồ/công cụ/bài tập. Dữ liệu nốt nhạc dùng chung, chỉ dịch chữ.
+- Sơ đồ SVG lấy nhãn từ từ điển (không còn chữ Việt cứng trong component).
+- Tên nốt: tiếng Việt giữ "La (A)", tiếng Anh dùng chữ cái. Thuật ngữ tiếng Anh theo cách gọi chuẩn của giới violin (down-bow, frog, first position, low 2…).
+- `settings.lang: 'vi' | 'en'`; lần đầu mở: `vi` nếu ngôn ngữ trình duyệt bắt đầu bằng `vi`, ngược lại `en`. Đổi trong Cài đặt, áp dụng ngay, cập nhật `<html lang>` và `<title>`. Đường dẫn giữ nguyên (không dịch URL).
+- Bản tiếng Anh là bản dịch đầy đủ, giọng người thầy kiên nhẫn, không dịch máy từng chữ.
+- Triển khai: `t` (`src/i18n/index.ts`) là proxy tới từ điển của ngôn ngữ hiện tại; tiếng Anh (từ điển + giáo trình + tên bài tập) là các chunk riêng nạp bằng `import()` (và lúc khởi động theo ngôn ngữ đã chọn); tiếng Việt cũng là chunk riêng, nên không bản nào kéo theo bản kia và `pnpm check:size` (CI) kiểm tra ngân sách 200 kB gzip cho từng ngôn ngữ. Nạp lỗi thì quay về tiếng Việt. Đổi ngôn ngữ nạp gói mới rồi dựng lại cả cây React. Tên nốt dùng `pitchClassName` / `noteName` / `stringName` (Do-Re-Mi ở `vi`, chữ cái ở `en`). Mã thuần (`music/`, `audio/`) không còn chuỗi hiển thị (`NoteInfo.solfege`, mô tả mẫu ngón và ghi chú nhịp metronome chuyển vào từ điển).
+
+### 10.4 Chặng 5 và kho giai điệu
+
+- `Exercise.kind` thêm `'arpeggio'`. Bài tập mới: hợp âm rải La/Rê/Đô trưởng một quãng tám, Sol trưởng hai quãng tám; âm giai Đô trưởng; các biến thể luyến 2/luyến 4 cho âm giai (sinh bằng hàm thuần từ âm giai gốc, có test).
+- `buildSession`: từ Chặng 5, khối Kỹ thuật xoay vòng âm giai/hợp âm rải theo ngày (mỗi ngày một giọng).
+- Âm giai La và Rê trưởng có thêm bản nốt đen (`scale-a-major-1oct-quarters`, `scale-d-major-1oct-quarters`); biến thể luyến của chúng sinh từ bản nốt đen để luyến 4 không dài quá 4 phách một đường vĩ.
+- Biến thể luyến: hàm thuần `slurVariant(exercise, 2 | 4, meta)` (`src/music/exercise.ts`) gom nốt liền nhau thành dấu luyến, mỗi nhóm một đường vĩ, dấu lặng cắt nhóm. `buildSession` từ Chặng 5: giọng của ngày = `[A, D, G, C][ngày mod 4]` (chỉ tính các giọng đã có bài tập được giới thiệu), khối Kỹ thuật = hợp âm rải + một âm giai của giọng đó (luân phiên bản gốc / luyến 2 / luyến 4).
+- Thư viện `/luyen-tap` lọc được theo loại (dây buông, mẫu ngón, âm giai, hợp âm rải, giai điệu).
+- Giai điệu mới theo "Kho giai điệu" §5, gắn vào chặng phù hợp với mẫu ngón mà bài dùng.
+
+### 10.5 Bù trễ micro
+
+`settings.latencyOffsetMs` ∈ [−100, 300], mặc định 0, cộng vào độ trễ ở §9.2. Trong Cài đặt → Âm thanh và cao độ: thanh trượt kèm giải thích khi nào cần chỉnh ("đàn đúng mà máy báo chưa nghe thấy/sai nốt ở đầu mỗi nốt → tăng dần"). Chưa làm hiệu chỉnh tự động.
+
+### 10.6 ProgressV3
+
+`version: 3`; `settings.lang: 'vi' | 'en'`; thêm `settings.latencyOffsetMs` và `settings.startStage` (§10.7). `migrate` V1/V2 → V3 không mất dữ liệu (lang giữ `vi` cho người dùng cũ); nhập chấp nhận V1–V3.
+
+### 10.7 Việc tồn làm kèm
+
+- Người dùng bật `unlockAll` mà chưa hoàn thành bài nào: màn "Hôm nay" hỏi một lần "Bạn đang ở chặng nào?" và dựng buổi tập theo chặng đã chọn. Lưu trong `settings.startStage` (`0`–`5`, `null` = chưa hỏi), đổi lại được ở Cài đặt hoặc nút "Đổi chặng" trên màn Hôm nay; bài đang dở = bài chưa hoàn thành đầu tiên **tại hoặc sau** chặng đó (cho cả `buildSession` và thẻ "Tiếp tục học"), kể cả khi đã hoàn thành vài bài.
+
+### 10.8 Kiểm thử v0.3
+
+- Unit: hình học đường gióng, sinh biến thể luyến, khớp cấu trúc vi/en, migrate → V3, `buildSession` từ Chặng 5, chọn `mimeType`.
+- E2E (camera + micro giả của Chromium): gương hiện video đã lật; kéo đường gióng bằng bàn phím; quay 2 giây → phát lại được → đánh dấu checklist còn sau khi tải lại; rời trang thì track camera dừng; từ chối quyền camera hiện hướng dẫn; đổi sang tiếng Anh → điều hướng, một bài học và trình chơi hiển thị tiếng Anh, tải lại vẫn giữ; không có yêu cầu mạng ra ngoài.
+- Không còn chuỗi tiếng Việt cứng ngoài `src/i18n/` và `src/content/` (test quét mã nguồn theo dấu tiếng Việt).

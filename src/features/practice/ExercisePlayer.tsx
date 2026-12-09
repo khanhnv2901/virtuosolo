@@ -26,7 +26,7 @@ interface Live {
   target: string
 }
 
-const IDLE_LIVE: Live = { heard: null, cents: null, tone: 'idle', text: t.practice.liveIdle, target: '' }
+const idleLive = (): Live => ({ heard: null, cents: null, tone: 'idle', text: t.practice.liveIdle, target: '' })
 
 export interface ExercisePlayerProps {
   exercise: Exercise
@@ -49,7 +49,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const [phase, setPhase] = useState<Phase>('ready')
   const [stopReason, setStopReason] = useState<StopReason>(null)
   const [countBeat, setCountBeat] = useState(0)
-  const [live, setLive] = useState<Live>(IDLE_LIVE)
+  const [live, setLive] = useState<Live>(idleLive)
   const [currentIndex, setCurrentIndex] = useState(-1)
   const [liveResults, setLiveResults] = useState<NoteResult[]>([])
   const [final, setFinal] = useState<{ results: NoteResult[]; summary: RunSummary; report: Report; bpm: number } | null>(null)
@@ -118,7 +118,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       setPhase('ready')
       setStopReason(reason)
       setCountBeat(0)
-      setLive(IDLE_LIVE)
+      setLive(idleLive())
       setCurrentIndex(-1)
       setLiveResults([])
     },
@@ -151,7 +151,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     window.cancelAnimationFrame(rafRef.current)
     scoreRef.current?.hideCursor()
     setCountBeat(0)
-    setLive(IDLE_LIVE)
+    setLive(idleLive())
     setCurrentIndex(-1)
     if (!runner) return
     const listen = modeRef.current === 'listen'
@@ -219,7 +219,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
             else next = { heard: target, cents: rounded, tone: abs <= tolNear ? 'near' : 'bad', text: t.practice.liveSharp(Math.abs(rounded)), target }
             setLive((l) => (l.text === next.text && l.cents === next.cents && l.target === next.target ? l : next))
           } else {
-            setLive((l) => (l.tone === 'idle' && l.target === target ? l : { ...IDLE_LIVE, target }))
+            setLive((l) => (l.tone === 'idle' && l.target === target ? l : { ...idleLive(), target }))
           }
         }
         const done = runner.finishedResults()
@@ -250,7 +250,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       await unlockAudio()
     }
     const runner = new ExerciseRunner(
-      { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear } },
+      { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear }, latencyOffsetMs: settings.latencyOffsetMs },
       () => finishRun(),
     )
     runnerRef.current = runner
@@ -267,7 +267,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     } finally {
       startingRef.current = false
     }
-  }, [a4, bpm, exercise, finishRun, metronome, mic, tolGood, tolNear])
+  }, [a4, bpm, exercise, finishRun, metronome, mic, tolGood, tolNear, settings.latencyOffsetMs])
 
   async function toggleDrone(on: boolean) {
     if (!on) {

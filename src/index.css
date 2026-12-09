@@ -155,3 +155,11 @@
   fill: var(--c-accent);
   stroke: var(--c-accent);
 }
+
+/* Đường gióng của gương: vòng tiêu điểm chỉ hiện khi dùng bàn phím */
+.guide-focus-ring {
+  opacity: 0;
+}
+.guide-line:focus-visible .guide-focus-ring {
+  opacity: 1;
+}

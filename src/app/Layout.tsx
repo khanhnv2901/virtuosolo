@@ -5,7 +5,7 @@ import { t } from '../i18n'
 import { useProgress } from '../store/progress'
 import { SessionBar } from './SessionBar'
 
-const NAV = [
+const navItems = () => [
   { to: '/', label: t.nav.home, icon: HomeIcon, end: true },
   { to: '/hoc', label: t.nav.learn, icon: BookIcon, end: false },
   { to: '/cong-cu', label: t.nav.tools, icon: ToolsIcon, end: false },
@@ -67,7 +67,7 @@ export function Layout() {
         <Brand />
         <p className="mt-2 pl-0.5 text-sm text-ink-soft">{t.app.tagline}</p>
         <nav aria-label={t.app.mainNav} className="mt-8 flex flex-col gap-1.5">
-          {NAV.map((n) => (
+          {navItems().map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={sideLink}>
               <n.icon size={22} />
               {n.label}
@@ -125,7 +125,7 @@ export function Layout() {
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <ul className="mx-auto grid max-w-xl grid-cols-4 short:flex short:flex-1 short:flex-col short:justify-around short:py-1">
-          {NAV.map((n) => (
+          {navItems().map((n) => (
             <li key={n.to}>
               <NavLink
                 to={n.to}

@@ -19,7 +19,6 @@ describe('violin', () => {
     const g = VIOLIN_STRINGS[0]!
     const p = fingerPosition(g, 2, 'low2', 440)
     expect(p.note.name).toBe('B♭3')
-    expect(p.note.solfege).toBe('Si♭3')
     expect(p.midi).toBe(58)
     const names = ([0, 1, 2, 3, 4] as const).map((f) => fingerPosition(g, f, 'low2', 440).note.name)
     expect(names).toEqual(['G3', 'A3', 'B♭3', 'C4', 'D4'])

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { DiagramFrame, DoubleStroke, Leader, NumberBadge, Note } from './common'
 
 /**
@@ -19,22 +20,23 @@ export const FRAME_GEOMETRY = {
 const G = FRAME_GEOMETRY
 
 export function LeftHandFrameDiagram() {
+  const d = t.diagrams.leftHandFrame
   return (
     <DiagramFrame
       width={400}
       height={372}
       maxWidth={440}
-      title="Khung tay trái"
-      desc="Bàn tay trái nhìn từ bên cạnh. Thân đàn ở bên trái, cần đàn nằm ngang phía trên. Khuỷu tay nằm dưới thân đàn; cẳng tay và cổ tay nằm trên một đường thẳng nét đứt chếch lên tới bàn tay. Ngón cái là một hình riêng nằm dưới cần đàn, đầu ngón cái chạm nhẹ vào cần, đối diện khoảng giữa ngón 1 và ngón 2, rất lỏng. Ngón 1 nằm gần đầu cần (bên phải) nhất, ngón 2 lùi về phía thân đàn. Cả hai cong, đầu ngón rơi xuống dây."
+      title={d.title}
+      desc={d.desc}
     >
       <Note x={200} y={16} anchor="middle" size={15.2} weight={600} fill="var(--c-ink)">
-        Khung tay trái nhìn từ bên cạnh
+        {d.heading}
       </Note>
 
       {/* thân đàn (trái), cần đàn, dây */}
       <ellipse cx={58} cy={118} rx={50} ry={58} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.2} />
       <Note x={58} y={118} anchor="middle" size={15.2} weight={700} fill="var(--c-mat-hair)">
-        thân đàn
+        {d.body}
       </Note>
       <rect x={G.neck.x0} y={G.neck.top + 1} width={G.neck.x1 - G.neck.x0} height={G.neck.bottom - G.neck.top - 1} rx={6} fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={2} />
       <line x1={G.neck.x0} y1={G.neck.top} x2={G.neck.x1} y2={G.neck.top} stroke="var(--c-ink-soft)" strokeWidth={2.2} />
@@ -58,35 +60,35 @@ export function LeftHandFrameDiagram() {
       {/* nhãn ở lề, đường nối mảnh tới đúng bộ phận */}
       <Leader from={[288, 100]} to={[G.tips[1].x + 8, 100]} />
       <Note x={292} y={96} size={15.2} fill="var(--c-ink)" weight={600}>
-        ngón cong,
+        {d.fingers1}
       </Note>
       <Note x={292} y={114} size={15.2} fill="var(--c-ink)" weight={600}>
-        bấm đầu ngón
+        {d.fingers2}
       </Note>
 
       <Leader from={[288, 166]} to={[G.thumb.x + 8, G.thumb.y + 4]} />
       <Note x={292} y={162} size={15.2} fill="var(--c-ink)" weight={600}>
-        ngón cái lỏng,
+        {d.thumb1}
       </Note>
       <Note x={292} y={180} size={15.2} fill="var(--c-ink)" weight={600}>
-        đối diện 1–2
+        {d.thumb2}
       </Note>
 
       <Leader from={[176, 262]} to={[138, 215]} />
       <Note x={180} y={266} size={15.2} fill="var(--c-ink)" weight={600}>
-        cổ tay thẳng
+        {d.wrist}
       </Note>
 
       <Leader from={[88, 306]} to={[64, 274]} />
       <Note x={92} y={310} size={15.2} fill="var(--c-ink)" weight={600}>
-        khuỷu tay dưới thân đàn
+        {d.elbow}
       </Note>
 
       <Note x={200} y={340} anchor="middle" size={15.2}>
-        Ngón 1 gần đầu cần, ngón 2 lùi về thân đàn
+        {d.note1}
       </Note>
       <Note x={200} y={360} anchor="middle" size={15.2}>
-        Tay nhẹ như cầm quả trứng, không bóp cần
+        {d.note2}
       </Note>
     </DiagramFrame>
   )

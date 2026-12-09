@@ -171,7 +171,7 @@ export function Metronome({ initialBpm = 60, onSounding }: MetronomeProps) {
               setMeterId(id)
               player.current?.setMeter(METERS.find((m) => m.id === id) as Meter)
             }}
-            options={METERS.map((m) => ({ value: m.id, label: m.id === NO_ACCENT_ID ? t.metronome.noAccent : m.label, hint: m.note }))}
+            options={METERS.map((m) => ({ value: m.id, label: m.id === NO_ACCENT_ID ? t.metronome.noAccent : m.label, hint: t.metronome.meterNotes[m.id] }))}
           />
         </div>
         <div>

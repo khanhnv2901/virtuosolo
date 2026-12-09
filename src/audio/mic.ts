@@ -37,12 +37,12 @@ export const ANALYSER_FFT_SIZE = 2048
 
 /** Mở micro và nối vào một AnalyserNode (không nối ra loa). */
 export async function openMic(context: AudioContext): Promise<MicSession> {
-  if (!isMicSupported()) throw new MicError('unsupported', 'Trình duyệt không hỗ trợ micro')
+  if (!isMicSupported()) throw new MicError('unsupported', 'Microphone is not supported')
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS)
   } catch (err) {
-    throw new MicError(classifyMicError(err), err instanceof Error ? err.message : 'Không mở được micro')
+    throw new MicError(classifyMicError(err), err instanceof Error ? err.message : 'Could not open the microphone')
   }
   const source = context.createMediaStreamSource(stream)
   const analyser = context.createAnalyser()

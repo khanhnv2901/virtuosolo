@@ -8,34 +8,12 @@ export const NOTE_LETTERS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G
 export const FLAT_LETTERS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'] as const
 export type NoteLetter = (typeof NOTE_LETTERS)[number] | (typeof FLAT_LETTERS)[number]
 
-const SOLFEGE: Record<NoteLetter, string> = {
-  C: 'Đô',
-  'C♯': 'Đô♯',
-  D: 'Rê',
-  'D♯': 'Rê♯',
-  E: 'Mi',
-  F: 'Fa',
-  'F♯': 'Fa♯',
-  G: 'Sol',
-  'G♯': 'Sol♯',
-  A: 'La',
-  'A♯': 'La♯',
-  B: 'Si',
-  'D♭': 'Rê♭',
-  'E♭': 'Mi♭',
-  'G♭': 'Sol♭',
-  'A♭': 'La♭',
-  'B♭': 'Si♭',
-}
-
 export interface NoteInfo {
   midi: number
   letter: NoteLetter
   octave: number
   /** "A4", "C♯5" */
   name: string
-  /** "La4" */
-  solfege: string
 }
 
 /** `preferFlat`: viết nốt có dấu hoá bằng dấu giáng (♭) thay vì thăng (♯). */
@@ -44,7 +22,7 @@ export function midiToNote(midi: number, preferFlat = false): NoteInfo {
   const index = ((m % 12) + 12) % 12
   const letter = (preferFlat ? FLAT_LETTERS : NOTE_LETTERS)[index] as NoteLetter
   const octave = Math.floor(m / 12) - 1
-  return { midi: m, letter, octave, name: `${letter}${octave}`, solfege: `${SOLFEGE[letter]}${octave}` }
+  return { midi: m, letter, octave, name: `${letter}${octave}` }
 }
 
 export function midiToHz(midi: number, a4 = DEFAULT_A4): number {

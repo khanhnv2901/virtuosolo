@@ -9,7 +9,7 @@ export function NoteLabel({ letter, octave }: { letter: string; octave?: number 
     <span className="inline-flex items-center">
       <span>{base}</span>
       {(accidental || octave !== undefined) && (
-        <span className="ml-[0.06em] inline-flex h-[2.1em] flex-col justify-between text-[0.3em] leading-none">
+        <span className="ml-[0.06em] inline-flex h-[2.1em] flex-col justify-between text-[max(0.3em,0.8125rem)] leading-none">
           <span className="text-accent">{accidental || ' '}</span>
           {octave !== undefined && <span className="text-ink-soft">{octave}</span>}
         </span>

@@ -338,7 +338,7 @@ export const stage4Lessons: Lesson[] = [
     minutes: 25,
     goals: [
       'Chơi chủ đề "Ode an die Freude" (Beethoven, 1824) trong Sol trưởng.',
-      'Chơi một giai điệu đi qua ba dây, dùng mẫu "2 thấp" trên dây La (Đô tự nhiên) và đổi dây Rê ↔ La đúng nhịp.',
+      'Chơi một giai điệu đi qua hai dây (Rê và La), dùng mẫu "2 thấp" trên dây La (Đô tự nhiên) và đổi dây Rê ↔ La đúng nhịp.',
       'Luyến hai cặp nốt móc đơn.',
     ],
     blocks: [
@@ -351,7 +351,7 @@ export const stage4Lessons: Lesson[] = [
         type: 'list',
         title: 'Những chỗ cần chú ý',
         items: [
-          'Các nốt Si, Đô, Rê trên dây La: Đô dùng mẫu "2 thấp" (Đô tự nhiên). Sol là ngón 3 trên dây Rê, Rê thấp là dây Rê buông.',
+          'Các nốt Si, Đô, Rê trên dây La: Đô dùng mẫu "2 thấp" (Đô tự nhiên).',
           'Nốt Sol trên dây Rê bằng ngón 3; ở ô nhịp thứ 12 có nốt Rê thấp là dây Rê buông.',
           'Ở hai ô nhịp có cặp nốt móc đơn Si – Đô, mỗi cặp luyến trong một đường vĩ.',
           'Có nốt đen chấm (dài một phách rưỡi) rồi nốt móc đơn: đếm "một, hai, và, ba" — nốt móc đơn rơi đúng vào chữ "và" sau "hai".',

@@ -101,11 +101,11 @@ export default function SettingsPage() {
           <p className="text-sm text-ink-soft">{t.settings.a4Hint}</p>
         </div>
         <div>
-          <Slider label={t.settings.tolGood} value={settings.tolGood} min={TOL_GOOD_MIN} max={TOL_NEAR_MAX} format={t.settings.centTol} onChange={(tolGood) => update({ tolGood })} />
+          <Slider label={t.settings.tolGood} value={settings.tolGood} min={TOL_GOOD_MIN} max={TOL_GOOD_MAX} format={t.settings.centTol} onChange={(tolGood) => update({ tolGood })} />
           <p className="text-sm text-ink-soft">{t.settings.rangeMinMax(TOL_GOOD_MIN, TOL_GOOD_MAX)}</p>
         </div>
         <div>
-          <Slider label={t.settings.tolNear} value={settings.tolNear} min={TOL_GOOD_MIN} max={TOL_NEAR_MAX} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
+          <Slider label={t.settings.tolNear} value={settings.tolNear} min={settings.tolGood + TOL_GAP} max={TOL_NEAR_MAX} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
           <p className="text-sm text-ink-soft">{t.settings.rangeMinMax(settings.tolGood + TOL_GAP, TOL_NEAR_MAX)}</p>
         </div>
         <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>

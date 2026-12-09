@@ -140,7 +140,6 @@ export const vi = {
     noAccent: 'Không nhấn',
     tapNext: 'Chạm tiếp theo nhịp…',
     tapCount: (n: number) => `Đã chạm ${n} lần`,
-    stopFloating: 'Dừng',
   },
   drone: {
     title: 'Drone',
@@ -459,6 +458,12 @@ export const vi = {
     phaseFoundation: 'Buổi tập nền tảng: lên dây, bài đang học và ôn lại bài trước.',
     phasePractice: 'Khởi động, kỹ thuật, rồi bài — dựng theo kết quả các lần tập trước.',
   },
+  embed: {
+    floatingRegion: 'Dừng âm thanh của công cụ trong bài',
+    stopMetronome: 'Dừng metronome',
+    stopDrone: 'Tắt drone',
+    stopTuner: 'Dừng âm mẫu',
+  },
   tools: {
     title: 'Công cụ',
     intro: 'Dụng cụ nhỏ cho mỗi buổi tập.',
@@ -472,7 +477,6 @@ export const vi = {
     fingerboardDesc: 'Thế tay 1, mẫu ngón, nghe từng nốt.',
     needsMic: 'Cần micro',
     backToTools: 'Công cụ',
-    floatingStop: 'Dừng công cụ đang phát',
     practice: 'Thư viện bài tập',
     practiceDesc: 'Bài tập có bản nhạc, con trỏ chạy theo nhịp và báo cáo cao độ từng nốt.',
   },

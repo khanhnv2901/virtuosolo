@@ -207,7 +207,7 @@ export default function LessonPage() {
   const nextOpen = !!next && isLessonUnlocked(next.id, { lessons: lessonsProgress }, unlockAll)
 
   return (
-    <article className="mx-auto w-full max-w-[68ch] space-y-6 lg:max-w-[68ch]">
+    <article className="mx-auto w-full max-w-[54ch] space-y-6 lg:max-w-[54ch]">
       <Link to="/hoc" className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
         <ArrowLeftIcon size={18} /> {t.learn.backToMap}
       </Link>

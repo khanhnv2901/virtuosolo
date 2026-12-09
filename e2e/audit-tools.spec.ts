@@ -45,12 +45,17 @@ test.describe('bản đồ cần đàn', () => {
 
 test.describe('bản đồ cần đàn — nằm ngang', () => {
   test.use({ viewport: { width: 844, height: 390 } })
-  test('cả cần đàn nằm trong màn hình, không cuộn', async ({ page }) => {
+  test('cột bản đồ vừa màn hình và tự cuộn dọc (giữ nguyên tỉ lệ để vùng chạm đủ lớn)', async ({ page }) => {
     await page.goto('/cong-cu/can-dan')
-    const box = await page.locator('svg[role="group"]').boundingBox()
-    expect(box).not.toBeNull()
-    expect((box?.y ?? 0) + (box?.height ?? 999)).toBeLessThanOrEqual(390)
-    expect(box?.y ?? -1).toBeGreaterThanOrEqual(0)
+    const svg = page.locator('svg[role="group"]')
+    const holder = svg.locator('xpath=..')
+    const hb = await holder.boundingBox()
+    expect(hb).not.toBeNull()
+    expect((hb?.y ?? 0) + (hb?.height ?? 999)).toBeLessThanOrEqual(390)
+    const scrolls = await holder.evaluate((e) => e.scrollHeight > e.clientHeight + 4 && getComputedStyle(e).overflowY === 'auto')
+    expect(scrolls).toBe(true)
+    // không cuộn cả trang theo chiều ngang
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   })
 })
 
@@ -143,6 +148,7 @@ test.describe('công cụ nhúng trong bài học', () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     const stop = page.getByTestId('floating-stop')
     await expect(stop).toBeVisible()
+    await expect(stop).toHaveAccessibleName('Dừng metronome') // nói rõ nó dừng cái gì
     const box = await stop.boundingBox()
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
     await stop.click()
@@ -150,4 +156,73 @@ test.describe('công cụ nhúng trong bài học', () => {
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect(page.getByRole('button', { name: 'Bắt đầu' }).first()).toBeVisible()
   })
+})
+
+test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome, tuner ổn định', () => {
+  test('bản đồ cần đàn 844×390: vùng chạm ≥ 44 px, không chồng nhau, số ngón ≥ 12 px', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 844, height: 390 } })
+    const page = await context.newPage()
+    await page.goto('/cong-cu/can-dan')
+    for (const pattern of ['2 cao', '2 thấp']) {
+      await page.getByRole('radio', { name: pattern, exact: true }).click()
+      const hits = await page.locator('.fb-hit').evaluateAll((els) =>
+        els.map((e) => {
+          const r = e.getBoundingClientRect()
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width }
+        }),
+      )
+      expect(hits).toHaveLength(20)
+      let min = Infinity
+      for (let i = 0; i < hits.length; i++) {
+        expect(hits[i]?.d).toBeGreaterThanOrEqual(44)
+        for (let j = i + 1; j < hits.length; j++) min = Math.min(min, Math.hypot((hits[i]?.x ?? 0) - (hits[j]?.x ?? 0), (hits[i]?.y ?? 0) - (hits[j]?.y ?? 0)))
+      }
+      expect(min).toBeGreaterThanOrEqual(44)
+      // chữ số ngón: cỡ chữ thật (px) = fontSize viewBox × tỉ lệ
+      const digit = await page.locator('.fb-pos text').first().evaluate((e) => {
+        const svg = (e as SVGTextElement).ownerSVGElement as SVGSVGElement
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width
+        return Number(e.getAttribute('font-size')) * scale
+      })
+      expect(digit).toBeGreaterThanOrEqual(12)
+    }
+    await context.close()
+  })
+
+  for (const [name, viewport] of [
+    ['390×844', { width: 390, height: 844 }],
+    ['844×390', { width: 844, height: 390 }],
+  ] as const) {
+    test(`metronome ${name}: nút Bắt đầu thấy ngay khi mở trang, không bị thanh điều hướng che`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport })
+      const page = await context.newPage()
+      await page.goto('/cong-cu/metronome')
+      const start = page.getByRole('button', { name: 'Bắt đầu', exact: true })
+      await expect(start).toBeInViewport({ ratio: 1 })
+      const box = await start.boundingBox()
+      const nav = await page.getByRole('navigation', { name: 'Điều hướng chính' }).last().boundingBox()
+      if (box && nav && viewport.width < 500) expect(box.y + box.height).toBeLessThanOrEqual(nav.y + 1)
+      await context.close()
+    })
+  }
+
+  for (const [name, viewport] of [
+    ['390×844', { width: 390, height: 844 }],
+    ['844×390', { width: 844, height: 390 }],
+    ['1280×800', { width: 1280, height: 800 }],
+  ] as const) {
+    test(`tuner ${name}: khối bốn dây không nhảy khi đổi chế độ`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport })
+      const page = await context.newPage()
+      await page.goto('/cong-cu/len-day')
+      const tops: number[] = []
+      for (const m of ['Nhìn', 'Tự nghe', 'Nghe']) {
+        await page.getByRole('radio', { name: m, exact: true }).click()
+        await page.waitForTimeout(100)
+        tops.push(await page.getByRole('region', { name: /Bốn dây/ }).evaluate((e) => e.getBoundingClientRect().top + window.scrollY))
+      }
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2)
+      await context.close()
+    })
+  }
 })

@@ -94,3 +94,17 @@ test.describe('trang Tiến độ', () => {
     await context.close()
   })
 })
+
+test.describe('cài đặt: thanh trượt ngưỡng cent lộ đúng giới hạn thật', () => {
+  test('"chuẩn" tối đa 30; "gần" không thấp hơn "chuẩn" + 5', async ({ page }) => {
+    await page.goto('/cai-dat')
+    const good = page.getByLabel('Ngưỡng "chuẩn"')
+    const near = page.getByLabel('Ngưỡng "gần"')
+    await expect(good).toHaveAttribute('max', '30')
+    await good.focus()
+    await good.press('End')
+    await expect(good).toHaveValue('30')
+    await expect(near).toHaveAttribute('min', '35')
+    await expect(near).toHaveAttribute('max', '60')
+  })
+})

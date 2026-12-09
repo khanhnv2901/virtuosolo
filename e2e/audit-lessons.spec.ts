@@ -16,7 +16,7 @@ test.describe('bài học: bố cục và điều hướng', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/hoc/1.2')
     const w = await page.locator('article').evaluate((a) => a.getBoundingClientRect().width)
-    expect(w).toBeLessThanOrEqual(800) // ≈ 68ch
+    expect(w).toBeLessThanOrEqual(680) // ≈ 54ch ≈ 70 ký tự/dòng
     await expect(page.getByRole('link', { name: 'Bài trước' })).toHaveAttribute('href', /\/hoc\/1\.1$/)
     await page.getByRole('link', { name: 'Bài tiếp theo' }).click()
     await expect(page).toHaveURL(/\/hoc\/1\.3$/)

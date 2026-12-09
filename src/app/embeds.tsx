@@ -16,7 +16,7 @@ const LazyFingerboard = lazy(() => import('../features/fingerboard').then((m) =>
  * Bọc công cụ nhúng: khi công cụ đang phát tiếng mà đã cuộn khỏi màn hình, hiện nút "Dừng" nổi
  * (không để tiếng chạy mãi mà không có cách tắt).
  */
-function SoundingGuard({ render }: { render: (onSounding: OnSounding) => ReactNode }) {
+function SoundingGuard({ stopLabel, render }: { stopLabel: string; render: (onSounding: OnSounding) => ReactNode }) {
   const [stop, setStop] = useState<(() => void) | null>(null)
   const [visible, setVisible] = useState(true)
   const ref = useRef<HTMLDivElement>(null)
@@ -35,10 +35,10 @@ function SoundingGuard({ render }: { render: (onSounding: OnSounding) => ReactNo
         <div
           className="fixed right-4 z-50 bottom-[calc(env(safe-area-inset-bottom)+5rem)] lg:bottom-6"
           role="region"
-          aria-label={t.tools.floatingStop}
+          aria-label={t.embed.floatingRegion}
         >
           <Button size="lg" onClick={stop} icon={<StopIcon />} className="shadow-lg" data-testid="floating-stop">
-            {t.common.stop}
+            {stopLabel}
           </Button>
         </div>
       )}
@@ -49,6 +49,7 @@ function SoundingGuard({ render }: { render: (onSounding: OnSounding) => ReactNo
 function TunerEmbed({ preset }: ToolEmbedProps) {
   return (
     <SoundingGuard
+      stopLabel={t.embed.stopTuner}
       render={(onSounding) => (
         <LazyTuner compact onSounding={onSounding} initialFeedback={preset?.feedback === 'self' ? 'self' : preset?.feedback === 'listen' ? 'listen' : 'look'} />
       )}
@@ -56,10 +57,10 @@ function TunerEmbed({ preset }: ToolEmbedProps) {
   )
 }
 function MetronomeEmbed({ preset }: ToolEmbedProps) {
-  return <SoundingGuard render={(onSounding) => <LazyMetronome compact onSounding={onSounding} initialBpm={preset?.bpm ?? 60} />} />
+  return <SoundingGuard stopLabel={t.embed.stopMetronome} render={(onSounding) => <LazyMetronome compact onSounding={onSounding} initialBpm={preset?.bpm ?? 60} />} />
 }
 function DroneEmbed({ preset }: ToolEmbedProps) {
-  return <SoundingGuard render={(onSounding) => <LazyDrone compact onSounding={onSounding} initialNote={preset?.note ?? 'A4'} />} />
+  return <SoundingGuard stopLabel={t.embed.stopDrone} render={(onSounding) => <LazyDrone compact onSounding={onSounding} initialNote={preset?.note ?? 'A4'} />} />
 }
 function FingerboardEmbed() {
   return <LazyFingerboard compact />

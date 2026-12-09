@@ -132,6 +132,16 @@ export function Metronome({ initialBpm = 60, onSounding }: MetronomeProps) {
           )
         })}
       </div>
+
+      <Button
+        size="lg"
+        className="w-full"
+        onClick={() => void toggle()}
+        icon={running ? <StopIcon /> : <PlayIcon />}
+        aria-pressed={running}
+      >
+        {running ? t.metronome.stop : t.metronome.start}
+      </Button>
       </div>
 
       <div className="space-y-4 short:space-y-2">
@@ -174,15 +184,6 @@ export function Metronome({ initialBpm = 60, onSounding }: MetronomeProps) {
         </div>
       </div>
 
-      <Button
-        size="lg"
-        className="w-full"
-        onClick={() => void toggle()}
-        icon={running ? <StopIcon /> : <PlayIcon />}
-        aria-pressed={running}
-      >
-        {running ? t.metronome.stop : t.metronome.start}
-      </Button>
       </div>
     </div>
   )

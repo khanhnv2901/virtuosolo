@@ -161,7 +161,7 @@ Mẫu ngón **"2 thấp"**: ngón 1 → 2 **nửa cung** (ngón 2 sát ngón 1),
 - **4.2 Âm giai Sol trưởng hai quãng tám** — G3→G5: dây G và D dùng "2 sát 3" (0 1 2 3), dây A và E dùng "2 thấp" (dây A: 0 1 2 3 = A B C D; dây E: 0 1 2 = E F♯ G).
 - **4.3 Luyến (slur)** — hai nốt trong một đường vĩ, rồi bốn nốt; chia đều chiều dài vĩ cho các nốt; ngón tay đổi nốt đúng lúc, vĩ không dừng.
 - **4.4 Ngón 4** — ngón út trên dây A = E5, **cùng cao độ với dây Mi buông** (dây D → A4, dây G → D4): so trực tiếp với dây buông bên cạnh. Ngón út cong, không duỗi khoá; nếu bàn tay nhỏ, cho phép cả bàn tay xoay nhẹ về phía ngón út thay vì căng duỗi. Nhắc nghỉ khi mỏi — đây là bài dễ gây căng nhất.
-- **4.5 Giai điệu tổng hợp** — giai điệu giọng Sol trưởng đi qua ba dây (Rê buông, dây La với "2 thấp", chuyển dây Rê ↔ La), có luyến. (Chủ đề «Ode an die Freude» ở Sol trưởng không có nốt ngón 2 trên dây Sol/Rê nên không dùng "2 sát 3"; mẫu đó đã luyện ở 4.2.)
+- **4.5 Giai điệu tổng hợp** — giai điệu giọng Sol trưởng đi qua hai dây (dây Rê và dây La với "2 thấp", chuyển dây Rê ↔ La đúng nhịp), có luyến. (Chủ đề «Ode an die Freude» ở Sol trưởng không có nốt ngón 2 trên dây Sol/Rê nên không dùng "2 sát 3"; mẫu đó đã luyện ở 4.2.)
 
 Chặng 5+ hiện "sắp ra mắt".
 

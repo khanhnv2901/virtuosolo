@@ -97,7 +97,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
       aria-label={t.fingerboard.cardLabel}
       role="group"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex min-h-[9.9rem] items-center gap-3 short:min-h-[6.2rem]">
         <div className="w-28 shrink-0">
           <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
         </div>
@@ -140,13 +140,15 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
     </Card>
   )
 
-  const board = (
+  const boardSvg = (
     <svg
       viewBox={`0 0 ${W} ${H + LABEL_ROOM}`}
       role="group"
       aria-label={t.fingerboard.mapAria}
       className="mx-auto w-full max-w-sm"
-      style={short ? { width: 'auto', maxHeight: 'calc(100dvh - 1.5rem)' } : undefined}
+      // Điện thoại nằm ngang: giữ NGUYÊN tỉ lệ (vùng chạm ≥ 44 px, chữ ≥ 12 px) và cho cột bản đồ cuộn dọc,
+      // thay vì co bản đồ cho vừa chiều cao màn hình.
+      style={short ? { width: '22rem', maxWidth: '100%' } : undefined}
     >
       {/* mặt phím */}
       <path d={`M72 ${NUT_Y} L268 ${NUT_Y} L292 ${H - 10} L48 ${H - 10} Z`} fill="var(--c-surface-2)" stroke="var(--c-line)" strokeWidth="2" />
@@ -201,7 +203,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
                 strokeWidth={isSel ? 3 : 2}
               />
               {f > 0 && (
-                <text x={cx} y={cy - 4} textAnchor="middle" fontSize="10" fontWeight="600" fill={isSel ? 'var(--c-accent-ink)' : 'var(--c-ink-soft)'}>
+                <text x={cx} y={cy - 5} textAnchor="middle" fontSize="12" fontWeight="600" fill={isSel ? 'var(--c-accent-ink)' : 'var(--c-ink-soft)'}>
                   {f}
                 </text>
               )}
@@ -213,6 +215,14 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
         }),
       )}
     </svg>
+  )
+
+  const board = short ? (
+    <div className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain">
+      {boardSvg}
+    </div>
+  ) : (
+    boardSvg
   )
 
   const controls = (
@@ -232,7 +242,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,15rem)_1fr] short:gap-x-4">
+      <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
         <div className="space-y-4 md:col-start-2 md:row-start-1">{controls}</div>
         {narrow ? summaryCompact : <div className="md:col-start-2 md:row-start-2">{summaryCard}</div>}
         <div className="md:col-start-1 md:row-span-2 md:row-start-1 short:row-span-2">{board}</div>

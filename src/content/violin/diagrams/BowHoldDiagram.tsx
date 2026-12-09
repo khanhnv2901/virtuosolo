@@ -109,8 +109,8 @@ export function BowHoldDiagram() {
         a) Nhìn từ ngoài: mu bàn tay phải
       </Note>
 
-      {/* cổ tay / cẳng tay đi lên góc phải */}
-      <DoubleStroke d="M 214 92 L 322 56" width={34} />
+      {/* cổ tay / cẳng tay rời bàn tay về phía gốc vĩ (khuỷu ở bên trái, xa đầu vĩ) */}
+      <DoubleStroke d="M 128 88 L 24 56" width={34} />
 
       {/* ngón cái: ở phía bên kia thân vĩ nên mờ; cong, đầu ngón dừng ở chỗ nối gốc–thân vĩ, trên lông vĩ */}
       <Finger d="M 176 130 C 164 160 138 184 114 186" w={12} opacity={0.75} />
@@ -143,7 +143,7 @@ export function BowHoldDiagram() {
       <Leader from={[150, 240]} to={[118, 189]} />
       <Label x={150} y={248} anchor="middle" text="cái (sau thân vĩ)" />
 
-      <Note x={70} y={228} anchor="middle">
+      <Note x={50} y={246} anchor="middle">
         gốc vĩ
       </Note>
       <Note x={330} y={158} anchor="middle">
@@ -160,9 +160,9 @@ export function BowHoldDiagram() {
       <Note x={14} y={284} size={15.2} weight={700} fill="var(--c-ink)">
         b) Nhìn từ trong (lật trái–phải so với a)
       </Note>
-      <g transform="translate(0 40)">
+      <g transform="translate(0 66)">
         {/* bàn tay phía sau */}
-        <rect x={120} y={290} width={170} height={44} rx={22} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} transform="rotate(-6 205 312)" />
+        <rect x={150} y={290} width={170} height={44} rx={22} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} transform="rotate(-6 235 312)" />
 
         {/* gốc vĩ bên phải, thân vĩ */}
         <Frog top={362} mirror />
@@ -170,31 +170,31 @@ export function BowHoldDiagram() {
         <StickLine x1={8} x2={372} y={362} w={9} />
 
         {/* ngón út, áp út, giữa, trỏ: từ bàn tay xuống, ôm thân vĩ từ phía trên */}
-        <Finger d="M 268 322 C 272 338 272 348 266 354" w={14} />
-        <Finger d="M 238 324 C 240 338 240 348 236 354" w={14} />
-        <Finger d="M 208 326 C 208 340 208 348 206 354" w={14} />
-        <Finger d="M 176 322 C 174 338 174 348 176 354" w={14} />
+        <Finger d="M 296 322 C 300 338 300 348 294 354" w={14} />
+        <Finger d="M 268 324 C 270 338 270 348 266 354" w={14} />
+        <Finger d="M 240 326 C 240 340 240 348 238 354" w={14} />
+        <Finger d="M 212 322 C 210 338 210 348 212 354" w={14} />
 
         {/* lông vĩ nằm dưới ngón cái */}
         <Hair x1={28} x2={272} y={400} />
 
-        {/* ngón cái: từ lòng bàn tay cong xuống, đầu ngón chạm chỗ nối gốc–thân vĩ, trên lông vĩ */}
-        <Finger d="M 226 330 C 238 356 252 372 262 382" w={14} />
-        <circle cx={262} cy={380} r={15} fill="none" stroke="var(--c-accent)" strokeWidth={1.8} strokeDasharray="4 3" />
+        {/* ngón cái: gập rõ ở khớp, đầu ngón chạm thân vĩ ngay chỗ nối với gốc vĩ (đối diện ngón giữa và áp út), trên lông vĩ */}
+        <Finger d="M 224 332 L 242 388 L 268 372" w={14} />
+        <circle cx={268} cy={372} r={15} fill="none" stroke="var(--c-accent)" strokeWidth={1.8} strokeDasharray="4 3" />
 
         {/* tên ngón, so le hai hàng cho khỏi chồng */}
-        <Leader from={[290, 270]} to={[268, 326]} />
-        <Label x={292} y={256} anchor="middle" text="út" />
-        <Leader from={[246, 292]} to={[238, 328]} />
-        <Label x={250} y={280} anchor="middle" text="áp út" />
-        <Leader from={[192, 270]} to={[206, 330]} />
-        <Label x={190} y={256} anchor="middle" text="giữa" />
-        <Leader from={[146, 292]} to={[176, 326]} />
-        <Label x={136} y={280} anchor="middle" text="trỏ" />
-        <Leader from={[320, 444]} to={[266, 388]} />
-        <Label x={322} y={448} text="cái" />
+        <Leader from={[320, 270]} to={[298, 326]} />
+        <Label x={322} y={256} anchor="middle" text="út" />
+        <Leader from={[274, 292]} to={[268, 328]} />
+        <Label x={278} y={280} anchor="middle" text="áp út" />
+        <Leader from={[222, 270]} to={[240, 330]} />
+        <Label x={220} y={256} anchor="middle" text="giữa" />
+        <Leader from={[176, 292]} to={[210, 326]} />
+        <Label x={166} y={280} anchor="middle" text="trỏ" />
+        <Leader from={[244, 442]} to={[246, 392]} />
+        <Label x={232} y={454} text="cái" />
 
-        <Note x={318} y={346} anchor="middle">
+        <Note x={346} y={436} anchor="middle">
           gốc vĩ
         </Note>
         <Note x={70} y={346} anchor="middle">
@@ -206,10 +206,10 @@ export function BowHoldDiagram() {
         <Note x={14} y={382} anchor="start">
           đầu vĩ
         </Note>
-        <Note x={14} y={472}>
+        <Note x={14} y={494}>
           Vòng nét đứt: đầu ngón cái chạm chỗ nối
         </Note>
-        <Note x={14} y={492}>
+        <Note x={14} y={514}>
           gốc vĩ – thân vĩ, nằm trên lông vĩ.
         </Note>
       </g>

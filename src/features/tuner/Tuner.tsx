@@ -187,10 +187,10 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
   const showHeading = pageHeader && !(listening && !compact)
 
   return (
-    <div className="grid gap-4 short:grid-cols-2 short:items-start short:gap-x-6 short:gap-y-3">
+    <div className="grid gap-4 short:grid-cols-2 short:grid-rows-[auto_1fr] short:items-start short:gap-x-6 short:gap-y-3">
       {pageHeader && <h1 className={showHeading ? 'short:hidden' : 'sr-only'}>{t.tuner.title}</h1>}
       {pageHeader && !listening && (
-        <p className="-mt-2 max-w-prose text-ink-soft short:hidden">{feedback === 'listen' ? t.tuner.introListen : feedback === 'self' ? t.tuner.introSelf : t.tuner.intro}</p>
+        <p className="-mt-2 min-h-[5.25rem] max-w-prose text-ink-soft sm:min-h-[3.5rem] short:hidden">{feedback === 'listen' ? t.tuner.introListen : feedback === 'self' ? t.tuner.introSelf : t.tuner.intro}</p>
       )}
 
       {/* A — điều khiển */}
@@ -207,13 +207,15 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             }
           }}
           options={[
-            { value: 'look', label: t.tuner.feedbackLook, hint: listening ? undefined : t.tuner.feedbackLookHint },
-            { value: 'self', label: t.tuner.feedbackSelf, hint: listening ? undefined : t.tuner.feedbackSelfHint },
-            { value: 'listen', label: t.tuner.feedbackListen, hint: t.tuner.feedbackListenHint },
+            // Trang riêng đã có một câu mô tả theo chế độ (intro): không lặp lại bằng chú thích dưới nút chọn.
+            { value: 'look', label: t.tuner.feedbackLook, hint: pageHeader || listening ? undefined : t.tuner.feedbackLookHint },
+            { value: 'self', label: t.tuner.feedbackSelf, hint: pageHeader || listening ? undefined : t.tuner.feedbackSelfHint },
+            { value: 'listen', label: t.tuner.feedbackListen, hint: pageHeader ? undefined : t.tuner.feedbackListenHint },
           ]}
         />
         <div className="flex flex-wrap items-center gap-2">
-          {feedback !== 'listen' && (
+          {/* Ở chế độ Nghe vẫn giữ chỗ (ẩn) của hàng này để khối bốn dây không nhảy khi đổi chế độ. */}
+          <div className={feedback === 'listen' ? 'invisible' : undefined} aria-hidden={feedback === 'listen' || undefined} inert={feedback === 'listen' || undefined}>
             <Segmented
               label={t.tuner.modeLabel}
               value={mode}
@@ -223,7 +225,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                 { value: 'manual', label: t.tuner.modeManual },
               ]}
             />
-          )}
+          </div>
           {listening && (
             <Button variant="secondary" onClick={mic.stop} icon={<StopIcon size={18} />}>
               {t.mic.stopListening}
@@ -235,7 +237,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       {/* B — hiển thị */}
       <div className="short:col-start-1 short:row-span-2 short:row-start-1">
         {feedback === 'listen' ? (
-          <div className="flex min-h-[24.5rem] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-line bg-surface-2 p-5 text-center short:min-h-0">
+          <div className="flex min-h-[25.5rem] sm:min-h-[28.75rem] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-line bg-surface-2 p-5 text-center short:min-h-0">
             <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.5rem]">
               {manualString.id}
               <span className="ml-1 align-top text-2xl text-ink-soft">{manualString.noteName.slice(1)}</span>
@@ -251,9 +253,10 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             </p>
           </div>
         ) : (
+          <div className="min-h-[25.5rem] sm:min-h-[28.75rem] short:min-h-0">
           <MicGate state={mic.state} onStart={mic.start}>
             {looking ? (
-              <div>
+              <div className="min-h-[25.5rem] sm:min-h-[28.75rem] short:min-h-0">
                 <Gauge
                   className="mx-auto block w-full max-w-xs short:max-w-[15rem]"
                   cents={match && !far ? match.cents : null}
@@ -294,7 +297,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                 </div>
               </div>
             ) : (
-              <div className="grid min-h-[22rem] place-content-center rounded-[var(--radius-lg)] border border-dashed border-line bg-surface-2 p-6 text-center short:min-h-0">
+              <div className="grid min-h-[25.5rem] sm:min-h-[28.75rem] place-content-center rounded-[var(--radius-lg)] border border-dashed border-line bg-surface-2 p-6 text-center short:min-h-0">
                 {/* Tự nghe: khi có âm thanh thì KHÔNG lộ dây, nốt hay cent. */}
                 {match ? (
                   <p className="text-ink-soft">{t.tuner.selfHidden}</p>
@@ -327,6 +330,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
               </div>
             )}
           </MicGate>
+          </div>
         )}
         <div aria-live="polite" className="sr-only">
           {announceText ? announce : selfAnnounce}

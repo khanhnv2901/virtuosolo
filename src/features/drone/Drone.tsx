@@ -129,7 +129,7 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
               ].join(' ')
             }
           />
-          <p className="mt-1 text-xs text-ink-soft short:hidden">
+          <p className="mt-1 text-xs text-ink-soft">
             {t.drone.noteLegend}
           </p>
         </div>

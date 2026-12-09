@@ -1,0 +1,273 @@
+/**
+ * Mô hình bài tập: danh sách nốt có kiểu là nguồn sự thật. Chuỗi ABC được SINH RA từ đó (`toAbc`),
+ * không viết tay và không phân tích ngược. Module thuần — không React, không DOM.
+ */
+import { midiToNote, parseNote } from './notes'
+
+export type StageId = 0 | 1 | 2 | 3 | 4 | 5
+
+export type StringId = 'G' | 'D' | 'A' | 'E'
+export type FingerNumber = 0 | 1 | 2 | 3 | 4
+
+export interface ExerciseNote {
+  /** null = dấu lặng */
+  midi: number | null
+  /** Theo phách của nhịp (nốt đen = 1 ở x/4; nốt móc đơn = 1 ở x/8) */
+  beats: number
+  string?: StringId
+  finger?: FingerNumber
+  bow?: 'down' | 'up'
+  slur?: 'start' | 'end'
+}
+
+export interface Exercise {
+  /** Ổn định, lưu trong tiến độ */
+  id: string
+  title: string
+  /** Nguồn gốc giai điệu (chỉ với bài hát) */
+  origin?: string
+  kind: 'open' | 'pattern' | 'scale' | 'song'
+  stage: StageId
+  /** Giọng trưởng: 'C' | 'G' | 'D' | 'A' | 'E' | 'F' | 'Bb' */
+  key: string
+  meter: [number, number]
+  bpm: number
+  bpmMin: number
+  bpmMax: number
+  notes: ExerciseNote[]
+}
+
+/** Số phách mỗi ô nhịp. */
+export function beatsPerBar(exercise: Pick<Exercise, 'meter'>): number {
+  return exercise.meter[0]
+}
+
+export function totalBeats(exercise: Pick<Exercise, 'notes'>): number {
+  return exercise.notes.reduce((sum, n) => sum + n.beats, 0)
+}
+
+export function barCount(exercise: Pick<Exercise, 'notes' | 'meter'>): number {
+  return Math.ceil(totalBeats(exercise) / beatsPerBar(exercise) - 1e-9)
+}
+
+/** Chỉ số ô nhịp (từ 0) chứa từng nốt, theo thời điểm bắt đầu của nốt. */
+export function barIndexOfNotes(exercise: Pick<Exercise, 'notes' | 'meter'>): number[] {
+  const per = beatsPerBar(exercise)
+  const out: number[] = []
+  let pos = 0
+  for (const n of exercise.notes) {
+    out.push(Math.floor(pos / per + 1e-9))
+    pos += n.beats
+  }
+  return out
+}
+
+// ---------- Giọng ----------
+
+interface KeyInfo {
+  /** Chữ cái chủ âm */
+  tonic: string
+  /** Số dấu hoá: dương = thăng, âm = giáng */
+  accidentals: number
+}
+
+const KEYS: Record<string, KeyInfo> = {
+  C: { tonic: 'C', accidentals: 0 },
+  G: { tonic: 'G', accidentals: 1 },
+  D: { tonic: 'D', accidentals: 2 },
+  A: { tonic: 'A', accidentals: 3 },
+  E: { tonic: 'E', accidentals: 4 },
+  F: { tonic: 'F', accidentals: -1 },
+  Bb: { tonic: 'B', accidentals: -2 },
+}
+
+const SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'] as const
+const FLAT_ORDER = ['B', 'E', 'A', 'D', 'G', 'C', 'F'] as const
+const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const
+
+export function isKnownKey(key: string): boolean {
+  return key in KEYS
+}
+
+/** Dấu hoá của khoá nhạc: chữ cái → -1 | 0 | +1. */
+function keySignature(key: string): Record<string, number> {
+  const info = KEYS[key]
+  if (!info) throw new Error(`Giọng không được hỗ trợ: ${key}`)
+  const sig: Record<string, number> = { C: 0, D: 0, E: 0, F: 0, G: 0, A: 0, B: 0 }
+  if (info.accidentals > 0) for (const l of SHARP_ORDER.slice(0, info.accidentals)) sig[l] = 1
+  if (info.accidentals < 0) for (const l of FLAT_ORDER.slice(0, -info.accidentals)) sig[l] = -1
+  return sig
+}
+
+/** Cao độ MIDI của chủ âm trong tầm violin, thế tay 1: A→A4, D→D4, G→G3, E→E4, C→C4, F→F4, Bb→B♭3. */
+export function tonicMidi(key: string): number {
+  const info = KEYS[key]
+  if (!info) throw new Error(`Giọng không được hỗ trợ: ${key}`)
+  const sig = keySignature(key)
+  const pc = (LETTER_PC[info.tonic] as number) + (sig[info.tonic] as number)
+  const table: Record<string, number> = { A: parseNote('A4'), D: parseNote('D4'), G: parseNote('G3'), E: parseNote('E4'), C: parseNote('C4'), F: parseNote('F4'), Bb: parseNote('Bb3') }
+  const m = table[key] as number
+  if (((m % 12) + 12) % 12 !== ((pc % 12) + 12) % 12) throw new Error(`Bảng chủ âm sai cho giọng ${key}`)
+  return m
+}
+
+// ---------- ABC ----------
+
+export interface AbcOptions {
+  /** In số ngón (0–4) trên nốt. Mặc định true. */
+  fingers?: boolean
+  /** In ký hiệu vĩ ⊓ / V. Mặc định true. */
+  bows?: boolean
+  /** Dòng tiêu đề T: (mặc định không in — tiêu đề nằm ngoài bản nhạc). */
+  title?: boolean
+}
+
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b)
+}
+
+/** Độ dài ABC (đơn vị L:1/x) từ số phách; hỗ trợ bội của 1/8 phách. */
+export function abcLength(beats: number): string {
+  const eighths = Math.round(beats * 8)
+  if (eighths <= 0 || Math.abs(eighths - beats * 8) > 1e-6) throw new Error(`Độ dài nốt không hợp lệ: ${beats}`)
+  const g = gcd(eighths, 8)
+  const num = eighths / g
+  const den = 8 / g
+  return `${num === 1 ? '' : num}${den === 1 ? '' : `/${den}`}`
+}
+
+interface Spelled {
+  letter: string
+  /** -1 giáng, 0 tự nhiên, +1 thăng */
+  acc: number
+  octave: number
+}
+
+/** Chọn cách viết (chữ cái + dấu) của một cao độ MIDI trong một giọng. */
+function spell(midi: number, key: string, sig: Record<string, number>): Spelled {
+  const pc = ((midi % 12) + 12) % 12
+  const base = Math.floor(midi / 12) - 1 // quãng tám khoa học (C4 = 60)
+  // 1) trùng một bậc của giọng → viết theo khoá nhạc
+  for (const l of LETTERS) {
+    const lp = (LETTER_PC[l] as number) + (sig[l] as number)
+    if (((lp % 12) + 12) % 12 === pc) {
+      // quãng tám theo chữ cái: B♯/C♭ không có trong các giọng hỗ trợ nên không cần chỉnh biên
+      const octave = Math.floor((midi - (sig[l] as number)) / 12) - 1
+      return { letter: l, acc: sig[l] as number, octave }
+    }
+  }
+  // 2) ngoài giọng: nốt tự nhiên (ký hiệu bình =) hoặc thăng/giáng
+  const natural = LETTERS.find((l) => LETTER_PC[l] === pc)
+  if (natural) return { letter: natural, acc: 0, octave: base }
+  const flatKey = (KEYS[key] as KeyInfo).accidentals < 0
+  if (flatKey) {
+    const up = LETTERS.find((l) => LETTER_PC[l] === (pc + 1) % 12) as string
+    return { letter: up, acc: -1, octave: Math.floor((midi + 1) / 12) - 1 }
+  }
+  const down = LETTERS.find((l) => LETTER_PC[l] === (pc + 11) % 12) as string
+  return { letter: down, acc: 1, octave: Math.floor((midi - 1) / 12) - 1 }
+}
+
+function abcLetter(letter: string, octave: number): string {
+  // C4 = "C", C5 = "c", C6 = "c'", C3 = "C,"
+  if (octave >= 5) return letter.toLowerCase() + "'".repeat(octave - 5)
+  return letter + ','.repeat(4 - octave)
+}
+
+const ACC_SYMBOL: Record<number, string> = { [-1]: '_', 0: '=', 1: '^' }
+const NL = String.fromCharCode(10)
+
+/**
+ * Chuỗi ABC (một giọng, khoá Sol) sinh từ danh sách nốt. Có số ngón `!n!`, ký hiệu vĩ `!downbow!`/`!upbow!`,
+ * dấu luyến `( )`, dấu hoá theo khoá nhạc và theo từng ô nhịp, nhóm móc theo phách.
+ */
+export function toAbc(exercise: Exercise, options: AbcOptions = {}): string {
+  const { fingers = true, bows = true, title = false } = options
+  const sig = keySignature(exercise.key)
+  const per = beatsPerBar(exercise)
+  const head = ['X:1']
+  if (title) head.push(`T:${exercise.title}`)
+  head.push(`M:${exercise.meter[0]}/${exercise.meter[1]}`, `L:1/${exercise.meter[1]}`, `K:${exercise.key}`)
+
+  const total = totalBeats(exercise)
+  let out = ''
+  let pos = 0
+  let barState = new Map<string, number>()
+  let prevShort = false
+  let prevBeat = -1
+  let atBarStart = true
+
+  for (const note of exercise.notes) {
+    const beat = Math.floor(pos + 1e-9)
+    let token = ''
+    if (note.slur === 'start') token += '('
+    if (note.midi === null) {
+      token += `z${abcLength(note.beats)}`
+    } else {
+      if (fingers && note.finger !== undefined) token += `!${note.finger}!`
+      if (bows && note.bow) token += note.bow === 'down' ? '!downbow!' : '!upbow!'
+      const sp = spell(note.midi, exercise.key, sig)
+      const stateKey = `${sp.letter}${sp.octave}`
+      const current = barState.has(stateKey) ? (barState.get(stateKey) as number) : (sig[sp.letter] as number)
+      if (current !== sp.acc) token += ACC_SYMBOL[sp.acc]
+      barState.set(stateKey, sp.acc)
+      token += abcLetter(sp.letter, sp.octave) + abcLength(note.beats)
+    }
+    if (note.slur === 'end') token += ')'
+
+    const short = note.beats < 1
+    const joined = short && prevShort && beat === prevBeat
+    out += (atBarStart || joined ? '' : ' ') + token
+    atBarStart = false
+    prevShort = short
+    prevBeat = beat
+
+    pos += note.beats
+    const bars = pos / per
+    if (Math.abs(bars - Math.round(bars)) < 1e-9) {
+      out += pos >= total - 1e-9 ? ' |]' : ' | '
+      barState = new Map()
+      prevShort = false
+      prevBeat = -1
+      atBarStart = true
+    }
+  }
+  return [...head, out.trim(), ''].join(NL)
+}
+
+// ---------- Dòng thời gian ----------
+
+export interface TimelineNote {
+  index: number
+  midi: number | null
+  /** Giây, tính từ phách đầu tiên sau đếm vào */
+  start: number
+  end: number
+  startBeat: number
+  beats: number
+}
+
+export interface Timeline {
+  notes: TimelineNote[]
+  /** Tổng thời lượng (giây) */
+  total: number
+  /** Độ dài một phách (giây) */
+  secondsPerBeat: number
+}
+
+export function timeline(exercise: Pick<Exercise, 'notes'>, bpm: number): Timeline {
+  const spb = 60 / bpm
+  let beat = 0
+  const notes = exercise.notes.map((n, index) => {
+    const t: TimelineNote = { index, midi: n.midi, start: beat * spb, end: (beat + n.beats) * spb, startBeat: beat, beats: n.beats }
+    beat += n.beats
+    return t
+  })
+  return { notes, total: beat * spb, secondsPerBeat: spb }
+}
+
+/** Tên nốt hiển thị ngắn (Do-Re-Mi + quãng tám), vd "La4". */
+export function noteLabel(midi: number): string {
+  return midiToNote(midi).solfege
+}

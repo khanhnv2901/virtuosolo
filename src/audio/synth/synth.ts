@@ -104,6 +104,34 @@ export function playReferenceTone(ctx: AudioContext, hz: number, durationSec = 2
   }
 }
 
+/**
+ * Một nốt của máy đàn mẫu (chế độ "Nghe" của trình chơi bài tập): lên lịch theo đồng hồ audio,
+ * vào nhẹ 15 ms và tắt 40 ms trước hết nốt để hai nốt liền nhau không dính và không click.
+ */
+export function scheduleNote(ctx: AudioContext, hz: number, startTime: number, durationSec: number): ToneHandle {
+  const voice = buildVoice(ctx, hz, getMaster(ctx))
+  const peak = 0.42
+  const attack = Math.min(0.015, durationSec / 4)
+  const release = Math.min(0.04, durationSec / 4)
+  const endTime = startTime + durationSec
+  voice.env.gain.setValueAtTime(0, startTime)
+  voice.env.gain.linearRampToValueAtTime(peak, startTime + attack)
+  voice.env.gain.setValueAtTime(peak, endTime - release)
+  voice.env.gain.linearRampToValueAtTime(0, endTime)
+  voice.start(startTime)
+  voice.stop(endTime + 0.02)
+  let stopped = false
+  return {
+    stop() {
+      if (stopped) return
+      stopped = true
+      const t = Math.max(ctx.currentTime, startTime)
+      fadeOutParam(voice.env.gain, t, 0.05)
+      voice.stop(t + 0.08)
+    },
+  }
+}
+
 /** Drone: nốt nền liên tục, tuỳ chọn thêm quãng 5 đúng. */
 export class Drone {
   private voices: ReturnType<typeof buildVoice>[] = []

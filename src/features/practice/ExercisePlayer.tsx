@@ -1,0 +1,521 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MicGate } from '../../audio/MicGate'
+import { unlockAudio } from '../../audio/engine'
+import { ExerciseRunner } from '../../audio/practice/runner'
+import { summarize, type NoteResult, type RunSummary } from '../../audio/pitch/scoring'
+import { Drone } from '../../audio/synth/synth'
+import { useMicPitch } from '../../audio/useMicPitch'
+import { useWakeLock } from '../../audio/useWakeLock'
+import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, InfoIcon, Notice, PlayIcon, Segmented, Slider, StopIcon, Toggle } from '../../design'
+import { t } from '../../i18n'
+import { barCount, toAbc, tonicMidi, type Exercise } from '../../music/exercise'
+import { midiToHz } from '../../music/notes'
+import { useProgress, type ExerciseFeedback } from '../../store/progress'
+import { buildReport, markFor, noteName, type Report } from './report'
+import { ScoreView, type ScoreHandle } from './ScoreView'
+
+type Phase = 'ready' | 'countin' | 'playing' | 'selfcheck' | 'report'
+type StopReason = 'user' | 'hidden' | 'finished-listen' | null
+
+interface Live {
+  heard: string | null
+  cents: number | null
+  tone: 'good' | 'near' | 'bad' | 'idle'
+  text: string
+  target: string
+}
+
+const IDLE_LIVE: Live = { heard: null, cents: null, tone: 'idle', text: t.practice.liveIdle, target: '' }
+
+export interface ExercisePlayerProps {
+  exercise: Exercise
+  /** Bản gọn khi nhúng trong bài học */
+  compact?: boolean
+}
+
+export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProps) {
+  const settings = useProgress((s) => s.settings)
+  const { a4, tolGood, tolNear } = settings
+  const recordRun = useProgress((s) => s.recordExerciseRun)
+  const best = useProgress((s) => s.exercises[exercise.id]?.best)
+
+  const [mode, setMode] = useState<ExerciseFeedback>(settings.exerciseFeedback)
+  const [bpm, setBpm] = useState(exercise.bpm)
+  const [metronome, setMetronome] = useState(true)
+  const [droneOn, setDroneOn] = useState(false)
+  const [showFingers, setShowFingers] = useState(true)
+  const [showBows, setShowBows] = useState(true)
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [stopReason, setStopReason] = useState<StopReason>(null)
+  const [countBeat, setCountBeat] = useState(0)
+  const [live, setLive] = useState<Live>(IDLE_LIVE)
+  const [currentIndex, setCurrentIndex] = useState(-1)
+  const [liveResults, setLiveResults] = useState<NoteResult[]>([])
+  const [final, setFinal] = useState<{ results: NoteResult[]; summary: RunSummary; report: Report; bpm: number } | null>(null)
+  const [guess, setGuess] = useState<Set<number>>(() => new Set())
+  const [guessShown, setGuessShown] = useState<{ picked: number; hit: number; off: number } | null>(null)
+  const [announce, setAnnounce] = useState('')
+
+  const runnerRef = useRef<ExerciseRunner | null>(null)
+  const scoreRef = useRef<ScoreHandle>(null)
+  const rafRef = useRef(0)
+  const latestHz = useRef<{ hz: number | null; at: number }>({ hz: null, at: 0 })
+  const droneRef = useRef<Drone | null>(null)
+  const modeRef = useRef(mode)
+  const phaseRef = useRef(phase)
+  const bpmRef = useRef(bpm)
+  const loopRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    modeRef.current = mode
+    phaseRef.current = phase
+    bpmRef.current = bpm
+  })
+
+  const mic = useMicPitch(a4, {
+    publish: false,
+    onFrame: (f) => {
+      const hz = f.reading?.hz ?? null
+      latestHz.current = { hz, at: performance.now() }
+      runnerRef.current?.addFrame(f.time, hz)
+    },
+  })
+  const micStop = mic.stop
+
+  const running = phase === 'countin' || phase === 'playing'
+  useWakeLock(running)
+
+  const tonic = tonicMidi(exercise.key)
+  const tonicName = noteName(tonic)
+  const abc = useMemo(() => toAbc(exercise, { fingers: showFingers, bows: showBows }), [exercise, showFingers, showBows])
+  const hasBows = exercise.notes.some((n) => n.bow)
+  const total = barCount(exercise)
+
+  // ---------- dừng / dọn dẹp ----------
+  const cleanupRun = useCallback(() => {
+    window.cancelAnimationFrame(rafRef.current)
+    runnerRef.current?.stop()
+    runnerRef.current = null
+    scoreRef.current?.hideCursor()
+    micStop()
+  }, [micStop])
+
+  const stopDrone = useCallback(() => {
+    droneRef.current?.stop()
+    setDroneOn(false)
+  }, [])
+
+  const stopRun = useCallback(
+    (reason: StopReason) => {
+      cleanupRun()
+      setPhase('ready')
+      setStopReason(reason)
+      setCountBeat(0)
+      setLive(IDLE_LIVE)
+      setCurrentIndex(-1)
+      setLiveResults([])
+    },
+    [cleanupRun],
+  )
+
+  useEffect(
+    () => () => {
+      window.cancelAnimationFrame(rafRef.current)
+      runnerRef.current?.stop()
+      droneRef.current?.stop()
+    },
+    [],
+  )
+
+  useEffect(() => {
+    const onHide = () => {
+      if (!document.hidden) return
+      droneRef.current?.stop()
+      setDroneOn(false)
+      if (phaseRef.current === 'countin' || phaseRef.current === 'playing') stopRun('hidden')
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [stopRun])
+
+  // ---------- kết thúc lượt ----------
+  const finishRun = useCallback(() => {
+    const runner = runnerRef.current
+    window.cancelAnimationFrame(rafRef.current)
+    scoreRef.current?.hideCursor()
+    setCountBeat(0)
+    setLive(IDLE_LIVE)
+    setCurrentIndex(-1)
+    if (!runner) return
+    const listen = modeRef.current === 'listen'
+    const results = listen ? [] : runner.results()
+    runnerRef.current = null
+    micStop()
+    if (listen) {
+      setPhase('ready')
+      setStopReason('finished-listen')
+      setAnnounce(t.practice.finishedListen)
+      return
+    }
+    const summary = summarize(results, { tolGood })
+    const usedBpm = bpmRef.current
+    const report = buildReport(exercise, usedBpm, results, summary)
+    setFinal({ results, summary, report, bpm: usedBpm })
+    setGuess(new Set())
+    setGuessShown(null)
+    // Lưu kết quả (trừ khi micro không nghe thấy gì cả — lỗi thiết bị, không phải kết quả tập).
+    if (summary.scored > 0 && summary.counts.missed < summary.scored) {
+      recordRun(exercise.id, { accuracy: summary.accuracy, bpm: usedBpm, tendency: summary.meanByMidi })
+    }
+    if (modeRef.current === 'self') {
+      setPhase('selfcheck')
+      setAnnounce(t.practice.selfCheckTitle)
+    } else {
+      setPhase('report')
+      setAnnounce(`${t.practice.reportTitle}: ${report.counts}`)
+    }
+  }, [exercise, micStop, recordRun, tolGood])
+
+  // ---------- vòng hoạt hình: con trỏ, đếm vào, kim "Nhìn" ----------
+  const loop = useCallback((): void => {
+    const runner = runnerRef.current
+    if (!runner) return
+    const snap = runner.snapshot()
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (snap.phase === 'countin') {
+      setCountBeat((b) => (b === snap.countBeat ? b : snap.countBeat))
+    } else if (snap.phase === 'playing') {
+      if (phaseRef.current === 'countin') {
+        setPhase('playing')
+        setCountBeat(0)
+        setAnnounce(modeRef.current === 'listen' ? t.practice.playingListen : t.practice.playingSelf)
+      }
+      if (snap.noteIndex >= 0) {
+        scoreRef.current?.setCursor(snap.noteIndex, snap.progress, !reduce)
+        setCurrentIndex((i) => (i === snap.noteIndex ? i : snap.noteIndex))
+      }
+      if (modeRef.current === 'look') {
+        const note = exercise.notes[snap.noteIndex]
+        const lastHz = latestHz.current
+        const fresh = lastHz.hz !== null && performance.now() - lastHz.at < 250
+        if (note?.midi != null) {
+          const target = noteName(note.midi)
+          if (fresh && lastHz.hz !== null) {
+            const cents = 1200 * Math.log2(lastHz.hz / midiToHz(note.midi, a4))
+            const abs = Math.abs(cents)
+            const rounded = Math.round(cents)
+            const heardMidi = Math.round(69 + 12 * Math.log2(lastHz.hz / a4))
+            let next: Live
+            if (abs > 50) next = { heard: noteName(heardMidi), cents: rounded, tone: 'bad', text: t.practice.liveWrongNote(noteName(heardMidi)), target }
+            else if (abs <= tolGood) next = { heard: target, cents: rounded, tone: 'good', text: t.practice.liveGood, target }
+            else if (cents < 0) next = { heard: target, cents: rounded, tone: abs <= tolNear ? 'near' : 'bad', text: t.practice.liveFlat(Math.abs(rounded)), target }
+            else next = { heard: target, cents: rounded, tone: abs <= tolNear ? 'near' : 'bad', text: t.practice.liveSharp(Math.abs(rounded)), target }
+            setLive((l) => (l.text === next.text && l.cents === next.cents && l.target === next.target ? l : next))
+          } else {
+            setLive((l) => (l.tone === 'idle' && l.target === target ? l : { ...IDLE_LIVE, target }))
+          }
+        }
+        const done = runner.finishedResults()
+        setLiveResults((prev) => (prev.length === done.length ? prev : done))
+      }
+    }
+    rafRef.current = window.requestAnimationFrame(() => loopRef.current())
+  }, [a4, exercise.notes, tolGood, tolNear])
+  useEffect(() => {
+    loopRef.current = loop
+  }, [loop])
+
+  // ---------- bắt đầu ----------
+  const begin = useCallback(async () => {
+    setStopReason(null)
+    setFinal(null)
+    setLiveResults([])
+    setGuessShown(null)
+    const needsMic = modeRef.current !== 'listen'
+    if (needsMic && mic.state !== 'listening') {
+      const ok = await mic.start()
+      if (!ok) return
+    } else {
+      await unlockAudio()
+    }
+    runnerRef.current?.stop()
+    const runner = new ExerciseRunner(
+      { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear } },
+      () => finishRun(),
+    )
+    runnerRef.current = runner
+    await runner.start()
+    setPhase('countin')
+    setAnnounce(t.practice.countIn)
+    window.cancelAnimationFrame(rafRef.current)
+    rafRef.current = window.requestAnimationFrame(() => loopRef.current())
+  }, [a4, bpm, exercise, finishRun, metronome, mic, tolGood, tolNear])
+
+  async function toggleDrone(on: boolean) {
+    if (!on) {
+      stopDrone()
+      return
+    }
+    const ctx = await unlockAudio()
+    if (!droneRef.current) droneRef.current = new Drone(ctx)
+    droneRef.current.start(midiToHz(tonic, a4), false)
+    setDroneOn(true)
+  }
+
+  // Đổi tempo khi đang có drone không ảnh hưởng; đổi chế độ thì xoá báo cáo cũ.
+  function changeMode(m: ExerciseFeedback) {
+    if (running) return
+    setMode(m)
+    setFinal(null)
+    setPhase('ready')
+    setStopReason(null)
+    setLiveResults([])
+  }
+
+  const marks = useMemo(() => {
+    if (phase === 'report' && final) return final.report.marks
+    if (phase === 'selfcheck') return undefined
+    if (mode === 'look' && (phase === 'playing' || phase === 'countin')) {
+      const out: Record<number, ReturnType<typeof markFor>> = {}
+      for (const r of liveResults) out[r.index] = markFor(r)
+      return out
+    }
+    return undefined
+  }, [phase, final, mode, liveResults])
+
+  const micErrors = mic.state === 'denied' || mic.state === 'no-device' || mic.state === 'unsupported' || mic.state === 'error'
+  const needsMic = mode !== 'listen'
+  const canStart = phase === 'ready' || phase === 'report' || phase === 'selfcheck'
+  const keyName = t.practice.keyNames[exercise.key] ?? exercise.key
+
+  return (
+    <div className={compact ? 'space-y-3' : 'space-y-4'}>
+      <div className="space-y-2 text-sm text-ink-soft">
+        <p>
+          {t.practice.keyOf(keyName)} · {t.practice.meterOf(`${exercise.meter[0]}/${exercise.meter[1]}`)} · {t.practice.bars(total)}
+          {best && <> · {t.practice.bestResult(Math.round(best.accuracy * 100), best.bpm)}</>}
+        </p>
+      </div>
+
+      {/* Bản nhạc + con trỏ */}
+      <Card className="relative p-3 sm:p-5">
+        <ScoreView abc={abc} ariaLabel={`${t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
+        {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
+            <div className="text-center">
+              <p className="font-num text-[6rem] leading-none text-accent">{countBeat || 1}</p>
+              <p className="font-semibold text-ink-soft">{t.practice.countIn}</p>
+            </div>
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={showFingers} onChange={(e) => setShowFingers(e.target.checked)} className="h-5 w-5 accent-[var(--c-accent)]" />
+            <span>{t.practice.showFingers}</span>
+          </label>
+          {hasBows && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-2">
+              <input type="checkbox" checked={showBows} onChange={(e) => setShowBows(e.target.checked)} className="h-5 w-5 accent-[var(--c-accent)]" />
+              <span>{t.practice.showBows}</span>
+            </label>
+          )}
+        </div>
+        {phase === 'report' && <p className="mt-1 text-sm text-ink-soft">{t.practice.legend}</p>}
+      </Card>
+
+      {/* Nút chạy/dừng đặt ngay dưới bản nhạc để không phải cuộn */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-3">
+          {running ? (
+            <Button size="lg" variant="secondary" onClick={() => stopRun('user')} icon={<StopIcon />}>
+              {t.practice.stop}
+            </Button>
+          ) : (
+            <Button size="lg" disabled={!canStart || (needsMic && micErrors)} onClick={() => void begin()} icon={<PlayIcon />}>
+              {phase === 'report' || phase === 'selfcheck' || stopReason ? t.practice.again : mode === 'listen' ? t.practice.startListen : t.practice.start}
+            </Button>
+          )}
+          {running && mode === 'self' && <p className="text-ink-soft">{t.practice.playingSelf}</p>}
+          {running && mode === 'listen' && phase === 'playing' && <p className="text-ink-soft">{t.practice.playingListen}</p>}
+        </div>
+        {stopReason === 'hidden' && <p className="text-ink-soft">{t.practice.stoppedHidden}</p>}
+        {stopReason === 'user' && <p className="text-ink-soft">{t.practice.stoppedByUser}</p>}
+        {stopReason === 'finished-listen' && <p className="text-ink-soft">{t.practice.finishedListen}</p>}
+      </div>
+
+      {/* Trạng thái nghe thay đổi → đọc bằng aria-live (lịch sự) */}
+      <div role="status" aria-live="polite" className="sr-only">
+        {announce}
+      </div>
+
+      {/* "Nhìn": chỉ báo lệch trực tiếp */}
+      {mode === 'look' && (phase === 'playing' || phase === 'countin') && (
+        <Card aria-label={t.practice.liveTarget(live.target || '—')} className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{live.target ? t.practice.liveTarget(live.target) : t.practice.liveIdle}</p>
+          <div
+            className={[
+              'mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-base font-bold sm:text-lg',
+              live.tone === 'good' && 'border-good bg-good-soft text-good',
+              live.tone === 'near' && 'border-near bg-near-soft text-near',
+              live.tone === 'bad' && 'border-bad bg-bad-soft text-bad',
+              live.tone === 'idle' && 'border-line bg-surface-2 text-ink-faint',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {live.tone === 'good' && <CheckIcon size={20} />}
+            {live.cents !== null && live.cents < 0 && live.tone !== 'good' && <ArrowUpIcon size={20} />}
+            {live.cents !== null && live.cents > 0 && live.tone !== 'good' && <ArrowDownIcon size={20} />}
+            <span>{live.text}</span>
+            {live.cents !== null && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(live.cents)}</span>}
+          </div>
+          {currentIndex >= 0 && live.heard && live.tone !== 'bad' && <p className="mt-1 text-sm text-ink-soft">{t.practice.liveHeard(live.heard)}</p>}
+        </Card>
+      )}
+
+      {/* "Tự nghe": hỏi người học trước khi cho xem báo cáo */}
+      {phase === 'selfcheck' && final && (
+        <Card className="space-y-4">
+          <h2>{t.practice.selfCheckTitle}</h2>
+          <p className="text-ink-soft">{t.practice.selfCheckBody}</p>
+          <ul className="flex flex-wrap gap-2">
+            {final.results.map((r, i) => {
+              const picked = guess.has(r.index)
+              return (
+                <li key={r.index}>
+                  <button
+                    type="button"
+                    aria-pressed={picked}
+                    onClick={() =>
+                      setGuess((g) => {
+                        const next = new Set(g)
+                        if (next.has(r.index)) next.delete(r.index)
+                        else next.add(r.index)
+                        return next
+                      })
+                    }
+                    className={[
+                      'min-h-11 min-w-11 rounded-[var(--radius-md)] border-2 px-3 font-semibold',
+                      picked ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface text-ink hover:border-accent',
+                    ].join(' ')}
+                  >
+                    {picked && <CheckIcon size={16} className="mr-1 inline" />}
+                    {t.practice.selfCheckNote(i + 1, noteName(r.midi))}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              onClick={() => {
+                const attention = new Set(final.results.filter((r) => r.grade === 'off' || r.grade === 'wrong').map((r) => r.index))
+                setGuessShown({ picked: guess.size, hit: [...guess].filter((i) => attention.has(i)).length, off: attention.size })
+                setPhase('report')
+                setAnnounce(`${t.practice.reportTitle}: ${final.report.counts}`)
+              }}
+            >
+              {t.practice.selfCheckShow}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setGuessShown(null)
+                setPhase('report')
+                setAnnounce(`${t.practice.reportTitle}: ${final.report.counts}`)
+              }}
+            >
+              {t.practice.selfCheckSkip}
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* Báo cáo */}
+      {phase === 'report' && final && (
+        <Card className="space-y-4" aria-labelledby="report-title">
+          <div>
+            <h2 id="report-title">{t.practice.reportTitle}</h2>
+            <p className="mt-1 font-display text-2xl">{t.practice.reportAccuracy(final.report.accuracyPct)}</p>
+            <p className="text-ink-soft">{final.report.counts}</p>
+            <p className="mt-1">{final.report.sentence}</p>
+          </div>
+          {guessShown && <p className="rounded-[var(--radius-md)] bg-surface-2 p-3">{t.practice.selfCheckGuess(guessShown.picked, guessShown.hit, guessShown.off)}</p>}
+          <div>
+            <h3>{t.practice.trendsTitle}</h3>
+            {final.report.trends.length > 0 ? (
+              <ul className="mt-1 list-disc space-y-1 pl-6 marker:text-rosin-ink">
+                {final.report.trends.map((x, i) => (
+                  <li key={i}>{x}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-ink-soft">{t.practice.noTrends}</p>
+            )}
+          </div>
+          <Notice tone="info" title={t.practice.adviceTitle}>
+            {final.report.advice}
+          </Notice>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2 font-semibold">{t.practice.reportDetails}</summary>
+            <ol className="mt-2 grid gap-1 sm:grid-cols-2">
+              {final.report.details.map((d, i) => (
+                <li key={d.index} className="flex items-baseline gap-2">
+                  <span aria-hidden="true" className="w-6 shrink-0 text-right font-num text-ink-faint">
+                    {i + 1}.
+                  </span>
+                  <span aria-hidden="true" className="w-5 shrink-0 text-center font-bold">
+                    {d.mark.symbol}
+                  </span>
+                  <span>{d.label}</span>
+                </li>
+              ))}
+            </ol>
+          </details>
+          <p className="text-sm text-ink-soft">{t.practice.saved}</p>
+        </Card>
+      )}
+
+      {/* Điều khiển */}
+      <Card className="space-y-4">
+        <Segmented<ExerciseFeedback>
+          label={t.practice.modeLabel}
+          value={mode}
+          onChange={changeMode}
+          options={[
+            { value: 'listen', label: t.practice.modeListen, hint: t.practice.modeListenHint },
+            { value: 'look', label: t.practice.modeLook, hint: t.practice.modeLookHint },
+            { value: 'self', label: t.practice.modeSelf, hint: t.practice.modeSelfHint },
+          ]}
+        />
+        <fieldset disabled={running} className="space-y-3 border-0 p-0">
+          <Slider label={t.practice.tempo} value={bpm} min={exercise.bpmMin} max={exercise.bpmMax} onChange={setBpm} format={t.practice.tempoValue} />
+          <Toggle checked={metronome} onChange={setMetronome} label={t.practice.metronome} hint={t.practice.metronomeHint} />
+        </fieldset>
+        <Toggle checked={droneOn} onChange={(v) => void toggleDrone(v)} label={t.practice.drone} hint={t.practice.droneHint(tonicName)} />
+        {droneOn && needsMic && (
+          <Notice tone="warn" role="status">
+            {t.practice.headphones}
+          </Notice>
+        )}
+
+        {needsMic && micErrors && (
+          <div className="space-y-3">
+            <MicGate state={mic.state} onStart={() => void begin()}>
+              {null}
+            </MicGate>
+            <Button variant="secondary" onClick={() => changeMode('listen')}>
+              {t.practice.switchToListen}
+            </Button>
+          </div>
+        )}
+        {needsMic && !micErrors && !running && mic.state !== 'listening' && (
+          <p className="flex items-start gap-2 text-sm text-ink-soft">
+            <InfoIcon size={18} className="mt-0.5 shrink-0" />
+            {t.practice.micNeeded}
+          </p>
+        )}
+
+      </Card>
+    </div>
+  )
+}

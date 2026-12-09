@@ -5,7 +5,7 @@ import type { MicPitch } from '../../audio/useMicPitch'
 import { midiToNote, hzToPitch } from '../../music/notes'
 
 const micState: { current: MicPitch } = {
-  current: { state: 'listening', reading: null, silentTooLong: false, level: 0, start: async () => {}, stop: () => {} },
+  current: { state: 'listening', reading: null, silentTooLong: false, level: 0, start: async () => true, stop: () => {} },
 }
 vi.mock('../../audio/useMicPitch', () => ({ useMicPitch: () => micState.current }))
 

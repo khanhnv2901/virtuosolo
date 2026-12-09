@@ -1,9 +1,9 @@
 import { Suspense, useContext } from 'react'
 import { useWakeLock } from '../../audio/useWakeLock'
 import { Link, useParams } from 'react-router'
-import { ToolEmbedContext } from '../../app/embedContext'
+import { ExerciseEmbedContext, ToolEmbedContext } from '../../app/embedContext'
 import { diagramComponents } from '../../content/violin/diagrams'
-import { getLesson, nextLesson, previousLesson, type Block, type Lesson } from '../../content/violin'
+import { getExercise, getLesson, nextLesson, previousLesson, type Block, type Lesson } from '../../content/violin'
 import { AlertIcon, ArrowLeftIcon, Button, Card, CheckIcon, ChevronRightIcon, InfoIcon, LockIcon, Notice, PageHeader, ProgressBar } from '../../design'
 import { t } from '../../i18n'
 import { isLessonUnlocked, useProgress } from '../../store/progress'
@@ -11,6 +11,7 @@ import { usePracticeTimer } from '../../store/usePracticeTimer'
 
 function BlockView({ block }: { block: Block }) {
   const embeds = useContext(ToolEmbedContext)
+  const exerciseEmbed = useContext(ExerciseEmbedContext)
   switch (block.type) {
     case 'heading':
       return <h2 className="!mt-10">{block.text}</h2>
@@ -65,6 +66,25 @@ function BlockView({ block }: { block: Block }) {
           <Diagram />
           <figcaption className="mt-3 text-center text-sm text-ink-soft">{block.caption}</figcaption>
         </figure>
+      )
+    }
+    case 'exercise': {
+      if (!exerciseEmbed) return null
+      const exercise = getExercise(block.exerciseId)
+      return (
+        <section aria-label={`${t.learn.exerciseEmbed}: ${block.caption}`} className="rounded-[var(--radius-lg)] border-2 border-accent/40 bg-surface-2 p-3 sm:p-6">
+          <p className="mb-1 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{t.learn.exerciseEmbed}</p>
+          <p className="font-semibold">{exercise?.title}</p>
+          <p className="mb-4 text-ink-soft">{block.caption}</p>
+          <Suspense fallback={<p>{t.app.loading}</p>}>
+            <exerciseEmbed.Player exerciseId={block.exerciseId} />
+          </Suspense>
+          <p className="mt-3">
+            <Link to={`/luyen-tap/${block.exerciseId}`} className="font-semibold">
+              {t.learn.openExercise}
+            </Link>
+          </p>
+        </section>
       )
     }
     case 'tool': {

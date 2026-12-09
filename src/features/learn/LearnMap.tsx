@@ -13,6 +13,11 @@ export default function LearnMap() {
   return (
     <div>
       <PageHeader title={t.learn.title}>{t.learn.intro}</PageHeader>
+      <p className="-mt-2 mb-6">
+        <Link to="/luyen-tap" className="inline-flex min-h-11 items-center gap-1 font-semibold">
+          {t.learn.practiceLibrary} <ChevronRightIcon size={18} />
+        </Link>
+      </p>
       <ol className="space-y-8">
         {stages.map((stage) => {
           const items = lessonsOfStage(stage.id)

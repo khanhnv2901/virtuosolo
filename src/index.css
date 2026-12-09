@@ -147,3 +147,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Bản nhạc (abcjs): nốt đang chơi được tô bằng màu nhấn (vẫn có con trỏ, không chỉ dựa vào màu) */
+.score-view svg { max-width: 100%; }
+.score-view .abcjs-note.is-current *,
+.score-view .abcjs-rest.is-current * {
+  fill: var(--c-accent);
+  stroke: var(--c-accent);
+}

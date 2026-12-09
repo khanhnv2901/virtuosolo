@@ -1,11 +1,12 @@
 import { lazy } from 'react'
 import type { ComponentType } from 'react'
-import type { ToolId } from '../content/violin'
+import { getExercise, type ToolId } from '../content/violin'
 import type { ToolEmbedProps } from './embedContext'
 
 const LazyTuner = lazy(() => import('../features/tuner').then((m) => ({ default: m.Tuner })))
 const LazyMetronome = lazy(() => import('../features/metronome').then((m) => ({ default: m.Metronome })))
 const LazyDrone = lazy(() => import('../features/drone').then((m) => ({ default: m.Drone })))
+const LazyPlayer = lazy(() => import('../features/practice').then((m) => ({ default: m.ExercisePlayer })))
 const LazyFingerboard = lazy(() => import('../features/fingerboard').then((m) => ({ default: m.Fingerboard })))
 
 function TunerEmbed({ preset }: ToolEmbedProps) {
@@ -27,3 +28,12 @@ export const toolEmbeds: Partial<Record<ToolId, ComponentType<ToolEmbedProps>>> 
   drone: DroneEmbed,
   fingerboard: FingerboardEmbed,
 }
+
+/** Bài tập có chấm nhúng trong bài học. */
+function ExerciseEmbed({ exerciseId }: { exerciseId: string }) {
+  const exercise = getExercise(exerciseId)
+  if (!exercise) return null
+  return <LazyPlayer key={exercise.id} exercise={exercise} compact />
+}
+
+export const exerciseEmbeds = { Player: ExerciseEmbed }

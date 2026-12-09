@@ -1,6 +1,6 @@
 {
   "name": "virtuosolo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.0",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.1",
+    "abcjs": "^6.7.3",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

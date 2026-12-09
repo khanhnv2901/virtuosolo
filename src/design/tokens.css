@@ -89,8 +89,8 @@
   --c-mat-edge: #e8d6b8;
   --c-wood: #3a2316;
   --c-wood-ink: #f3e6d0;
-  --c-purfling-outer: #5e4733;
-  --c-purfling-inner: #3b2c1f;
+  --c-purfling-outer: #6f553d;
+  --c-purfling-inner: #4f3b29;
   --c-shadow: 0 0 0;
 }
 
@@ -127,8 +127,8 @@
     --c-mat-edge: #e8d6b8;
     --c-wood: #3a2316;
     --c-wood-ink: #f3e6d0;
-    --c-purfling-outer: #5e4733;
-    --c-purfling-inner: #3b2c1f;
+    --c-purfling-outer: #6f553d;
+    --c-purfling-inner: #4f3b29;
     --c-shadow: 0 0 0;
   }
 }

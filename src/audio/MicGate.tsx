@@ -22,13 +22,13 @@ export function MicGate({
   switch (state) {
     case 'idle':
       return (
-        <div className="rounded-[var(--radius-lg)] border border-line bg-surface-2 p-6 text-center">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent-soft text-accent">
-            <MicIcon size={32} />
+        <div className="rounded-[var(--radius-md)] border border-line bg-surface-2 p-3 text-center sm:p-4">
+          <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-accent sm:h-12 sm:w-12">
+            <MicIcon size={22} />
           </span>
-          <h2 className="mt-4">{m.idleTitle}</h2>
-          <p className="mx-auto mt-2 max-w-md text-ink-soft">{m.idleBody}</p>
-          <Button size="lg" className="mt-5" onClick={onStart} icon={<MicIcon size={22} />}>
+          <h2 className="mt-2">{m.idleTitle}</h2>
+          <p className="mx-auto mt-1 max-w-md text-ink-soft">{m.idleBody}</p>
+          <Button size="lg" className="mt-2.5" onClick={onStart} icon={<MicIcon size={22} />}>
             {m.idleButton}
           </Button>
         </div>

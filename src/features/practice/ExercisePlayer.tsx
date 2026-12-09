@@ -316,7 +316,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       </div>
 
       {/* Bản nhạc + con trỏ */}
-      <InstrumentFaceplate className="relative p-3 sm:p-5">
+      <InstrumentFaceplate padding="sm" className="relative sm:p-5">
         <ScoreView abc={abc} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
         {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
@@ -342,7 +342,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       </InstrumentFaceplate>
 
       {/* Nút chạy/dừng luôn nằm trong tầm với: dính phía trên thanh điều hướng dưới */}
-      <ControlTray className="card-shadow sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 space-y-2 rounded-[var(--radius-lg)] bg-surface/95 p-2 backdrop-blur lg:bottom-4 short:bottom-2">
+      <ControlTray padding="sm" radius="lg" className="card-shadow sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 space-y-2 bg-surface/95 backdrop-blur lg:bottom-4 short:bottom-2">
         <div className="flex flex-wrap items-center gap-3">
           {running ? (
             <Button size="lg" variant="secondary" onClick={() => stopRun('user')} icon={<StopIcon />}>

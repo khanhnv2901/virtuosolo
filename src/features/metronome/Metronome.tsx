@@ -9,12 +9,14 @@ import { t } from '../../i18n'
 
 const TEMPO_PRESETS = [50, 60, 76, 96, 120] as const
 
+const INTERACTIVE_ROLES = new Set(['radio', 'slider', 'switch', 'button', 'textbox', 'checkbox', 'tab', 'option', 'combobox', 'spinbutton', 'menuitem'])
+
 function isInteractiveTarget(el: Element | null): boolean {
   if (!el || !(el instanceof HTMLElement)) return false
   const tag = el.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return true
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return true
   const role = el.getAttribute('role')
-  if (role === 'radio' || role === 'slider' || role === 'switch' || role === 'button' || role === 'textbox') return true
+  if (role && INTERACTIVE_ROLES.has(role)) return true
   return el.isContentEditable
 }
 
@@ -31,12 +33,13 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
   const [bpm, setBpmState] = useState(clampBpm(initialBpm))
   const [meterId, setMeterId] = useState<Meter['id']>('4/4')
   const [running, setRunning] = useState(false)
-  const [activeBeat, setActiveBeat] = useState<{ beat: number; accent: 0 | 1 | 2 } | null>(null)
+  const [activeBeat, setActiveBeat] = useState<{ beat: number; accent: 0 | 1 | 2; step: number } | null>(null)
   const player = useRef<MetronomePlayer | null>(null)
   const bpmRef = useRef(bpm)
   const holdDelay = useRef(0)
   const holdInterval = useRef(0)
   const didHold = useRef(false)
+  const startingRef = useRef(false)
   useWakeLock(running)
   const tap = useRef(new TapTempo())
   const [tapCount, setTapCount] = useState(0)
@@ -58,9 +61,10 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
     player.current?.setBpm(b)
   }, [])
 
-  const stopHold = useCallback(() => {
+  const stopHold = useCallback((resetDidHold = true) => {
     window.clearTimeout(holdDelay.current)
     window.clearInterval(holdInterval.current)
+    if (resetDidHold) didHold.current = false
   }, [])
 
   function startHold(delta: number) {
@@ -83,13 +87,17 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
     setBpm(bpmRef.current + delta)
   }
 
-  // Chỉ báo hình ảnh đồng bộ theo giờ audio.
+  // Chỉ báo hình ảnh đồng bộ theo giờ audio; bộ đếm step tăng liên tục để con lắc luôn đổi chiều qua vạch nhịp (kể cả 3/4).
   useEffect(() => {
     if (!running) return
     let raf = 0
     const loop = () => {
       const e = player.current?.currentBeat() ?? null
-      setActiveBeat((cur) => (e && (!cur || cur.beat !== e.beat || cur.accent !== e.accent) ? { beat: e.beat, accent: e.accent } : cur))
+      setActiveBeat((cur) => {
+        if (!e) return cur
+        if (cur && cur.beat === e.beat && cur.accent === e.accent) return cur
+        return { beat: e.beat, accent: e.accent, step: cur ? cur.step + 1 : 0 }
+      })
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
@@ -100,32 +108,44 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
     const p = player.current
     return () => {
       p?.stop()
-      stopHold()
+      stopHold(true)
     }
   }, [stopHold])
 
-  // Dừng khi tab ẩn (tránh gõ nhịp nền).
+  // Dừng gõ và dừng nhấn giữ khi tab ẩn hoặc cửa sổ mất tiêu điểm.
   useEffect(() => {
     const onHide = () => {
       if (document.hidden) {
+        stopHold(true)
         player.current?.stop()
         setRunning(false)
         setActiveBeat(null)
       }
     }
+    const onBlur = () => stopHold(true)
     document.addEventListener('visibilitychange', onHide)
-    return () => document.removeEventListener('visibilitychange', onHide)
-  }, [])
+    window.addEventListener('blur', onBlur)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [stopHold])
 
   const toggle = useCallback(async () => {
+    if (startingRef.current) return
     const p = player.current as MetronomePlayer
     if (running) {
       p.stop()
       setRunning(false)
       setActiveBeat(null)
-    } else {
+      return
+    }
+    startingRef.current = true
+    try {
       await p.start(bpmRef.current, meter)
       setRunning(true)
+    } finally {
+      startingRef.current = false
     }
   }, [running, meter])
 
@@ -137,6 +157,7 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
       if (isInteractiveTarget(document.activeElement)) return
       if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault()
+        if (e.repeat) return
         void toggle()
       } else if (e.key === 'ArrowUp') {
         e.preventDefault()
@@ -166,11 +187,11 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
     )
   }
 
-  const swingRight = activeBeat !== null && activeBeat.beat % 2 === 1
+  const swingRight = activeBeat !== null && activeBeat.step % 2 === 1
 
   return (
     <div className="grid gap-5 short:grid-cols-2 short:items-center short:gap-x-6 short:gap-y-3">
-      <InstrumentFaceplate className="space-y-4 short:space-y-2 short:!p-3">
+      <InstrumentFaceplate padding="sm" className="space-y-4 sm:p-6 short:space-y-2">
         <div className="text-center">
           <p className="font-num text-[5.5rem] leading-none sm:text-[7.5rem] short:text-[4rem]" aria-live="off">
             {bpm}
@@ -188,6 +209,7 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
         >
           <div className="relative mx-auto h-2 w-48 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
             <span
+              data-pendulum={running ? (swingRight ? 'right' : 'left') : 'idle'}
               className={[
                 'absolute top-0 h-full w-10 rounded-full transition-transform duration-150',
                 running ? (activeBeat?.accent === 2 ? 'bg-accent' : 'bg-rosin') : 'bg-line',
@@ -206,7 +228,7 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
                   className={[
                     'grid place-items-center border-2 transition-all duration-75',
                     shape,
-                    on ? (acc === 2 ? 'scale-110 border-accent bg-accent text-accent-ink' : 'scale-110 border-rosin bg-rosin text-ink') : 'border-line bg-surface-2 text-ink-faint',
+                    on ? (acc === 2 ? 'scale-110 border-accent bg-accent text-accent-ink' : 'scale-110 border-rosin bg-rosin text-ebony') : 'border-line bg-surface-2 text-ink-faint',
                   ].join(' ')}
                 >
                   <span className={acc === 2 ? '-rotate-45 text-xs font-bold' : 'text-xs font-semibold'}>{i + 1}</span>
@@ -228,7 +250,7 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
         {!compact && <p className="hidden text-center text-xs text-ink-faint lg:block">{t.metronome.shortcutsHint}</p>}
       </InstrumentFaceplate>
 
-      <ControlTray className="space-y-4 short:space-y-2 short:!p-3">
+      <ControlTray padding="sm" className="space-y-4 sm:p-4 short:space-y-2">
         <div>
           <p className="font-medium" aria-hidden="true">
             {t.metronome.bpmLabel}
@@ -241,9 +263,9 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
               onPointerDown={(e) => {
                 if (e.button === 0) startHold(-1)
               }}
-              onPointerUp={stopHold}
-              onPointerLeave={stopHold}
-              onPointerCancel={stopHold}
+              onPointerUp={() => stopHold(false)}
+              onPointerLeave={() => stopHold(true)}
+              onPointerCancel={() => stopHold(true)}
               aria-label={t.metronome.slower}
             >
               <MinusIcon />
@@ -258,9 +280,9 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
               onPointerDown={(e) => {
                 if (e.button === 0) startHold(1)
               }}
-              onPointerUp={stopHold}
-              onPointerLeave={stopHold}
-              onPointerCancel={stopHold}
+              onPointerUp={() => stopHold(false)}
+              onPointerLeave={() => stopHold(true)}
+              onPointerCancel={() => stopHold(true)}
               aria-label={t.metronome.faster}
             >
               <PlusIcon />

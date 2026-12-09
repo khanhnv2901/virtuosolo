@@ -133,7 +133,7 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
 
       {live && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <InstrumentFaceplate className="!p-2 sm:!p-3">
+          <InstrumentFaceplate padding="sm">
             <div
               ref={frame}
               className="relative mx-auto overflow-hidden rounded-[var(--radius-md)] border border-line bg-[var(--c-mat-ebony)]"

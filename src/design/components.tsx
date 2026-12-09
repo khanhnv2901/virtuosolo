@@ -58,24 +58,35 @@ export function PaperSurface({ className, ...rest }: HTMLAttributes<HTMLDivEleme
   return <div className={cx('paper-surface py-4', className)} {...rest} />
 }
 
+const FACEPLATE_PAD = { none: 'p-0', sm: 'p-2.5 sm:p-4', md: 'p-4 sm:p-6' } as const
+const TRAY_PAD = { none: 'p-0', sm: 'p-2', md: 'p-3 sm:p-4' } as const
+const SURFACE_RADIUS = { md: 'rounded-[var(--radius-md)]', lg: 'rounded-[var(--radius-lg)]' } as const
+
 /** Tầng 2 — mặt thiết bị: viền purfling kép cho đồng hồ, mặt máy gõ nhịp, buồng drone, bản nhạc, gương. */
 export function InstrumentFaceplate({
   locked,
+  padding = 'md',
+  radius = 'lg',
   className,
   ...rest
-}: HTMLAttributes<HTMLDivElement> & { locked?: boolean }) {
+}: HTMLAttributes<HTMLDivElement> & { locked?: boolean; padding?: keyof typeof FACEPLATE_PAD; radius?: keyof typeof SURFACE_RADIUS }) {
   return (
     <div
       data-locked={locked ? 'true' : undefined}
-      className={cx('faceplate rounded-[var(--radius-lg)] p-4 sm:p-6', className)}
+      className={cx('faceplate', SURFACE_RADIUS[radius], FACEPLATE_PAD[padding], className)}
       {...rest}
     />
   )
 }
 
 /** Tầng 3 — khay điều khiển: nền lún nhẹ chứa công tắc, nút chọn chế độ, dây đàn. */
-export function ControlTray({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx('control-tray rounded-[var(--radius-md)] p-3 sm:p-4', className)} {...rest} />
+export function ControlTray({
+  padding = 'md',
+  radius = 'md',
+  className,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { padding?: keyof typeof TRAY_PAD; radius?: keyof typeof SURFACE_RADIUS }) {
+  return <div className={cx('control-tray', SURFACE_RADIUS[radius], TRAY_PAD[padding], className)} {...rest} />
 }
 
 /** Nhãn đóng mộc luthier: viền kép cổ điển cho thẻ bài học hiện tại ở Trang chủ. */

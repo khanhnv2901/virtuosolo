@@ -236,7 +236,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
   )
 
   const controls = (
-    <ControlTray className="space-y-3 short:!p-2.5">
+    <ControlTray padding="sm" className="space-y-3 sm:p-3">
       <Segmented
         label={t.fingerboard.patternLabel}
         value={pattern}
@@ -255,7 +255,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
       <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
         <div className="space-y-4 md:col-start-2 md:row-start-1">{controls}</div>
         {narrow ? summaryCompact : <div className="md:col-start-2 md:row-start-2">{summaryCard}</div>}
-        <InstrumentFaceplate className="md:col-start-1 md:row-span-2 md:row-start-1 short:row-span-2 !p-2 sm:!p-3 short:!p-0">{board}</InstrumentFaceplate>
+        <InstrumentFaceplate padding="none" className="md:col-start-1 md:row-span-2 md:row-start-1 sm:p-3 short:row-span-2 short:p-0">{board}</InstrumentFaceplate>
       </div>
       {!compact && <p className="text-sm text-ink-soft short:hidden">{t.fingerboard.legend}</p>}
     </div>

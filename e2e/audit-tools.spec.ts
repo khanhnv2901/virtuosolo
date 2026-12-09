@@ -227,4 +227,36 @@ test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome,
       await context.close()
     })
   }
+
+  for (const [lang, label] of [
+    ['vi', 'Bật micro'],
+    ['en', 'Turn on microphone'],
+  ] as const) {
+    test(`tuner 390×844 (${lang}): nút "${label}" nằm trọn phía trên thanh điều hướng dưới`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: lang === 'vi' ? 'vi-VN' : 'en-US' })
+      const page = await context.newPage()
+      await page.goto('/cong-cu/len-day')
+      const btn = page.getByRole('button', { name: label })
+      await expect(btn).toBeVisible()
+      const box = await btn.boundingBox()
+      const nav = await page.getByRole('navigation', { name: lang === 'vi' ? 'Điều hướng chính' : 'Main navigation' }).last().boundingBox()
+      expect(box).not.toBeNull()
+      expect(nav).not.toBeNull()
+      expect((box?.y ?? 999) + (box?.height ?? 999)).toBeLessThanOrEqual((nav?.y ?? 0) + 1)
+      await context.close()
+    })
+  }
+
+  test('tuner 1280×800: bốn thẻ dây nằm trọn trong màn hình sau khi bật micro', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'vi-VN', permissions: ['microphone'] })
+    const page = await context.newPage()
+    await page.goto('/cong-cu/len-day')
+    await page.getByRole('button', { name: 'Bật micro' }).click()
+    await expect(page.getByRole('button', { name: 'Tắt micro' })).toBeVisible()
+    const strings = page.getByRole('region', { name: /Bốn dây/ })
+    const box = await strings.boundingBox()
+    expect(box).not.toBeNull()
+    expect((box?.y ?? 999) + (box?.height ?? 999)).toBeLessThanOrEqual(800)
+    await context.close()
+  })
 })

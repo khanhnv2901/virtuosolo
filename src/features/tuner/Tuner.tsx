@@ -133,6 +133,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
     nowMs: 0,
   }))
   const liveCents = revealLive && listening && match && !far ? match.cents : null
+  const liveStringId = revealLive && listening && match && !far ? match.string.id : null
   useEffect(() => {
     const id = window.setTimeout(() => {
       if (!revealLive || !listening) {
@@ -140,10 +141,10 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
         return
       }
       const now = performance.now()
-      setStability((prev) => ({ state: pushStability(prev.state, now, liveCents, tolGood), nowMs: now }))
+      setStability((prev) => ({ state: pushStability(prev.state, now, liveCents, tolGood, liveStringId), nowMs: now }))
     }, 0)
     return () => window.clearTimeout(id)
-  }, [revealLive, listening, reading, liveCents, tolGood])
+  }, [revealLive, listening, reading, liveCents, liveStringId, tolGood])
 
   useEffect(() => {
     if (!revealLive || !listening || liveCents === null || Math.abs(liveCents) > tolGood) return
@@ -152,10 +153,10 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
     const wait = Math.max(0, LOCK_DURATION_MS - (performance.now() - since))
     const id = window.setTimeout(() => {
       const now = performance.now()
-      setStability((prev) => ({ state: pushStability(prev.state, now, liveCents, tolGood), nowMs: now }))
+      setStability((prev) => ({ state: pushStability(prev.state, now, liveCents, tolGood, liveStringId), nowMs: now }))
     }, wait + 10)
     return () => window.clearTimeout(id)
-  }, [revealLive, listening, liveCents, tolGood, stability.state.inTuneSince, stability.state.locked])
+  }, [revealLive, listening, liveCents, liveStringId, tolGood, stability.state.inTuneSince, stability.state.locked])
 
   const locked = revealLive && listening && stability.state.locked
 
@@ -221,14 +222,14 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
   const showHeading = pageHeader && !(listening && !compact)
 
   return (
-    <div className="grid gap-4 short:grid-cols-2 short:grid-rows-[auto_1fr] short:items-start short:gap-x-6 short:gap-y-3">
+    <div className="grid gap-3 short:grid-cols-2 short:grid-rows-[auto_1fr] short:items-start short:gap-x-6 short:gap-y-3">
       {pageHeader && <h1 className={showHeading ? 'short:hidden' : 'sr-only'}>{t.tuner.title}</h1>}
       {pageHeader && !listening && (
-        <p className="-mt-2 min-h-[5.25rem] max-w-prose text-ink-soft sm:min-h-[3.5rem] short:hidden">{feedback === 'listen' ? t.tuner.introListen : feedback === 'self' ? t.tuner.introSelf : t.tuner.intro}</p>
+        <p className="-mt-1 min-h-[5.4rem] max-w-prose text-ink-soft sm:min-h-[3.6rem] short:hidden">{feedback === 'listen' ? t.tuner.introListen : feedback === 'self' ? t.tuner.introSelf : t.tuner.intro}</p>
       )}
 
       {/* A — điều khiển */}
-      <ControlTray className="space-y-2 short:col-start-2 short:row-start-1 short:!p-2.5">
+      <ControlTray padding="sm" className="flex flex-wrap items-center gap-2 sm:p-2.5 short:col-start-2 short:row-start-1 short:flex-col short:items-stretch">
         <Segmented
           label={t.tuner.feedbackLabel}
           value={feedback}
@@ -275,7 +276,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       {/* B — hiển thị */}
       <div className="short:col-start-1 short:row-span-2 short:row-start-1">
         {feedback === 'listen' ? (
-          <InstrumentFaceplate className="smooth-panel flex min-h-[26.5rem] sm:min-h-[30.5rem] flex-col items-center justify-center text-center short:min-h-0 short:!p-3">
+          <InstrumentFaceplate padding="sm" className="smooth-panel flex min-h-[21.5rem] sm:min-h-[23.5rem] flex-col items-center justify-center text-center short:min-h-0">
             <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.5rem]">
               {manualString.id}
               <span className="ml-1 align-top text-2xl text-ink-soft">{manualString.noteName.slice(1)}</span>
@@ -291,12 +292,16 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             </p>
           </InstrumentFaceplate>
         ) : (
-          <InstrumentFaceplate locked={locked} className="smooth-panel min-h-[26.5rem] sm:min-h-[30.5rem] short:min-h-0 short:!p-3">
+          <InstrumentFaceplate
+            locked={locked}
+            padding="sm"
+            className={`smooth-panel min-h-[21.5rem] sm:min-h-[23.5rem] short:min-h-0${listening ? '' : ' flex flex-col justify-center'}`}
+          >
           <MicGate state={mic.state} onStart={mic.start}>
             {looking ? (
               <div>
                 <Gauge
-                  className="mx-auto block w-full max-w-xs short:max-w-[14rem]"
+                  className="mx-auto block w-full max-w-[16rem] sm:max-w-[17rem] short:max-w-[14rem]"
                   cents={match && !far ? match.cents : null}
                   tolGood={tolGood}
                   tolNear={tolNear}
@@ -304,8 +309,8 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   locked={locked}
                   ariaLabel={far ? farText : match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, locked ? t.tuner.lockedInTune : verdictText()[verdict]) : t.tuner.noSignal}
                 />
-                <div className="-mt-1 text-center">
-                  <p className="font-num text-[4.25rem] leading-none sm:text-[5.5rem] short:text-[3rem]" aria-hidden="true">
+                <div className="-mt-2 text-center">
+                  <p className="font-num text-[4rem] leading-none sm:text-[4.75rem] short:text-[3rem]" aria-hidden="true">
                     {far && reading ? <NoteLabel letter={reading.letter} octave={reading.octave} /> : bigName ? bigName.id : '–'}
                     {!far && bigName && <span className="ml-1 align-top text-2xl text-ink-soft">{bigName.noteName.slice(1)}</span>}
                   </p>
@@ -320,7 +325,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   <div
                     data-locked={locked ? 'true' : undefined}
                     className={[
-                      'smooth-panel mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-base font-bold sm:text-lg',
+                      'smooth-panel mx-auto mt-1.5 inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-base font-bold sm:text-lg',
                       tone === 'good' && 'border-good bg-good-soft text-good',
                       tone === 'near' && 'border-near bg-near-soft text-near',
                       tone === 'bad' && 'border-bad bg-bad-soft text-bad',
@@ -337,13 +342,13 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                     {match && !far && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
                   </div>
                   {far && match && (
-                    <p className={['mx-auto mt-2 max-w-sm text-sm font-semibold', match.string.id === 'E' && match.cents > 0 ? 'text-bad' : 'text-ink'].join(' ')}>{farHint}</p>
+                    <p className={['mx-auto mt-1.5 max-w-sm text-sm font-semibold', match.string.id === 'E' && match.cents > 0 ? 'text-bad' : 'text-ink'].join(' ')}>{farHint}</p>
                   )}
                   <StabilityRibbon samples={stability.state.samples} nowMs={stability.nowMs} tolGood={tolGood} locked={locked} />
                 </div>
               </div>
             ) : (
-              <div className="grid min-h-[22rem] sm:min-h-[25rem] place-content-center rounded-[var(--radius-md)] border border-dashed border-line bg-surface-2 p-6 text-center short:min-h-0">
+              <div className="grid min-h-[20rem] sm:min-h-[21.5rem] place-content-center rounded-[var(--radius-md)] border border-dashed border-line bg-surface-2 p-5 text-center short:min-h-0">
                 {/* Tự nghe: khi có âm thanh thì KHÔNG lộ dây, nốt, Hz hay cent. */}
                 {match ? (
                   <p className="text-ink-soft">{t.tuner.selfHidden}</p>
@@ -385,7 +390,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
 
       {/* C — bốn dây (luôn hiện để chọn dây; ở chế độ Nghe ẩn nút âm mẫu 3 giây tránh trùng với âm nền) */}
       <section aria-label={t.tuner.stringsLabel} className="short:col-start-2 short:row-start-2">
-        <ControlTray className="short:!p-2.5">
+        <ControlTray padding="sm" className="sm:p-3">
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {VIOLIN_STRINGS.map((s) => {
             const active = highlightedId === s.id

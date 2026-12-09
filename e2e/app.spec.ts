@@ -42,7 +42,7 @@ test.describe('tuner với micro giả 440 Hz', () => {
   test('nhận ra A4 và ~0 cent, dây A sáng lên', async ({ page }) => {
     await page.goto('/cong-cu/len-day')
     await page.getByRole('button', { name: 'Bật micro' }).click()
-    await expect(page.getByRole('img', { name: /Dây La, A4 — đang nhận/ })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: /dây La \(A4\) để lên dây — đang nhận/ })).toBeVisible({ timeout: 15_000 })
     await expect(page.locator('p.font-display', { hasText: 'La · A4' })).toBeVisible()
     await expect(page.getByText('Chuẩn rồi').first()).toBeVisible()
     const pill = page.locator('span.font-num', { hasText: 'cent' })
@@ -59,7 +59,7 @@ test.describe('tuner "Tự nghe"', () => {
     await page.getByRole('radio', { name: 'Tự nghe' }).click()
     await page.getByRole('button', { name: 'Bật micro' }).click()
     await expect(page.getByText(/Kim đang ẩn/)).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByRole('img', { name: /đang nhận/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /đang nhận/ })).toHaveCount(0)
     await expect(page.getByText(/cent/)).toHaveCount(0)
     await expect(page.locator('[aria-live="polite"]').first()).toHaveText('')
   })

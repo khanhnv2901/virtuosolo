@@ -19,20 +19,23 @@ export function PostureAngleDiagram() {
       title="Tư thế đặt đàn: góc 45 độ và độ cao cuộn xoắn"
       desc="Hình trên nhìn từ trên xuống: đầu và hai vai của người chơi vẽ bằng hình đơn giản, mặt hướng lên phía trên hình. Từ vai trái và cằm, cây đàn chĩa chếch sang trái, lệch khoảng 45 độ so với đường thẳng phía trước người chơi (nét đứt); góc 45 độ được đánh dấu bằng một cung tròn. Hình dưới nhìn từ bên cạnh: cuộn xoắn của cây đàn nằm ngang tầm mũi hoặc cằm, nét đứt ngang nối từ mũi tới cuộn xoắn, và mặt hơi cúi nghiêng về phía cây đàn một chút."
     >
-      <Note x={14} y={16} size={14} weight={700} fill="var(--c-ink)">
+      <Note x={14} y={16} size={15.2} weight={700} fill="var(--c-ink)">
         a) Nhìn từ trên xuống
       </Note>
 
       {/* phía trước */}
       <line x1={PX} y1={PY} x2={PX} y2={50} stroke="var(--c-ink-soft)" strokeOpacity={0.75} strokeWidth={1.4} strokeDasharray="6 5" />
-      <Note x={PX + 8} y={52} size={13}>
+      <Note x={PX + 8} y={52} size={15.2}>
         phía trước
       </Note>
 
       {/* vai và đầu */}
       <ellipse cx={216} cy={262} rx={96} ry={30} fill="var(--c-surface-2)" stroke="var(--c-ink-soft)" strokeWidth={2} />
-      <ellipse cx={220} cy={238} rx={30} ry={36} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} />
-      <path d="M 212 204 Q 220 188 228 204" fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} strokeLinejoin="round" />
+      {/* đầu hơi quay sang trái, về phía cây đàn (mũi chỉ chếch lên-trái) */}
+      <g transform="rotate(-18 220 238)">
+        <ellipse cx={220} cy={238} rx={30} ry={36} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} />
+        <path d="M 212 204 Q 220 188 228 204" fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} strokeLinejoin="round" />
+      </g>
 
       {/* cây đàn nhìn từ trên: thân, cần, cuộn xoắn */}
       <g transform={`translate(${PX} ${PY}) rotate(-45)`}>
@@ -81,7 +84,7 @@ export function PostureAngleDiagram() {
       </Note>
 
       {/* ===== b) nhìn nghiêng ===== */}
-      <Note x={14} y={344} size={14} weight={700} fill="var(--c-ink)">
+      <Note x={14} y={344} size={15.2} weight={700} fill="var(--c-ink)">
         b) Nhìn từ bên cạnh
       </Note>
 
@@ -95,23 +98,25 @@ export function PostureAngleDiagram() {
         <path d="M 142 392 L 160 408 L 142 414" fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
       </g>
 
-      {/* đàn: thân nằm trên vai, cần chĩa ra phía trước, cuộn xoắn ngang tầm mũi */}
-            <line x1={170} y1={440} x2={318} y2={404} stroke="var(--c-ink-soft)" strokeWidth={8} strokeLinecap="round" />
-      <g transform="translate(128 452) rotate(77) scale(0.95)">
+      {/* đàn: thân nằm trên vai, cần chĩa ra phía trước gần như ngang, cuộn xoắn ngang tầm mũi.
+          Tỉ lệ: thân ~ 60 %, cần + cuộn xoắn ~ 40 % chiều dài cây đàn. */}
+      <g transform="translate(112 452) rotate(82) scale(1.35)">
         <path
           d="M 0 2 C -14 2 -20 -6 -20 -16 C -20 -26 -12 -28 -12 -38 C -12 -46 -17 -50 -16 -58 C -15 -68 -8 -74 0 -74 C 8 -74 15 -68 16 -58 C 17 -50 12 -46 12 -38 C 12 -28 20 -26 20 -16 C 20 -6 14 2 0 2 Z"
-          fill="var(--c-accent-soft)"
-          stroke="var(--c-accent)"
-          strokeWidth={2.2}
+          fill="var(--c-mat-varnish)"
+          stroke="var(--c-mat-edge)"
+          strokeWidth={1.8}
           strokeLinejoin="round"
         />
       </g>
-      <circle cx={326} cy={402} r={11} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.4} />
+      <line x1={206} y1={434} x2={278} y2={416} stroke="var(--c-mat-edge)" strokeWidth={9} strokeLinecap="round" />
+      <line x1={206} y1={434} x2={278} y2={416} stroke="var(--c-mat-ebony)" strokeWidth={5.5} strokeLinecap="round" />
+      <circle cx={288} cy={414} r={10} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.2} />
 
       {/* đường ngang tầm mũi / cằm */}
-      <line x1={162} y1={404} x2={380} y2={404} stroke="var(--c-accent)" strokeWidth={1.4} strokeDasharray="5 5" />
-      <Label x={380} y={378} anchor="end" text="Cuộn xoắn" />
-      <Leader from={[330, 384]} to={[326, 395]} />
+      <line x1={162} y1={414} x2={380} y2={414} stroke="var(--c-accent)" strokeWidth={1.4} strokeDasharray="5 5" />
+      <Label x={380} y={372} anchor="end" text="Cuộn xoắn" />
+      <Leader from={[300, 384]} to={[290, 403]} />
       <Note x={380} y={474} anchor="end">
         ngang tầm mũi hoặc cằm
       </Note>

@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest'
+import ABCJS from 'abcjs'
+import { abcLength, barCount, barIndexOfNotes, timeline, toAbc, tonicMidi, type Exercise, type ExerciseNote } from './exercise'
+import { parseNote } from './notes'
+
+const n = (name: string, beats = 1, extra: Partial<ExerciseNote> = {}): ExerciseNote => ({ midi: parseNote(name), beats, ...extra })
+const rest = (beats = 1): ExerciseNote => ({ midi: null, beats })
+
+function make(partial: Partial<Exercise>): Exercise {
+  return { id: 't', title: 'T', kind: 'pattern', stage: 3, key: 'A', meter: [4, 4], bpm: 60, bpmMin: 40, bpmMax: 90, notes: [], ...partial }
+}
+
+const PLAIN = { fingers: false, bows: false }
+
+describe('abcLength', () => {
+  it('đổi số phách sang độ dài ABC', () => {
+    expect(abcLength(1)).toBe('')
+    expect(abcLength(2)).toBe('2')
+    expect(abcLength(4)).toBe('4')
+    expect(abcLength(0.5)).toBe('/2')
+    expect(abcLength(1.5)).toBe('3/2')
+    expect(abcLength(0.25)).toBe('/4')
+    expect(abcLength(3)).toBe('3')
+  })
+  it('từ chối độ dài không biểu diễn được', () => {
+    expect(() => abcLength(0)).toThrow()
+    expect(() => abcLength(1 / 3)).toThrow()
+  })
+})
+
+describe('toAbc', () => {
+  it('tiêu đề, nhịp, đơn vị, giọng', () => {
+    const abc = toAbc(make({ notes: [n('A4', 4)] }), { title: true })
+    expect(abc).toContain('T:T')
+    expect(abc).toContain('M:4/4')
+    expect(abc).toContain('L:1/4')
+    expect(abc).toContain('K:A')
+  })
+  it('quãng tám: G3 có dấu phẩy (và dấu bình trong La trưởng), A4 chữ hoa, E5 chữ thường', () => {
+    const abc = toAbc(make({ notes: [n('A4', 1), n('E5', 1), n('G3', 2)] }), PLAIN)
+    expect(abc).toContain('A e =G,2 |]') // G tự nhiên ngoài giọng La trưởng
+  })
+  it('nốt thuộc giọng không có dấu hoá thừa (C♯5 trong La trưởng)', () => {
+    const abc = toAbc(make({ notes: [n('B4'), n('C#5'), n('D5'), n('C#5')] }), PLAIN)
+    expect(abc).toContain('B c d c |]')
+  })
+  it('nốt tự nhiên ngoài giọng dùng dấu bình (C5 trong La trưởng) và nhớ trong ô nhịp', () => {
+    const abc = toAbc(make({ notes: [n('B4'), n('C5'), n('B4'), n('C5')] }), PLAIN)
+    expect(abc).toContain('B =c B c |]')
+    // sang ô nhịp mới thì dấu hoá trở về khoá nhạc → phải ghi lại
+    const abc2 = toAbc(make({ notes: [n('C5', 2), n('C#5', 2), n('C5', 4)] }), PLAIN)
+    expect(abc2).toContain('=c2 ^c2')
+    expect(abc2).toContain('| =c4 |]')
+  })
+  it('dấu thăng ngoài giọng (G♯ trong Rê trưởng)', () => {
+    const abc = toAbc(make({ key: 'D', notes: [n('G#4'), n('G#4'), n('A4'), n('A4')] }), PLAIN)
+    expect(abc).toContain('^G G A A |]')
+  })
+  it('lặng, luyến, nhóm móc theo phách, vạch ô nhịp', () => {
+    const ex = make({
+      key: 'G',
+      notes: [n('B4', 0.5, { slur: 'start' }), n('C5', 0.5, { slur: 'end' }), n('D5', 1), n('B4', 1), rest(1), n('G4', 4)],
+    })
+    expect(toAbc(ex, PLAIN)).toContain('(B/2c/2) d B z | G4 |]')
+  })
+  it('số ngón và ký hiệu vĩ có thể bật tắt', () => {
+    const ex = make({ notes: [n('A4', 1, { finger: 0, bow: 'down' }), n('B4', 1, { finger: 1, bow: 'up' }), rest(2)] })
+    expect(toAbc(ex)).toContain('!0!!downbow!A !1!!upbow!B z2')
+    expect(toAbc(ex, PLAIN)).not.toContain('!')
+    expect(toAbc(ex, { fingers: false })).toContain('!downbow!A')
+  })
+  it('abcjs đọc được và số nốt khớp', () => {
+    const ex = make({ notes: [n('A4', 1, { finger: 0 }), n('B4', 1, { finger: 1, slur: 'start' }), n('C#5', 1, { finger: 2, slur: 'end' }), rest(1), n('D5', 4, { finger: 3 })] })
+    const tune = ABCJS.parseOnly(toAbc(ex))[0]
+    expect(tune).toBeDefined()
+    const voice = (tune?.lines[0] as { staff?: { voices: { el_type: string }[][] }[] }).staff?.[0]?.voices[0] ?? []
+    expect(voice.filter((e) => e.el_type === 'note').length).toBe(5)
+  })
+})
+
+describe('timeline', () => {
+  it('cửa sổ thời gian theo BPM', () => {
+    const tl = timeline(make({ notes: [n('A4', 1), n('B4', 0.5), rest(0.5), n('C#5', 2)] }), 120)
+    expect(tl.secondsPerBeat).toBeCloseTo(0.5)
+    expect(tl.notes.map((x) => [x.start, x.end])).toEqual([
+      [0, 0.5],
+      [0.5, 0.75],
+      [0.75, 1],
+      [1, 2],
+    ])
+    expect(tl.total).toBeCloseTo(2)
+    expect(tl.notes[1]?.startBeat).toBe(1)
+  })
+})
+
+describe('ô nhịp và giọng', () => {
+  it('đếm ô nhịp và chỉ số ô của từng nốt', () => {
+    const ex = make({ meter: [3, 4], notes: [n('A4', 2), n('B4', 1), n('C#5', 3)] })
+    expect(barCount(ex)).toBe(2)
+    expect(barIndexOfNotes(ex)).toEqual([0, 0, 1])
+  })
+  it('chủ âm trong tầm violin', () => {
+    expect(tonicMidi('A')).toBe(parseNote('A4'))
+    expect(tonicMidi('D')).toBe(parseNote('D4'))
+    expect(tonicMidi('G')).toBe(parseNote('G3'))
+  })
+})

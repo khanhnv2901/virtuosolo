@@ -42,21 +42,21 @@ export function ViolinPartsDiagram() {
     >
       <g transform="translate(20 0)">
         {/* cần đàn: gỗ lộ ra hai bên mặt phím */}
-        <rect x={176} y={108} width={28} height={112} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
+        <rect x={174} y={108} width={32} height={112} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2} />
         {/* hộp trục + cuộn xoắn */}
-        <rect x={175} y={46} width={30} height={66} rx={9} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
-        <rect x={186} y={58} width={8} height={46} rx={4} fill="var(--c-accent)" fillOpacity={0.35} />
-        <circle cx={190} cy={32} r={17} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} />
-        <circle cx={190} cy={32} r={13.5} fill="none" stroke="var(--c-accent)" strokeOpacity={0.35} strokeWidth={1} />
-        <path d={spiral(190, 32)} fill="none" stroke="var(--c-accent)" strokeWidth={2} strokeLinecap="round" />
+        <rect x={175} y={46} width={30} height={66} rx={9} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2} />
+        <rect x={186} y={58} width={8} height={46} rx={4} fill="var(--c-mat-edge)" fillOpacity={0.35} />
+        <circle cx={190} cy={32} r={17} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.5} />
+        <circle cx={190} cy={32} r={13.5} fill="none" stroke="var(--c-mat-edge)" strokeOpacity={0.35} strokeWidth={1} />
+        <path d={spiral(190, 32)} fill="none" stroke="var(--c-mat-edge)" strokeWidth={2} strokeLinecap="round" />
 
         {/* thân đàn: viền kép */}
-        <path d={BODY} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} strokeLinejoin="round" />
+        <path d={BODY} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.5} strokeLinejoin="round" />
         <path
           d={BODY}
           transform="translate(190 340) scale(0.93) translate(-190 -340)"
           fill="none"
-          stroke="var(--c-accent)"
+          stroke="var(--c-mat-edge)"
           strokeOpacity={0.5}
           strokeWidth={1.2}
           strokeLinejoin="round"
@@ -64,15 +64,15 @@ export function ViolinPartsDiagram() {
 
         {/* đệm cằm (bên trái, nhô ra mép đàn) */}
         <g transform="rotate(-10 150 450)">
-          <ellipse cx={150} cy={450} rx={26} ry={15} fill="var(--c-surface-2)" stroke="var(--c-accent)" strokeWidth={2} />
-          <ellipse cx={150} cy={450} rx={18} ry={8.5} fill="none" stroke="var(--c-accent)" strokeOpacity={0.45} strokeWidth={1.2} />
+          <ellipse cx={150} cy={450} rx={26} ry={15} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={2} />
+          <ellipse cx={150} cy={450} rx={18} ry={8.5} fill="none" stroke="var(--c-mat-edge)" strokeOpacity={0.45} strokeWidth={1.2} />
         </g>
 
         {/* dây cuối đàn */}
         <path
           d="M 180 420 L 200 420 Q 208 440 211 458 Q 190 467 169 458 Q 172 440 180 420 Z"
-          fill="var(--c-ebony)"
-          stroke="var(--c-ink-soft)"
+          fill="var(--c-mat-ebony)"
+          stroke="var(--c-mat-edge)"
           strokeWidth={1.8}
           strokeLinejoin="round"
         />
@@ -80,12 +80,12 @@ export function ViolinPartsDiagram() {
         {/* mặt phím: bắt đầu từ lược đàn, phủ lên cần và thân đàn */}
         <path
           d="M 182 118 L 198 118 L 206 336 L 174 336 Z"
-          fill="var(--c-ebony)"
-          stroke="var(--c-ink-soft)"
+          fill="var(--c-mat-ebony)"
+          stroke="var(--c-mat-edge)"
           strokeWidth={2}
           strokeLinejoin="round"
         />
-        <rect x={181} y={114} width={18} height={5} rx={1.5} fill="var(--c-surface)" stroke="var(--c-ink)" strokeWidth={1} />
+        <rect x={181} y={114} width={18} height={5} rx={1.5} fill="var(--c-mat-hair)" stroke="var(--c-mat-ebony)" strokeWidth={1} />
 
         {/* bốn dây */}
         {STRINGS.map((s, i) => {
@@ -106,12 +106,12 @@ export function ViolinPartsDiagram() {
         {/* ngựa đàn */}
         <path
           d="M 167 392 Q 168 383 174 380 Q 190 371 206 380 Q 212 383 213 392 Z"
-          fill="var(--c-surface)"
-          stroke="var(--c-accent)"
+          fill="var(--c-mat-hair)"
+          stroke="var(--c-mat-edge)"
           strokeWidth={2}
           strokeLinejoin="round"
         />
-        <path d="M 178 390 Q 190 382 202 390" fill="none" stroke="var(--c-accent)" strokeOpacity={0.45} strokeWidth={1.2} />
+        <path d="M 178 390 Q 190 382 202 390" fill="none" stroke="var(--c-mat-edge)" strokeOpacity={0.45} strokeWidth={1.2} />
 
         {/* lỗ f */}
         {[false, true].map((mirror) => {
@@ -121,12 +121,12 @@ export function ViolinPartsDiagram() {
               <path
                 d={`M ${m(163)} 350 C ${m(157)} 361 ${m(164)} 372 ${m(160)} 385 C ${m(157)} 397 ${m(150)} 403 ${m(153)} 414`}
                 fill="none"
-                stroke="var(--c-ink)"
+                stroke="var(--c-mat-ebony)"
                 strokeWidth={3}
                 strokeLinecap="round"
               />
-              <circle cx={m(164)} cy={348} r={3} fill="var(--c-ink)" />
-              <circle cx={m(153)} cy={416} r={3} fill="var(--c-ink)" />
+              <circle cx={m(164)} cy={348} r={3} fill="var(--c-mat-ebony)" />
+              <circle cx={m(153)} cy={416} r={3} fill="var(--c-mat-ebony)" />
             </g>
           )
         })}
@@ -156,15 +156,15 @@ export function ViolinPartsDiagram() {
           const headFrom = Math.min(tip, tip + p.side * 17)
           return (
             <g key={`${p.side}-${p.y}`}>
-              <line x1={edge} y1={p.y} x2={tip} y2={p.y} stroke="var(--c-accent)" strokeWidth={4} strokeLinecap="round" />
+              <line x1={edge} y1={p.y} x2={tip} y2={p.y} stroke="var(--c-mat-edge)" strokeWidth={4} strokeLinecap="round" />
               <rect
                 x={headFrom}
                 y={p.y - 6}
                 width={17}
                 height={12}
                 rx={5.5}
-                fill="var(--c-accent-soft)"
-                stroke="var(--c-accent)"
+                fill="var(--c-mat-varnish)"
+                stroke="var(--c-mat-edge)"
                 strokeWidth={2}
               />
             </g>
@@ -175,14 +175,14 @@ export function ViolinPartsDiagram() {
       {/* nhãn bên phải (toạ độ đã cộng 20 của khung bên trên) */}
       <Leader from={[260, 32]} to={[229, 32]} />
       <TwoLineLabel x={266} y={25} text="Cuộn xoắn" term="scroll" />
-      <Leader from={[260, 150]} to={[222, 150]} />
+      <Leader from={[260, 150]} to={[223, 150]} />
       <TwoLineLabel x={266} y={143} text="Cần đàn" term="neck" />
       <Leader from={[260, 252]} via={[238, 252]} to={[221, 252]} />
       <TwoLineLabel x={266} y={245} text="Mặt phím" term="fingerboard" />
       <Leader from={[320, 340]} via={[240, 340]} to={[232, 386]} />
       <TwoLineLabel x={326} y={333} text="Ngựa đàn" term="bridge" />
-      <Leader from={[304, 447]} to={[229, 447]} />
-      <TwoLineLabel x={310} y={440} text="Chốt chỉnh tinh" term="fine tuners" />
+      <Leader from={[280, 447]} to={[229, 447]} />
+      <TwoLineLabel x={286} y={440} text="Chốt chỉnh tinh" term="fine tuners" />
 
       {/* nhãn bên trái */}
       <Leader from={[150, 68]} to={[165, 68]} />
@@ -201,7 +201,7 @@ export function ViolinPartsDiagram() {
         return (
           <g key={s.id}>
             <rect x={x} y={508} width={84} height={30} rx={15} fill="var(--c-surface-2)" stroke="var(--c-accent)" strokeWidth={1.5} />
-            <text x={x + 42} y={527} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--c-ink)">
+            <text x={x + 42} y={527} textAnchor="middle" fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
               {s.id}
               <tspan dx={5} fontWeight={400} fill="var(--c-ink-soft)">
                 {' '}· {s.name}

@@ -22,7 +22,7 @@ export function RovingRadioGroup<T extends string | number>({
   label?: string
   labelledBy?: string
   className?: string
-  itemClassName: (active: boolean) => string
+  itemClassName: (active: boolean, option: RadioOption<T>) => string
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const activeIndex = Math.max(
@@ -58,7 +58,7 @@ export function RovingRadioGroup<T extends string | number>({
             aria-checked={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.value)}
-            className={itemClassName(active)}
+            className={itemClassName(active, o)}
           >
             {o.label}
           </button>

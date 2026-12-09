@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
-import { ChevronRightIcon, FingerboardIcon, MetronomeIcon, PageHeader, SpeakerIcon, TunerIcon } from '../design'
+import { BookIcon, ChevronRightIcon, FingerboardIcon, MetronomeIcon, DroneIcon, PageHeader, TunerIcon } from '../design'
 import { t } from '../i18n'
 
 const TOOLS = [
   { to: '/cong-cu/len-day', label: t.tools.tuner, desc: t.tools.tunerDesc, icon: TunerIcon, mic: true },
   { to: '/cong-cu/metronome', label: t.tools.metronome, desc: t.tools.metronomeDesc, icon: MetronomeIcon, mic: false },
-  { to: '/cong-cu/drone', label: t.tools.drone, desc: t.tools.droneDesc, icon: SpeakerIcon, mic: false },
+  { to: '/cong-cu/drone', label: t.tools.drone, desc: t.tools.droneDesc, icon: DroneIcon, mic: false },
   { to: '/cong-cu/can-dan', label: t.tools.fingerboard, desc: t.tools.fingerboardDesc, icon: FingerboardIcon, mic: false },
+  { to: '/luyen-tap', label: t.tools.practice, desc: t.tools.practiceDesc, icon: BookIcon, mic: true },
 ] as const
 
 export default function ToolsHub() {

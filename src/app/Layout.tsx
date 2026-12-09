@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { BookIcon, ChartIcon, HomeIcon, Logo, SettingsIcon, ToolsIcon } from '../design'
 import { t } from '../i18n'
 import { useProgress } from '../store/progress'
+import { SessionBar } from './SessionBar'
 
 const NAV = [
   { to: '/', label: t.nav.home, icon: HomeIcon, end: true },
@@ -110,6 +111,7 @@ export function Layout() {
           tabIndex={-1}
           className="mx-auto w-full max-w-4xl px-4 pb-28 pt-6 sm:px-8 sm:pt-10 lg:pb-16 short:max-w-none short:pb-4 short:pl-24 short:pr-4 short:pt-3"
         >
+          <SessionBar />
           <Suspense fallback={<p className="py-6 text-ink-soft">{t.app.loading}</p>}>
             <Outlet />
           </Suspense>

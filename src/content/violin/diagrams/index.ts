@@ -4,7 +4,10 @@ import { BowContactPointDiagram } from './BowContactPointDiagram'
 import { BowHoldDiagram } from './BowHoldDiagram'
 import { BowPartsDiagram } from './BowPartsDiagram'
 import { ElbowLevelsDiagram } from './ElbowLevelsDiagram'
+import { LeftHandFrameDiagram } from './LeftHandFrameDiagram'
 import { LeftWristDiagram } from './LeftWristDiagram'
+import { PatternHigh2Diagram } from './PatternHigh2Diagram'
+import { PatternLow2Diagram } from './PatternLow2Diagram'
 import { PostureAngleDiagram } from './PostureAngleDiagram'
 import { ViolinPartsDiagram } from './ViolinPartsDiagram'
 
@@ -16,4 +19,7 @@ export const diagramComponents: Record<DiagramId, ComponentType> = {
   'elbow-levels': ElbowLevelsDiagram,
   'posture-angle': PostureAngleDiagram,
   'left-wrist': LeftWristDiagram,
+  'pattern-high2': PatternHigh2Diagram,
+  'pattern-low2': PatternLow2Diagram,
+  'left-hand-frame': LeftHandFrameDiagram,
 }

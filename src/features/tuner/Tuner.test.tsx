@@ -5,7 +5,7 @@ import type { MicPitch } from '../../audio/useMicPitch'
 import { midiToNote, hzToPitch } from '../../music/notes'
 
 const micState: { current: MicPitch } = {
-  current: { state: 'listening', reading: null, silentTooLong: false, level: 0, start: async () => {}, stop: () => {} },
+  current: { state: 'listening', reading: null, silentTooLong: false, level: 0, start: async () => true, stop: () => {} },
 }
 vi.mock('../../audio/useMicPitch', () => ({ useMicPitch: () => micState.current }))
 
@@ -25,7 +25,7 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
   it('Nhìn: chip dây sáng lên, hiện nốt và cent', () => {
     setReading(440)
     render(<Tuner initialFeedback="look" />)
-    expect(screen.getByRole('img', { name: /Dây La, A4 — đang nhận/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /dây La \(A4\) để lên dây — đang nhận/ })).toBeInTheDocument()
     expect(screen.getByText(/Chuẩn rồi/)).toBeInTheDocument()
     expect(screen.getByText(/cent/)).toBeInTheDocument()
   })
@@ -36,7 +36,7 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
     expect(screen.getAllByText(/Cách dây La/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Nếu là dây La buông: cao quá/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Đang ở nốt Si4/).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('img', { name: /đang nhận/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /đang nhận/ })).toBeNull()
   })
 
   it('Tự nhận dây: G3 chùng −150 cent: hiện nốt, khoảng cách và lời khuyên có điều kiện (vặn lên từng chút)', () => {
@@ -61,14 +61,14 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
   it('Tự nghe: có âm thanh → không chip nào "đang nhận", không tên nốt, không cent, aria-live trống', () => {
     setReading(440)
     const { container } = render(<Tuner initialFeedback="self" />)
-    expect(screen.queryByRole('img', { name: /đang nhận/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /đang nhận/ })).toBeNull()
     expect(screen.queryByText(/cent/)).toBeNull()
     expect(screen.queryByText(/Chuẩn rồi|thấp quá|cao quá/i)).toBeNull()
     expect(screen.getByText(/Kim đang ẩn/)).toBeInTheDocument()
     const live = container.querySelector('[aria-live="polite"]')
     expect(live?.textContent).toBe('')
     // không chip nào được tô sáng
-    expect(container.querySelector('[role="img"][class*="bg-rosin-soft"]')).toBeNull()
+    expect(container.querySelector('button[class*="bg-rosin-soft"]')).toBeNull()
   })
 
   it('Tự nghe: chỉ báo kết quả sau khi nốt kết thúc', () => {

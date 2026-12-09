@@ -3,13 +3,21 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { lessons as allLessons } from '../content/violin'
 
 export type Theme = 'system' | 'light' | 'dark'
+/** listen = Nghe, look = Nhìn, self = Tự nghe */
+export type ExerciseFeedback = 'listen' | 'look' | 'self'
+export type SessionMinutes = 10 | 15 | 20 | 30
 
-export interface Settings {
+export interface SettingsV1 {
   theme: Theme
   a4: number
   tolGood: number
   tolNear: number
   lang: 'vi'
+}
+
+export interface Settings extends SettingsV1 {
+  sessionMinutes: SessionMinutes
+  exerciseFeedback: ExerciseFeedback
 }
 
 export interface LessonProgress {
@@ -27,14 +35,70 @@ export interface ProgressV1 {
   version: 1
   lessons: Record<string, LessonProgress>
   sessions: Session[]
-  settings: Settings
+  settings: SettingsV1
 }
 
-export const STORAGE_KEY = 'virtuosolo.progress'
-export const CURRENT_VERSION = 1
-export const STREAK_MIN_MINUTES = 5
+export interface ExerciseRunSummary {
+  accuracy: number
+  bpm: number
+  date: string
+}
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', a4: 440, tolGood: 10, tolNear: 25, lang: 'vi' }
+export interface ExerciseProgress {
+  runs: number
+  best: ExerciseRunSummary
+  last: ExerciseRunSummary
+  /** Độ lệch trung bình (cent, có dấu) ở lượt gần nhất, theo khoá "midi:dây:ngón" (vd "76:A:4"); bản cũ chỉ có "midi" */
+  tendency: Record<string, number>
+  /** Tóm tắt các lượt gần nhất (cũ → mới), tối đa HISTORY_MAX — dùng vẽ đường xu hướng. Không lưu khung cao độ. */
+  history: ExerciseRunSummary[]
+}
+
+export interface LogItem {
+  kind: 'lesson' | 'exercise' | 'tool'
+  ref: string
+  accuracy?: number
+}
+
+export interface LogEntry {
+  date: string
+  minutes: number
+  items: LogItem[]
+  /** 1 khó · 2 vừa · 3 dễ */
+  feel?: 1 | 2 | 3
+  /** ≤ 280 ký tự */
+  note?: string
+}
+
+export interface ProgressV2 {
+  version: 2
+  lessons: Record<string, LessonProgress>
+  sessions: Session[]
+  settings: Settings
+  exercises: Record<string, ExerciseProgress>
+  /** Mới nhất ở cuối, tối đa LOG_MAX mục */
+  log: LogEntry[]
+}
+
+export type Progress = ProgressV2
+
+export const STORAGE_KEY = 'virtuosolo.progress'
+export const CURRENT_VERSION = 2
+export const STREAK_MIN_MINUTES = 5
+export const LOG_MAX = 400
+export const HISTORY_MAX = 30
+export const NOTE_MAX = 280
+export const SESSION_MINUTES_OPTIONS: readonly SessionMinutes[] = [10, 15, 20, 30]
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  a4: 440,
+  tolGood: 10,
+  tolNear: 25,
+  lang: 'vi',
+  sessionMinutes: 15,
+  exerciseFeedback: 'self',
+}
 
 /** Vùng "gần" luôn rộng hơn vùng "chuẩn" ít nhất chừng này (cent). */
 export const TOL_GAP = 5
@@ -45,8 +109,8 @@ export const TOL_NEAR_MAX = 60
 export const A4_MIN = 438
 export const A4_MAX = 445
 
-export function emptyProgress(): ProgressV1 {
-  return { version: 1, lessons: {}, sessions: [], settings: { ...DEFAULT_SETTINGS } }
+export function emptyProgress(): ProgressV2 {
+  return { version: 2, lessons: {}, sessions: [], settings: { ...DEFAULT_SETTINGS }, exercises: {}, log: [] }
 }
 
 // ---------- Hàm thuần ----------
@@ -111,14 +175,87 @@ export function currentLessonId(
   return order.find((id) => !progress.lessons[id]?.completedAt) ?? null
 }
 
+// ---------- Chuẩn hoá cài đặt ----------
+
+export function normalizeSettings(s: Settings): Settings {
+  const a4 = Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4)))
+  const tolGood = Math.min(TOL_GOOD_MAX, Math.max(TOL_GOOD_MIN, s.tolGood))
+  const tolNear = Math.min(TOL_NEAR_MAX, Math.max(tolGood + TOL_GAP, s.tolNear))
+  const sessionMinutes = SESSION_MINUTES_OPTIONS.includes(s.sessionMinutes) ? s.sessionMinutes : DEFAULT_SETTINGS.sessionMinutes
+  const exerciseFeedback: ExerciseFeedback = s.exerciseFeedback === 'listen' || s.exerciseFeedback === 'look' || s.exerciseFeedback === 'self' ? s.exerciseFeedback : 'self'
+  return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback }
+}
+
 // ---------- Migrate / kiểm tra dữ liệu nhập ----------
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-/** Chuẩn hoá dữ liệu bất kỳ về ProgressV1, hoặc null nếu không dùng được. */
-export function migrateProgress(raw: unknown): ProgressV1 | null {
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+/** Ngày hợp lệ thật (không nhận 2026-99-99 hay 2026-02-31). */
+const isDate = (v: unknown): v is string => {
+  if (typeof v !== 'string' || !DATE_RE.test(v)) return false
+  const [y, m, d] = v.split('-').map(Number) as [number, number, number]
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+}
+const TENDENCY_KEY_RE = /^\d{1,3}(:[GDAE]:[0-4])?$/
+export const LOG_ITEMS_MAX = 40
+export const REF_MAX = 80
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
+
+function parseRunSummary(v: unknown): ExerciseRunSummary | null {
+  if (!isRecord(v) || !isNum(v.accuracy) || !isNum(v.bpm) || !isDate(v.date)) return null
+  return { accuracy: clamp01(v.accuracy), bpm: Math.round(v.bpm), date: v.date }
+}
+
+function parseExercises(raw: unknown): Record<string, ExerciseProgress> {
+  const out: Record<string, ExerciseProgress> = {}
+  if (!isRecord(raw)) return out
+  for (const [id, v] of Object.entries(raw)) {
+    if (id === '__proto__' || id.length > REF_MAX || !isRecord(v)) continue
+    const best = parseRunSummary(v.best)
+    const last = parseRunSummary(v.last)
+    if (!best || !last || !isNum(v.runs) || v.runs < 1) continue
+    const tendency: Record<string, number> = {}
+    if (isRecord(v.tendency)) {
+      for (const [k, c] of Object.entries(v.tendency)) {
+        if (TENDENCY_KEY_RE.test(k) && isNum(c)) tendency[k] = Math.round(c * 10) / 10
+      }
+    }
+    const history = Array.isArray(v.history) ? v.history.map(parseRunSummary).filter((r): r is ExerciseRunSummary => r !== null).slice(-HISTORY_MAX) : [last]
+    out[id] = { runs: Math.round(v.runs), best, last, tendency, history: history.length > 0 ? history : [last] }
+  }
+  return out
+}
+
+function parseLog(raw: unknown): LogEntry[] {
+  const out: LogEntry[] = []
+  if (!Array.isArray(raw)) return out
+  for (const e of raw) {
+    if (!isRecord(e) || !isDate(e.date) || !isNum(e.minutes) || e.minutes < 0) continue
+    const items: LogItem[] = []
+    if (Array.isArray(e.items)) {
+      for (const it of e.items.slice(0, LOG_ITEMS_MAX)) {
+        if (!isRecord(it) || typeof it.ref !== 'string' || it.ref.length > REF_MAX) continue
+        if (it.kind !== 'lesson' && it.kind !== 'exercise' && it.kind !== 'tool') continue
+        const item: LogItem = { kind: it.kind, ref: it.ref }
+        if (isNum(it.accuracy)) item.accuracy = clamp01(it.accuracy)
+        items.push(item)
+      }
+    }
+    const entry: LogEntry = { date: e.date, minutes: Math.round(e.minutes), items }
+    if (e.feel === 1 || e.feel === 2 || e.feel === 3) entry.feel = e.feel
+    if (typeof e.note === 'string' && e.note.trim() !== '') entry.note = e.note.slice(0, NOTE_MAX)
+    out.push(entry)
+  }
+  return out.slice(-LOG_MAX)
+}
+
+/** Chuẩn hoá dữ liệu bất kỳ (v0/v1/v2) về ProgressV2, hoặc null nếu không dùng được. */
+export function migrateProgress(raw: unknown): ProgressV2 | null {
   if (!isRecord(raw)) return null
   const version = typeof raw.version === 'number' ? raw.version : 0
   if (version > CURRENT_VERSION) return null
@@ -135,34 +272,66 @@ export function migrateProgress(raw: unknown): ProgressV1 | null {
   }
   if (Array.isArray(raw.sessions)) {
     for (const s of raw.sessions) {
-      if (isRecord(s) && typeof s.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && typeof s.minutes === 'number' && s.minutes > 0) {
+      if (isRecord(s) && isDate(s.date) && typeof s.minutes === 'number' && s.minutes > 0) {
         base.sessions.push({ date: s.date, minutes: s.minutes })
       }
     }
   }
   if (isRecord(raw.settings)) {
     const s = raw.settings
-    const settings = base.settings
-    if (s.theme === 'system' || s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme
-    if (typeof s.a4 === 'number') settings.a4 = Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4)))
-    if (typeof s.tolGood === 'number') settings.tolGood = Math.min(TOL_GOOD_MAX, Math.max(TOL_GOOD_MIN, s.tolGood))
-    if (typeof s.tolNear === 'number') settings.tolNear = Math.min(TOL_NEAR_MAX, Math.max(settings.tolGood + TOL_GAP, s.tolNear))
+    const merged: Settings = { ...base.settings }
+    if (s.theme === 'system' || s.theme === 'light' || s.theme === 'dark') merged.theme = s.theme
+    if (typeof s.a4 === 'number') merged.a4 = s.a4
+    if (typeof s.tolGood === 'number') merged.tolGood = s.tolGood
+    if (typeof s.tolNear === 'number') merged.tolNear = s.tolNear
+    if (typeof s.sessionMinutes === 'number') merged.sessionMinutes = s.sessionMinutes as SessionMinutes
+    if (s.exerciseFeedback === 'listen' || s.exerciseFeedback === 'look' || s.exerciseFeedback === 'self') merged.exerciseFeedback = s.exerciseFeedback
+    base.settings = normalizeSettings(merged)
+  }
+  // Các trường của v2 (v1 không có thì để rỗng).
+  if (version >= 2) {
+    base.exercises = parseExercises(raw.exercises)
+    base.log = parseLog(raw.log)
   }
   return base
 }
 
 /**
- * Kiểm tra NGHIÊM tệp nhập: phải là dữ liệu Virtuosolo v1 (version === 1 và đủ lessons/sessions/settings
- * đúng kiểu). Tệp JSON không liên quan bị từ chối thay vì âm thầm xoá tiến độ.
+ * Kiểm tra NGHIÊM tệp nhập: phải là dữ liệu Virtuosolo v1 hoặc v2 (version đúng và đủ trường bắt buộc đúng kiểu).
+ * Tệp JSON không liên quan bị từ chối thay vì âm thầm xoá tiến độ.
  */
-export function validateImport(raw: unknown): ProgressV1 | null {
-  if (!isRecord(raw) || raw.version !== CURRENT_VERSION) return null
+export function validateImport(raw: unknown): ProgressV2 | null {
+  if (!isRecord(raw) || (raw.version !== 1 && raw.version !== 2)) return null
   if (!isRecord(raw.lessons) || !Array.isArray(raw.sessions) || !isRecord(raw.settings)) return null
+  if (raw.version === 2 && (!isRecord(raw.exercises) || !Array.isArray(raw.log))) return null
   return migrateProgress(raw)
 }
 
-export function hasProgress(p: Pick<ProgressV1, 'lessons' | 'sessions'>): boolean {
-  return Object.keys(p.lessons).length > 0 || p.sessions.length > 0
+export function hasProgress(p: Pick<ProgressV1, 'lessons' | 'sessions'> & Partial<Pick<ProgressV2, 'exercises' | 'log'>>): boolean {
+  return Object.keys(p.lessons).length > 0 || p.sessions.length > 0 || Object.keys(p.exercises ?? {}).length > 0 || (p.log?.length ?? 0) > 0
+}
+
+// ---------- Kết quả bài tập ----------
+
+export interface ExerciseRunInput {
+  accuracy: number
+  bpm: number
+  /** Độ lệch trung bình (cent) theo khoá "midi:dây:ngón" ở lượt này */
+  tendency: Record<string, number>
+}
+
+/** Hàm thuần: cập nhật bản ghi của một bài tập với một lượt vừa chơi. */
+export function applyExerciseRun(prev: ExerciseProgress | undefined, run: ExerciseRunInput, date: string): ExerciseProgress {
+  const summary: ExerciseRunSummary = { accuracy: clamp01(run.accuracy), bpm: Math.round(run.bpm), date }
+  if (!prev) return { runs: 1, best: summary, last: summary, tendency: { ...run.tendency }, history: [summary] }
+  const better = summary.accuracy > prev.best.accuracy || (summary.accuracy === prev.best.accuracy && summary.bpm > prev.best.bpm)
+  return {
+    runs: prev.runs + 1,
+    best: better ? summary : prev.best,
+    last: summary,
+    tendency: { ...run.tendency },
+    history: [...prev.history, summary].slice(-HISTORY_MAX),
+  }
 }
 
 // ---------- Store ----------
@@ -175,15 +344,17 @@ interface Actions {
   addPractice: (minutes: number, today?: Date) => void
   updateSettings: (patch: Partial<Settings>) => void
   setUnlockAll: (value: boolean) => void
+  recordExerciseRun: (exerciseId: string, run: ExerciseRunInput, today?: Date) => void
+  addLogEntry: (entry: LogEntry) => void
   importData: (raw: unknown) => boolean
   resetAll: () => void
-  exportData: () => ProgressV1
+  exportData: () => ProgressV2
 }
 
-export type ProgressStore = ProgressV1 & { unlockAll: boolean } & Actions
+export type ProgressStore = ProgressV2 & { unlockAll: boolean } & Actions
 
-function snapshot(s: ProgressV1): ProgressV1 {
-  return { version: 1, lessons: s.lessons, sessions: s.sessions, settings: s.settings }
+function snapshot(s: ProgressV2): ProgressV2 {
+  return { version: 2, lessons: s.lessons, sessions: s.sessions, settings: s.settings, exercises: s.exercises, log: s.log }
 }
 
 export const useProgress = create<ProgressStore>()(
@@ -221,15 +392,20 @@ export const useProgress = create<ProgressStore>()(
           return { sessions }
         })
       },
-      updateSettings: (patch) =>
-        set((s) => {
-          const merged = { ...s.settings, ...patch }
-          merged.a4 = Math.min(A4_MAX, Math.max(A4_MIN, Math.round(merged.a4)))
-          merged.tolGood = Math.min(TOL_GOOD_MAX, Math.max(TOL_GOOD_MIN, merged.tolGood))
-          merged.tolNear = Math.min(TOL_NEAR_MAX, Math.max(merged.tolGood + TOL_GAP, merged.tolNear))
-          return { settings: merged }
-        }),
+      updateSettings: (patch) => set((s) => ({ settings: normalizeSettings({ ...s.settings, ...patch }) })),
       setUnlockAll: (value) => set({ unlockAll: value }),
+      recordExerciseRun: (exerciseId, run, today = new Date()) =>
+        set((s) => ({ exercises: { ...s.exercises, [exerciseId]: applyExerciseRun(s.exercises[exerciseId], run, localDateKey(today)) } })),
+      addLogEntry: (entry) =>
+        set((s) => {
+          const clean: LogEntry = { ...entry, minutes: Math.max(0, Math.round(entry.minutes)) }
+          if (clean.note !== undefined) {
+            const note = clean.note.trim().slice(0, NOTE_MAX)
+            if (note === '') delete clean.note
+            else clean.note = note
+          }
+          return { log: [...s.log, clean].slice(-LOG_MAX) }
+        }),
       importData: (raw) => {
         const data = validateImport(raw)
         if (!data) return false
@@ -248,8 +424,11 @@ export const useProgress = create<ProgressStore>()(
         lessons: s.lessons,
         sessions: s.sessions,
         settings: s.settings,
+        exercises: s.exercises,
+        log: s.log,
         unlockAll: s.unlockAll,
       }),
+      // Nâng V1 → V2 (và chuẩn hoá V2) không mất dữ liệu; `unlockAll` nằm ngoài ProgressV1/V2 nên giữ riêng.
       migrate: (persisted) => {
         const data = migrateProgress(persisted)
         const unlockAll = isRecord(persisted) && persisted.unlockAll === true

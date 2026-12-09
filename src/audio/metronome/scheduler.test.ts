@@ -143,3 +143,18 @@ describe('TapTempo', () => {
     expect(t.tap(11000)).toBe(60)
   })
 })
+
+describe('nhịp "Không nhấn"', () => {
+  it('mọi tiếng tick cùng mức, vẫn đủ 4 phách mỗi nhịp và đều theo BPM', () => {
+    const f = makeFake()
+    const s = new MetronomeScheduler(f.deps)
+    s.setMeter(meter('flat'))
+    s.setBpm(240)
+    s.start()
+    f.advance(3)
+    expect(f.events.length).toBeGreaterThan(8)
+    expect(new Set(f.events.map((e) => e.accent))).toEqual(new Set([0]))
+    expect(f.events.slice(0, 9).map((e) => e.beat)).toEqual([0, 1, 2, 3, 0, 1, 2, 3, 0])
+    expect(meter('flat').beats).toBe(4)
+  })
+})

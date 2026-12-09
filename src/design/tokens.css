@@ -34,6 +34,12 @@
   /* thanh gỗ (thanh trên mobile): luôn là tông gỗ tối */
   /* ebony: gỗ đen của mặt phím/đuôi đàn — luôn tối ở cả hai giao diện */
   --c-ebony: #2a1c12;
+  /* vật liệu (sơ đồ): giữ đúng màu vật thật ở cả hai giao diện; chỉ viền --c-mat-edge đổi theo nền */
+  --c-mat-ebony: #1f140c;
+  --c-mat-stick: #9a5a2b;
+  --c-mat-hair: #f1e8d2;
+  --c-mat-varnish: #a8541f;
+  --c-mat-edge: #2a1c12;
   --c-wood: #6b3218;
   --c-wood-ink: #fff3df;
   --c-shadow: 42 28 18;
@@ -72,6 +78,12 @@
   --c-bad-soft: #4a2219;
   --c-focus: #7db4ee;
   --c-ebony: #120b07;
+  /* vật liệu (sơ đồ): giữ đúng màu vật thật ở cả hai giao diện; chỉ viền --c-mat-edge đổi theo nền */
+  --c-mat-ebony: #1f140c;
+  --c-mat-stick: #9a5a2b;
+  --c-mat-hair: #f1e8d2;
+  --c-mat-varnish: #a8541f;
+  --c-mat-edge: #e8d6b8;
   --c-wood: #3a2316;
   --c-wood-ink: #f3e6d0;
   --c-shadow: 0 0 0;
@@ -103,6 +115,12 @@
     --c-bad-soft: #4a2219;
     --c-focus: #7db4ee;
     --c-ebony: #120b07;
+  /* vật liệu (sơ đồ): giữ đúng màu vật thật ở cả hai giao diện; chỉ viền --c-mat-edge đổi theo nền */
+  --c-mat-ebony: #1f140c;
+  --c-mat-stick: #9a5a2b;
+  --c-mat-hair: #f1e8d2;
+  --c-mat-varnish: #a8541f;
+  --c-mat-edge: #e8d6b8;
   --c-wood: #3a2316;
     --c-wood-ink: #f3e6d0;
   --c-ebony: #120b07;

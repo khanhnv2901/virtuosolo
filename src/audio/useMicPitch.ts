@@ -20,8 +20,23 @@ export interface MicPitch {
   silentTooLong: boolean
   /** Mức tín hiệu 0..1 (để hiện thanh mức) */
   level: number
-  start: () => Promise<void>
+  /** Mở micro; trả true nếu đã nghe được. */
+  start: () => Promise<boolean>
   stop: () => void
+}
+
+export interface MicFrame {
+  /** Giờ audio (AudioContext.currentTime) lúc đọc khung này, CHƯA trừ độ trễ */
+  time: number
+  reading: PitchReading | null
+  context: AudioContext
+}
+
+export interface MicPitchOptions {
+  /** Gọi mỗi khung (rAF) — dùng cho chấm điểm, không gây render lại. */
+  onFrame?: (frame: MicFrame) => void
+  /** false → không cập nhật state `reading`/`level`/`silentTooLong` mỗi khung (tránh render lại liên tục). Mặc định true. */
+  publish?: boolean
 }
 
 const SILENT_HINT_MS = 2500
@@ -30,7 +45,7 @@ const SILENT_HINT_MS = 2500
  * Mở micro (sau cử chỉ người dùng) và chạy bộ theo dõi cao độ theo requestAnimationFrame.
  * Tự dừng khi rời màn hình hoặc khi tab bị ẩn.
  */
-export function useMicPitch(a4: number): MicPitch {
+export function useMicPitch(a4: number, options: MicPitchOptions = {}): MicPitch {
   const [state, setState] = useState<MicState>(() =>
     isMicSupported() && isAudioSupported() ? 'idle' : 'unsupported',
   )
@@ -42,6 +57,10 @@ export function useMicPitch(a4: number): MicPitch {
   const sessionRef = useRef<MicSession | null>(null)
   const rafRef = useRef<number>(0)
   const a4Ref = useRef(a4)
+  const optionsRef = useRef(options)
+  useEffect(() => {
+    optionsRef.current = options
+  })
   /** Tăng mỗi lần stop/unmount/start mới: mọi `await` trong start() kiểm tra để không mở micro "mồ côi". */
   const genRef = useRef(0)
   const pendingRef = useRef(false)
@@ -64,20 +83,21 @@ export function useMicPitch(a4: number): MicPitch {
     setState((s) => (s === 'listening' || s === 'requesting' ? 'idle' : s))
   }, [])
 
-  const start = useCallback(async () => {
-    if (sessionRef.current || pendingRef.current) return
+  const start = useCallback(async (): Promise<boolean> => {
+    if (sessionRef.current) return true
+    if (pendingRef.current) return false
     const gen = ++genRef.current
     pendingRef.current = true
     setState('requesting')
     try {
       // Phải gọi đồng bộ trong cử chỉ người dùng để iOS Safari cho phép phát/ghi âm.
       const ctx = await unlockAudio()
-      if (gen !== genRef.current) return
+      if (gen !== genRef.current) return false
       const session = await openMic(ctx)
       if (gen !== genRef.current) {
         // Người dùng đã rời màn hình / tab ẩn trong lúc chờ quyền: tắt micro ngay.
         session.close()
-        return
+        return false
       }
       pendingRef.current = false
       sessionRef.current = session
@@ -92,22 +112,27 @@ export function useMicPitch(a4: number): MicPitch {
         if (!sess) return
         sess.analyser.getFloatTimeDomainData(buffer)
         const r = tracker.process(buffer, ctx.sampleRate)
+        optionsRef.current.onFrame?.({ time: ctx.currentTime, reading: r, context: ctx })
         const now = performance.now()
         if (r) lastSignalAt = now
-        setReading(r)
-        setSilentTooLong(now - lastSignalAt > SILENT_HINT_MS)
-        let sum = 0
-        for (let i = 0; i < buffer.length; i++) sum += (buffer[i] as number) ** 2
-        setLevel(Math.min(1, Math.sqrt(sum / buffer.length) * 6))
+        if (optionsRef.current.publish !== false) {
+          setReading(r)
+          setSilentTooLong(now - lastSignalAt > SILENT_HINT_MS)
+          let sum = 0
+          for (let i = 0; i < buffer.length; i++) sum += (buffer[i] as number) ** 2
+          setLevel(Math.min(1, Math.sqrt(sum / buffer.length) * 6))
+        }
         rafRef.current = requestAnimationFrame(tick)
       }
       rafRef.current = requestAnimationFrame(tick)
+      return true
     } catch (err) {
-      if (gen !== genRef.current) return
+      if (gen !== genRef.current) return false
       pendingRef.current = false
       sessionRef.current = null
       if (err instanceof MicError) setState(err.kind === 'unsupported' ? 'unsupported' : err.kind)
       else setState('error')
+      return false
     }
   }, [])
 

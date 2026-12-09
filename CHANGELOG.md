@@ -2,6 +2,39 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [SemVer](https://semver.org/lang/vi/).
 
+## [0.2.0] - 2026-12-09
+
+"Luyện tập có phản hồi" — chơi cùng bản nhạc, máy nghe cao độ từng nốt, buổi tập hằng ngày và nhật ký.
+
+### Thêm mới
+- **Trình chơi bài tập** (`/luyen-tap`, `/luyen-tap/:exerciseId`): bản nhạc vẽ bằng abcjs (chunk tải lười), số ngón và ký hiệu vĩ ⊓/V có thể ẩn/hiện, con trỏ chạy theo nhịp, đếm vào một ô nhịp, tempo `bpmMin`–`bpmMax`, metronome và drone chủ âm bật/tắt, giữ màn hình sáng.
+- **Chấm cao độ từng nốt** (`src/audio/pitch/scoring.ts`, thuần): bỏ 25 % đầu (tối đa 150 ms) và 10 % cuối của nốt, trung vị độ lệch cent, xếp chuẩn / gần / lệch / sai nốt / chưa nghe thấy; con trỏ, metronome và chấm điểm dùng chung đồng hồ `AudioContext.currentTime`, có bù độ trễ.
+- **Ba chế độ phản hồi** cho bài tập: Nghe (máy đàn mẫu, không dùng micro), Nhìn (kim lệch cent trực tiếp, tô kết quả từng nốt ngay khi xong), Tự nghe (mặc định; không có dấu hiệu đúng/sai lúc chơi, hỏi người học đoán nốt chưa chuẩn rồi mới cho xem báo cáo).
+- **Báo cáo sau mỗi lượt**: ký hiệu bằng hình dạng + chữ (✓ ↑ ↓ ✕ –, không chỉ màu), tối đa ba khuynh hướng theo cao độ, một lời khuyên hành động.
+- **Giáo trình Chặng 3 (3.1–3.6) và Chặng 4 (4.1–4.5)**: ngón tay trái, mẫu "2 sát 3" và "2 thấp", âm giai La/Rê trưởng một quãng tám và Sol trưởng hai quãng tám, luyến, ngón 4, giai điệu phạm vi công cộng (Hot Cross Buns, Au clair de la lune — đoạn đầu, Ah! vous dirai-je maman, Mary Had a Little Lamb, Frère Jacques, Ode an die Freude); block bài học mới `exercise` nhúng trình chơi; ba sơ đồ SVG mới.
+- **Buổi tập hằng ngày** dựng sẵn (`buildSession`, tất định theo ngày): trước khi xong Chặng 2 là lên dây → bài đang dở → ôn bài trước; từ Chặng 3 là khởi động → kỹ thuật → bài. Màn "Hôm nay" chạy từng bước, nhắc thả lỏng giữa các khối, hỏi cảm nhận và ghi chú rồi ghi một mục nhật ký.
+- **Tiến độ V2**: kết quả theo bài tập (tốt nhất, gần nhất, khuynh hướng, tóm tắt các lượt gần đây), nhật ký tối đa 400 mục; trang Tiến độ có nhật ký buổi tập và đường xu hướng độ chính xác theo bài tập (SVG tự vẽ).
+- Cài đặt mới: độ dài buổi tập (10/15/20/30 phút) và kiểu phản hồi mặc định của bài tập.
+- Thư viện bài tập theo chặng, kèm kết quả tốt nhất.
+
+### Thay đổi
+- Dữ liệu tiến độ nâng từ V1 lên V2 khi mở app, không mất gì; nhập dữ liệu chấp nhận cả V1 và V2; xuất ra V2.
+- `useMicPitch` nhận `onFrame` và `publish` (để chấm điểm mà không render lại mỗi khung); `start()` trả về `true` khi đã nghe được.
+- Chặng 3 và 4 hết nhãn "sắp ra mắt"; thêm đề mục Chặng 5 "sắp ra mắt".
+
+### Sửa lỗi
+- Bản đồ cần đàn ở màn 390 px: vùng chạm ngón 2 và ngón 3 không còn chồng nhau (cần đàn vẽ dài hơn, mỗi vùng chạm ≥ 44 px).
+- Mũi tên hướng sửa dùng MỘT quy ước ở tuner, "Nhìn" và báo cáo (thấp → ↑ nâng lên, cao → ↓ hạ xuống, luôn kèm chữ); có test ghim.
+- Trình chơi: "Nhìn" đọc đúng tên chế độ cho trình đọc màn hình; bấm Bắt đầu hai lần hay Dừng lúc đang khởi động không còn tạo hai lượt chạy; nút chạy/dừng luôn dính phía trên thanh điều hướng (cả khi điện thoại nằm ngang); tiêu điểm chuyển vào tiêu đề báo cáo.
+- Khuynh hướng nhóm theo cao độ + dây + ngón (khoá `"midi:dây:ngón"`, nhập được bản cũ), dây buông không thành khuynh hướng; nhập dữ liệu chặt hơn (ngày có thật, giới hạn nhật ký, bỏ `__proto__`).
+- Buổi tập hằng ngày chưa có bước lên dây cho tới khi xong bài 0.3.
+- Nội dung: thêm bài tập dây Sol cho bài 3.5; 4.5 nói đúng mẫu ngón mà bài dùng; 4.4 kiểm tra bằng cộng hưởng dây buông thay vì "rung rung"; chỉnh vài câu chưa chính xác.
+- Ghi chú nhật ký dài không làm trang Tiến độ rộng ra; nhãn trục biểu đồ không bị cắt.
+- Rà soát giao diện v0.1: ô chọn dây buông trên bản đồ cần đàn thấy được; Drone gọn trên 390 px và có bố cục điện thoại nằm ngang (cả bản đồ cần đàn); tuner chỉ phát một âm mẫu một lúc và bấm thẻ dây ở chế độ tự nhận sẽ chuyển sang chọn dây; metronome có "Không nhấn" và phản hồi lần chạm đầu; nút "Dừng" nổi khi công cụ nhúng trong bài học đang phát mà đã cuộn khỏi màn hình; liên kết "← Công cụ"; phím mũi tên trên bản đồ cần đàn; khoá nhạc vẽ lại.
+- Bài học: bề rộng đọc ≤ ~68 ký tự, "← Bài trước"/"Bài tiếp theo →" ở mọi bài, ô tự kiểm hình vuông bo góc, chú thích công cụ không viết hoa, trang bài chưa mở rõ ràng hơn; hộp thành công dùng dấu tick; Hôm nay giải thích quy tắc 5 phút, bỏ vòng trang trí; biểu đồ 14 ngày có mốc 5 phút và nhãn tháng; cài đặt thanh trượt ngưỡng cent cùng thang 3–60.
+- Vòng rà soát cuối: sơ đồ khung tay trái đúng thứ tự ngón (ngón 1 gần đầu cần) có test toạ độ, sơ đồ cầm vĩ có ngón cái cong rõ và cẳng tay về phía gốc vĩ; bản đồ cần đàn nằm ngang giữ vùng chạm ≥ 44 px (cột bản đồ cuộn dọc); nút "Bắt đầu" của metronome luôn trên thanh điều hướng; nút "Dừng" nổi nói rõ dừng gì; tuner không nhảy bố cục giữa các chế độ; thanh trượt ngưỡng cent lộ giới hạn thật; bài 4.5 ghi đúng "hai dây"; bề rộng đọc bài học ≈ 70 ký tự.
+- Sơ đồ: thêm token vật liệu (gỗ mun, gậy vĩ, lông vĩ, vecni) giữ đúng màu ở cả hai giao diện, có viền; vẽ lại sơ đồ cầm vĩ, khung tay trái, tư thế, cổ tay trái, điểm tiếp xúc, mức khuỷu tay; chữ trong sơ đồ ≥ 12 px ở 390 px.
+
 ## [0.1.0] - 2026-12-09
 
 "Nền tảng" — phiên bản đầu tiên.

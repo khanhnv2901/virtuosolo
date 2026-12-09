@@ -1,8 +1,25 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { t } from '../../i18n'
-import { validateImport, hasProgress, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type Theme } from '../../store/progress'
+import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type SessionMinutes, type Theme } from '../../store/progress'
 
+
+/** Hộp xác nhận: tự cuộn vào giữa màn hình và nhận focus khi vừa hiện (người dùng bàn phím/đọc màn hình không bị bỏ lại). */
+function FocusOnMount({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+    el.focus({ preventScroll: true })
+  }, [])
+  return (
+    <div ref={ref} tabIndex={-1} data-testid="confirm-box" className="rounded-[var(--radius-md)] outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--c-focus)]">
+      {children}
+    </div>
+  )
+}
 
 export default function SettingsPage() {
   const settings = useProgress((s) => s.settings)
@@ -83,12 +100,45 @@ export default function SettingsPage() {
           <Slider label={t.settings.a4} value={settings.a4} min={A4_MIN} max={A4_MAX} format={(v) => `${v} ${t.common.hz}`} onChange={(a4) => update({ a4 })} />
           <p className="text-sm text-ink-soft">{t.settings.a4Hint}</p>
         </div>
-        <Slider label={t.settings.tolGood} value={settings.tolGood} min={TOL_GOOD_MIN} max={TOL_GOOD_MAX} format={t.settings.centTol} onChange={(tolGood) => update({ tolGood })} />
-        <Slider label={t.settings.tolNear} value={settings.tolNear} min={settings.tolGood + TOL_GAP} max={TOL_NEAR_MAX} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
+        <div>
+          <Slider label={t.settings.tolGood} value={settings.tolGood} min={TOL_GOOD_MIN} max={TOL_GOOD_MAX} format={t.settings.centTol} onChange={(tolGood) => update({ tolGood })} />
+          <p className="text-sm text-ink-soft">{t.settings.rangeMinMax(TOL_GOOD_MIN, TOL_GOOD_MAX)}</p>
+        </div>
+        <div>
+          <Slider label={t.settings.tolNear} value={settings.tolNear} min={settings.tolGood + TOL_GAP} max={TOL_NEAR_MAX} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
+          <p className="text-sm text-ink-soft">{t.settings.rangeMinMax(settings.tolGood + TOL_GAP, TOL_NEAR_MAX)}</p>
+        </div>
         <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>
         <Button variant="secondary" onClick={() => update({ a4: DEFAULT_SETTINGS.a4, tolGood: DEFAULT_SETTINGS.tolGood, tolNear: DEFAULT_SETTINGS.tolNear })}>
           {t.settings.reset}
         </Button>
+      </Card>
+
+      <Card className="space-y-5">
+        <h2>{t.settings.practiceSection}</h2>
+        <div>
+          <p className="mb-2 font-medium">{t.settings.sessionMinutes}</p>
+          <Segmented<SessionMinutes>
+            label={t.settings.sessionMinutes}
+            value={settings.sessionMinutes}
+            onChange={(sessionMinutes) => update({ sessionMinutes })}
+            options={SESSION_MINUTES_OPTIONS.map((n) => ({ value: n, label: t.settings.sessionMinutesOption(n) }))}
+          />
+        </div>
+        <div>
+          <p className="mb-2 font-medium">{t.settings.exerciseFeedback}</p>
+          <Segmented<ExerciseFeedback>
+            label={t.settings.exerciseFeedback}
+            value={settings.exerciseFeedback}
+            onChange={(exerciseFeedback) => update({ exerciseFeedback })}
+            options={[
+              { value: 'listen', label: t.practice.modeListen },
+              { value: 'look', label: t.practice.modeLook },
+              { value: 'self', label: t.practice.modeSelf },
+            ]}
+          />
+          <p className="mt-1 text-sm text-ink-soft">{t.settings.exerciseFeedbackHint}</p>
+        </div>
       </Card>
 
       <Card className="space-y-3">
@@ -118,6 +168,7 @@ export default function SettingsPage() {
           />
         </div>
         {pendingImport !== null && (
+          <FocusOnMount>
           <Notice
             tone="warn"
             role="alert"
@@ -133,6 +184,7 @@ export default function SettingsPage() {
           >
             {t.settings.importConfirmBody}
           </Notice>
+          </FocusOnMount>
         )}
         {message && (
           <Notice tone={message.tone} role="status">
@@ -140,6 +192,7 @@ export default function SettingsPage() {
           </Notice>
         )}
         {confirmReset ? (
+          <FocusOnMount>
           <Notice
             tone="danger"
             role="alert"
@@ -164,6 +217,7 @@ export default function SettingsPage() {
           >
             {t.settings.resetConfirmBody}
           </Notice>
+          </FocusOnMount>
         ) : (
           <Button variant="ghost" className="!text-bad" onClick={() => setConfirmReset(true)}>
             {t.settings.resetAll}

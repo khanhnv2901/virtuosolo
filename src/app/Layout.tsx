@@ -34,7 +34,11 @@ function useTheme() {
 
 function Brand() {
   return (
-    <NavLink to="/" className="flex items-center justify-center gap-3 no-underline lg:justify-start" aria-label={`${t.app.name} — ${t.nav.home}`}>
+    <NavLink
+      to="/"
+      className="flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-[var(--radius-md)] no-underline lg:justify-start"
+      aria-label={`${t.app.name} — ${t.nav.home}`}
+    >
       <Logo />
       <span className="hidden font-display text-2xl font-semibold tracking-tight text-ink lg:inline" style={{ fontVariationSettings: "'opsz' 72" }}>
         {t.app.name}
@@ -52,7 +56,7 @@ export function Layout() {
 
   const sideLink = ({ isActive }: { isActive: boolean }) =>
     [
-      'flex min-h-14 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1 py-1.5 text-center text-[11px] font-semibold leading-tight no-underline transition-colors lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-0 lg:text-left lg:text-base',
+      'flex min-h-14 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1 py-1.5 text-center text-xs font-semibold leading-tight no-underline transition-colors lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-0 lg:text-left lg:text-base',
       isActive ? 'bg-accent text-accent-ink' : 'text-ink-soft hover:bg-surface-2',
     ].join(' ')
 
@@ -88,6 +92,7 @@ export function Layout() {
       <div className="min-w-0">
         {/* Thanh trên (mobile dọc < 768 px) — ẩn ở tablet/desktop và khi điện thoại nằm ngang */}
         <div
+          data-testid="mobile-topbar"
           className="wood-bar sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 md:hidden short:hidden"
           style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}
         >

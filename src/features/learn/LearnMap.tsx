@@ -80,15 +80,14 @@ export default function LearnMap() {
                           </span>
                         ) : (
                           <span
-                            className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-dashed border-line bg-bg text-ink-faint"
+                            className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-dashed border-ink-faint/60 bg-bg text-ink-faint"
                             aria-hidden="true"
                           >
                             <LockIcon size={18} />
                           </span>
                         )
 
-                      const statusSr =
-                        state === 'done' ? t.common.done : state === 'current' ? t.learn.currentStatus : state === 'locked' ? t.common.locked : t.common.open
+                      const statusSr = state === 'current' ? t.learn.currentStatus : state === 'open' ? t.common.open : null
 
                       return (
                         <li key={l.id} data-lesson-state={state} className="relative flex items-center gap-3.5">
@@ -98,12 +97,12 @@ export default function LearnMap() {
                             to={`/hoc/${l.id}`}
                             className={[
                               'flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 no-underline transition-colors',
-                              unlocked ? 'border-line bg-surface text-ink hover:border-accent' : 'border-dashed border-line bg-transparent text-ink-soft',
+                              unlocked ? 'border-line bg-surface text-ink hover:border-accent' : 'border-dashed border-ink-faint/50 bg-transparent text-ink-soft',
                               isCurrent ? 'border-rosin ring-2 ring-rosin/40' : '',
                             ].join(' ')}
                           >
                             <span className="min-w-0 flex-1">
-                              <span className="sr-only">{statusSr}: </span>
+                              {statusSr && <span className="sr-only">{statusSr}: </span>}
                               <span className="block font-semibold leading-snug">
                                 {l.id} · {l.title}
                               </span>

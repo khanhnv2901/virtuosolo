@@ -33,52 +33,56 @@ export default function HomePage() {
         {started ? t.home.greeting : t.home.firstTime}
       </PageHeader>
 
-      <LuthierLabel data-testid="home-current-lesson">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
-        {current ? (
-          <>
-            <h2 className="mt-1 max-w-[18ch] sm:max-w-none">
-              {current.id} · {current.title}
-            </h2>
-            <p className="mt-1 text-ink-soft">
-              {t.learn.stage(current.stage)} · {t.learn.minutesLong(current.minutes)}
-            </p>
-            <Link
-              to={`/hoc/${current.id}`}
-              className="mt-3.5 inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-6 text-base font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover sm:min-h-14 sm:px-7 sm:text-lg"
-            >
-              <BookIcon size={22} />
-              {started ? t.home.resume : t.home.start}
-              <ChevronRightIcon size={20} />
-            </Link>
-          </>
-        ) : (
-          <p className="mt-2">{t.home.allDone}</p>
-        )}
-      </LuthierLabel>
+      <TodaySession />
 
-      <Card className="space-y-3" data-testid="home-streak-strip">
-        <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:gap-6">
-          <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
-          <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
-        </div>
-        <div className="border-t border-line/70 pt-2.5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <div className="sm:w-44 sm:shrink-0">
-              <ProgressBar value={Math.min(today, STREAK_MIN_MINUTES)} max={STREAK_MIN_MINUTES} label={streakText} />
-            </div>
-            <p
-              className={['flex items-center gap-1.5 text-sm', streakSafe ? 'font-semibold text-good' : 'text-ink-soft'].join(' ')}
-              data-testid="streak-rule"
-            >
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+        <Card className="flex flex-col justify-between space-y-3 p-4 sm:p-5" data-testid="home-streak-strip">
+          <div className="grid grid-cols-2 gap-4">
+            <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
+            <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
+          </div>
+          <div className="space-y-1.5 border-t border-line/70 pt-2.5">
+            <ProgressBar value={Math.min(today, STREAK_MIN_MINUTES)} max={STREAK_MIN_MINUTES} label={streakText} />
+            <p className={['flex items-center gap-1.5 text-sm', streakSafe ? 'font-semibold text-good' : 'text-ink-soft'].join(' ')}>
               {streakSafe && <CheckIcon size={16} className="shrink-0" />}
               <span>{streakText}</span>
             </p>
+            {!streakSafe && (
+              <p className="text-xs leading-relaxed text-ink-soft" data-testid="streak-rule">
+                {t.home.streakRule(today, STREAK_MIN_MINUTES)}
+              </p>
+            )}
           </div>
-        </div>
-      </Card>
+        </Card>
 
-      <TodaySession />
+        <LuthierLabel className="flex flex-col justify-between p-4 sm:p-5" data-testid="home-current-lesson">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
+            {current ? (
+              <>
+                <h2 className="mt-1">
+                  {current.id} · {current.title}
+                </h2>
+                <p className="mt-1 text-sm text-ink-soft">
+                  {t.learn.stage(current.stage)} · {t.learn.minutesLong(current.minutes)}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2">{t.home.allDone}</p>
+            )}
+          </div>
+          {current && (
+            <Link
+              to={`/hoc/${current.id}`}
+              className="mt-3.5 inline-flex min-h-12 w-fit items-center gap-2 rounded-[var(--radius-md)] bg-accent px-6 text-base font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover"
+            >
+              <BookIcon size={20} />
+              {started ? t.home.resume : t.home.start}
+              <ChevronRightIcon size={18} />
+            </Link>
+          )}
+        </LuthierLabel>
+      </div>
 
       <section aria-labelledby="quick-tools">
         <h2 id="quick-tools" className="mb-3">

@@ -15,7 +15,7 @@ function BlockView({ block, lessonId, headingId }: { block: Block; lessonId: str
   switch (block.type) {
     case 'heading':
       return (
-        <h2 id={headingId} className="!mt-10 scroll-mt-20 lg:scroll-mt-8">
+        <h2 id={headingId} tabIndex={-1} className="!mt-10 scroll-mt-20 focus:outline-none lg:scroll-mt-8">
           {block.text}
         </h2>
       )
@@ -115,7 +115,7 @@ function SelfCheck({ lesson, id }: { lesson: Lesson; id: string }) {
   const done = lesson.selfCheck.filter((c) => checks.includes(c.id)).length
   return (
     <Card>
-      <h2 id={id} className="scroll-mt-20 lg:scroll-mt-8">
+      <h2 id={id} tabIndex={-1} className="scroll-mt-20 focus:outline-none lg:scroll-mt-8">
         {t.learn.selfCheck}
       </h2>
       <p className="mt-1 text-ink-soft">{t.learn.selfCheckHint}</p>
@@ -129,6 +129,137 @@ function SelfCheck({ lesson, id }: { lesson: Lesson; id: string }) {
         <span className="text-sm text-ink-soft">{t.learn.checkedOf(done, lesson.selfCheck.length)}</span>
       </div>
     </Card>
+  )
+}
+
+/** Thanh tiến độ đọc mảnh (mobile/tablet, trang trí) — cập nhật trực tiếp qua ref, không re-render trang bài học. */
+function ReadingProgress({ lessonId }: { lessonId: string }) {
+  const barRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const el = barRef.current
+      if (!el) return
+      const doc = document.documentElement
+      const maxScroll = doc.scrollHeight - window.innerHeight
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
+      el.style.transform = `scaleX(${ratio})`
+    }
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update)
+    }
+    raf = window.requestAnimationFrame(update)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [lessonId])
+
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="reading-progress"
+      className="pointer-events-none fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-20 h-[3px] bg-line/40 md:left-20 md:top-0 lg:hidden short:left-[4.5rem] short:top-0"
+    >
+      <div ref={barRef} className="h-full origin-left bg-accent will-change-transform" style={{ transform: 'scaleX(0)' }} />
+    </div>
+  )
+}
+
+/** Mục lục dính bên phải (desktop ≥ 1024 px) — tự theo dõi mục đang đọc qua IntersectionObserver, tách khỏi state của LessonPage. */
+function LessonToc({ items }: { items: readonly { id: string; text: string }[] }) {
+  const [activeId, setActiveId] = useState('')
+
+  useEffect(() => {
+    if (items.length === 0 || typeof window.matchMedia !== 'function' || typeof IntersectionObserver === 'undefined') return
+    const mq = window.matchMedia('(min-width: 1024px)')
+    let observer: IntersectionObserver | null = null
+
+    const pickActive = () => {
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (!first || !last) return
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      if (maxScroll > 0 && window.scrollY >= maxScroll - 24) {
+        setActiveId(last.id)
+        return
+      }
+      let current = first.id
+      for (const item of items) {
+        const el = document.getElementById(item.id)
+        if (el && el.getBoundingClientRect().top <= 160) current = item.id
+      }
+      setActiveId(current)
+    }
+
+    const setup = () => {
+      observer?.disconnect()
+      observer = null
+      if (!mq.matches) return
+      observer = new IntersectionObserver(pickActive, { rootMargin: '0px 0px -65% 0px', threshold: 0 })
+      for (const item of items) {
+        const el = document.getElementById(item.id)
+        if (el) observer.observe(el)
+      }
+    }
+
+    setup()
+    mq.addEventListener('change', setup)
+    return () => {
+      mq.removeEventListener('change', setup)
+      observer?.disconnect()
+    }
+  }, [items])
+
+  const currentTocId = activeId || items[0]?.id || ''
+
+  function jumpToSection(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    e.preventDefault()
+    const el = document.getElementById(id)
+    if (!el) return
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    el.focus({ preventScroll: true })
+    setActiveId(id)
+  }
+
+  return (
+    <div data-testid="lesson-toc" className="hidden lg:sticky lg:top-8 lg:block lg:self-start">
+      <nav aria-label={t.learn.tocTitle} className="border-l border-line pl-3">
+        <p className="mb-2 pl-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">{t.learn.tocTitle}</p>
+        <ul className="space-y-0.5 text-sm">
+          {items.map((item) => {
+            const isActive = currentTocId === item.id
+            return (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  onClick={(e) => jumpToSection(e, item.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={[
+                    'flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 leading-snug no-underline transition-colors',
+                    isActive ? 'bg-accent-soft/60 font-semibold text-ink' : 'text-ink-soft hover:bg-surface-2 hover:text-ink',
+                  ].join(' ')}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={[
+                      'h-2 w-2 shrink-0 rounded-full transition-colors',
+                      isActive ? 'bg-accent ring-2 ring-accent/30' : 'border border-ink-faint/60 bg-transparent',
+                    ].join(' ')}
+                  />
+                  <span>{item.text}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+    </div>
   )
 }
 
@@ -150,54 +281,19 @@ export default function LessonPage() {
     return [...headings, { id: 'sec-self-check', text: t.learn.selfCheck }]
   }, [lesson])
 
-  const [readProgress, setReadProgress] = useState(0)
-  const [activeToc, setActiveToc] = useState('')
   const completionRef = useRef<HTMLDivElement>(null)
+  const markDoneRef = useRef<HTMLButtonElement>(null)
   const shouldFocusCompletion = useRef(false)
+  const shouldFocusMarkDone = useRef(false)
   const completed = !!(lesson && lessonsProgress[lesson.id]?.completedAt)
-
-  useEffect(() => {
-    if (!lesson) return
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const doc = document.documentElement
-      const maxScroll = doc.scrollHeight - window.innerHeight
-      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
-      setReadProgress(ratio)
-
-      const first = tocItems[0]
-      const last = tocItems[tocItems.length - 1]
-      if (!first || !last) return
-      // Khi đã cuộn sát cuối trang thì đánh dấu mục cuối ("Tự kiểm tra").
-      if (maxScroll > 0 && window.scrollY >= maxScroll - 24) {
-        setActiveToc(last.id)
-        return
-      }
-      let currentId = first.id
-      for (const item of tocItems) {
-        const el = document.getElementById(item.id)
-        if (el && el.getBoundingClientRect().top <= 140) currentId = item.id
-      }
-      setActiveToc(currentId)
-    }
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update)
-    }
-    raf = window.requestAnimationFrame(update)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [lesson, tocItems])
 
   useEffect(() => {
     if (completed && shouldFocusCompletion.current) {
       shouldFocusCompletion.current = false
       completionRef.current?.focus()
+    } else if (!completed && shouldFocusMarkDone.current) {
+      shouldFocusMarkDone.current = false
+      markDoneRef.current?.focus()
     }
   }, [completed])
 
@@ -250,27 +346,10 @@ export default function LessonPage() {
   const next = nextLesson(lesson.id)
   const prevLesson = previousLesson(lesson.id)
   const nextOpen = !!next && isLessonUnlocked(next.id, { lessons: lessonsProgress }, unlockAll)
-  const currentTocId = activeToc || tocItems[0]?.id || ''
-
-  function jumpToSection(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
-    e.preventDefault()
-    const el = document.getElementById(id)
-    if (!el) return
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-    setActiveToc(id)
-  }
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,54ch)_12rem] lg:items-start lg:justify-between lg:gap-6 xl:grid-cols-[minmax(0,54ch)_13.5rem] xl:gap-8">
-      {/* Thanh tiến độ đọc mảnh ở đầu trang (mobile/tablet, trang trí) */}
-      <div
-        aria-hidden="true"
-        data-testid="reading-progress"
-        className="pointer-events-none fixed inset-x-0 top-16 z-20 h-[3px] bg-line/40 md:left-20 md:top-0 lg:hidden short:left-[4.5rem] short:top-0"
-      >
-        <div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${Math.round(readProgress * 100)}%` }} />
-      </div>
+    <div className="lg:grid lg:grid-cols-[minmax(0,54ch)_12rem] lg:justify-between lg:gap-6 xl:grid-cols-[minmax(0,54ch)_13.5rem] xl:gap-8">
+      <ReadingProgress lessonId={lesson.id} />
 
       <article className="mx-auto w-full max-w-[54ch] space-y-6 lg:mx-0">
         <Link to="/hoc" className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
@@ -323,7 +402,13 @@ export default function LessonPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-xl font-semibold leading-snug text-ink">{t.learn.completed}</p>
-                    {lesson.goals[0] && <p className="mt-1 text-sm text-ink-soft">{lesson.goals[0]}</p>}
+                    {lesson.goals.length > 0 && (
+                      <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-ink-soft marker:text-good">
+                        {lesson.goals.map((g, i) => (
+                          <li key={i}>{g}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -339,10 +424,16 @@ export default function LessonPage() {
                       to="/hoc"
                       className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-6 text-base font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover"
                     >
-                      {t.learn.backToMap} <ChevronRightIcon size={20} />
+                      <ArrowLeftIcon size={20} /> {t.learn.backToMap}
                     </Link>
                   ) : null}
-                  <Button variant="ghost" onClick={() => uncomplete(lesson.id)}>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      shouldFocusMarkDone.current = true
+                      uncomplete(lesson.id)
+                    }}
+                  >
                     {t.learn.reopen}
                   </Button>
                 </div>
@@ -350,6 +441,7 @@ export default function LessonPage() {
             ) : (
               <div>
                 <Button
+                  ref={markDoneRef}
                   size="lg"
                   disabled={left > 0}
                   onClick={() => {
@@ -385,39 +477,7 @@ export default function LessonPage() {
         </nav>
       </article>
 
-      {/* Mục lục dính bên phải (desktop ≥ 1024 px) */}
-      <aside aria-label={t.learn.tocTitle} data-testid="lesson-toc" className="hidden lg:block">
-        <nav aria-label={t.learn.tocTitle} className="sticky top-8 border-l border-line pl-3">
-          <p className="mb-2 pl-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">{t.learn.tocTitle}</p>
-          <ul className="space-y-0.5 text-sm">
-            {tocItems.map((item) => {
-              const isActive = currentTocId === item.id
-              return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    onClick={(e) => jumpToSection(e, item.id)}
-                    aria-current={isActive ? 'location' : undefined}
-                    className={[
-                      'flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 leading-snug no-underline transition-colors',
-                      isActive ? 'bg-accent-soft/60 font-semibold text-ink' : 'text-ink-soft hover:bg-surface-2 hover:text-ink',
-                    ].join(' ')}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={[
-                        'h-2 w-2 shrink-0 rounded-full transition-colors',
-                        isActive ? 'bg-accent ring-2 ring-accent/30' : 'border border-line bg-transparent',
-                      ].join(' ')}
-                    />
-                    <span>{item.text}</span>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </nav>
-      </aside>
+      <LessonToc items={tocItems} />
     </div>
   )
 }

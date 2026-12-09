@@ -342,7 +342,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       </InstrumentFaceplate>
 
       {/* Nút chạy/dừng luôn nằm trong tầm với: dính phía trên thanh điều hướng dưới */}
-      <ControlTray padding="sm" radius="lg" className="card-shadow sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 space-y-2 bg-surface/95 backdrop-blur lg:bottom-4 short:bottom-2">
+      <ControlTray padding="sm" radius="lg" className="card-shadow sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 space-y-2 bg-surface/95 backdrop-blur md:bottom-4 short:bottom-2">
         <div className="flex flex-wrap items-center gap-3">
           {running ? (
             <Button size="lg" variant="secondary" onClick={() => stopRun('user')} icon={<StopIcon />}>

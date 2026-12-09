@@ -52,6 +52,7 @@ test.describe('Hôm nay, Tiến độ, Cài đặt', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
     await expect(page.getByTestId('streak-rule')).toContainText('5 phút')
+    await expect(page.getByTestId('streak-rule')).toContainText('hôm qua đủ thì chuỗi vẫn giữ')
     await expect(page.getByText('Chuỗi ngày tập')).toBeVisible()
   })
   test('Hôm nay (desktop): khẩu hiệu không lặp trên tiêu đề', async ({ page }) => {
@@ -76,26 +77,38 @@ test.describe('Hôm nay, Tiến độ, Cài đặt', () => {
 })
 
 test.describe('PR B: trang học, Trang chủ, bản đồ giáo trình và thanh rail tablet', () => {
-  test('bài học (1280×800): mục lục dính đánh dấu đúng mục khi cuộn và cuộn tới khi bấm', async ({ page }) => {
+  test('bài học (1280×800): mục lục dính thật sự khi cuộn, đánh dấu đúng mục và chuyển focus khi bấm', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/hoc/0.1')
     const toc = page.getByTestId('lesson-toc')
-    await expect(toc).toBeVisible()
-    const links = toc.getByRole('link')
+    const tocNav = toc.getByRole('navigation', { name: 'Trong bài này' })
+    await expect(tocNav).toBeVisible()
+    const links = tocNav.getByRole('link')
     const count = await links.count()
     expect(count).toBeGreaterThanOrEqual(2)
     await expect(links.first()).toHaveAttribute('aria-current', 'location')
 
-    // Cuộn xuống phần Tự kiểm tra → mục cuối trong mục lục được đánh dấu.
-    await page.locator('#sec-self-check').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    // Cuộn bằng window.scrollTo tới #sec-self-check (không bấm mục lục): mục lục vẫn dính trong viewport (y ∈ [0, 40]).
+    await page.evaluate(() => {
+      const target = document.getElementById('sec-self-check')
+      if (target) window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 24)
+    })
+    await expect(tocNav).toBeInViewport()
+    const box = await tocNav.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box?.y ?? -1).toBeGreaterThanOrEqual(0)
+    expect(box?.y ?? 999).toBeLessThanOrEqual(40)
     await expect(links.last()).toHaveAttribute('aria-current', 'location')
 
-    // Bấm mục đầu tiên → cuộn trở lại và cập nhật mục đang đọc.
+    // Bấm mục đầu tiên → cuộn trở lại, cập nhật aria-current và chuyển focus vào tiêu đề mục.
     await links.first().click()
     await expect(links.first()).toHaveAttribute('aria-current', 'location')
+    const firstHref = await links.first().getAttribute('href')
+    expect(firstHref).toBeTruthy()
+    await expect(page.locator(firstHref!)).toBeFocused()
   })
 
-  test('bài học: bấm hoàn thành chuyển tiêu điểm vào thẻ hoàn thành và hiện nút sang bài tiếp theo', async ({ page }) => {
+  test('bài học: bấm hoàn thành chuyển focus vào thẻ hoàn thành, mở lại trả focus về nút hoàn thành; bài cuối (5.5) dẫn về bản đồ', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/hoc/0.1')
     await expect(page.getByRole('heading', { level: 1, name: 'Các bộ phận của đàn và vĩ' })).toBeVisible()
@@ -108,25 +121,71 @@ test.describe('PR B: trang học, Trang chủ, bản đồ giáo trình và than
     await expect(card).toBeVisible()
     await expect(card).toBeFocused()
     await expect(card.getByRole('link', { name: /Sang bài tiếp theo/ })).toHaveAttribute('href', /\/hoc\/0\.2$/)
+
+    // Bấm "Đánh dấu chưa xong" trả tiêu điểm về nút hoàn thành.
+    await card.getByRole('button', { name: 'Đánh dấu chưa xong' }).click()
+    await expect(page.getByRole('button', { name: 'Tôi đã đạt — hoàn thành bài' })).toBeFocused()
+
+    // Bài cuối (5.5): hoàn thành hiện nút "Về bản đồ giáo trình" trỏ tới /hoc.
+    await page.addInitScript(unlockAll)
+    await page.goto('/hoc/5.5')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const lastBoxes = page.getByRole('checkbox')
+    const ln = await lastBoxes.count()
+    expect(ln).toBeGreaterThan(0)
+    for (let i = 0; i < ln; i++) await lastBoxes.nth(i).check({ force: true })
+    await page.getByRole('button', { name: 'Tôi đã đạt — hoàn thành bài' }).click()
+    const lastCard = page.getByTestId('lesson-completed-card')
+    await expect(lastCard).toBeVisible()
+    await expect(lastCard.getByRole('link', { name: /Về bản đồ giáo trình/ })).toHaveAttribute('href', /\/hoc$/)
   })
 
-  test('Trang chủ (1280×800): thẻ bài học hiện tại và dải chuỗi ngày nằm trọn trong màn hình đầu', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
-    const lessonCard = page.getByTestId('home-current-lesson')
-    const streakStrip = page.getByTestId('home-streak-strip')
-    await expect(lessonCard).toBeVisible()
-    await expect(streakStrip).toBeVisible()
-    await expect(page.getByTestId('streak-rule')).toContainText('0 / 5 phút')
-    const lessonBox = await lessonCard.boundingBox()
+  test('Trang chủ: nút "Bắt đầu buổi tập" nằm trong màn hình đầu ở 1280×800 và 390×844; câu hỏi chặng đứng trước thẻ bài học', async ({ browser }) => {
+    // 1280×800: nút Bắt đầu buổi tập, dải chuỗi ngày và thẻ bài học đều trong màn hình đầu
+    const deskCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const desk = await deskCtx.newPage()
+    await desk.goto('/')
+    const startBtn = desk.getByRole('button', { name: 'Bắt đầu buổi tập' })
+    const streakStrip = desk.getByTestId('home-streak-strip')
+    const lessonCard = desk.getByTestId('home-current-lesson')
+    await expect(startBtn).toBeInViewport()
+    await expect(streakStrip).toBeInViewport()
+    await expect(lessonCard).toBeInViewport()
     const streakBox = await streakStrip.boundingBox()
-    expect(lessonBox).not.toBeNull()
-    expect(streakBox).not.toBeNull()
-    expect((lessonBox?.y ?? 999) + (lessonBox?.height ?? 999)).toBeLessThanOrEqual(800)
+    const lessonBox = await lessonCard.boundingBox()
     expect((streakBox?.y ?? 999) + (streakBox?.height ?? 999)).toBeLessThanOrEqual(800)
+    expect((lessonBox?.y ?? 999) + (lessonBox?.height ?? 999)).toBeLessThanOrEqual(800)
+    await deskCtx.close()
+
+    // 390×844: nút "Bắt đầu buổi tập" nằm trọn phía trên thanh điều hướng dưới
+    const mobCtx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const mob = await mobCtx.newPage()
+    await mob.goto('/')
+    const mobStart = mob.getByRole('button', { name: 'Bắt đầu buổi tập' })
+    await expect(mobStart).toBeInViewport()
+    const mobStartBox = await mobStart.boundingBox()
+    const navBox = await mob.getByTestId('bottom-nav').boundingBox()
+    expect(mobStartBox).not.toBeNull()
+    expect(navBox).not.toBeNull()
+    expect((mobStartBox?.y ?? 999) + (mobStartBox?.height ?? 999)).toBeLessThanOrEqual((navBox?.y ?? 0) + 1)
+    await mobCtx.close()
+
+    // Lần đầu mở với unlockAll: câu hỏi chọn chặng đứng trước thẻ bài học
+    const stageCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const stagePage = await stageCtx.newPage()
+    await stagePage.addInitScript(() => {
+      localStorage.setItem('virtuosolo.progress', JSON.stringify({ state: { unlockAll: true, settings: { startStage: null } }, version: 3 }))
+    })
+    await stagePage.goto('/')
+    const qBox = await stagePage.getByTestId('stage-question').boundingBox()
+    const lBox = await stagePage.getByTestId('home-current-lesson').boundingBox()
+    expect(qBox).not.toBeNull()
+    expect(lBox).not.toBeNull()
+    expect(qBox!.y).toBeLessThan(lBox!.y)
+    await stageCtx.close()
   })
 
-  test('Bản đồ giáo trình (/hoc): phân biệt ba trạng thái đã xong, hiện tại, chưa mở bằng hình dạng', async ({ page }) => {
+  test('Bản đồ giáo trình (/hoc): phân biệt ba trạng thái đã xong, hiện tại, chưa mở bằng hình dạng và nhãn trợ năng', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem(
         'virtuosolo.progress',
@@ -143,13 +202,19 @@ test.describe('PR B: trang học, Trang chủ, bản đồ giáo trình và than
     await expect(doneItem).toBeVisible()
     await expect(currentItem).toBeVisible()
     await expect(lockedItem).toBeVisible()
-    // Đã xong: có SVG dấu tick; hiện tại: vòng đôi (lồng 2 span rounded-full); chưa mở: có SVG ổ khoá + viền nét đứt.
-    await expect(doneItem.locator('svg').first()).toBeVisible()
-    await expect(currentItem.locator('span.rounded-full > span.rounded-full')).toHaveCount(1)
-    await expect(lockedItem.locator('span.border-dashed svg')).toBeVisible()
+
+    // Kiểm tra biểu tượng trạng thái trực tiếp trên nút mốc (không đếm nhầm mũi tên chevron trong link).
+    await expect(doneItem.locator(':scope > span[aria-hidden="true"] svg')).toHaveCount(1)
+    await expect(currentItem.locator(':scope > span[aria-hidden="true"] > span')).toHaveCount(1)
+    await expect(lockedItem.locator(':scope > span[aria-hidden="true"] svg')).toHaveCount(1)
+
+    // Nhãn trợ năng rõ ràng và không lặp đôi trạng thái.
+    await expect(doneItem.getByRole('link', { name: /Đã xong/ })).toBeVisible()
+    await expect(currentItem.getByRole('link', { name: /Bài hiện tại/ })).toBeVisible()
+    await expect(lockedItem.getByRole('link', { name: /Chưa mở/ })).toBeVisible()
   })
 
-  test('điều hướng responsive: thanh dưới ở 390 px, rail ~80 px ở 768 px, sidebar ở 1280 px', async ({ browser }) => {
+  test('điều hướng responsive: thanh dưới ở 390 px, thanh dọc ~72 px ở 844×390, rail ~80 px ở 768 px, sidebar ở 1024/1280 px', async ({ browser }) => {
     // Mobile 390×844: thanh dưới hiện, thanh bên ẩn
     const mobCtx = await browser.newContext({ viewport: { width: 390, height: 844 } })
     const mob = await mobCtx.newPage()
@@ -157,6 +222,19 @@ test.describe('PR B: trang học, Trang chủ, bản đồ giáo trình và than
     await expect(mob.getByTestId('bottom-nav')).toBeVisible()
     await expect(mob.getByTestId('side-nav')).toBeHidden()
     await mobCtx.close()
+
+    // Mobile ngang 844×390: thanh dọc ~72 px hiện, rail tablet và topbar ẩn
+    const landCtx = await browser.newContext({ viewport: { width: 844, height: 390 } })
+    const land = await landCtx.newPage()
+    await land.goto('/')
+    const landNav = land.getByTestId('bottom-nav')
+    await expect(landNav).toBeVisible()
+    await expect(land.getByTestId('side-nav')).toBeHidden()
+    await expect(land.getByTestId('mobile-topbar')).toBeHidden()
+    const landBox = await landNav.boundingBox()
+    expect(landBox?.width ?? 0).toBeGreaterThanOrEqual(66)
+    expect(landBox?.width ?? 0).toBeLessThanOrEqual(80)
+    await landCtx.close()
 
     // Tablet 768×1024: rail ~80 px hiện, thanh dưới ẩn, không tràn ngang trên các trang chính
     const tabCtx = await browser.newContext({ viewport: { width: 768, height: 1024 } })

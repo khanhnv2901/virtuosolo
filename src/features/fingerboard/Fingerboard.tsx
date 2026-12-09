@@ -8,11 +8,15 @@ import { useProgress } from '../../store/progress'
 import { Staff } from './Staff'
 
 const NUT_Y = 70
-const SCALE = 300 / 0.4 // px cho toàn bộ phạm vi 0..0,4 chiều dài dây
+/**
+ * px cho toàn bộ chiều dài dây. Đủ lớn để hai ngón sát nhau (nửa cung, khoảng cách hẹp nhất ở ngón 2–3) cách nhau
+ * ≥ 46 đơn vị viewBox ≈ 44 px thật ở màn 390 px: hai vùng chạm (bán kính 22) không chồng nhau.
+ */
+const SCALE = 1060
 const STRING_X: readonly number[] = [95, 145, 195, 245]
 const sx = (i: number): number => STRING_X[i] ?? 0
 const W = 340
-const H = 440
+const H = 480
 
 export interface FingerboardProps {
   compact?: boolean
@@ -104,7 +108,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
                   onKeyDown={(e) => onKey(e, si, f)}
                   style={{ cursor: 'pointer' }}
                 >
-                  <circle cx={cx} cy={cy} r="23" fill="transparent" />
+                  <circle className="fb-hit" cx={cx} cy={cy} r="22" fill="transparent" />
                   <circle className="fb-ring" cx={cx} cy={cy} r={f === 0 ? 19 : 24} fill="none" stroke="var(--c-focus)" strokeWidth="3.5" />
                   <circle
                     cx={cx}

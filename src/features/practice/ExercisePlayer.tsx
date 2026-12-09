@@ -7,7 +7,7 @@ import { summarize, type NoteResult, type RunSummary } from '../../audio/pitch/s
 import { Drone } from '../../audio/synth/synth'
 import { useMicPitch } from '../../audio/useMicPitch'
 import { useWakeLock } from '../../audio/useWakeLock'
-import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, InfoIcon, Notice, PlayIcon, Segmented, Slider, StopIcon, Toggle } from '../../design'
+import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, ControlTray, InfoIcon, InstrumentFaceplate, Notice, PlayIcon, Segmented, Slider, StopIcon, Toggle } from '../../design'
 import { t } from '../../i18n'
 import { barCount, toAbc, tonicMidi, type Exercise } from '../../music/exercise'
 import { midiToHz } from '../../music/notes'
@@ -316,7 +316,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       </div>
 
       {/* Bản nhạc + con trỏ */}
-      <Card className="relative p-3 sm:p-5">
+      <InstrumentFaceplate padding="sm" className="relative sm:p-5">
         <ScoreView abc={abc} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
         {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
@@ -339,10 +339,10 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
           )}
         </div>
         {phase === 'report' && <p className="mt-1 text-sm text-ink-soft">{t.practice.legend}</p>}
-      </Card>
+      </InstrumentFaceplate>
 
       {/* Nút chạy/dừng luôn nằm trong tầm với: dính phía trên thanh điều hướng dưới */}
-      <div className="card-shadow sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 space-y-2 rounded-[var(--radius-lg)] border border-line bg-surface/95 p-2 backdrop-blur lg:bottom-4 short:bottom-2">
+      <ControlTray padding="sm" radius="lg" className="card-shadow sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 space-y-2 bg-surface/95 backdrop-blur lg:bottom-4 short:bottom-2">
         <div className="flex flex-wrap items-center gap-3">
           {running ? (
             <Button size="lg" variant="secondary" onClick={() => stopRun('user')} icon={<StopIcon />}>
@@ -359,7 +359,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
         {stopReason === 'hidden' && <p className="text-ink-soft">{t.practice.stoppedHidden}</p>}
         {stopReason === 'user' && <p className="text-ink-soft">{t.practice.stoppedByUser}</p>}
         {stopReason === 'finished-listen' && <p className="text-ink-soft">{t.practice.finishedListen}</p>}
-      </div>
+      </ControlTray>
 
       {/* Trạng thái nghe thay đổi → đọc bằng aria-live (lịch sự) */}
       <div role="status" aria-live="polite" className="sr-only">

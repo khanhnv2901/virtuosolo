@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { getLesson } from '../../content/violin'
-import { BookIcon, Card, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, MetronomeIcon, DroneIcon, PageHeader, Stat, TunerIcon } from '../../design'
+import { BookIcon, Card, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, LuthierLabel, MetronomeIcon, DroneIcon, PageHeader, Stat, TunerIcon } from '../../design'
 import { TodaySession } from './TodaySession'
 import { t } from '../../i18n'
 import { STREAK_MIN_MINUTES, computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
@@ -33,7 +33,7 @@ export default function HomePage() {
 
       <TodaySession />
 
-      <Card>
+      <LuthierLabel>
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
         {current ? (
           <>
@@ -55,7 +55,7 @@ export default function HomePage() {
         ) : (
           <p className="mt-2">{t.home.allDone}</p>
         )}
-      </Card>
+      </LuthierLabel>
 
       <Card className="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 min-[420px]:gap-6">
         <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />

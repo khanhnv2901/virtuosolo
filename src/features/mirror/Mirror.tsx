@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, MirrorIcon, Notice, RecordIcon, Segmented, StopIcon, SwitchCameraIcon, Toggle } from '../../design'
+import { Button, ControlTray, InstrumentFaceplate, MirrorIcon, Notice, RecordIcon, Segmented, StopIcon, SwitchCameraIcon, Toggle } from '../../design'
 import { GUIDE_PRESET_IDS, mirrorGuide, presetGuides, type GuidePresetId } from '../../geometry/guides'
 import { t } from '../../i18n'
 import { ClipReview } from './ClipPlayback'
@@ -133,10 +133,10 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
 
       {live && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div>
+          <InstrumentFaceplate padding="sm">
             <div
               ref={frame}
-              className="relative mx-auto overflow-hidden rounded-[var(--radius-lg)] border border-line bg-[var(--c-mat-ebony)]"
+              className="relative mx-auto overflow-hidden rounded-[var(--radius-md)] border border-line bg-[var(--c-mat-ebony)]"
               style={{ aspectRatio: String(ratio), width: `min(100%, calc(${compact ? 60 : 72}dvh * ${ratio}))` }}
             >
               <video
@@ -196,9 +196,9 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                 </div>
               )}
             </div>
-          </div>
+          </InstrumentFaceplate>
 
-          <div className="space-y-5">
+          <ControlTray className="space-y-5">
             <section aria-label={t.mirror.recordTitle}>
               <h2 className="text-lg">{t.mirror.recordTitle}</h2>
               <p className="mt-1 text-sm text-ink-soft">{t.mirror.recordHint}</p>
@@ -278,7 +278,7 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                 {t.mirror.stopCamera}
               </Button>
             </div>
-          </div>
+          </ControlTray>
         </div>
       )}
 

@@ -49,6 +49,7 @@ const TEXT_PAIRS: [string, string, number][] = [
   ['c-near', 'c-near-soft', 4.5],
   ['c-bad', 'c-bad-soft', 4.5],
   ['c-wood-ink', 'c-wood', 4.5],
+  ['c-ebony', 'c-rosin', 4.5],
   ['c-focus', 'c-bg', 3],
   ['c-focus', 'c-surface', 3],
 ]

@@ -91,17 +91,19 @@ test.describe('drone', () => {
 })
 
 test.describe('tuner', () => {
-  test('chỉ một âm mẫu tại một thời điểm: bật âm mẫu thì tắt âm nền và ngược lại', async ({ page }) => {
+  test('chế độ Nghe ẩn nút âm mẫu 3 giây; chế độ Nhìn chỉ phát một âm mẫu tại một thời điểm', async ({ page }) => {
     await page.goto('/cong-cu/len-day')
-    await page.getByRole('radio', { name: 'Nghe', exact: true }).click()
-    await page.getByRole('button', { name: 'Bật âm nền' }).click()
-    await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
+    // Ở chế độ Nhìn: bật âm mẫu dây Rê rồi dây La thì chỉ một âm mẫu đang dừng được
     await page.getByRole('button', { name: /Âm mẫu dây Rê/ }).click()
-    await expect(page.getByRole('button', { name: 'Bật âm nền' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(1)
+    // Chuyển sang Nghe: dừng âm mẫu 3 giây và ẩn các nút âm mẫu 3 giây
+    await page.getByRole('radio', { name: 'Nghe', exact: true }).click()
+    await expect(page.getByRole('button', { name: /Âm mẫu dây/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Bật âm nền' }).click()
     await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(0)
+    await page.getByRole('button', { name: /Dây Rê/ }).click()
+    await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
   })
 
   test('lời giới thiệu theo từng chế độ', async ({ page }) => {
@@ -225,4 +227,36 @@ test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome,
       await context.close()
     })
   }
+
+  for (const [lang, label] of [
+    ['vi', 'Bật micro'],
+    ['en', 'Turn on microphone'],
+  ] as const) {
+    test(`tuner 390×844 (${lang}): nút "${label}" nằm trọn phía trên thanh điều hướng dưới`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: lang === 'vi' ? 'vi-VN' : 'en-US' })
+      const page = await context.newPage()
+      await page.goto('/cong-cu/len-day')
+      const btn = page.getByRole('button', { name: label })
+      await expect(btn).toBeVisible()
+      const box = await btn.boundingBox()
+      const nav = await page.getByRole('navigation', { name: lang === 'vi' ? 'Điều hướng chính' : 'Main navigation' }).last().boundingBox()
+      expect(box).not.toBeNull()
+      expect(nav).not.toBeNull()
+      expect((box?.y ?? 999) + (box?.height ?? 999)).toBeLessThanOrEqual((nav?.y ?? 0) + 1)
+      await context.close()
+    })
+  }
+
+  test('tuner 1280×800: bốn thẻ dây nằm trọn trong màn hình sau khi bật micro', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'vi-VN', permissions: ['microphone'] })
+    const page = await context.newPage()
+    await page.goto('/cong-cu/len-day')
+    await page.getByRole('button', { name: 'Bật micro' }).click()
+    await expect(page.getByRole('button', { name: 'Tắt micro' })).toBeVisible()
+    const strings = page.getByRole('region', { name: /Bốn dây/ })
+    const box = await strings.boundingBox()
+    expect(box).not.toBeNull()
+    expect((box?.y ?? 999) + (box?.height ?? 999)).toBeLessThanOrEqual(800)
+    await context.close()
+  })
 })

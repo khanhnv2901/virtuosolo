@@ -3,13 +3,29 @@ import { isAudioSupported, unlockAudio } from '../../audio/engine'
 import { useWakeLock } from '../../audio/useWakeLock'
 import { useReportSounding, type SoundingProps } from '../../audio/useReportSounding'
 import { Drone as DroneSynth } from '../../audio/synth/synth'
-import { Button, NoteLabel, Notice, PlayIcon, QUERY_SHORT, RovingRadioGroup, Segmented, StopIcon, Toggle, useMedia } from '../../design'
+import { Button, ControlTray, InstrumentFaceplate, NoteLabel, Notice, PlayIcon, QUERY_SHORT, RovingRadioGroup, Segmented, StopIcon, Toggle, useMedia } from '../../design'
 import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
 import { NOTE_LETTERS, midiToHz, midiToNote, parseNote } from '../../music/notes'
 import { VIOLIN_STRINGS } from '../../music/violin'
 import { useProgress } from '../../store/progress'
 
 const OCTAVES = [2, 3, 4, 5] as const
+
+/** Vị trí mỗi nốt trên lưới 14 cột kiểu phím đàn 2 tầng (5 nốt thăng hàng trên, 7 nốt tự nhiên hàng dưới). */
+const PIANO_POS: Record<string, string> = {
+  C: 'col-start-1 col-span-2 row-start-2',
+  'C♯': 'col-start-2 col-span-2 row-start-1',
+  D: 'col-start-3 col-span-2 row-start-2',
+  'D♯': 'col-start-4 col-span-2 row-start-1',
+  E: 'col-start-5 col-span-2 row-start-2',
+  F: 'col-start-7 col-span-2 row-start-2',
+  'F♯': 'col-start-8 col-span-2 row-start-1',
+  G: 'col-start-9 col-span-2 row-start-2',
+  'G♯': 'col-start-10 col-span-2 row-start-1',
+  A: 'col-start-11 col-span-2 row-start-2',
+  'A♯': 'col-start-12 col-span-2 row-start-1',
+  B: 'col-start-13 col-span-2 row-start-2',
+}
 
 export interface DroneProps extends SoundingProps {
   /** Ví dụ 'A4' */
@@ -83,8 +99,8 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
 
   return (
     <div className="grid gap-5 short:grid-cols-2 short:items-start short:gap-x-6 short:gap-y-3">
-      {/* Nốt + nút bật đặt trên cùng để nút chính luôn nhìn thấy mà không cần cuộn */}
-      <div className="space-y-4 short:space-y-3">
+      {/* Nốt + nút bật đặt trên mặt thiết bị ở trên cùng để luôn nhìn thấy mà không cần cuộn */}
+      <InstrumentFaceplate className="space-y-4 short:space-y-3 short:!p-3">
         <div className="text-center">
           <div
             className={[
@@ -102,48 +118,20 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
             {fifth && ` + ${midiToNote(midi + 7).letter}${midiToNote(midi + 7).octave}`}
           </p>
           <p role="status" className="min-h-7 font-semibold text-accent">
-            {playing ? t.drone.playing(noteName.name) : ' '}
+            {playing ? t.drone.playing(noteName.name) : '\u00a0'}
           </p>
         </div>
         <Button size="lg" className="w-full" onClick={() => void toggle()} icon={playing ? <StopIcon /> : <PlayIcon />} aria-pressed={playing}>
           {playing ? t.drone.stop : t.drone.start}
         </Button>
         {!compact && <p className="text-sm text-ink-soft short:hidden">{t.drone.tip}</p>}
-      </div>
+      </InstrumentFaceplate>
 
-      <div className="space-y-4 short:space-y-3">
+      <ControlTray className="space-y-4 short:space-y-3 short:!p-3">
+        {/* Cụm 4 dây buông nổi bật ở đầu khay điều khiển */}
         <div>
-          <p className="mb-2 font-medium" id="drone-note-label">
-            {t.drone.noteLabel}
-          </p>
-          <RovingRadioGroup
-            value={letter}
-            onChange={setLetter}
-            labelledBy="drone-note-label"
-            options={NOTE_LETTERS.map((n) => ({ value: n as string, label: n }))}
-            className="grid grid-cols-6 gap-2 sm:grid-cols-12 short:grid-cols-6"
-            itemClassName={(active, o) =>
-              [
-                'min-h-11 rounded-[var(--radius-sm)] border-2 font-semibold transition-colors',
-                active ? 'border-accent bg-accent text-accent-ink' : o.label.length > 1 ? 'border-dashed border-line bg-surface-2 text-ink-soft hover:border-accent' : 'border-line bg-surface hover:border-accent',
-              ].join(' ')
-            }
-          />
-          <p className="mt-1 text-xs text-ink-soft">
-            {t.drone.noteLegend}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between short:flex-wrap">
-          <Segmented label={t.drone.octaveLabel} value={octave} onChange={setOctave} options={OCTAVES.map((o) => ({ value: o, label: String(o) }))} />
-          <div className="min-w-0 sm:max-w-xs sm:flex-1 short:flex-none">
-            <Toggle checked={fifth} onChange={setFifth} label={t.drone.fifth} hint={compact || short ? undefined : t.drone.fifthHint} />
-          </div>
-        </div>
-
-        <div>
-          <p className="mb-2 text-sm font-medium text-ink-soft short:sr-only">{t.drone.presets}</p>
-          <div className="flex flex-wrap gap-2 short:gap-1.5">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink short:sr-only">{t.drone.presets}</p>
+          <div className="grid grid-cols-4 gap-2 short:gap-1.5">
             {VIOLIN_STRINGS.map((s) => {
               const n = midiToNote(s.midi)
               const selected = s.midi === midi
@@ -152,7 +140,7 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
                   key={s.id}
                   variant={selected ? 'primary' : 'secondary'}
                   aria-pressed={selected}
-                  className="short:!min-h-11 short:!px-2.5 short:text-sm"
+                  className="!px-2 text-sm sm:text-base short:!min-h-11 short:!px-2 short:text-sm"
                   onClick={() => {
                     setLetter(n.letter)
                     setOctave(n.octave)
@@ -164,7 +152,43 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
             })}
           </div>
         </div>
-      </div>
+
+        {/* Bàn phím 2 tầng kiểu piano (5 nốt thăng hàng trên, 7 nốt tự nhiên hàng dưới) */}
+        <div>
+          <p className="mb-2 font-medium" id="drone-note-label">
+            {t.drone.noteLabel}
+          </p>
+          <RovingRadioGroup
+            value={letter}
+            onChange={setLetter}
+            labelledBy="drone-note-label"
+            options={NOTE_LETTERS.map((n) => ({ value: n as string, label: n }))}
+            className="grid grid-cols-14 gap-1 sm:gap-1.5"
+            itemClassName={(active, o) => {
+              const sharp = o.label.length > 1
+              return [
+                PIANO_POS[o.label] ?? '',
+                'min-h-11 rounded-[var(--radius-sm)] border-2 px-0.5 text-sm font-semibold transition-colors sm:text-base',
+                active
+                  ? 'border-accent bg-accent text-accent-ink shadow-sm'
+                  : sharp
+                    ? 'border-dashed border-ink-faint/60 bg-bg text-ink-soft hover:border-accent hover:text-ink'
+                    : 'border-line bg-surface text-ink hover:border-accent',
+              ].join(' ')
+            }}
+          />
+          <p className="mt-1.5 text-xs text-ink-soft">
+            {t.drone.noteLegend}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between short:flex-wrap">
+          <Segmented label={t.drone.octaveLabel} value={octave} onChange={setOctave} options={OCTAVES.map((o) => ({ value: o, label: String(o) }))} />
+          <div className="min-w-0 sm:max-w-xs sm:flex-1 short:flex-none">
+            <Toggle checked={fifth} onChange={setFifth} label={t.drone.fifth} hint={compact || short ? undefined : t.drone.fifthHint} />
+          </div>
+        </div>
+      </ControlTray>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MicPitch } from '../../audio/useMicPitch'
 import { midiToNote, hzToPitch } from '../../music/notes'
 
@@ -21,13 +21,30 @@ function setReading(hz: number | null) {
 
 describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có âm thanh', () => {
   beforeEach(() => setReading(null))
+  afterEach(() => vi.useRealTimers())
 
-  it('Nhìn: chip dây sáng lên, hiện nốt và cent', () => {
+  it('Nhìn: chip dây sáng lên, hiện nốt, cent, Hz và dải ổn định 3s', () => {
     setReading(440)
     render(<Tuner initialFeedback="look" />)
     expect(screen.getByRole('button', { name: /dây La \(A4\) để lên dây — đang nhận/ })).toBeInTheDocument()
     expect(screen.getByText(/Chuẩn rồi/)).toBeInTheDocument()
     expect(screen.getByText(/cent/)).toBeInTheDocument()
+    expect(screen.getByTestId('tuner-hz')).toHaveTextContent('440.0 Hz')
+    expect(screen.getByTestId('stability-ribbon')).toBeInTheDocument()
+  })
+
+  it('Nhìn: nằm trong ±tolGood liên tục ≥ 700 ms → xác nhận "Đã chuẩn ổn định"', () => {
+    vi.useFakeTimers()
+    setReading(440)
+    render(<Tuner initialFeedback="look" />)
+    expect(screen.getByText(/Chuẩn rồi/)).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(10)
+    })
+    act(() => {
+      vi.advanceTimersByTime(750)
+    })
+    expect(screen.getByText(/Đã chuẩn ổn định/)).toBeInTheDocument()
   })
 
   it('Tự nhận dây: nốt xa dây buông (Si4 ≈ +200 cent so với La) hiện tên nốt, không khuyên vặn lên/xuống', () => {
@@ -58,12 +75,14 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
     expect(screen.getAllByText(/Đang ở nốt Sol5/).length).toBeGreaterThan(0)
   })
 
-  it('Tự nghe: có âm thanh → không chip nào "đang nhận", không tên nốt, không cent, aria-live trống', () => {
+  it('Tự nghe: có âm thanh → không chip nào "đang nhận", không tên nốt, không cent, không Hz, không dải ổn định, aria-live trống', () => {
     setReading(440)
     const { container } = render(<Tuner initialFeedback="self" />)
     expect(screen.queryByRole('button', { name: /đang nhận/ })).toBeNull()
     expect(screen.queryByText(/cent/)).toBeNull()
-    expect(screen.queryByText(/Chuẩn rồi|thấp quá|cao quá/i)).toBeNull()
+    expect(screen.queryByTestId('tuner-hz')).toBeNull()
+    expect(screen.queryByTestId('stability-ribbon')).toBeNull()
+    expect(screen.queryByText(/Chuẩn rồi|Đã chuẩn ổn định|thấp quá|cao quá/i)).toBeNull()
     expect(screen.getByText(/Kim đang ẩn/)).toBeInTheDocument()
     const live = container.querySelector('[aria-live="polite"]')
     expect(live?.textContent).toBe('')
@@ -80,9 +99,10 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
     expect(midiToNote(69).name).toBe('A4')
   })
 
-  it('Nghe: không có kim, có nút bật âm nền', () => {
+  it('Nghe: không có kim, có nút bật âm nền, ẩn nút âm mẫu 3 giây của từng dây', () => {
     render(<Tuner initialFeedback="listen" />)
     expect(screen.getByRole('button', { name: 'Bật âm nền' })).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /Đồng hồ|cent/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Âm mẫu dây/ })).toBeNull()
   })
 })

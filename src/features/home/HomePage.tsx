@@ -5,7 +5,7 @@ import { TodaySession } from './TodaySession'
 import { t } from '../../i18n'
 import { STREAK_MIN_MINUTES, computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
 
-const QUICK = [
+const quickLinks = () => [
   { to: '/cong-cu/len-day', label: t.tools.tuner, icon: TunerIcon },
   { to: '/cong-cu/metronome', label: t.tools.metronome, icon: MetronomeIcon },
   { to: '/cong-cu/drone', label: t.tools.drone, icon: DroneIcon },
@@ -70,7 +70,7 @@ export default function HomePage() {
           {t.home.quickTools}
         </h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {QUICK.map((q) => (
+          {quickLinks().map((q) => (
             <li key={q.to}>
               <Link
                 to={q.to}

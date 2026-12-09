@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { getExercise, getLesson, lessons, nextLesson, stages } from './index'
+import { presetGuides } from '../../geometry/guides'
 import type { DiagramId, ToolId } from './types'
 
 const DIAGRAMS: DiagramId[] = ['violin-parts', 'bow-parts', 'bow-hold', 'bow-contact-point', 'elbow-levels', 'posture-angle', 'left-wrist', 'pattern-high2', 'pattern-low2', 'left-hand-frame']
-const TOOLS: ToolId[] = ['tuner', 'metronome', 'drone', 'fingerboard']
+const TOOLS: ToolId[] = ['tuner', 'metronome', 'drone', 'fingerboard', 'mirror']
 
 describe('nội dung giáo trình', () => {
-  it('có đủ 23 bài của chặng 0–4 theo thứ tự', () => {
+  it('có đủ 28 bài của chặng 0–5 theo thứ tự', () => {
     expect(lessons.map((l) => l.id)).toEqual([
       '0.1', '0.2', '0.3', '1.1', '1.2', '1.3', '1.4', '2.1', '2.2', '2.3', '2.4', '2.5',
       '3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '4.1', '4.2', '4.3', '4.4', '4.5',
+      '5.1', '5.2', '5.3', '5.4', '5.5',
     ])
   })
   it('id bài duy nhất, stage khớp tiền tố id', () => {
@@ -17,10 +19,10 @@ describe('nội dung giáo trình', () => {
     expect(new Set(ids).size).toBe(ids.length)
     for (const l of lessons) expect(l.id.startsWith(`${l.stage}.`)).toBe(true)
   })
-  it('chỉ chặng 5 là "sắp ra mắt"; chặng 0–4 đều có bài', () => {
-    expect(stages.map((s) => s.id)).toEqual([0, 1, 2, 3, 4, 5])
-    expect(stages.filter((s) => s.comingSoon).map((s) => s.id)).toEqual([5])
-    expect(lessons.some((l) => l.stage === 5)).toBe(false)
+  it('chỉ chặng 6 là "sắp ra mắt"; chặng 0–5 đều có bài', () => {
+    expect(stages.map((s) => s.id)).toEqual([0, 1, 2, 3, 4, 5, 6])
+    expect(stages.filter((s) => s.comingSoon).map((s) => s.id)).toEqual([6])
+    expect(lessons.some((l) => (l.stage as number) === 6)).toBe(false)
     for (const s of stages.filter((s) => !s.comingSoon)) {
       expect(lessons.some((l) => l.stage === s.id)).toBe(true)
     }
@@ -100,6 +102,20 @@ describe('nội dung giáo trình', () => {
     expect(getLesson('2.1')?.stage).toBe(2)
     expect(nextLesson('0.3')?.id).toBe('1.1')
     expect(nextLesson('2.5')?.id).toBe('3.1')
-    expect(nextLesson('4.5')).toBeUndefined()
+    expect(nextLesson('4.5')?.id).toBe('5.1')
+    expect(nextLesson('5.5')).toBeUndefined()
+  })
+
+  it('gương nhúng đúng ở bài 1.2, 1.4, 2.1, 2.3, 3.1 với bộ đường gióng hợp lệ', () => {
+    const withMirror = lessons.filter((l) => l.blocks.some((b) => b.type === 'tool' && b.tool === 'mirror')).map((l) => l.id)
+    expect(withMirror).toEqual(['1.2', '1.4', '2.1', '2.3', '3.1'])
+    for (const l of lessons) {
+      for (const b of l.blocks) {
+        if (b.type === 'tool' && b.tool === 'mirror') {
+          expect(b.preset?.guide, l.id).toBeDefined()
+          expect(presetGuides(b.preset?.guide ?? 'front').length).toBeGreaterThan(0)
+        }
+      }
+    }
   })
 })

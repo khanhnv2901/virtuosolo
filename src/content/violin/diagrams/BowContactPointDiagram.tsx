@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { DiagramFrame, Label, Leader, Note } from './common'
 
 const W = 400
@@ -22,13 +23,14 @@ function DoubleArrow({ x, y1, y2 }: { x: number; y1: number; y2: number }) {
 }
 
 export function BowContactPointDiagram() {
+  const d = t.diagrams.bowContact
   return (
     <DiagramFrame
       width={W}
       height={H}
       maxWidth={440}
-      title="Điểm tiếp xúc giữa lông vĩ và dây đàn"
-      desc="Nhìn từ trên xuống phần dây của cây violin: cuối mặt phím (đầu mặt phím gần ngựa đàn nhất) ở phía trên, ngựa đàn ở phía dưới, bốn dây Sol, Rê, La, Mi chạy giữa hai chỗ đó. Cây vĩ nằm ngang cắt ngang các dây, song song với ngựa đàn; hai mũi tên cùng độ dài ở hai đầu vĩ cho thấy khoảng cách đến ngựa đàn đều nhau. Vùng điểm tiếp xúc tô màu là một dải hẹp nằm ở giữa, cách đều cuối mặt phím và ngựa đàn. Hai lỗ f hai bên ngựa đàn là mốc tham chiếu. Cây vĩ dài, vươn ra xa hai bên thân đàn, có gốc vĩ ở bên phải (phía dây Mi, nơi tay phải cầm) và đầu vĩ nhọn ở bên trái (phía dây Sol). Chơi gần ngựa đàn thì âm to và sáng hơn, cần nhiều lực hơn; chơi gần mặt phím thì âm nhỏ và dịu hơn, cần ít lực hơn."
+      title={d.title}
+      desc={d.desc}
     >
       {/* thân đàn nhìn từ trên */}
       <g transform="translate(200 0) scale(0.84 1) translate(-200 0)">
@@ -127,10 +129,10 @@ export function BowContactPointDiagram() {
         <circle key={LETTERS[i]} cx={x} cy={174} r={3.6} fill="var(--c-good)" stroke="var(--c-surface)" strokeWidth={1.2} />
       ))}
       <Note x={365} y={202} anchor="middle">
-        gốc vĩ
+        {d.frog}
       </Note>
       <Note x={30} y={202} anchor="middle">
-        đầu vĩ
+        {d.tip}
       </Note>
 
       {/* hai mũi tên bằng nhau: vĩ song song với ngựa đàn */}
@@ -138,34 +140,34 @@ export function BowContactPointDiagram() {
       <DoubleArrow x={330} y1={186} y2={247} />
 
       <Leader from={[104, 214]} to={[148, 236]} />
-      <Label x={100} y={214} anchor="end" text="Lỗ f" />
+      <Label x={100} y={214} anchor="end" text={d.fHole} />
 
       {/* nhãn bên phải */}
       <Leader from={[298, 86]} to={[235, 97]} />
-      <Label x={302} y={72} text="Cuối" />
-      <Label x={302} y={90} text="mặt phím" />
+      <Label x={302} y={72} text={d.fingerboardEnd1} />
+      <Label x={302} y={90} text={d.fingerboardEnd2} />
       <Leader from={[300, 136]} to={[276, 160]} />
-      <Label x={304} y={130} text="Điểm tiếp" />
-      <Label x={304} y={148} text="xúc" />
+      <Label x={304} y={130} text={d.contact1} />
+      <Label x={304} y={148} text={d.contact2} />
       <Leader from={[300, 249]} to={[232, 249]} />
-      <Label x={304} y={249} text="Ngựa đàn" />
+      <Label x={304} y={249} text={d.bridge} />
 
       {/* chú giải */}
       <rect x={20} y={347} width={12} height={10} rx={3} fill="var(--c-good)" fillOpacity={0.3} stroke="var(--c-good)" strokeWidth={1.4} />
       <Note x={40} y={352} size={15.2} fill="var(--c-ink)">
-        Vùng xanh: điểm tiếp xúc
+        {d.legendZone}
       </Note>
       <circle cx={26} cy={378} r={3.5} fill="var(--c-ink-soft)" />
       <Note x={40} y={378} size={15.2} fill="var(--c-ink)">
-        Gần ngựa đàn: âm to, sáng, nhiều lực
+        {d.legendNearBridge}
       </Note>
       <circle cx={26} cy={404} r={3.5} fill="var(--c-ink-soft)" />
       <Note x={40} y={404} size={15.2} fill="var(--c-ink)">
-        Gần mặt phím: âm nhỏ, dịu, ít lực
+        {d.legendNearBoard}
       </Note>
       <circle cx={26} cy={430} r={3.5} fill="var(--c-ink-soft)" />
       <Note x={40} y={430} size={15.2} fill="var(--c-ink)">
-        Hai mũi tên bằng nhau: vĩ song song
+        {d.legendArrows}
       </Note>
     </DiagramFrame>
   )

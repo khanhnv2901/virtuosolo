@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { DiagramFrame, Label, Leader, Note } from './common'
 
 const W = 400
@@ -6,13 +7,14 @@ const H = 262
 const STICK = 'M 112 112 Q 236 138 352 108'
 
 export function BowPartsDiagram() {
+  const d = t.diagrams.bowParts
   return (
     <DiagramFrame
       width={W}
       height={H}
       maxWidth={440}
-      title="Các bộ phận của cây vĩ"
-      desc="Cây vĩ nằm ngang, gốc vĩ ở bên trái, đầu vĩ ở bên phải. Từ trái sang phải: ốc vĩ ở tận cùng, gốc vĩ màu đen, thân vĩ là thanh gỗ phía trên, lông vĩ là dải lông phía dưới, và đầu vĩ ở mút phải. Thân vĩ cong nhẹ vào phía lông vĩ, nên ở giữa khoảng cách giữa thân và lông hẹp hơn hai đầu."
+      title={d.title}
+      desc={d.desc}
     >
       {/* đường thẳng tham chiếu (nét đứt) */}
       <line
@@ -66,23 +68,23 @@ export function BowPartsDiagram() {
 
       {/* nhãn phía trên */}
       <Leader from={[98, 64]} to={[98, 108]} />
-      <Label x={98} y={50} anchor="middle" text="Gốc vĩ" term="frog" />
+      <Label x={98} y={50} anchor="middle" text={d.frog} term={d.frogTerm} />
       <Leader from={[232, 82]} to={[232, 124]} />
-      <Label x={232} y={68} anchor="middle" text="Thân vĩ" term="stick" />
+      <Label x={232} y={68} anchor="middle" text={d.stick} term={d.stickTerm} />
       <Leader from={[352, 64]} to={[356, 104]} />
-      <Label x={392} y={50} anchor="end" text="Đầu vĩ" term="tip" />
+      <Label x={392} y={50} anchor="end" text={d.tip} term={d.tipTerm} />
 
       {/* nhãn phía dưới */}
       <Leader from={[52, 186]} to={[52, 146]} />
-      <Label x={20} y={198} text="Ốc vĩ" term="screw" />
+      <Label x={20} y={198} text={d.screw} term={d.screwTerm} />
       <Leader from={[240, 186]} to={[240, 147]} />
-      <Label x={240} y={198} anchor="middle" text="Lông vĩ" term="hair" />
+      <Label x={240} y={198} anchor="middle" text={d.hair} term={d.hairTerm} />
 
       <Note x={200} y={228} anchor="middle">
-        Thân vĩ cong nhẹ vào phía lông vĩ.
+        {d.note1}
       </Note>
       <Note x={200} y={246} anchor="middle">
-        Nét đứt: đường thẳng để so sánh.
+        {d.note2}
       </Note>
     </DiagramFrame>
   )

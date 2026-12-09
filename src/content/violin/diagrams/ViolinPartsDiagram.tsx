@@ -1,3 +1,4 @@
+import { stringName, t } from '../../../i18n'
 import { DiagramFrame, Leader, Note, TwoLineLabel } from './common'
 
 const W = 420
@@ -23,22 +24,18 @@ function spiral(cx: number, cy: number): string {
   return `M ${pts.join(' L ')}`
 }
 
-const STRINGS = [
-  { id: 'G', name: 'Sol' },
-  { id: 'D', name: 'Rê' },
-  { id: 'A', name: 'La' },
-  { id: 'E', name: 'Mi' },
-]
+const STRINGS = [{ id: 'G' }, { id: 'D' }, { id: 'A' }, { id: 'E' }] as const
 
 export function ViolinPartsDiagram() {
+  const d = t.diagrams.violinParts
   const stringY = [380, 377.5, 377.5, 380]
   return (
     <DiagramFrame
       width={W}
       height={H}
       maxWidth={440}
-      title="Các bộ phận của cây violin"
-      desc="Cây violin nhìn từ phía trước, đầu cuộn xoắn hướng lên. Từ trên xuống: cuộn xoắn (scroll), hộp trục có bốn trục lên dây (pegs), cần đàn (neck) là phần gỗ nối hộp trục với thân đàn, mặt phím (fingerboard) là thanh gỗ đen phủ lên cần đàn và kéo dài xuống thân đàn. Thân đàn có hai khuỷ C thắt lại ở eo, hai lỗ f (f-holes) hai bên ngựa đàn (bridge), đuôi đàn có bốn chốt chỉnh tinh (fine tuners) trên dây cuối đàn, và đệm cằm (chinrest) bên trái. Bốn dây từ trái sang phải là Sol (G), Rê (D), La (A), Mi (E), từ trầm đến cao."
+      title={d.title}
+      desc={d.desc}
     >
       <g transform="translate(20 0)">
         {/* cần đàn: gỗ lộ ra hai bên mặt phím */}
@@ -174,27 +171,27 @@ export function ViolinPartsDiagram() {
 
       {/* nhãn bên phải (toạ độ đã cộng 20 của khung bên trên) */}
       <Leader from={[260, 32]} to={[229, 32]} />
-      <TwoLineLabel x={266} y={25} text="Cuộn xoắn" term="scroll" />
+      <TwoLineLabel x={266} y={25} text={d.scroll} term={d.scrollTerm} />
       <Leader from={[260, 150]} to={[223, 150]} />
-      <TwoLineLabel x={266} y={143} text="Cần đàn" term="neck" />
+      <TwoLineLabel x={266} y={143} text={d.neck} term={d.neckTerm} />
       <Leader from={[260, 252]} via={[238, 252]} to={[221, 252]} />
-      <TwoLineLabel x={266} y={245} text="Mặt phím" term="fingerboard" />
+      <TwoLineLabel x={266} y={245} text={d.fingerboard} term={d.fingerboardTerm} />
       <Leader from={[320, 340]} via={[240, 340]} to={[232, 386]} />
-      <TwoLineLabel x={326} y={333} text="Ngựa đàn" term="bridge" />
+      <TwoLineLabel x={326} y={333} text={d.bridge} term={d.bridgeTerm} />
       <Leader from={[280, 447]} to={[229, 447]} />
-      <TwoLineLabel x={286} y={440} text="Chốt chỉnh tinh" term="fine tuners" />
+      <TwoLineLabel x={286} y={440} text={d.fineTuners} term={d.fineTunersTerm} />
 
       {/* nhãn bên trái */}
       <Leader from={[150, 68]} to={[165, 68]} />
-      <TwoLineLabel x={144} y={67} anchor="end" text="Trục lên dây" term="pegs" />
+      <TwoLineLabel x={144} y={67} anchor="end" text={d.pegs} term={d.pegsTerm} />
       <Leader from={[130, 372]} to={[181, 372]} />
-      <TwoLineLabel x={124} y={358} anchor="end" text="Lỗ f" term="f-holes" />
+      <TwoLineLabel x={124} y={358} anchor="end" text={d.fHoles} term={d.fHolesTerm} />
       <Leader from={[128, 456]} to={[148, 452]} />
-      <TwoLineLabel x={122} y={448} anchor="end" text="Đệm cằm" term="chinrest" />
+      <TwoLineLabel x={122} y={448} anchor="end" text={d.chinrest} term={d.chinrestTerm} />
 
       {/* bốn dây */}
       <Note x={210} y={494} anchor="middle">
-        Bốn dây, từ thấp đến cao (nhìn từ phía trước đàn)
+        {d.stringsNote}
       </Note>
       {STRINGS.map((s, i) => {
         const x = 30 + i * 92
@@ -203,9 +200,11 @@ export function ViolinPartsDiagram() {
             <rect x={x} y={508} width={84} height={30} rx={15} fill="var(--c-surface-2)" stroke="var(--c-accent)" strokeWidth={1.5} />
             <text x={x + 42} y={527} textAnchor="middle" fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
               {s.id}
-              <tspan dx={5} fontWeight={400} fill="var(--c-ink-soft)">
-                {' '}· {s.name}
-              </tspan>
+              {stringName(s.id) !== s.id ? (
+                <tspan dx={5} fontWeight={400} fill="var(--c-ink-soft)">
+                  {' '}· {stringName(s.id)}
+                </tspan>
+              ) : null}
             </text>
           </g>
         )

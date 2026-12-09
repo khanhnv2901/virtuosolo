@@ -1,6 +1,10 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { lessons as allLessons } from '../content/violin'
+import { lessonIds as allLessonIds } from '../content/violin'
+import type { StageId } from '../music/exercise'
+import type { Lang } from '../i18n'
+
+export type { Lang }
 
 export type Theme = 'system' | 'light' | 'dark'
 /** listen = Nghe, look = Nhìn, self = Tự nghe */
@@ -12,12 +16,21 @@ export interface SettingsV1 {
   a4: number
   tolGood: number
   tolNear: number
-  lang: 'vi'
+  lang: Lang
 }
 
-export interface Settings extends SettingsV1 {
+export interface SettingsV2 extends Omit<SettingsV1, 'lang'> {
+  lang: 'vi'
   sessionMinutes: SessionMinutes
   exerciseFeedback: ExerciseFeedback
+}
+
+export interface Settings extends Omit<SettingsV2, 'lang'> {
+  lang: Lang
+  /** Bù trễ micro (ms) cộng vào độ trễ khi chấm cao độ, SPEC §10.5 */
+  latencyOffsetMs: number
+  /** Chặng người dùng tự chọn khi bật `unlockAll` mà chưa hoàn thành bài nào (SPEC §10.7); null = chưa hỏi */
+  startStage: StageId | null
 }
 
 export interface LessonProgress {
@@ -35,7 +48,7 @@ export interface ProgressV1 {
   version: 1
   lessons: Record<string, LessonProgress>
   sessions: Session[]
-  settings: SettingsV1
+  settings: Omit<SettingsV1, 'lang'> & { lang: 'vi' }
 }
 
 export interface ExerciseRunSummary {
@@ -74,16 +87,23 @@ export interface ProgressV2 {
   version: 2
   lessons: Record<string, LessonProgress>
   sessions: Session[]
-  settings: Settings
+  settings: SettingsV2
   exercises: Record<string, ExerciseProgress>
   /** Mới nhất ở cuối, tối đa LOG_MAX mục */
   log: LogEntry[]
 }
 
-export type Progress = ProgressV2
+export interface ProgressV3 extends Omit<ProgressV2, 'version' | 'settings'> {
+  version: 3
+  settings: Settings
+}
+
+export type Progress = ProgressV3
 
 export const STORAGE_KEY = 'virtuosolo.progress'
-export const CURRENT_VERSION = 2
+export const CURRENT_VERSION = 3
+export const LATENCY_MIN = -100
+export const LATENCY_MAX = 300
 export const STREAK_MIN_MINUTES = 5
 export const LOG_MAX = 400
 export const HISTORY_MAX = 30
@@ -98,6 +118,14 @@ export const DEFAULT_SETTINGS: Settings = {
   lang: 'vi',
   sessionMinutes: 15,
   exerciseFeedback: 'self',
+  latencyOffsetMs: 0,
+  startStage: null,
+}
+
+/** Ngôn ngữ mặc định lần đầu mở: `vi` nếu ngôn ngữ trình duyệt bắt đầu bằng `vi`, ngược lại `en` (SPEC §10.3). */
+export function detectLang(languages: readonly string[] | undefined = typeof navigator === 'undefined' ? undefined : navigator.languages?.length ? navigator.languages : [navigator.language]): Lang {
+  const first = languages?.[0]
+  return typeof first === 'string' && first.toLowerCase().startsWith('vi') ? 'vi' : 'en'
 }
 
 /** Vùng "gần" luôn rộng hơn vùng "chuẩn" ít nhất chừng này (cent). */
@@ -109,8 +137,8 @@ export const TOL_NEAR_MAX = 60
 export const A4_MIN = 438
 export const A4_MAX = 445
 
-export function emptyProgress(): ProgressV2 {
-  return { version: 2, lessons: {}, sessions: [], settings: { ...DEFAULT_SETTINGS }, exercises: {}, log: [] }
+export function emptyProgress(lang: Lang = 'vi'): ProgressV3 {
+  return { version: 3, lessons: {}, sessions: [], settings: { ...DEFAULT_SETTINGS, lang }, exercises: {}, log: [] }
 }
 
 // ---------- Hàm thuần ----------
@@ -159,7 +187,7 @@ export function isLessonUnlocked(
   id: string,
   progress: Pick<ProgressV1, 'lessons'>,
   unlockAll: boolean,
-  order: readonly string[] = allLessons.map((l) => l.id),
+  order: readonly string[] = allLessonIds,
 ): boolean {
   if (unlockAll) return true
   const i = order.indexOf(id)
@@ -170,7 +198,7 @@ export function isLessonUnlocked(
 /** Bài tiếp theo nên học: bài mở đầu tiên chưa hoàn thành. */
 export function currentLessonId(
   progress: Pick<ProgressV1, 'lessons'>,
-  order: readonly string[] = allLessons.map((l) => l.id),
+  order: readonly string[] = allLessonIds,
 ): string | null {
   return order.find((id) => !progress.lessons[id]?.completedAt) ?? null
 }
@@ -183,7 +211,10 @@ export function normalizeSettings(s: Settings): Settings {
   const tolNear = Math.min(TOL_NEAR_MAX, Math.max(tolGood + TOL_GAP, s.tolNear))
   const sessionMinutes = SESSION_MINUTES_OPTIONS.includes(s.sessionMinutes) ? s.sessionMinutes : DEFAULT_SETTINGS.sessionMinutes
   const exerciseFeedback: ExerciseFeedback = s.exerciseFeedback === 'listen' || s.exerciseFeedback === 'look' || s.exerciseFeedback === 'self' ? s.exerciseFeedback : 'self'
-  return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback }
+  const lang: Lang = s.lang === 'en' ? 'en' : 'vi'
+  const latencyOffsetMs = Number.isFinite(s.latencyOffsetMs) ? Math.min(LATENCY_MAX, Math.max(LATENCY_MIN, Math.round(s.latencyOffsetMs))) : 0
+  const startStage = s.startStage === 0 || s.startStage === 1 || s.startStage === 2 || s.startStage === 3 || s.startStage === 4 || s.startStage === 5 ? s.startStage : null
+  return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback, lang, latencyOffsetMs, startStage }
 }
 
 // ---------- Migrate / kiểm tra dữ liệu nhập ----------
@@ -254,8 +285,8 @@ function parseLog(raw: unknown): LogEntry[] {
   return out.slice(-LOG_MAX)
 }
 
-/** Chuẩn hoá dữ liệu bất kỳ (v0/v1/v2) về ProgressV2, hoặc null nếu không dùng được. */
-export function migrateProgress(raw: unknown): ProgressV2 | null {
+/** Chuẩn hoá dữ liệu bất kỳ (v0–v3) về ProgressV3, hoặc null nếu không dùng được. Người dùng cũ (V1/V2) giữ `lang: 'vi'`. */
+export function migrateProgress(raw: unknown): ProgressV3 | null {
   if (!isRecord(raw)) return null
   const version = typeof raw.version === 'number' ? raw.version : 0
   if (version > CURRENT_VERSION) return null
@@ -285,6 +316,11 @@ export function migrateProgress(raw: unknown): ProgressV2 | null {
     if (typeof s.tolGood === 'number') merged.tolGood = s.tolGood
     if (typeof s.tolNear === 'number') merged.tolNear = s.tolNear
     if (typeof s.sessionMinutes === 'number') merged.sessionMinutes = s.sessionMinutes as SessionMinutes
+    if (version >= 3) {
+      if (s.lang === 'vi' || s.lang === 'en') merged.lang = s.lang
+      if (typeof s.latencyOffsetMs === 'number') merged.latencyOffsetMs = s.latencyOffsetMs
+      if (typeof s.startStage === 'number') merged.startStage = s.startStage as StageId
+    }
     if (s.exerciseFeedback === 'listen' || s.exerciseFeedback === 'look' || s.exerciseFeedback === 'self') merged.exerciseFeedback = s.exerciseFeedback
     base.settings = normalizeSettings(merged)
   }
@@ -297,13 +333,13 @@ export function migrateProgress(raw: unknown): ProgressV2 | null {
 }
 
 /**
- * Kiểm tra NGHIÊM tệp nhập: phải là dữ liệu Virtuosolo v1 hoặc v2 (version đúng và đủ trường bắt buộc đúng kiểu).
+ * Kiểm tra NGHIÊM tệp nhập: phải là dữ liệu Virtuosolo v1, v2 hoặc v3 (version đúng và đủ trường bắt buộc đúng kiểu).
  * Tệp JSON không liên quan bị từ chối thay vì âm thầm xoá tiến độ.
  */
-export function validateImport(raw: unknown): ProgressV2 | null {
-  if (!isRecord(raw) || (raw.version !== 1 && raw.version !== 2)) return null
+export function validateImport(raw: unknown): ProgressV3 | null {
+  if (!isRecord(raw) || (raw.version !== 1 && raw.version !== 2 && raw.version !== 3)) return null
   if (!isRecord(raw.lessons) || !Array.isArray(raw.sessions) || !isRecord(raw.settings)) return null
-  if (raw.version === 2 && (!isRecord(raw.exercises) || !Array.isArray(raw.log))) return null
+  if (raw.version >= 2 && (!isRecord(raw.exercises) || !Array.isArray(raw.log))) return null
   return migrateProgress(raw)
 }
 
@@ -348,19 +384,19 @@ interface Actions {
   addLogEntry: (entry: LogEntry) => void
   importData: (raw: unknown) => boolean
   resetAll: () => void
-  exportData: () => ProgressV2
+  exportData: () => ProgressV3
 }
 
-export type ProgressStore = ProgressV2 & { unlockAll: boolean } & Actions
+export type ProgressStore = ProgressV3 & { unlockAll: boolean } & Actions
 
-function snapshot(s: ProgressV2): ProgressV2 {
-  return { version: 2, lessons: s.lessons, sessions: s.sessions, settings: s.settings, exercises: s.exercises, log: s.log }
+function snapshot(s: ProgressV3): ProgressV3 {
+  return { version: 3, lessons: s.lessons, sessions: s.sessions, settings: s.settings, exercises: s.exercises, log: s.log }
 }
 
 export const useProgress = create<ProgressStore>()(
   persist(
     (set, get) => ({
-      ...emptyProgress(),
+      ...emptyProgress(detectLang()),
       unlockAll: false,
       toggleCheck: (lessonId, checkId) =>
         set((s) => {
@@ -412,7 +448,7 @@ export const useProgress = create<ProgressStore>()(
         set({ ...data })
         return true
       },
-      resetAll: () => set({ ...emptyProgress(), unlockAll: false }),
+      resetAll: () => set((s) => ({ ...emptyProgress(s.settings.lang), unlockAll: false })),
       exportData: () => snapshot(get()),
     }),
     {
@@ -428,11 +464,11 @@ export const useProgress = create<ProgressStore>()(
         log: s.log,
         unlockAll: s.unlockAll,
       }),
-      // Nâng V1 → V2 (và chuẩn hoá V2) không mất dữ liệu; `unlockAll` nằm ngoài ProgressV1/V2 nên giữ riêng.
+      // Nâng V1/V2 → V3 (và chuẩn hoá V3) không mất dữ liệu; `unlockAll` nằm ngoài ProgressV1/V2 nên giữ riêng.
       migrate: (persisted) => {
         const data = migrateProgress(persisted)
         const unlockAll = isRecord(persisted) && persisted.unlockAll === true
-        return { ...(data ?? emptyProgress()), unlockAll } as ProgressStore
+        return { ...(data ?? emptyProgress(detectLang())), unlockAll } as ProgressStore
       },
     },
   ),

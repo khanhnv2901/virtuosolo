@@ -1,7 +1,9 @@
-import { lazy } from 'react'
+import { Fragment, lazy, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { PageHeader } from '../design'
-import { t } from '../i18n'
+import { getLanguage, t, type Lang } from '../i18n'
+import { useProgress } from '../store/progress'
+import { applyLanguage } from './language'
 import { Layout } from './Layout'
 import { ExerciseEmbedContext, ToolEmbedContext } from './embedContext'
 import { exerciseEmbeds, toolEmbeds } from './embeds'
@@ -18,6 +20,7 @@ const PracticeLibrary = lazy(() => import('../features/practice/PracticeLibrary'
 const PracticePage = lazy(() => import('../features/practice/PracticePage'))
 const ProgressPage = lazy(() => import('../features/progress/ProgressPage'))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
+const MirrorPage = lazy(() => import('../features/mirror/MirrorPage'))
 
 function NotFound() {
   return (
@@ -44,6 +47,7 @@ export function AppRoutes() {
             <Route path="cong-cu/metronome" element={<MetronomePage />} />
             <Route path="cong-cu/drone" element={<DronePage />} />
             <Route path="cong-cu/can-dan" element={<FingerboardPage />} />
+            <Route path="cong-cu/guong" element={<MirrorPage />} />
             <Route path="luyen-tap" element={<PracticeLibrary />} />
             <Route path="luyen-tap/:exerciseId" element={<PracticePage />} />
             <Route path="tien-do" element={<ProgressPage />} />
@@ -56,11 +60,28 @@ export function AppRoutes() {
   )
 }
 
+/**
+ * Gốc ứng dụng. Ngôn ngữ nằm trong cài đặt; khi đổi (hoặc nhập dữ liệu có ngôn ngữ khác), nạp từ điển + giáo trình mới
+ * rồi dựng lại toàn bộ cây (`key`) để mọi chuỗi đổi cùng lúc.
+ */
 export function App() {
   const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const lang = useProgress((s) => s.settings.lang)
+  const [shown, setShown] = useState<Lang>(getLanguage())
+  useEffect(() => {
+    let cancelled = false
+    void applyLanguage(lang).then(() => {
+      if (!cancelled) setShown(getLanguage())
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [lang])
   return (
     <BrowserRouter basename={basename}>
-      <AppRoutes />
+      <Fragment key={shown}>
+        <AppRoutes />
+      </Fragment>
     </BrowserRouter>
   )
 }

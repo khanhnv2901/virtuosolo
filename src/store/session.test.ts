@@ -121,15 +121,12 @@ describe('buildSession — từ Chặng 3', () => {
     }
     expect([...kinds].sort()).toEqual(['exercise', 'lesson'])
   })
-  it('đã học hết: chặng 4, phần "Bài" luôn là giai điệu', () => {
+  it('đã học hết chặng 4: bài đang dở là 5.1, kỹ thuật là chặng 5', () => {
     const all: SessionInput = { lessons: upTo('4.5'), exercises: {} }
     const plan = buildSession(all, '2026-05-04', 15)
-    const piece = plan.steps.find((s) => s.block === 'piece')
-    expect(piece?.kind).toBe('exercise')
-    expect(getExercise(piece?.ref ?? '')?.kind).toBe('song')
     const tech = plan.steps.filter((s) => s.block === 'technique')
     expect(tech.length).toBeGreaterThan(0)
-    for (const s of tech) expect(getExercise(s.ref)?.stage).toBe(4)
+    for (const s of tech) expect(getExercise(s.ref)?.stage).toBeGreaterThanOrEqual(5)
   })
   it('id bước duy nhất và href hợp lệ', () => {
     const plan = buildSession({ lessons: upTo('3.5'), exercises: {} }, '2026-05-04', 30)

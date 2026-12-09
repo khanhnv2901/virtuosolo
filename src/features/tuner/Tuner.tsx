@@ -7,7 +7,7 @@ import { useWakeLock } from '../../audio/useWakeLock'
 import { useReportSounding, type SoundingProps } from '../../audio/useReportSounding'
 import { correctionArrow } from '../../audio/pitch/direction'
 import { ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, InfoIcon, NoteLabel, Notice, PlayIcon, Segmented, SpeakerIcon, StopIcon } from '../../design'
-import { t } from '../../i18n'
+import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
 import { midiToHz } from '../../music/notes'
 import { VIOLIN_STRINGS, nearestString, type ViolinString } from '../../music/violin'
 import { useProgress } from '../../store/progress'
@@ -21,13 +21,13 @@ export type TunerFeedback = 'look' | 'self' | 'listen'
 /** Quá ngưỡng này (cent) so với dây gần nhất → coi là một nốt khác, không phải dây chạy lệch. */
 const FAR_CENTS = 100
 
-const VERDICT_TEXT: Record<Verdict, string> = {
+const verdictText = (): Record<Verdict, string> => ({
   'in-tune': t.tuner.inTune,
   'near-low': t.tuner.nearLow,
   'near-high': t.tuner.nearHigh,
   low: t.tuner.tooLow,
   high: t.tuner.tooHigh,
-}
+})
 
 export interface TunerProps extends SoundingProps {
   initialFeedback?: TunerFeedback
@@ -113,7 +113,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
   const [selfResult, setSelfResult] = useState<{ name: string; cents: number; far?: boolean } | null>(null)
   useEffect(() => {
     if (match) {
-      lastMatchRef.current = far && reading ? { name: `${reading.solfege} (${reading.name})`, cents: 0, far: true } : { name: `${match.string.solfege} (${match.string.noteName})`, cents: Math.round(match.cents) }
+      lastMatchRef.current = far && reading ? { name: `${fmtNote(reading)} (${reading.name})`, cents: 0, far: true } : { name: `${fmtString(match.string.id)} (${match.string.noteName})`, cents: Math.round(match.cents) }
     } else if (lastMatchRef.current) {
       setSelfResult(lastMatchRef.current)
       lastMatchRef.current = null
@@ -126,9 +126,9 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
   const revealLive = looking
 
   // aria-live có tiết lưu: tối đa 1 lần / 1,5 s.
-  const farText = far && reading && match ? t.tuner.farFromString(reading.solfege, match.string.solfege, Math.round(match.cents)) : ''
-  const farHint = far && match ? t.tuner.farHint(match.cents < 0, match.string.id, match.string.solfege) : ''
-  const announceText = revealLive ? (farText ? `${farText}. ${farHint}` : (match && verdict ? `${match.string.solfege}. ${VERDICT_TEXT[verdict]}` : '')) : ''
+  const farText = far && reading && match ? t.tuner.farFromString(fmtNote(reading), fmtString(match.string.id), Math.round(match.cents)) : ''
+  const farHint = far && match ? t.tuner.farHint(match.cents < 0, match.string.id, fmtString(match.string.id)) : ''
+  const announceText = revealLive ? (farText ? `${farText}. ${farHint}` : (match && verdict ? `${fmtString(match.string.id)}. ${verdictText()[verdict]}` : '')) : ''
   const announceRef = useRef('')
   const [announce, setAnnounce] = useState('')
   useEffect(() => {
@@ -139,7 +139,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
     return () => window.clearInterval(id)
   }, [])
   const selfAnnounce =
-    selfMode && !match && selfResult ? (selfResult.far ? t.tuner.selfResultFar(selfResult.name) : `${t.tuner.selfResult(selfResult.name, selfResult.cents)}. ${VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}`) : ''
+    selfMode && !match && selfResult ? (selfResult.far ? t.tuner.selfResultFar(selfResult.name) : `${t.tuner.selfResult(selfResult.name, selfResult.cents)}. ${verdictText()[verdictFor(selfResult.cents, tolGood, tolNear)]}`) : ''
 
   async function playString(s: ViolinString) {
     toneRef.current?.stop()
@@ -243,13 +243,13 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
               <span className="ml-1 align-top text-2xl text-ink-soft">{manualString.noteName.slice(1)}</span>
             </p>
             <p className="font-display text-lg text-ink-soft">
-              {manualString.solfege} · {manualString.noteName}
+              {fmtString(manualString.id)} · {manualString.noteName}
             </p>
             <Button className="mt-4" size="lg" onClick={() => void toggleDrone()} aria-pressed={droneOn} icon={droneOn ? <StopIcon /> : <PlayIcon />}>
               {droneOn ? t.tuner.listenStop : t.tuner.listenStart}
             </Button>
             <p role="status" className="mt-3 text-sm text-ink-soft">
-              {droneOn ? t.tuner.listenPlaying(manualString.solfege, manualString.noteName) : t.tuner.listenPick}
+              {droneOn ? t.tuner.listenPlaying(fmtString(manualString.id), manualString.noteName) : t.tuner.listenPick}
             </p>
           </div>
         ) : (
@@ -263,7 +263,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   tolGood={tolGood}
                   tolNear={tolNear}
                   tone={tone}
-                  ariaLabel={far ? farText : match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, VERDICT_TEXT[verdict]) : t.tuner.noSignal}
+                  ariaLabel={far ? farText : match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, verdictText()[verdict]) : t.tuner.noSignal}
                 />
                 <div className="-mt-1 text-center">
                   <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.25rem]" aria-hidden="true">
@@ -271,7 +271,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                     {!far && bigName && <span className="ml-1 align-top text-2xl text-ink-soft">{bigName.noteName.slice(1)}</span>}
                   </p>
                   <p className="font-display text-lg text-ink-soft">
-                    {far ? farText : bigName ? `${bigName.solfege} · ${bigName.noteName}` : mic.silentTooLong ? t.mic.listeningNoSignal : t.tuner.noSignal}
+                    {far ? farText : bigName ? `${fmtString(bigName.id)} · ${bigName.noteName}` : mic.silentTooLong ? t.mic.listeningNoSignal : t.tuner.noSignal}
                   </p>
                   <div
                     className={[
@@ -288,7 +288,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                     {verdict === 'in-tune' && <CheckIcon size={20} />}
                     {/* Quy ước chung với "Nhìn" và báo cáo bài tập: thấp → ↑, cao → ↓ */}
                     {verdict && verdict !== 'in-tune' && (correctionArrow(match?.cents ?? 0) === 'up' ? <ArrowUpIcon size={20} /> : <ArrowDownIcon size={20} />)}
-                    <span>{far && match ? t.tuner.farPillLabel(match.string.solfege, Math.round(match.cents)) : verdict ? VERDICT_TEXT[verdict] : t.tuner.noSignal}</span>
+                    <span>{far && match ? t.tuner.farPillLabel(fmtString(match.string.id), Math.round(match.cents)) : verdict ? verdictText()[verdict] : t.tuner.noSignal}</span>
                     {match && !far && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
                   </div>
                   {far && match && (
@@ -308,7 +308,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                     ) : (
                       <>
                         <p className="font-display text-2xl">{t.tuner.selfResult(selfResult.name, selfResult.cents)}</p>
-                        <p className="mt-2 text-lg font-semibold">{VERDICT_TEXT[verdictFor(selfResult.cents, tolGood, tolNear)]}</p>
+                        <p className="mt-2 text-lg font-semibold">{verdictText()[verdictFor(selfResult.cents, tolGood, tolNear)]}</p>
                       </>
                     )}
                   </>
@@ -347,7 +347,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
               <>
                 <span className="font-num text-3xl leading-none sm:text-4xl">{s.id}</span>
                 <span className="text-xs text-ink-soft">
-                  {s.solfege} · {s.noteName}
+                  {fmtString(s.id)} · {s.noteName}
                 </span>
               </>
             )
@@ -367,7 +367,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   type="button"
                   className={cls}
                   aria-pressed={manualSelect ? chosen : undefined}
-                  aria-label={manualSelect ? t.tuner.stringButton(s.solfege, s.noteName) : t.tuner.pickString(s.solfege, s.noteName) + (detected ? t.tuner.detectedSuffix : '')}
+                  aria-label={manualSelect ? t.tuner.stringButton(fmtString(s.id), s.noteName) : t.tuner.pickString(fmtString(s.id), s.noteName) + (detected ? t.tuner.detectedSuffix : '')}
                   onClick={() => selectString(s.id)}
                 >
                   {body}
@@ -376,7 +376,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   type="button"
                   onClick={() => void playString(s)}
                   aria-pressed={playing === s.id}
-                  aria-label={playing === s.id ? t.tuner.stopReference : t.tuner.referenceFor(s.solfege, s.noteName)}
+                  aria-label={playing === s.id ? t.tuner.stopReference : t.tuner.referenceFor(fmtString(s.id), s.noteName)}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-b-[var(--radius-md)] border-2 border-t-0 border-line bg-surface-2 text-sm font-semibold text-accent hover:bg-accent-soft"
                 >
                   {playing === s.id ? <StopIcon size={18} /> : <SpeakerIcon size={20} />}

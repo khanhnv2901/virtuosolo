@@ -7,7 +7,6 @@ export interface ViolinString {
   index: 0 | 1 | 2 | 3
   /** Tên dây theo thứ tự La Mã, cao → trầm: E = I, A = II, D = III, G = IV */
   roman: 'I' | 'II' | 'III' | 'IV'
-  solfege: 'Sol' | 'Rê' | 'La' | 'Mi'
   midi: number
   /** "G3" */
   noteName: string
@@ -15,10 +14,10 @@ export interface ViolinString {
 
 /** Dây buông từ trầm đến cao: G3 D4 A4 E5. */
 export const VIOLIN_STRINGS: readonly ViolinString[] = [
-  { id: 'G', index: 0, roman: 'IV', solfege: 'Sol', midi: parseNote('G3'), noteName: 'G3' },
-  { id: 'D', index: 1, roman: 'III', solfege: 'Rê', midi: parseNote('D4'), noteName: 'D4' },
-  { id: 'A', index: 2, roman: 'II', solfege: 'La', midi: parseNote('A4'), noteName: 'A4' },
-  { id: 'E', index: 3, roman: 'I', solfege: 'Mi', midi: parseNote('E5'), noteName: 'E5' },
+  { id: 'G', index: 0, roman: 'IV', midi: parseNote('G3'), noteName: 'G3' },
+  { id: 'D', index: 1, roman: 'III', midi: parseNote('D4'), noteName: 'D4' },
+  { id: 'A', index: 2, roman: 'II', midi: parseNote('A4'), noteName: 'A4' },
+  { id: 'E', index: 3, roman: 'I', midi: parseNote('E5'), noteName: 'E5' },
 ]
 
 export function stringHz(s: ViolinString, a4: number): number {
@@ -33,8 +32,6 @@ export type FingerPatternId = 'high2' | 'low2'
 
 export interface FingerPattern {
   id: FingerPatternId
-  title: string
-  description: string
   /** offsets[finger] = nửa cung so với dây buông; finger 0 = dây buông */
   offsets: readonly [0, number, number, number, number]
 }
@@ -43,15 +40,11 @@ export const FINGER_PATTERNS: Record<FingerPatternId, FingerPattern> = {
   // "2 cao": ngón 2 sát ngón 3 (nửa cung giữa 2 và 3). Vd dây A: A B C♯ D E
   high2: {
     id: 'high2',
-    title: 'Mẫu "2 cao" (ngón 2 sát ngón 3)',
-    description: 'Ngón 1 và 2 cách nhau một cung, ngón 2 và 3 sát nhau (nửa cung). Ví dụ trên dây La: La – Si – Đô♯ – Rê – Mi.',
     offsets: [0, 2, 4, 5, 7],
   },
   // "2 thấp": ngón 1 sát ngón 2 (nửa cung giữa 1 và 2). Vd dây A: A B C D E
   low2: {
     id: 'low2',
-    title: 'Mẫu "2 thấp" (ngón 1 sát ngón 2)',
-    description: 'Ngón 1 và 2 sát nhau (nửa cung), ngón 2 và 3 cách một cung. Ví dụ trên dây La: La – Si – Đô – Rê – Mi.',
     offsets: [0, 2, 3, 5, 7],
   },
 }

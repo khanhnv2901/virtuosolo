@@ -1,22 +1,21 @@
+import { stringName, t } from '../../../i18n'
 import { DiagramFrame, Note } from './common'
 
 const W = 400
 const H = 548
 
 interface StringInfo {
-  id: string
-  name: string
-  level: string
+  id: 'G' | 'D' | 'A' | 'E'
   /** Góc tiếp tuyến của cung ngựa đàn tại dây (độ, âm = dây bên trái tâm cung). */
   angle: number
 }
 
 /** Bốn dây từ trái sang phải theo góc nhìn của người chơi. */
 const STRINGS: readonly StringInfo[] = [
-  { id: 'G', name: 'Sol', level: 'Khuỷu cao nhất', angle: -33 },
-  { id: 'D', name: 'Rê', level: 'Khuỷu hơi cao', angle: -11 },
-  { id: 'A', name: 'La', level: 'Khuỷu hơi thấp', angle: 11 },
-  { id: 'E', name: 'Mi', level: 'Khuỷu thấp nhất', angle: 33 },
+  { id: 'G', angle: -33 },
+  { id: 'D', angle: -11 },
+  { id: 'A', angle: 11 },
+  { id: 'E', angle: 33 },
 ]
 
 const rad = (deg: number): number => (deg * Math.PI) / 180
@@ -35,6 +34,7 @@ function stringPoint(angle: number): [number, number] {
 }
 
 function Panel({ info, index, x, y }: { info: StringInfo; index: number; x: number; y: number }) {
+  const d = t.diagrams.elbowLevels
   const [px, py] = stringPoint(info.angle)
   const dx = Math.cos(rad(info.angle))
   const dy = Math.sin(rad(info.angle))
@@ -127,29 +127,30 @@ function Panel({ info, index, x, y }: { info: StringInfo; index: number; x: numb
       <circle cx={elbow[0]} cy={elbow[1]} r={9} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={2} />
 
       <text x={12} y={142} fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
-        Dây {info.name} ({info.id})
+        {d.stringTitle(stringName(info.id), info.id)}
       </text>
       <text x={12} y={163} fontSize={15.2} fill="var(--c-ink-soft)">
-        {info.level}
+        {d.levels[index]}
       </text>
     </g>
   )
 }
 
 export function ElbowLevelsDiagram() {
+  const d = t.diagrams.elbowLevels
   return (
     <DiagramFrame
       width={W}
       height={H}
       maxWidth={440}
-      title="Độ cao khuỷu tay phải theo từng dây"
-      desc="Hình vẽ từ góc nhìn của chính người chơi, nhìn xuống phía ngựa đàn. Có bốn ô, mỗi ô là một dây: Sol (G) ở bên trái, rồi Rê (D), La (A), Mi (E) bên phải. Trong mỗi ô, cung cong là ngựa đàn, cây vĩ nằm tiếp tuyến trên dây đang chơi, và dải dày nối từ vĩ tới chấm đậm là cẳng tay và khuỷu tay phải; thanh nét đứt ở mép phải mỗi ô gợi ý thân người; mặt phẳng cẳng tay nghiêng theo vĩ. Khi chơi dây Sol, khuỷu tay cao nhất, nằm trên nét đứt tham chiếu. Dây Rê khuỷu hơi cao, dây La hơi thấp, dây Mi khuỷu thấp nhất, nằm dưới nét đứt. Cánh tay hạ dần khi đi từ dây Sol sang dây Mi."
+      title={d.title}
+      desc={d.desc}
     >
       <Note x={200} y={16} anchor="middle" size={15.2} fill="var(--c-ink)" weight={600}>
-        Nhìn từ chỗ người chơi đứng, xuống phía ngựa đàn
+        {d.heading1}
       </Note>
       <Note x={200} y={36} anchor="middle">
-        Dây Sol ở bên trái của bạn, dây Mi ở bên phải
+        {d.heading2}
       </Note>
 
       {STRINGS.map((s, i) => (
@@ -157,10 +158,10 @@ export function ElbowLevelsDiagram() {
       ))}
 
       <Note x={200} y={436} anchor="middle" size={15.2} fill="var(--c-ink)">
-        Vĩ tiếp tuyến với từng dây;
+        {d.summary1}
       </Note>
       <Note x={200} y={456} anchor="middle" size={15.2} fill="var(--c-ink)">
-        khuỷu hạ dần từ Sol sang Mi.
+        {d.summary2}
       </Note>
       {/* chú giải: nét + chữ, không chỉ dựa vào màu */}
       <g>
@@ -168,16 +169,16 @@ export function ElbowLevelsDiagram() {
         <line x1={20} y1={486} x2={52} y2={486} stroke="var(--c-accent-soft)" strokeWidth={9} strokeLinecap="round" />
         <circle cx={52} cy={486} r={7} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={1.5} />
         <Note x={66} y={486} size={15.2} fill="var(--c-ink)">
-          Dải dày, chấm đậm: cẳng tay, khuỷu phải
+          {d.legendArm}
         </Note>
         <line x1={20} y1={510} x2={52} y2={510} stroke="var(--c-mat-edge)" strokeWidth={7.5} strokeLinecap="round" />
         <line x1={20} y1={510} x2={52} y2={510} stroke="var(--c-mat-stick)" strokeWidth={4.4} strokeLinecap="round" />
         <Note x={66} y={510} size={15.2} fill="var(--c-ink)">
-          Thanh mảnh nâu: vĩ trên dây đang chơi
+          {d.legendBow}
         </Note>
         <rect x={22} y={522} width={28} height={10} rx={5} fill="none" stroke="var(--c-ink-soft)" strokeWidth={1.6} strokeDasharray="3 4" />
         <Note x={66} y={532} size={15.2} fill="var(--c-ink)">
-          Nét đứt: thân người, mức tham chiếu
+          {d.legendBody}
         </Note>
       </g>
     </DiagramFrame>

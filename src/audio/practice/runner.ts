@@ -19,6 +19,8 @@ export interface RunnerConfig {
   /** Tiếng tick trong lúc chơi (đếm vào luôn có tiếng) */
   metronome: boolean
   score: ScoreOptions
+  /** Bù trễ micro chỉnh tay (ms, có thể âm), cộng vào độ trễ tự tính — SPEC §10.5. Mặc định 0. */
+  latencyOffsetMs?: number
 }
 
 export interface RunSnapshot {
@@ -73,11 +75,11 @@ export class ExerciseRunner {
   /** Độ trễ bù cho khung micro: đầu vào + đầu ra + phân tích (nửa cửa sổ + trễ bộ lọc trung vị ~2 khung). */
   frameLatency(): number {
     const ctx = this.ctx
-    if (!ctx) return 0
+    if (!ctx) return (this.cfg.latencyOffsetMs ?? 0) / 1000
     const base = ctx.baseLatency || 0
     const out = (ctx as AudioContext & { outputLatency?: number }).outputLatency || 0
     const analysis = 1024 / ctx.sampleRate + 2 / 60
-    return base + out + analysis
+    return base + out + analysis + (this.cfg.latencyOffsetMs ?? 0) / 1000
   }
 
   /** Gọi trong cử chỉ người dùng. */

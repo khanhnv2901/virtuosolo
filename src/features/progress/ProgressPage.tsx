@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { getExercise, getLesson, lessons, lessonsOfStage, stages } from '../../content/violin'
+import { getExercise, getLesson, getLessons, getStages, lessonsOfStage } from '../../content/violin'
 import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat } from '../../design'
 import { t } from '../../i18n'
 import { STREAK_MIN_MINUTES, computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress, type ExerciseProgress, type LogEntry } from '../../store/progress'
@@ -207,6 +207,7 @@ export default function ProgressPage() {
   const log = useProgress((s) => s.log)
   const total = totalMinutes(sessions)
   const streak = computeStreak(sessions)
+  const lessons = getLessons()
   const done = lessons.filter((l) => lessonsProgress[l.id]?.completedAt).length
   const tot = formatTotal(total)
 
@@ -238,7 +239,7 @@ export default function ProgressPage() {
       <Card>
         <h2>{t.progress.perStage}</h2>
         <ul className="mt-4 space-y-4">
-          {stages
+          {getStages()
             .filter((s) => !s.comingSoon)
             .map((s) => {
               const items = lessonsOfStage(s.id)

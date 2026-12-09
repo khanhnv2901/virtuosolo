@@ -5,7 +5,7 @@ import type { StageId } from '../../music/exercise'
 export type { StageId }
 
 export interface Stage {
-  id: StageId
+  id: StageId | 6
   title: string
   summary: string
   /** true → chưa có bài, hiện "sắp ra mắt" */

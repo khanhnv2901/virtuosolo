@@ -4,7 +4,7 @@ import { useWakeLock } from '../../audio/useWakeLock'
 import { useReportSounding, type SoundingProps } from '../../audio/useReportSounding'
 import { Drone as DroneSynth } from '../../audio/synth/synth'
 import { Button, NoteLabel, Notice, PlayIcon, QUERY_SHORT, RovingRadioGroup, Segmented, StopIcon, Toggle, useMedia } from '../../design'
-import { t } from '../../i18n'
+import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
 import { NOTE_LETTERS, midiToHz, midiToNote, parseNote } from '../../music/notes'
 import { VIOLIN_STRINGS } from '../../music/violin'
 import { useProgress } from '../../store/progress'
@@ -98,7 +98,7 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
             </p>
           </div>
           <p className="mt-1 font-display text-xl text-ink-soft">
-            {noteName.solfege} · {Math.round(hz * 10) / 10} {t.common.hz}
+            {fmtNote(noteName)} · {Math.round(hz * 10) / 10} {t.common.hz}
             {fifth && ` + ${midiToNote(midi + 7).letter}${midiToNote(midi + 7).octave}`}
           </p>
           <p role="status" className="min-h-7 font-semibold text-accent">
@@ -158,7 +158,7 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
                     setOctave(n.octave)
                   }}
                 >
-                  {s.id} ({s.solfege})
+                  {s.id} ({fmtString(s.id)})
                 </Button>
               )
             })}

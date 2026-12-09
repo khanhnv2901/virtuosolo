@@ -21,7 +21,7 @@ export function isAudioSupported(): boolean {
 /** Tạo (nếu cần) và resume AudioContext. Gọi trong cử chỉ người dùng. */
 export async function unlockAudio(): Promise<AudioContext> {
   const Ctor = resolveCtor()
-  if (!Ctor) throw new Error('Trình duyệt không hỗ trợ Web Audio')
+  if (!Ctor) throw new Error('Web Audio is not supported')
   if (!ctx || ctx.state === 'closed') {
     ctx = new Ctor({ latencyHint: 'interactive' })
     master = null

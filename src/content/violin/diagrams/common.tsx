@@ -181,7 +181,7 @@ interface TwoLineLabelProps {
   y: number
   anchor?: 'start' | 'middle' | 'end'
   text: string
-  term: string
+  term?: string
 }
 
 /** Nhãn hai dòng: tên tiếng Việt đậm, thuật ngữ tiếng Anh trong ngoặc ở dòng dưới. */
@@ -199,9 +199,11 @@ export function TwoLineLabel({ x, y, anchor = 'start', text, term }: TwoLineLabe
       paintOrder="stroke"
     >
       {text}
-      <tspan x={x} dy={16} fontWeight={400} fill="var(--c-ink-soft)">
-        ({term})
-      </tspan>
+      {term ? (
+        <tspan x={x} dy={16} fontWeight={400} fill="var(--c-ink-soft)">
+          ({term})
+        </tspan>
+      ) : null}
     </text>
   )
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button, Card, CheckIcon, ChevronRightIcon, ClockIcon, InfoIcon, Notice, PlayIcon } from '../../design'
+import { getStages } from '../../content/violin'
 import { t } from '../../i18n'
 import { localDateKey, minutesByDate, NOTE_MAX, useProgress, type LogItem } from '../../store/progress'
 import { buildSession, type SessionStep } from '../../store/session'
@@ -17,9 +18,14 @@ export function TodaySession() {
   const navigate = useNavigate()
   const lessons = useProgress((s) => s.lessons)
   const exercises = useProgress((s) => s.exercises)
+  const unlockAll = useProgress((s) => s.unlockAll)
+  const startStage = useProgress((s) => s.settings.startStage)
   const sessions = useProgress((s) => s.sessions)
   const sessionMinutes = useProgress((s) => s.settings.sessionMinutes)
   const addLogEntry = useProgress((s) => s.addLogEntry)
+  const updateSettings = useProgress((s) => s.updateSettings)
+  const anyDone = Object.values(lessons).some((l) => l.completedAt)
+  const askStage = unlockAll && !anyDone
   const stored = useTodaySession()
   const [finishing, setFinishing] = useState(false)
   const [feel, setFeel] = useState<1 | 2 | 3 | undefined>(undefined)
@@ -28,7 +34,7 @@ export function TodaySession() {
   const todayKey = localDateKey(new Date())
   const todayMinutes = minutesByDate(sessions).get(todayKey) ?? 0
   const active = sessionFor(stored, todayKey)
-  const preview = useMemo(() => buildSession({ lessons, exercises }, todayKey, sessionMinutes), [lessons, exercises, todayKey, sessionMinutes])
+  const preview = useMemo(() => buildSession({ lessons, exercises, startStage: unlockAll ? startStage : null }, todayKey, sessionMinutes), [lessons, exercises, unlockAll, startStage, todayKey, sessionMinutes])
   const plan = active ?? preview
   const resolved = (id: string) => id in stored.done || stored.skipped.includes(id)
   const allResolved = !!active && plan.steps.every((s) => resolved(s.id))
@@ -68,6 +74,29 @@ export function TodaySession() {
     </div>
   )
 
+  // Đã mở khoá hết nhưng chưa học bài nào trong app: hỏi một lần "Bạn đang ở chặng nào?" (SPEC §10.7).
+  if (askStage && startStage === null && !active) {
+    return (
+      <Card className="space-y-4" data-testid="stage-question">
+        <div>
+          <h2>{t.today.stageQuestionTitle}</h2>
+          <p className="text-ink-soft">{t.today.stageQuestionBody}</p>
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {getStages()
+            .filter((s) => !s.comingSoon)
+            .map((s) => (
+              <li key={s.id}>
+                <Button variant="secondary" className="w-full justify-start text-left" onClick={() => updateSettings({ startStage: s.id as 0 | 1 | 2 | 3 | 4 | 5 })} data-testid={`stage-choice-${s.id}`}>
+                  {s.id === 0 ? `${t.today.stageQuestionBeginner} — ${t.today.stageQuestionOption(s.id, s.title)}` : t.today.stageQuestionOption(s.id, s.title)}
+                </Button>
+              </li>
+            ))}
+        </ul>
+      </Card>
+    )
+  }
+
   // Đã ghi nhật ký hôm nay.
   if (active && stored.finished) {
     return (
@@ -87,6 +116,16 @@ export function TodaySession() {
   return (
     <Card className="space-y-4" data-testid="today-session">
       {title}
+      {askStage && startStage !== null && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          {t.today.stageQuestionCurrent(startStage)}
+          {!active && (
+            <Button variant="ghost" onClick={() => updateSettings({ startStage: null })}>
+              {t.today.stageQuestionChange}
+            </Button>
+          )}
+        </p>
+      )}
       <ol className="space-y-2">
         {plan.steps.map((step, i) => {
           const isDone = step.id in stored.done

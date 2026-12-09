@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { Card, CheckIcon, ChevronRightIcon, LockIcon, PageHeader, ProgressBar } from '../../design'
 import { t } from '../../i18n'
-import { lessonsOfStage, stages } from '../../content/violin'
+import { getStages, lessonsOfStage } from '../../content/violin'
 import { currentLessonId, isLessonUnlocked, useProgress } from '../../store/progress'
 
 export default function LearnMap() {
@@ -19,7 +19,7 @@ export default function LearnMap() {
         </Link>
       </p>
       <ol className="space-y-8">
-        {stages.map((stage) => {
+        {getStages().map((stage) => {
           const items = lessonsOfStage(stage.id)
           const done = items.filter((l) => lessonsProgress[l.id]?.completedAt).length
           return (

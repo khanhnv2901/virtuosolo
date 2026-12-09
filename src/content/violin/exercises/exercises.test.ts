@@ -5,7 +5,8 @@ import { parseNote } from '../../../music/notes'
 import { FINGER_PATTERNS, VIOLIN_STRINGS } from '../../../music/violin'
 import { METERS } from '../../../audio/metronome/scheduler'
 import { notes } from './dsl'
-import { exercises, getExercise } from './index'
+import { exercises } from './index'
+import { getExercise } from '..'
 
 const LOW = parseNote('G3')
 const HIGH = parseNote('B5')

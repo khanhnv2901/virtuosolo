@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { DiagramFrame, Label, Leader, Note } from './common'
 
 const W = 400
@@ -8,6 +9,7 @@ const PX = 184
 const PY = 236
 
 export function PostureAngleDiagram() {
+  const d = t.diagrams.postureAngle
   // cung 45° giữa đường thẳng phía trước và trục cây đàn
   const r = 84
   const k = r * Math.SQRT1_2
@@ -16,17 +18,17 @@ export function PostureAngleDiagram() {
       width={W}
       height={H}
       maxWidth={440}
-      title="Tư thế đặt đàn: góc 45 độ và độ cao cuộn xoắn"
-      desc="Hình trên nhìn từ trên xuống: đầu và hai vai của người chơi vẽ bằng hình đơn giản, mặt hướng lên phía trên hình. Từ vai trái và cằm, cây đàn chĩa chếch sang trái, lệch khoảng 45 độ so với đường thẳng phía trước người chơi (nét đứt); góc 45 độ được đánh dấu bằng một cung tròn. Hình dưới nhìn từ bên cạnh: cuộn xoắn của cây đàn nằm ngang tầm mũi hoặc cằm, nét đứt ngang nối từ mũi tới cuộn xoắn, và mặt hơi cúi nghiêng về phía cây đàn một chút."
+      title={d.title}
+      desc={d.desc}
     >
       <Note x={14} y={16} size={15.2} weight={700} fill="var(--c-ink)">
-        a) Nhìn từ trên xuống
+        {d.partA}
       </Note>
 
       {/* phía trước */}
       <line x1={PX} y1={PY} x2={PX} y2={50} stroke="var(--c-ink-soft)" strokeOpacity={0.75} strokeWidth={1.4} strokeDasharray="6 5" />
       <Note x={PX + 8} y={52} size={15.2}>
-        phía trước
+        {d.front}
       </Note>
 
       {/* vai và đầu */}
@@ -73,19 +75,19 @@ export function PostureAngleDiagram() {
       </text>
 
       <Leader from={[330, 160]} to={[246, 234]} />
-      <Label x={334} y={156} anchor="start" text="Đầu" />
+      <Label x={334} y={156} anchor="start" text={d.head} />
       <Leader from={[326, 286]} to={[300, 274]} />
-      <Label x={330} y={286} text="Vai" />
+      <Label x={330} y={286} text={d.shoulder} />
       <Leader from={[96, 78]} to={[70, 118]} />
-      <Label x={100} y={72} anchor="start" text="Cuộn xoắn" />
+      <Label x={100} y={72} anchor="start" text={d.scroll} />
 
       <Note x={200} y={312} anchor="middle">
-        Đàn chếch sang trái khoảng 45° so với phía trước
+        {d.angleNote}
       </Note>
 
       {/* ===== b) nhìn nghiêng ===== */}
       <Note x={14} y={344} size={15.2} weight={700} fill="var(--c-ink)">
-        b) Nhìn từ bên cạnh
+        {d.partB}
       </Note>
 
       {/* vai + thân */}
@@ -115,16 +117,16 @@ export function PostureAngleDiagram() {
 
       {/* đường ngang tầm mũi / cằm */}
       <line x1={162} y1={414} x2={380} y2={414} stroke="var(--c-accent)" strokeWidth={1.4} strokeDasharray="5 5" />
-      <Label x={380} y={372} anchor="end" text="Cuộn xoắn" />
+      <Label x={380} y={372} anchor="end" text={d.scroll} />
       <Leader from={[300, 384]} to={[290, 403]} />
       <Note x={380} y={474} anchor="end">
-        ngang tầm mũi hoặc cằm
+        {d.levelNote1}
       </Note>
       <Note x={380} y={492} anchor="end">
-        mặt hơi cúi về phía đàn
+        {d.levelNote2}
       </Note>
       <Note x={80} y={536} anchor="middle">
-        vai
+        {d.shoulderLower}
       </Note>
     </DiagramFrame>
   )

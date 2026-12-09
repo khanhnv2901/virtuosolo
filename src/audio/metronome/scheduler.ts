@@ -11,21 +11,19 @@ export interface Meter {
   beats: number
   /** Mức nhấn mỗi phách: 2 = mạnh, 1 = vừa, 0 = thường */
   accents: readonly (0 | 1 | 2)[]
-  note: string
 }
 
 export const METERS: readonly Meter[] = [
-  { id: '2/4', label: '2/4', beats: 2, accents: [2, 0], note: 'Hai phách, mỗi phách một nốt đen.' },
-  { id: '3/4', label: '3/4', beats: 3, accents: [2, 0, 0], note: 'Ba phách, như nhịp valse.' },
-  { id: '4/4', label: '4/4', beats: 4, accents: [2, 0, 1, 0], note: 'Bốn phách, phách 3 nhấn nhẹ.' },
+  { id: '2/4', label: '2/4', beats: 2, accents: [2, 0] },
+  { id: '3/4', label: '3/4', beats: 3, accents: [2, 0, 0] },
+  { id: '4/4', label: '4/4', beats: 4, accents: [2, 0, 1, 0] },
   {
     id: '6/8',
     label: '6/8',
     beats: 6,
     accents: [2, 0, 0, 1, 0, 0],
-    note: 'Sáu tiếng tick mỗi nhịp (mỗi tiếng là một nốt móc đơn), nhấn ở tiếng 1 và 4.',
   },
-  { id: 'flat', label: 'Không nhấn', beats: 4, accents: [0, 0, 0, 0], note: 'Mọi tiếng tick như nhau, không nhấn phách mạnh.' },
+  { id: 'flat', label: 'flat', beats: 4, accents: [0, 0, 0, 0] },
 ]
 
 /** Nhịp "Không nhấn": mọi tiếng tick như nhau — dùng khi chỉ cần giữ tốc độ đều. */

@@ -113,7 +113,7 @@ describe('migrateProgress', () => {
     expect(out?.sessions).toEqual([])
   })
   it('từ chối phiên bản mới hơn', () => {
-    expect(migrateProgress({ version: 3 })).toBeNull()
+    expect(migrateProgress({ version: 4 })).toBeNull()
   })
   it('kẹp A4 về 438–445 và bỏ phiên hỏng', () => {
     const out = migrateProgress({
@@ -128,8 +128,8 @@ describe('migrateProgress', () => {
     const out = migrateProgress({ version: 1, settings: { tolGood: 20, tolNear: 21 } })
     expect(out?.settings.tolNear).toBe(25)
   })
-  it('dữ liệu chưa có version (v0) vẫn đưa về v2', () => {
-    expect(migrateProgress({ lessons: {} })?.version).toBe(2)
+  it('dữ liệu chưa có version (v0) vẫn đưa về v3', () => {
+    expect(migrateProgress({ lessons: {} })?.version).toBe(3)
   })
 })
 
@@ -158,7 +158,7 @@ describe('validateImport (nhập dữ liệu)', () => {
   })
   it('từ chối thiếu version, sai version hoặc thiếu trường', () => {
     expect(validateImport({ lessons: {}, sessions: [], settings: {} })).toBeNull()
-    expect(validateImport({ ...valid, version: 3 })).toBeNull()
+    expect(validateImport({ ...valid, version: 4 })).toBeNull()
     expect(validateImport({ ...valid, version: 2 })).toBeNull() // v2 phải có exercises và log
     expect(validateImport({ ...valid, version: 0 })).toBeNull()
     expect(validateImport({ ...valid, lessons: undefined })).toBeNull()
@@ -189,7 +189,7 @@ describe('ProgressV2: migrate V1 → V2', () => {
   }
   it('không mất dữ liệu, thêm giá trị mặc định cho trường mới', () => {
     const out = migrateProgress(v1)
-    expect(out?.version).toBe(2)
+    expect(out?.version).toBe(3)
     expect(out?.lessons['0.1']?.completedAt).toBe('2026-01-01T00:00:00Z')
     expect(out?.sessions).toEqual([{ date: '2026-01-01', minutes: 10 }])
     expect(out?.settings).toMatchObject({ theme: 'dark', a4: 442, tolGood: 8, tolNear: 20, sessionMinutes: 15, exerciseFeedback: 'self' })
@@ -197,7 +197,7 @@ describe('ProgressV2: migrate V1 → V2', () => {
     expect(out?.log).toEqual([])
   })
   it('nhập được cả V1 và V2', () => {
-    expect(validateImport(v1)?.version).toBe(2)
+    expect(validateImport(v1)?.version).toBe(3)
     const v2 = { ...migrateProgress(v1) }
     expect(validateImport(JSON.parse(JSON.stringify(v2)))?.settings.theme).toBe('dark')
   })
@@ -295,7 +295,7 @@ describe('store V2', () => {
     st.recordExerciseRun('song-twinkle-a', { accuracy: 0.75, bpm: 60, tendency: { 69: 4 } }, new Date(2026, 5, 15))
     st.addLogEntry({ date: '2026-06-15', minutes: 12, items: [{ kind: 'exercise', ref: 'song-twinkle-a', accuracy: 0.75 }], feel: 2, note: '  tốt  ' })
     const exp = useProgress.getState().exportData()
-    expect(exp.version).toBe(2)
+    expect(exp.version).toBe(3)
     expect(exp.exercises['song-twinkle-a']?.last.date).toBe('2026-06-15')
     expect(exp.log[0]).toMatchObject({ minutes: 12, feel: 2, note: 'tốt' })
     expect(hasProgress(exp)).toBe(true)

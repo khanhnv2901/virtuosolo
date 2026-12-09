@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
-import { BookIcon, ChevronRightIcon, FingerboardIcon, MetronomeIcon, DroneIcon, PageHeader, TunerIcon } from '../design'
+import { BookIcon, ChevronRightIcon, FingerboardIcon, MirrorIcon, MetronomeIcon, DroneIcon, PageHeader, TunerIcon } from '../design'
 import { t } from '../i18n'
 
-const TOOLS = [
+const tools = () => [
   { to: '/cong-cu/len-day', label: t.tools.tuner, desc: t.tools.tunerDesc, icon: TunerIcon, mic: true },
   { to: '/cong-cu/metronome', label: t.tools.metronome, desc: t.tools.metronomeDesc, icon: MetronomeIcon, mic: false },
   { to: '/cong-cu/drone', label: t.tools.drone, desc: t.tools.droneDesc, icon: DroneIcon, mic: false },
   { to: '/cong-cu/can-dan', label: t.tools.fingerboard, desc: t.tools.fingerboardDesc, icon: FingerboardIcon, mic: false },
+  { to: '/cong-cu/guong', label: t.tools.mirror, desc: t.tools.mirrorDesc, icon: MirrorIcon, mic: false, camera: true },
   { to: '/luyen-tap', label: t.tools.practice, desc: t.tools.practiceDesc, icon: BookIcon, mic: true },
 ] as const
 
@@ -15,7 +16,7 @@ export default function ToolsHub() {
     <div>
       <PageHeader title={t.tools.title}>{t.tools.intro}</PageHeader>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {TOOLS.map((tool) => (
+        {tools().map((tool) => (
           <li key={tool.to}>
             <Link
               to={tool.to}
@@ -27,6 +28,7 @@ export default function ToolsHub() {
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-xl font-semibold">{tool.label}</span>
                 <span className="block text-sm text-ink-soft">{tool.desc}</span>
+                {'camera' in tool && tool.camera && <span className="mt-1 inline-block rounded-full bg-rosin-soft px-2 py-0.5 text-xs font-semibold text-rosin-ink">{t.tools.needsCamera}</span>}
                 {tool.mic && <span className="mt-1 inline-block rounded-full bg-rosin-soft px-2 py-0.5 text-xs font-semibold text-rosin-ink">{t.tools.needsMic}</span>}
               </span>
               <ChevronRightIcon className="shrink-0 text-ink-faint" />

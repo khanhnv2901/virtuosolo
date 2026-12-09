@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { unlockAudio } from '../../audio/engine'
 import { playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
 import { Button, Card, NoteLabel, QUERY_SHORT, Segmented, SpeakerIcon, useMedia } from '../../design'
-import { t } from '../../i18n'
+import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
 import { FINGER_PATTERNS, VIOLIN_STRINGS, firstPositionMap, fretFraction, type FingerPatternId, type FingerPosition } from '../../music/violin'
 import { useProgress } from '../../store/progress'
 import { Staff } from './Staff'
@@ -107,7 +107,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
               <p className="font-num text-4xl leading-none">
                 <NoteLabel letter={picked.note.letter} octave={picked.note.octave} />
               </p>
-              <p className="font-display text-base">{picked.note.solfege.replace(/(\d+)$/, ' $1')}</p>
+              <p className="font-display text-base">{fmtNote(picked.note).replace(/(\d+)$/, ' $1')}</p>
               <p className="text-sm text-ink-soft">{positionText}</p>
             </>
           ) : (
@@ -128,7 +128,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
             <p className="font-num text-7xl leading-none">
               <NoteLabel letter={picked.note.letter} octave={picked.note.octave} />
             </p>
-            <p className="font-display text-xl">{picked.note.solfege.replace(/(\d+)$/, ' $1')}</p>
+            <p className="font-display text-xl">{fmtNote(picked.note).replace(/(\d+)$/, ' $1')}</p>
             <p className="text-ink-soft">{positionText}</p>
           </>
         ) : (
@@ -160,7 +160,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
         <g key={s.id}>
           <line x1={sx(i)} x2={sx(i) + (i - 1.5) * 8} y1={NUT_Y} y2={H - 10} stroke="var(--c-ink-soft)" strokeWidth={4.2 - i * 0.7} strokeLinecap="round" />
           <text x={sx(i)} y={NUT_Y - 44} textAnchor="middle" fontSize="20" fontWeight="700" fontFamily="var(--font-display)" fill="var(--c-ink)">{s.id}</text>
-          <text x={sx(i)} y={NUT_Y - 29} textAnchor="middle" fontSize="12" fill="var(--c-ink-soft)">{s.solfege}</text>
+          <text x={sx(i)} y={NUT_Y - 29} textAnchor="middle" fontSize="12" fill="var(--c-ink-soft)">{fmtString(s.id)}</text>
         </g>
       ))}
       {/* vạch nửa cung giữa hai ngón sát nhau */}
@@ -175,7 +175,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
           const cx = sx(si) + (si - 1.5) * 8 * fretFraction(pos.semitones) * 3.5
           const cy = f === 0 ? NUT_Y - 12 : y(pos.semitones)
           const isSel = selected?.s === si && selected?.f === f
-          const label = t.fingerboard.position(pos.string.id, f === 0 ? t.fingerboard.openString : t.fingerboard.finger(f), pos.note.solfege)
+          const label = t.fingerboard.position(pos.string.id, f === 0 ? t.fingerboard.openString : t.fingerboard.finger(f), fmtNote(pos.note))
           return (
             <g
               key={`${si}-${f}`}
@@ -236,7 +236,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
           { value: 'low2', label: t.fingerboard.low2 },
         ]}
       />
-      <p className="text-ink-soft short:hidden">{FINGER_PATTERNS[pattern].description}</p>
+      <p className="text-ink-soft short:hidden">{t.fingerboard.patterns[pattern].description}</p>
     </div>
   )
 

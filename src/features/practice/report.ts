@@ -4,7 +4,7 @@ import type { NoteGrade, NoteResult, RunSummary } from '../../audio/pitch/scorin
 import { barIndexOfNotes, tonicMidi, type Exercise } from '../../music/exercise'
 import { midiToNote } from '../../music/notes'
 import { VIOLIN_STRINGS } from '../../music/violin'
-import { t } from '../../i18n'
+import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
 
 export type MarkTone = 'good' | 'near' | 'bad' | 'neutral'
 
@@ -20,7 +20,7 @@ export interface NoteMark {
 }
 
 export function noteName(midi: number): string {
-  return midiToNote(midi).solfege
+  return fmtNote(midiToNote(midi))
 }
 
 export function markFor(result: NoteResult): NoteMark {
@@ -65,7 +65,7 @@ export interface Report {
 }
 
 function tonicSolfege(exercise: Exercise): string {
-  return midiToNote(tonicMidi(exercise.key)).solfege.replace(/\d+$/, '')
+  return fmtNote(midiToNote(tonicMidi(exercise.key))).replace(/\d+$/, '')
 }
 
 /** Một lời khuyên hành động duy nhất. */
@@ -107,7 +107,7 @@ export function buildReport(exercise: Exercise, bpm: number, results: readonly N
     const n = str === undefined ? exercise.notes.find((x) => x.midi === tr.midi) : undefined
     const stringId = str ?? n?.string
     const finger = fin !== undefined ? Number(fin) : n?.finger
-    const solfege = VIOLIN_STRINGS.find((s) => s.id === stringId)?.solfege
+    const solfege = VIOLIN_STRINGS.find((s) => s.id === stringId) ? fmtString(stringId as 'G' | 'D' | 'A' | 'E') : undefined
     return t.practice.trendLine(noteName(tr.midi), t.practice.trendWhere(finger, solfege), tr.meanCents > 0, Math.round(Math.abs(tr.meanCents)), tr.count)
   })
   return {

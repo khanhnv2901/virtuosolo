@@ -1,18 +1,34 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { exercisesOfStage, stages } from '../../content/violin'
-import { Card, ChevronRightIcon, PageHeader } from '../../design'
+import { exercisesOfStage, getExercises, getStages } from '../../content/violin'
+import { Card, ChevronRightIcon, PageHeader, Segmented } from '../../design'
+import type { ExerciseKind } from '../../music/exercise'
 import { t } from '../../i18n'
 import { useProgress } from '../../store/progress'
+
+const KIND_ORDER: readonly ExerciseKind[] = ['open', 'pattern', 'scale', 'arpeggio', 'song']
 
 /** `/luyen-tap` — thư viện bài tập theo chặng, kèm kết quả tốt nhất. */
 export default function PracticeLibrary() {
   const results = useProgress((s) => s.exercises)
-  const groups = stages.map((s) => ({ stage: s, items: exercisesOfStage(s.id) })).filter((g) => g.items.length > 0)
+  const [kind, setKind] = useState<ExerciseKind | 'all'>('all')
+  const kinds = KIND_ORDER.filter((k) => getExercises().some((e) => e.kind === k))
+  const groups = getStages()
+    .map((s) => ({ stage: s, items: exercisesOfStage(s.id).filter((e) => kind === 'all' || e.kind === kind) }))
+    .filter((g) => g.items.length > 0)
 
   return (
     <div>
       <PageHeader title={t.practice.libraryTitle}>{t.practice.libraryIntro}</PageHeader>
+      <Segmented<ExerciseKind | 'all'>
+        className="mb-6"
+        label={t.practice.kindFilterLabel}
+        value={kind}
+        onChange={setKind}
+        options={[{ value: 'all', label: t.practice.kindAll }, ...kinds.map((k) => ({ value: k, label: t.practice.kinds[k] }))]}
+      />
       <div className="space-y-8">
+        {groups.length === 0 && <p className="text-ink-soft">{t.practice.kindEmpty}</p>}
         {groups.map(({ stage, items }) => (
           <section key={stage.id} aria-labelledby={`stage-${stage.id}`}>
             <h2 id={`stage-${stage.id}`} className="mb-3">

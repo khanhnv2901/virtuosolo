@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { t } from '../../i18n'
-import { validateImport, hasProgress, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type Theme } from '../../store/progress'
+import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type SessionMinutes, type Theme } from '../../store/progress'
 
 
 export default function SettingsPage() {
@@ -89,6 +89,33 @@ export default function SettingsPage() {
         <Button variant="secondary" onClick={() => update({ a4: DEFAULT_SETTINGS.a4, tolGood: DEFAULT_SETTINGS.tolGood, tolNear: DEFAULT_SETTINGS.tolNear })}>
           {t.settings.reset}
         </Button>
+      </Card>
+
+      <Card className="space-y-5">
+        <h2>{t.settings.practiceSection}</h2>
+        <div>
+          <p className="mb-2 font-medium">{t.settings.sessionMinutes}</p>
+          <Segmented<SessionMinutes>
+            label={t.settings.sessionMinutes}
+            value={settings.sessionMinutes}
+            onChange={(sessionMinutes) => update({ sessionMinutes })}
+            options={SESSION_MINUTES_OPTIONS.map((n) => ({ value: n, label: t.settings.sessionMinutesOption(n) }))}
+          />
+        </div>
+        <div>
+          <p className="mb-2 font-medium">{t.settings.exerciseFeedback}</p>
+          <Segmented<ExerciseFeedback>
+            label={t.settings.exerciseFeedback}
+            value={settings.exerciseFeedback}
+            onChange={(exerciseFeedback) => update({ exerciseFeedback })}
+            options={[
+              { value: 'listen', label: t.practice.modeListen },
+              { value: 'look', label: t.practice.modeLook },
+              { value: 'self', label: t.practice.modeSelf },
+            ]}
+          />
+          <p className="mt-1 text-sm text-ink-soft">{t.settings.exerciseFeedbackHint}</p>
+        </div>
       </Card>
 
       <Card className="space-y-3">

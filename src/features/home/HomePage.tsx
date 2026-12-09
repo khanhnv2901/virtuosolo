@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { getLesson } from '../../content/violin'
 import { BookIcon, Card, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, MetronomeIcon, PageHeader, SpeakerIcon, Stat, TunerIcon } from '../../design'
+import { TodaySession } from './TodaySession'
 import { t } from '../../i18n'
 import { computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
 
@@ -9,6 +10,7 @@ const QUICK = [
   { to: '/cong-cu/metronome', label: t.tools.metronome, icon: MetronomeIcon },
   { to: '/cong-cu/drone', label: t.tools.drone, icon: SpeakerIcon },
   { to: '/cong-cu/can-dan', label: t.tools.fingerboard, icon: FingerboardIcon },
+  { to: '/luyen-tap', label: t.tools.practice, icon: BookIcon },
 ] as const
 
 export default function HomePage() {
@@ -26,6 +28,8 @@ export default function HomePage() {
       <PageHeader title={t.home.title} eyebrow={t.app.tagline}>
         {started ? t.home.greeting : t.home.firstTime}
       </PageHeader>
+
+      <TodaySession />
 
       <Card className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full border-[14px] border-accent-soft/70" />
@@ -61,7 +65,7 @@ export default function HomePage() {
         <h2 id="quick-tools" className="mb-3">
           {t.home.quickTools}
         </h2>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {QUICK.map((q) => (
             <li key={q.to}>
               <Link

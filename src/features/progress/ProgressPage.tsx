@@ -1,7 +1,9 @@
-import { lessons, lessonsOfStage, stages } from '../../content/violin'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { getExercise, getLesson, lessons, lessonsOfStage, stages } from '../../content/violin'
 import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat } from '../../design'
 import { t } from '../../i18n'
-import { computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress } from '../../store/progress'
+import { computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress, type ExerciseProgress, type LogEntry } from '../../store/progress'
 
 function lastDays(n: number): Date[] {
   const out: Date[] = []
@@ -52,9 +54,146 @@ function WeekChart({ sessions }: { sessions: { date: string; minutes: number }[]
   )
 }
 
+const LOG_PAGE = 10
+
+function refTitle(item: LogEntry['items'][number]): string {
+  if (item.kind === 'exercise') return getExercise(item.ref)?.title ?? item.ref
+  if (item.kind === 'lesson') {
+    const l = getLesson(item.ref)
+    return l ? `${l.id} · ${l.title}` : item.ref
+  }
+  return item.ref === 'tuner' ? t.tools.tuner : item.ref
+}
+
+function formatDate(key: string): string {
+  const [y, m, d] = key.split('-')
+  return `${d}/${m}/${y}`
+}
+
+/** Nhật ký buổi tập: mới nhất ở trên. */
+function PracticeLog({ log }: { log: readonly LogEntry[] }) {
+  const [shown, setShown] = useState(LOG_PAGE)
+  const entries = [...log].reverse()
+  return (
+    <Card>
+      <h2>{t.progress.logTitle}</h2>
+      {entries.length === 0 ? (
+        <p className="mt-2 text-ink-soft">{t.progress.logEmpty}</p>
+      ) : (
+        <>
+          <ul className="mt-4 space-y-4">
+            {entries.slice(0, shown).map((e, i) => (
+              <li key={`${e.date}-${i}`} className="border-l-4 border-accent-soft pl-4">
+                <p className="font-semibold">
+                  {t.progress.logEntry(formatDate(e.date), e.minutes)}
+                  {e.feel && <span className="ml-2 font-normal text-ink-soft">· {t.progress.logFeel(t.today.feel[e.feel])}</span>}
+                </p>
+                {e.items.length > 0 && (
+                  <ul className="mt-1 space-y-0.5 text-sm text-ink-soft">
+                    {e.items.map((it, j) => (
+                      <li key={j}>
+                        {t.progress.kinds[it.kind]}: {refTitle(it)}
+                        {it.accuracy !== undefined && <strong className="ml-1 text-ink">{Math.round(it.accuracy * 100)}%</strong>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {e.note && <p className="mt-1 italic">{e.note}</p>}
+              </li>
+            ))}
+          </ul>
+          {entries.length > shown && (
+            <button type="button" onClick={() => setShown((n) => n + LOG_PAGE)} className="mt-3 min-h-11 font-semibold text-accent">
+              {t.progress.logMore}
+            </button>
+          )}
+        </>
+      )}
+    </Card>
+  )
+}
+
+/** Đường xu hướng độ chính xác của một bài tập (SVG tự vẽ, token màu). */
+function TrendChart({ title, runs }: { title: string; runs: ExerciseProgress['history'] }) {
+  const W = 336
+  const H = 140
+  const pad = 28
+  const n = runs.length
+  const x = (i: number) => (n === 1 ? W / 2 : pad + (i / (n - 1)) * (W - pad * 1.5))
+  const y = (acc: number) => 12 + (1 - acc) * (H - 24)
+  const points = runs.map((r, i) => `${x(i)},${y(r.accuracy)}`).join(' ')
+  return (
+    <svg viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={t.progress.trendAria(title)} className="mx-auto w-full max-w-xl">
+      <title>{t.progress.trendAria(title)}</title>
+      {[0, 0.5, 1].map((g) => (
+        <g key={g}>
+          <line x1={pad - 6} x2={W} y1={y(g)} y2={y(g)} stroke="var(--c-line)" strokeWidth="1" strokeDasharray={g === 0.5 ? '4 4' : undefined} />
+          <text x={pad - 10} y={y(g) + 4} textAnchor="end" fontSize="10.5" fill="var(--c-ink-faint)">
+            {Math.round(g * 100)}%
+          </text>
+        </g>
+      ))}
+      {n > 1 && <polyline points={points} fill="none" stroke="var(--c-accent)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
+      {runs.map((r, i) => (
+        <g key={i}>
+          <title>{t.progress.trendPoint(formatDate(r.date), Math.round(r.accuracy * 100), r.bpm)}</title>
+          <circle cx={x(i)} cy={y(r.accuracy)} r="4.5" fill="var(--c-surface)" stroke="var(--c-accent)" strokeWidth="2.5" />
+        </g>
+      ))}
+      <text x={pad - 6} y={H + 14} fontSize="10.5" fill="var(--c-ink-faint)">
+        {formatDate(runs[0]?.date ?? '')}
+      </text>
+      {n > 1 && (
+        <text x={W} y={H + 14} textAnchor="end" fontSize="10.5" fill="var(--c-ink-faint)">
+          {formatDate(runs[n - 1]?.date ?? '')}
+        </text>
+      )}
+    </svg>
+  )
+}
+
+function AccuracyTrends({ results }: { results: Record<string, ExerciseProgress> }) {
+  const ids = Object.keys(results).filter((id) => getExercise(id))
+  const [picked, setPicked] = useState<string | null>(null)
+  const id = picked && ids.includes(picked) ? picked : ids[0]
+  const r = id ? results[id] : undefined
+  const ex = id ? getExercise(id) : undefined
+  return (
+    <Card>
+      <h2>{t.progress.trendTitle}</h2>
+      {!r || !ex ? (
+        <p className="mt-2 text-ink-soft">
+          {t.progress.trendEmpty}{' '}
+          <Link to="/luyen-tap" className="font-semibold">
+            {t.learn.practiceLibrary}
+          </Link>
+        </p>
+      ) : (
+        <div className="mt-3 space-y-3">
+          <label className="block">
+            <span className="font-medium">{t.progress.trendPick}</span>
+            <select value={id} onChange={(e) => setPicked(e.target.value)} className="mt-1 block min-h-11 w-full rounded-[var(--radius-md)] border border-line bg-surface px-3 text-ink">
+              {ids.map((i) => (
+                <option key={i} value={i}>
+                  {getExercise(i)?.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <TrendChart title={ex.title} runs={r.history} />
+          <p className="text-sm text-ink-soft">{t.progress.trendSummary(r.runs, Math.round(r.best.accuracy * 100), Math.round(r.last.accuracy * 100))}</p>
+          {r.history.length < 2 && <p className="text-sm text-ink-soft">{t.progress.trendOne}</p>}
+        </div>
+      )}
+    </Card>
+  )
+}
+
 export default function ProgressPage() {
   const sessions = useProgress((s) => s.sessions)
   const lessonsProgress = useProgress((s) => s.lessons)
+  const exerciseResults = useProgress((s) => s.exercises)
+  const log = useProgress((s) => s.log)
   const total = totalMinutes(sessions)
   const streak = computeStreak(sessions)
   const done = lessons.filter((l) => lessonsProgress[l.id]?.completedAt).length
@@ -80,6 +219,10 @@ export default function ProgressPage() {
         </div>
         {sessions.length === 0 && <p className="mt-2 text-ink-soft">{t.progress.empty}</p>}
       </Card>
+
+      <PracticeLog log={log} />
+
+      <AccuracyTrends results={exerciseResults} />
 
       <Card>
         <h2>{t.progress.perStage}</h2>

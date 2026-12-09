@@ -1,0 +1,146 @@
+import { useRef, useState } from 'react'
+import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
+import { t } from '../../i18n'
+import { A4_MAX, A4_MIN, DEFAULT_SETTINGS, useProgress, type Theme } from '../../store/progress'
+
+
+export default function SettingsPage() {
+  const settings = useProgress((s) => s.settings)
+  const unlockAll = useProgress((s) => s.unlockAll)
+  const update = useProgress((s) => s.updateSettings)
+  const setUnlockAll = useProgress((s) => s.setUnlockAll)
+  const exportData = useProgress((s) => s.exportData)
+  const importData = useProgress((s) => s.importData)
+  const resetAll = useProgress((s) => s.resetAll)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [message, setMessage] = useState<{ tone: 'good' | 'danger'; text: string } | null>(null)
+  const [confirmReset, setConfirmReset] = useState(false)
+
+  function doExport() {
+    const data = { ...exportData(), unlockAll }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `virtuosolo-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function onFile(file: File | undefined) {
+    if (!file) return
+    try {
+      const raw: unknown = JSON.parse(await file.text())
+      const ok = importData(raw)
+      if (ok && typeof raw === 'object' && raw !== null && (raw as { unlockAll?: unknown }).unlockAll === true) setUnlockAll(true)
+      setMessage(ok ? { tone: 'good', text: t.settings.importOk } : { tone: 'danger', text: t.settings.importFail })
+    } catch {
+      setMessage({ tone: 'danger', text: t.settings.importFail })
+    }
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title={t.settings.title} />
+
+      <Card className="space-y-5">
+        <h2>{t.settings.appearance}</h2>
+        <div>
+          <p className="mb-2 font-medium">{t.settings.theme}</p>
+          <Segmented<Theme>
+            label={t.settings.theme}
+            value={settings.theme}
+            onChange={(theme) => update({ theme })}
+            options={[
+              { value: 'system', label: t.settings.themeSystem },
+              { value: 'light', label: t.settings.themeLight },
+              { value: 'dark', label: t.settings.themeDark },
+            ]}
+          />
+        </div>
+      </Card>
+
+      <Card className="space-y-5">
+        <h2>{t.settings.audio}</h2>
+        <div>
+          <Slider label={t.settings.a4} value={settings.a4} min={A4_MIN} max={A4_MAX} format={(v) => `${v} ${t.common.hz}`} onChange={(a4) => update({ a4 })} />
+          <p className="text-sm text-ink-soft">{t.settings.a4Hint}</p>
+        </div>
+        <Slider label={t.settings.tolGood} value={settings.tolGood} min={3} max={30} format={t.settings.centTol} onChange={(tolGood) => update({ tolGood })} />
+        <Slider label={t.settings.tolNear} value={settings.tolNear} min={5} max={60} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
+        <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>
+        <Button variant="secondary" onClick={() => update({ a4: DEFAULT_SETTINGS.a4, tolGood: DEFAULT_SETTINGS.tolGood, tolNear: DEFAULT_SETTINGS.tolNear })}>
+          {t.settings.reset}
+        </Button>
+      </Card>
+
+      <Card className="space-y-3">
+        <h2>{t.settings.learning}</h2>
+        <Toggle checked={unlockAll} onChange={setUnlockAll} label={t.settings.unlockAll} hint={t.settings.unlockAllHint} />
+      </Card>
+
+      <Card className="space-y-4">
+        <h2>{t.settings.data}</h2>
+        <p className="text-ink-soft">{t.settings.dataBody}</p>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={doExport}>
+            {t.settings.export}
+          </Button>
+          <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+            {t.settings.import}
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            aria-label={t.settings.importLabel}
+            tabIndex={-1}
+            data-testid="import-file"
+            onChange={(e) => void onFile(e.target.files?.[0])}
+          />
+        </div>
+        {message && (
+          <Notice tone={message.tone} role="status">
+            {message.text}
+          </Notice>
+        )}
+        {confirmReset ? (
+          <Notice
+            tone="danger"
+            role="alert"
+            title={t.settings.resetConfirmTitle}
+            action={
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    resetAll()
+                    setConfirmReset(false)
+                    setMessage({ tone: 'good', text: t.settings.resetDone })
+                  }}
+                >
+                  {t.settings.resetConfirmYes}
+                </Button>
+                <Button variant="secondary" onClick={() => setConfirmReset(false)}>
+                  {t.common.cancel}
+                </Button>
+              </div>
+            }
+          >
+            {t.settings.resetConfirmBody}
+          </Notice>
+        ) : (
+          <Button variant="ghost" className="!text-bad" onClick={() => setConfirmReset(true)}>
+            {t.settings.resetAll}
+          </Button>
+        )}
+      </Card>
+
+      <p className="text-sm text-ink-faint">
+        {t.settings.about} · {t.settings.aboutBody} {__APP_VERSION__}
+      </p>
+    </div>
+  )
+}

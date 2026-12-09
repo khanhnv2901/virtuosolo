@@ -1,0 +1,87 @@
+import { Link } from 'react-router'
+import { getLesson } from '../../content/violin'
+import { BookIcon, Card, ChevronRightIcon, ClockIcon, FlameIcon, MicIcon, PageHeader, SpeakerIcon, Stat, ToolsIcon } from '../../design'
+import { t } from '../../i18n'
+import { computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
+
+const QUICK = [
+  { to: '/cong-cu/len-day', label: t.tools.tuner, icon: MicIcon },
+  { to: '/cong-cu/metronome', label: t.tools.metronome, icon: ClockIcon },
+  { to: '/cong-cu/drone', label: t.tools.drone, icon: SpeakerIcon },
+  { to: '/cong-cu/can-dan', label: t.tools.fingerboard, icon: ToolsIcon },
+] as const
+
+export default function HomePage() {
+  const lessonsProgress = useProgress((s) => s.lessons)
+  const sessions = useProgress((s) => s.sessions)
+  const currentId = currentLessonId({ lessons: lessonsProgress })
+  const current = currentId ? getLesson(currentId) : undefined
+  const started = Object.keys(lessonsProgress).length > 0
+  const streak = computeStreak(sessions)
+  const today = minutesByDate(sessions).get(localDateKey(new Date())) ?? 0
+  const reminder = t.home.reminders[new Date().getDate() % t.home.reminders.length]
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title={t.home.title} eyebrow={t.app.tagline}>
+        {started ? t.home.greeting : t.home.firstTime}
+      </PageHeader>
+
+      <Card className="relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full border-[14px] border-accent-soft/70" />
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin">{t.home.continueTitle}</p>
+        {current ? (
+          <>
+            <h2 className="mt-1 max-w-[18ch] sm:max-w-none">
+              {current.id} · {current.title}
+            </h2>
+            <p className="mt-1 text-ink-soft">
+              {t.learn.stage(current.stage)} · {t.learn.minutesLong(current.minutes)}
+            </p>
+            <Link
+              to={`/hoc/${current.id}`}
+              className="mt-4 inline-flex min-h-14 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-7 text-lg font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover"
+            >
+              <BookIcon size={22} />
+              {started ? t.home.resume : t.home.start}
+              <ChevronRightIcon size={20} />
+            </Link>
+          </>
+        ) : (
+          <p className="mt-2">{t.home.allDone}</p>
+        )}
+      </Card>
+
+      <Card className="grid grid-cols-2 gap-6">
+        <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
+        <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
+      </Card>
+
+      <section aria-labelledby="quick-tools">
+        <h2 id="quick-tools" className="mb-3">
+          {t.home.quickTools}
+        </h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {QUICK.map((q) => (
+            <li key={q.to}>
+              <Link
+                to={q.to}
+                className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-line bg-surface p-3 text-center font-semibold text-ink no-underline transition-colors hover:border-accent hover:bg-accent-soft/40"
+              >
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent">
+                  <q.icon size={26} />
+                </span>
+                {q.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Card className="bg-rosin-soft/50">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin">{t.home.reminderTitle}</p>
+        <p className="mt-1 font-display text-xl leading-snug">{reminder}</p>
+      </Card>
+    </div>
+  )
+}

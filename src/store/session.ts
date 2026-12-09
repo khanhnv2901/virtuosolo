@@ -1,0 +1,154 @@
+/**
+ * Buổi tập hằng ngày dựng sẵn (SPEC §9.4). Hàm thuần, TẤT ĐỊNH theo ngày: cùng tiến độ + cùng ngày + cùng thời lượng
+ * luôn cho cùng một buổi tập.
+ */
+import { exercises as allExercises, type StageId } from '../content/violin'
+import { lessons, getLesson, lessonIndex, previousLesson } from '../content/violin'
+import { t } from '../i18n'
+import { currentLessonId, localDateKey, type ExerciseProgress, type LessonProgress } from './progress'
+
+export type SessionBlock = 'warmup' | 'technique' | 'piece' | 'review'
+export type SessionStepKind = 'tool' | 'lesson' | 'exercise' | 'review'
+
+export interface SessionStep {
+  /** Ổn định trong ngày, dùng làm khoá và để đánh dấu đã xong */
+  id: string
+  block: SessionBlock
+  kind: SessionStepKind
+  /** Mã bài học / bài tập / công cụ */
+  ref: string
+  title: string
+  minutes: number
+  /** Đường dẫn trong app */
+  href: string
+}
+
+export interface SessionPlan {
+  date: string
+  minutes: number
+  /** 'foundation' = trước khi xong Chặng 2; 'practice' = từ Chặng 3 */
+  phase: 'foundation' | 'practice'
+  steps: SessionStep[]
+}
+
+export interface SessionInput {
+  lessons: Record<string, LessonProgress>
+  exercises: Record<string, ExerciseProgress>
+}
+
+/** Số thứ tự ngày (đủ để xoay vòng tất định). */
+export function dayOrdinal(dateKey: string): number {
+  const [y, m, d] = dateKey.split('-').map(Number) as [number, number, number]
+  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000)
+}
+
+/** Bài học đầu tiên nhắc tới một bài tập (để biết bài tập "mở" từ lúc nào). */
+function introducingLessonIndex(exerciseId: string): number {
+  for (const l of lessons) {
+    if (l.blocks.some((b) => b.type === 'exercise' && b.exerciseId === exerciseId)) return lessonIndex(l.id)
+  }
+  return -1
+}
+
+const tunerStep = (block: SessionBlock, minutes: number): SessionStep => ({
+  id: `${block}-tool-tuner`,
+  block,
+  kind: 'tool',
+  ref: 'tuner',
+  title: t.tools.tuner,
+  minutes,
+  href: '/cong-cu/len-day',
+})
+
+const exerciseStep = (block: SessionBlock, ex: { id: string; title: string }, minutes: number): SessionStep => ({
+  id: `${block}-exercise-${ex.id}`,
+  block,
+  kind: 'exercise',
+  ref: ex.id,
+  title: ex.title,
+  minutes,
+  href: `/luyen-tap/${ex.id}`,
+})
+
+const lessonStep = (block: SessionBlock, id: string, title: string, minutes: number, kind: 'lesson' | 'review' = 'lesson'): SessionStep => ({
+  id: `${block}-${kind}-${id}`,
+  block,
+  kind,
+  ref: id,
+  title: kind === 'review' ? t.today.reviewTitle(`${id} · ${title}`) : `${id} · ${title}`,
+  minutes,
+  href: `/hoc/${id}`,
+})
+
+/** Xếp hạng bài tập ưu tiên: chưa tập → độ chính xác thấp nhất → lâu chưa tập; hoà thì xoay theo ngày. */
+function rank<T extends { id: string }>(items: readonly T[], progress: SessionInput, ordinal: number): T[] {
+  const n = items.length
+  return items
+    .map((item, i) => ({ item, i, p: progress.exercises[item.id] }))
+    .sort((a, b) => {
+      const accA = a.p?.last.accuracy ?? -1
+      const accB = b.p?.last.accuracy ?? -1
+      if (accA !== accB) return accA - accB
+      const dateA = a.p?.last.date ?? ''
+      const dateB = b.p?.last.date ?? ''
+      if (dateA !== dateB) return dateA < dateB ? -1 : 1
+      return ((a.i + ordinal) % n) - ((b.i + ordinal) % n)
+    })
+    .map((x) => x.item)
+}
+
+export function buildSession(progress: SessionInput, date: Date | string, minutes: number): SessionPlan {
+  const dateKey = typeof date === 'string' ? date : localDateKey(date)
+  const ordinal = dayOrdinal(dateKey)
+  const currentId = currentLessonId(progress)
+  const current = currentId ? getLesson(currentId) : undefined
+
+  // ----- Trước Chặng 3: lên dây → bài đang dở → ôn checklist bài trước -----
+  if (current && current.stage <= 2) {
+    const prev = previousLesson(current.id)
+    const tune = Math.max(1, Math.round(minutes * 0.15))
+    const review = prev ? Math.max(2, Math.round(minutes * 0.2)) : 0
+    const main = Math.max(1, minutes - tune - review)
+    const steps: SessionStep[] = [tunerStep('warmup', tune), lessonStep('piece', current.id, current.title, main)]
+    if (prev) steps.push(lessonStep('review', prev.id, prev.title, review, 'review'))
+    return { date: dateKey, minutes, phase: 'foundation', steps }
+  }
+
+  // ----- Từ Chặng 3: Khởi động (20 %) → Kỹ thuật (35 %) → Bài (45 %) -----
+  const stage: StageId = current ? current.stage : 4
+  const currentIdx = current ? lessonIndex(current.id) : lessons.length
+  const warm = Math.round(minutes * 0.2)
+  const tech = Math.round(minutes * 0.35)
+  const piece = minutes - warm - tech
+
+  const steps: SessionStep[] = []
+  const tune = Math.max(1, Math.floor(warm / 2))
+  steps.push(tunerStep('warmup', tune))
+  const open = allExercises.filter((e) => e.kind === 'open')
+  const openPick = open[ordinal % Math.max(1, open.length)]
+  if (openPick) steps.push(exerciseStep('warmup', openPick, Math.max(1, warm - tune)))
+
+  const reached = (e: { id: string; stage: StageId }) => {
+    const idx = introducingLessonIndex(e.id)
+    return idx === -1 ? e.stage <= stage : idx <= currentIdx
+  }
+  const technical = allExercises.filter((e) => (e.kind === 'pattern' || e.kind === 'scale') && reached(e))
+  let pool = technical.filter((e) => e.stage === stage)
+  if (pool.length === 0) pool = technical.filter((e) => e.stage >= 3)
+  const ranked = rank(pool, progress, ordinal)
+  const techCount = Math.min(ranked.length, tech >= 8 ? 2 : 1)
+  for (let i = 0; i < techCount; i++) {
+    const ex = ranked[i]
+    if (ex) steps.push(exerciseStep('technique', ex, Math.max(1, Math.floor(tech / techCount))))
+  }
+
+  const songs = allExercises.filter((e) => e.kind === 'song' && reached(e))
+  const useSong = !current || (ordinal % 3 === 0 && songs.length > 0)
+  if (useSong && songs.length > 0) {
+    const song = rank(songs, progress, ordinal)[0]
+    if (song) steps.push(exerciseStep('piece', song, piece))
+  } else if (current) {
+    steps.push(lessonStep('piece', current.id, current.title, piece))
+  }
+  return { date: dateKey, minutes, phase: 'practice', steps }
+}

@@ -202,7 +202,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
               onFocus={() => setFocusPos({ s: si, f })}
               style={{ cursor: 'pointer' }}
             >
-              <circle className="fb-hit" cx={cx} cy={cy} r="22" fill="transparent" />
+              <circle className="fb-hit" cx={cx} cy={cy} r="23.5" fill="transparent" />
               <circle className="fb-ring" cx={cx} cy={cy} r={f === 0 ? 19 : 24} fill="none" stroke="var(--c-focus)" strokeWidth="3.5" />
               <circle
                 cx={cx}
@@ -236,7 +236,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
   )
 
   const controls = (
-    <ControlTray padding="sm" className="space-y-3 sm:p-3">
+    <ControlTray padding="none" className="space-y-3 p-2 sm:p-3">
       <Segmented
         label={t.fingerboard.patternLabel}
         value={pattern}

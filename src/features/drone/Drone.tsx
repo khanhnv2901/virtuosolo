@@ -100,7 +100,7 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
   return (
     <div className="grid gap-5 short:grid-cols-2 short:items-start short:gap-x-6 short:gap-y-3">
       {/* Nốt + nút bật đặt trên mặt thiết bị ở trên cùng để luôn nhìn thấy mà không cần cuộn */}
-      <InstrumentFaceplate className="space-y-4 short:space-y-3 short:!p-3">
+      <InstrumentFaceplate padding="none" className="space-y-4 p-4 sm:p-6 short:space-y-3 short:!p-3">
         <div className="text-center">
           <div
             className={[
@@ -127,7 +127,7 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
         {!compact && <p className="text-sm text-ink-soft short:hidden">{t.drone.tip}</p>}
       </InstrumentFaceplate>
 
-      <ControlTray className="space-y-4 short:space-y-3 short:!p-3">
+      <ControlTray padding="none" className="space-y-4 p-3 sm:p-4 short:space-y-3 short:!p-3">
         {/* Cụm 4 dây buông nổi bật ở đầu khay điều khiển */}
         <div>
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink short:sr-only">{t.drone.presets}</p>

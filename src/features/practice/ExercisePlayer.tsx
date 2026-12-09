@@ -316,7 +316,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       </div>
 
       {/* Bản nhạc + con trỏ */}
-      <InstrumentFaceplate padding="sm" className="relative sm:p-5">
+      <InstrumentFaceplate padding="none" className="relative p-2.5 sm:p-5">
         <ScoreView abc={abc} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
         {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">

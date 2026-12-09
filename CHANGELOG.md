@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Sửa lỗi
+- Metronome: nhấn giữ `−`/`+` trên màn hình cảm ứng rồi thả tay không còn tăng/giảm thừa một nấc; kích hoạt bằng bàn phím luôn bước đúng một nấc.
+- Tuner: đổi Nhìn ↔ Tự nghe khi micro đang bật không còn làm khối bốn dây nhích; bản tiếng Anh vừa màn hình như bản tiếng Việt khi điện thoại nằm ngang và ở 1280×800 (nhãn "Auto-detect" / "Pick string" gọn hơn).
+- Bản đồ cần đàn: vùng chạm ≥ 44 px ở mọi cỡ màn hình (trước đây 42 px ở 768 px và 1280 px).
+- Padding của các bề mặt được ghi rõ một nơi (không còn chồng prop `padding` với lớp `p-*`), có test chặn tái diễn.
+
 ### Thay đổi
 - **Hệ bề mặt ba tầng và nhãn luthier** (`src/design/`): thêm token viền *purfling* kép (`--c-purfling-outer`, `--c-purfling-inner`) và các thành phần `PaperSurface`, `InstrumentFaceplate`, `ControlTray`, `LuthierLabel`; áp dụng cho bốn công cụ, trình chơi bài tập, gương camera và thẻ bài học hiện tại ở Trang chủ.
 - **Tuner**: thêm xác nhận "đã chuẩn ổn định" khi giữ cao độ trong `±tolGood` liên tục ≥ 0,7 giây, hiển thị tần số Hz và dải ổn định cao độ 3 giây (chỉ hiện ở chế độ Nhìn, ẩn hoàn toàn ở chế độ Tự nghe); ẩn nút âm mẫu 3 giây trên từng dây khi đang ở chế độ Nghe.

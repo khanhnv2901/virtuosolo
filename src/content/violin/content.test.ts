@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { getLesson, lessons, nextLesson, stages } from './index'
+import { getExercise, getLesson, lessons, nextLesson, stages } from './index'
 import type { DiagramId, ToolId } from './types'
 
-const DIAGRAMS: DiagramId[] = ['violin-parts', 'bow-parts', 'bow-hold', 'bow-contact-point', 'elbow-levels', 'posture-angle', 'left-wrist']
+const DIAGRAMS: DiagramId[] = ['violin-parts', 'bow-parts', 'bow-hold', 'bow-contact-point', 'elbow-levels', 'posture-angle', 'left-wrist', 'pattern-high2', 'pattern-low2', 'left-hand-frame']
 const TOOLS: ToolId[] = ['tuner', 'metronome', 'drone', 'fingerboard']
 
 describe('nội dung giáo trình', () => {
-  it('có đủ 12 bài của chặng 0–2 theo thứ tự', () => {
+  it('có đủ 23 bài của chặng 0–4 theo thứ tự', () => {
     expect(lessons.map((l) => l.id)).toEqual([
       '0.1', '0.2', '0.3', '1.1', '1.2', '1.3', '1.4', '2.1', '2.2', '2.3', '2.4', '2.5',
+      '3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '4.1', '4.2', '4.3', '4.4', '4.5',
     ])
   })
   it('id bài duy nhất, stage khớp tiền tố id', () => {
@@ -16,8 +17,10 @@ describe('nội dung giáo trình', () => {
     expect(new Set(ids).size).toBe(ids.length)
     for (const l of lessons) expect(l.id.startsWith(`${l.stage}.`)).toBe(true)
   })
-  it('chặng 3–4 là "sắp ra mắt", chặng 0–2 thì không', () => {
-    expect(stages.filter((s) => s.comingSoon).map((s) => s.id)).toEqual([3, 4])
+  it('chỉ chặng 5 là "sắp ra mắt"; chặng 0–4 đều có bài', () => {
+    expect(stages.map((s) => s.id)).toEqual([0, 1, 2, 3, 4, 5])
+    expect(stages.filter((s) => s.comingSoon).map((s) => s.id)).toEqual([5])
+    expect(lessons.some((l) => l.stage === 5)).toBe(false)
     for (const s of stages.filter((s) => !s.comingSoon)) {
       expect(lessons.some((l) => l.stage === s.id)).toBe(true)
     }
@@ -46,10 +49,20 @@ describe('nội dung giáo trình', () => {
           if (b.type === 'tool') expect(TOOLS).toContain(b.tool)
         }
       })
+      it('bài tập được nhúng đều tồn tại và đúng chặng (không sớm hơn chặng của bài)', () => {
+        for (const b of l.blocks) {
+          if (b.type !== 'exercise') continue
+          const ex = getExercise(b.exerciseId)
+          expect(ex, `bài tập ${b.exerciseId}`).toBeDefined()
+          expect(ex?.stage).toBeLessThanOrEqual(l.stage)
+          expect(b.caption.length).toBeGreaterThan(10)
+        }
+      })
       it('không dùng cú pháp markdown trong chuỗi', () => {
         const strings: string[] = [l.title, ...l.goals, ...l.passCriteria, l.practice.text, ...l.selfCheck.map((s) => s.text)]
         for (const b of l.blocks) {
           if ('text' in b) strings.push(b.text)
+          if (b.type === 'exercise') strings.push(b.caption)
           if ('items' in b) strings.push(...b.items)
         }
         for (const s of strings) expect(s).not.toMatch(/\*\*|^#+ /m)
@@ -60,9 +73,33 @@ describe('nội dung giáo trình', () => {
     const used = new Set(lessons.flatMap((l) => l.blocks.flatMap((b) => (b.type === 'diagram' ? [b.id] : []))))
     for (const d of DIAGRAMS) expect(used.has(d)).toBe(true)
   })
+  it('mỗi bài ở chặng 3–4 nhúng ít nhất một bài tập có chấm và mọi bài tập chặng 3–4 được dùng', () => {
+    for (const l of lessons.filter((x) => x.stage >= 3)) {
+      expect(l.blocks.some((b) => b.type === 'exercise'), `bài ${l.id}`).toBe(true)
+    }
+    const used = new Set(lessons.flatMap((l) => l.blocks.flatMap((b) => (b.type === 'exercise' ? [b.exerciseId] : []))))
+    for (const id of ['a-string-a-b', 'a-string-0123', 'e-string-0123', 'd-string-0123', 'scale-a-major-1oct', 'scale-d-major-1oct', 'song-twinkle-a', 'song-hot-cross-buns-a', 'song-au-clair-a', 'song-mary-d', 'song-frere-jacques-d', 'a-low2-contrast', 'scale-g-major-2oct', 'slur-a-major', 'finger4-vs-open', 'song-ode-g']) {
+      expect(used.has(id), id).toBe(true)
+    }
+  })
+  it('bài tập chặng 3 chỉ dùng ngón 0–3 theo mẫu "2 sát 3" (giọng La/Rê), chặng 4 mới có ngón 4 và "2 thấp"', () => {
+    const exs = ['a-string-a-b', 'a-string-0123', 'e-string-0123', 'd-string-0123', 'scale-a-major-1oct', 'scale-d-major-1oct', 'song-twinkle-a', 'song-hot-cross-buns-a', 'song-au-clair-a', 'song-mary-d', 'song-frere-jacques-d']
+    for (const id of exs) {
+      const ex = getExercise(id)
+      expect(['A', 'D']).toContain(ex?.key)
+      for (const n of ex?.notes ?? []) if (n.midi !== null) expect(n.finger).toBeLessThanOrEqual(3)
+    }
+  })
+  it('nội dung bài chặng 3–4 không hứa hẹn quá mức (không có "hoàn hảo", "chắc chắn")', () => {
+    for (const l of lessons.filter((x) => x.stage >= 3)) {
+      const text = JSON.stringify(l)
+      expect(text).not.toMatch(/hoàn hảo|chắc chắn đúng/i)
+    }
+  })
   it('tra cứu bài', () => {
     expect(getLesson('2.1')?.stage).toBe(2)
     expect(nextLesson('0.3')?.id).toBe('1.1')
-    expect(nextLesson('2.5')).toBeUndefined()
+    expect(nextLesson('2.5')?.id).toBe('3.1')
+    expect(nextLesson('4.5')).toBeUndefined()
   })
 })

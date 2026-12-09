@@ -1,6 +1,8 @@
 /** Kiểu dữ liệu giáo trình. Mọi chuỗi hiển thị là tiếng Việt. */
 
-export type StageId = 0 | 1 | 2 | 3 | 4
+import type { StageId } from '../../music/exercise'
+
+export type { StageId }
 
 export interface Stage {
   id: StageId
@@ -22,6 +24,9 @@ export type DiagramId =
   | 'elbow-levels'
   | 'posture-angle'
   | 'left-wrist'
+  | 'pattern-high2'
+  | 'pattern-low2'
+  | 'left-hand-frame'
 
 export type Block =
   | { type: 'heading'; text: string }
@@ -39,6 +44,8 @@ export type Block =
       /** Gợi ý cấu hình ban đầu của công cụ nhúng */
       preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string }
     }
+  /** Bài tập có bản nhạc + chấm cao độ (trình chơi `/luyen-tap`), nhúng trong bài học */
+  | { type: 'exercise'; exerciseId: string; caption: string }
 
 export interface SelfCheckItem {
   /** Duy nhất trong bài, ổn định (lưu trong tiến độ) */

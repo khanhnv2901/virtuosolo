@@ -1,14 +1,14 @@
 import { Link } from 'react-router'
 import { getLesson } from '../../content/violin'
-import { BookIcon, Card, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, MetronomeIcon, PageHeader, SpeakerIcon, Stat, TunerIcon } from '../../design'
+import { BookIcon, Card, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, MetronomeIcon, DroneIcon, PageHeader, Stat, TunerIcon } from '../../design'
 import { TodaySession } from './TodaySession'
 import { t } from '../../i18n'
-import { computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
+import { STREAK_MIN_MINUTES, computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
 
 const QUICK = [
   { to: '/cong-cu/len-day', label: t.tools.tuner, icon: TunerIcon },
   { to: '/cong-cu/metronome', label: t.tools.metronome, icon: MetronomeIcon },
-  { to: '/cong-cu/drone', label: t.tools.drone, icon: SpeakerIcon },
+  { to: '/cong-cu/drone', label: t.tools.drone, icon: DroneIcon },
   { to: '/cong-cu/can-dan', label: t.tools.fingerboard, icon: FingerboardIcon },
   { to: '/luyen-tap', label: t.tools.practice, icon: BookIcon },
 ] as const
@@ -25,14 +25,13 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t.home.title} eyebrow={t.app.tagline}>
+      <PageHeader title={t.home.title} eyebrow={t.app.tagline} eyebrowClassName="lg:hidden">
         {started ? t.home.greeting : t.home.firstTime}
       </PageHeader>
 
       <TodaySession />
 
-      <Card className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full border-[14px] border-accent-soft/70" />
+      <Card>
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
         {current ? (
           <>
@@ -56,10 +55,15 @@ export default function HomePage() {
         )}
       </Card>
 
-      <Card className="grid grid-cols-2 gap-6">
+      <Card className="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 min-[420px]:gap-6">
         <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
         <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
       </Card>
+      {today < STREAK_MIN_MINUTES && (
+        <p className="-mt-3 text-sm text-ink-soft" data-testid="streak-rule">
+          {t.home.streakRule(today, STREAK_MIN_MINUTES)}
+        </p>
+      )}
 
       <section aria-labelledby="quick-tools">
         <h2 id="quick-tools" className="mb-3">

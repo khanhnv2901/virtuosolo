@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import { ExerciseEmbedContext, ToolEmbedContext } from '../../app/embedContext'
 import { diagramComponents } from '../../content/violin/diagrams'
 import { getExercise, getLesson, nextLesson, previousLesson, type Block, type Lesson } from '../../content/violin'
-import { AlertIcon, ArrowLeftIcon, Button, Card, CheckIcon, ChevronRightIcon, InfoIcon, LockIcon, Notice, PageHeader, ProgressBar } from '../../design'
+import { AlertIcon, ArrowLeftIcon, Button, Card, CheckIcon, ChevronRightIcon, InfoIcon, Notice, PageHeader, ProgressBar } from '../../design'
 import { t } from '../../i18n'
 import { isLessonUnlocked, useProgress } from '../../store/progress'
 import { usePracticeTimer } from '../../store/usePracticeTimer'
@@ -62,9 +62,9 @@ function BlockView({ block }: { block: Block }) {
     case 'diagram': {
       const Diagram = diagramComponents[block.id]
       return (
-        <figure className="rounded-[var(--radius-lg)] border border-line bg-surface p-3 sm:p-5">
+        <figure className="mx-auto max-w-xl rounded-[var(--radius-lg)] border border-line bg-surface p-3 sm:p-5">
           <Diagram />
-          <figcaption className="mt-3 text-center text-sm text-ink-soft">{block.caption}</figcaption>
+          <figcaption className="mt-3 text-left text-sm text-ink-soft">{block.caption}</figcaption>
         </figure>
       )
     }
@@ -92,9 +92,8 @@ function BlockView({ block }: { block: Block }) {
       if (!Tool) return null
       return (
         <section aria-label={`${t.learn.toolEmbed}: ${block.caption}`} className="rounded-[var(--radius-lg)] border-2 border-rosin/50 bg-surface-2 p-4 sm:p-6">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">
-            {t.learn.toolEmbed} · {block.caption}
-          </p>
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{t.learn.toolEmbed}</p>
+          <p className="mb-4 mt-1">{block.caption}</p>
           <Suspense fallback={<p>{t.app.loading}</p>}>
             <Tool preset={block.preset} />
           </Suspense>
@@ -124,13 +123,13 @@ function SelfCheck({ lesson }: { lesson: Lesson }) {
                 <span
                   aria-hidden="true"
                   className={[
-                    'mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border-2 transition-colors peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--c-focus)]',
+                    'mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-[0.3rem] border-2 transition-colors peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--c-focus)]',
                     checked ? 'border-accent bg-accent text-accent-ink' : 'border-ink-faint bg-surface',
                   ].join(' ')}
                 >
-                  {checked && <CheckIcon size={18} strokeWidth={3} />}
+                  {checked && <CheckIcon size={16} strokeWidth={3.5} />}
                 </span>
-                <span className={checked ? 'text-ink-soft line-through decoration-accent/60 decoration-2' : 'text-ink'}>{c.text}</span>
+                <span className="text-ink">{c.text}</span>
               </label>
             </li>
           )
@@ -171,12 +170,26 @@ export default function LessonPage() {
   if (!unlocked) {
     const prev = previousLesson(lesson.id)
     return (
-      <div>
-        <PageHeader title={`${lesson.id} · ${lesson.title}`} eyebrow={t.learn.lockedTitle} />
-        <Notice tone="warn" title={t.learn.lockedTitle} action={prev && <Link to={`/hoc/${prev.id}`} className="font-semibold">{`${prev.id} · ${prev.title}`}</Link>}>
-          <span className="inline-flex items-center gap-2"><LockIcon size={18} />{t.learn.lockedBody}</span>
+      <div className="space-y-6">
+        <PageHeader title={`${lesson.id} · ${lesson.title}`} eyebrow={t.learn.stage(lesson.stage)} />
+        <Notice
+          tone="warn"
+          title={t.learn.lockedTitle}
+          action={
+            prev && (
+              <Link to={`/hoc/${prev.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-5 font-semibold text-accent-ink no-underline hover:bg-accent-hover">
+                {t.learn.lockedPrereq(`${prev.id} · ${prev.title}`)}
+              </Link>
+            )
+          }
+        >
+          {t.learn.lockedBodyA}
+          <Link to="/cai-dat" className="font-semibold">
+            {t.nav.settings}
+          </Link>
+          {t.learn.lockedBodyB}
         </Notice>
-        <p className="mt-6">
+        <p>
           <Link to="/hoc" className="font-semibold">
             {t.learn.backToMap}
           </Link>
@@ -190,9 +203,11 @@ export default function LessonPage() {
   const left = lesson.selfCheck.filter((c) => !checks.includes(c.id)).length
   const completed = !!progress?.completedAt
   const next = nextLesson(lesson.id)
+  const prevLesson = previousLesson(lesson.id)
+  const nextOpen = !!next && isLessonUnlocked(next.id, { lessons: lessonsProgress }, unlockAll)
 
   return (
-    <article className="space-y-6">
+    <article className="mx-auto w-full max-w-[68ch] space-y-6 lg:max-w-[68ch]">
       <Link to="/hoc" className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
         <ArrowLeftIcon size={18} /> {t.learn.backToMap}
       </Link>
@@ -233,11 +248,6 @@ export default function LessonPage() {
             <div className="space-y-3">
               <Notice tone="good" role="status" title={t.learn.completed} />
               <div className="flex flex-wrap gap-3">
-                {next && (
-                  <Link to={`/hoc/${next.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-5 font-semibold text-accent-ink no-underline">
-                    {t.learn.nextLesson}: {next.id} <ChevronRightIcon size={18} />
-                  </Link>
-                )}
                 <Button variant="ghost" onClick={() => uncomplete(lesson.id)}>
                   {t.learn.reopen}
                 </Button>
@@ -257,6 +267,20 @@ export default function LessonPage() {
           )}
         </div>
       </Card>
+      <nav aria-label={t.learn.lessonNav} className="flex flex-wrap items-center justify-between gap-3">
+        {prevLesson ? (
+          <Link to={`/hoc/${prevLesson.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
+            <ArrowLeftIcon size={18} /> {t.learn.prevLessonLink}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && nextOpen && (
+          <Link to={`/hoc/${next.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-5 font-semibold text-accent-ink no-underline hover:bg-accent-hover">
+            {t.learn.nextLessonLink} <ChevronRightIcon size={18} />
+          </Link>
+        )}
+      </nav>
     </article>
   )
 }

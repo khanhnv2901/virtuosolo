@@ -1,6 +1,6 @@
 import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 import { RovingRadioGroup, type RadioOption } from './RovingRadioGroup'
-import { AlertIcon, InfoIcon } from './icons'
+import { AlertIcon, CheckIcon, InfoIcon } from './icons'
 
 function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ')
@@ -58,15 +58,17 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
 export function PageHeader({
   title,
   eyebrow,
+  eyebrowClassName,
   children,
 }: {
   title: string
   eyebrow?: string
+  eyebrowClassName?: string
   children?: ReactNode
 }) {
   return (
     <header className="mb-6 sm:mb-8 short:mb-2">
-      {eyebrow && <p className="mb-1 text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink short:hidden">{eyebrow}</p>}
+      {eyebrow && <p className={cx('mb-1 text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink short:hidden', eyebrowClassName)}>{eyebrow}</p>}
       <h1 className="short:text-2xl">{title}</h1>
       {children && <div className="mt-2 max-w-prose text-ink-soft short:hidden">{children}</div>}
     </header>
@@ -156,6 +158,7 @@ export function Slider({
   step = 1,
   onChange,
   format,
+  hideHeader,
 }: {
   label: string
   value: number
@@ -164,11 +167,13 @@ export function Slider({
   step?: number
   onChange: (v: number) => void
   format?: (v: number) => string
+  /** Ẩn nhãn + số đọc (vẫn đọc được bằng trình đọc màn hình) khi nơi khác đã hiển thị */
+  hideHeader?: boolean
 }) {
   const id = useId()
   return (
     <div>
-      <div className="flex items-baseline justify-between">
+      <div className={hideHeader ? 'sr-only' : 'flex items-baseline justify-between'}>
         <label htmlFor={id} className="font-medium">
           {label}
         </label>
@@ -213,7 +218,7 @@ export function Notice({
   }[tone]
   return (
     <div role={role} className={cx('flex gap-3 rounded-[var(--radius-md)] border p-4', toneClass)}>
-      <span className="mt-0.5 shrink-0 text-ink-soft">{tone === 'info' ? <InfoIcon size={22} /> : <AlertIcon size={22} />}</span>
+      <span className="mt-0.5 shrink-0 text-ink-soft">{tone === 'info' ? <InfoIcon size={22} /> : tone === 'good' ? <CheckIcon size={22} /> : <AlertIcon size={22} />}</span>
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className={cx('text-[0.97rem]', title && 'mt-0.5')}>{children}</div>}

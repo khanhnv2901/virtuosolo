@@ -24,8 +24,8 @@ export default function LearnMap() {
           const done = items.filter((l) => lessonsProgress[l.id]?.completedAt).length
           return (
             <li key={stage.id}>
-              <div className="mb-3 flex items-baseline gap-3">
-                <span className="font-num text-4xl text-rosin-ink" aria-hidden="true">
+              <div className="mb-3 flex items-center gap-3">
+                <span className="w-9 shrink-0 text-center font-num text-4xl leading-none text-rosin-ink" aria-hidden="true">
                   {stage.id}
                 </span>
                 <div>
@@ -73,14 +73,14 @@ export default function LearnMap() {
                               {!unlocked && ` · ${t.common.locked}`}
                             </span>
                           </span>
-                          <ChevronRightIcon className="shrink-0 text-ink-faint" />
+                          {unlocked ? <ChevronRightIcon className="shrink-0 text-ink-faint" /> : null}
                         </>
                       )
-                      const base = 'flex min-h-16 items-center gap-3.5 rounded-[var(--radius-md)] border p-3 no-underline text-ink'
+                      const base = 'flex min-h-16 items-center gap-3.5 rounded-[var(--radius-md)] border p-3 no-underline'
                       return (
                         <li key={l.id}>
                           {/* Bài chưa mở vẫn dẫn tới trang bài để giải thích vì sao khoá. */}
-                          <Link to={`/hoc/${l.id}`} className={`${base} ${unlocked ? 'border-line bg-surface hover:border-accent' : 'border-line bg-surface-2 opacity-80'} ${isCurrent ? 'border-rosin ring-2 ring-rosin/40' : ''}`}>
+                          <Link to={`/hoc/${l.id}`} className={`${base} ${unlocked ? 'border-line bg-surface text-ink hover:border-accent' : 'border-dashed border-line bg-transparent text-ink-soft'} ${isCurrent ? 'border-rosin ring-2 ring-rosin/40' : ''}`}>
                             {inner}
                           </Link>
                         </li>

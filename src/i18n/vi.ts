@@ -243,6 +243,9 @@ export const vi = {
     tip: 'Mẹo',
     checkedOf: (a: number, b: number) => `${a}/${b} mục đã tick`,
     lessonsDone: (a: number, b: number) => `${a}/${b} bài`,
+    tocTitle: 'Trong bài này',
+    nextLessonCta: 'Sang bài tiếp theo',
+    currentStatus: 'Bài hiện tại',
   },
   progress: {
     title: 'Tiến độ',
@@ -339,6 +342,8 @@ export const vi = {
     allDone: 'Bạn đã học hết nội dung hiện có. Các chặng tiếp theo sắp ra mắt — trong lúc chờ, hãy luyện lại các bài trong thư viện bài tập.',
     quickTools: 'Công cụ nhanh',
     streakRule: (today: number, min: number) => `Hôm nay bạn mới tập ${today} phút. Chuỗi ngày chỉ tính những ngày tập từ ${min} phút trở lên; hôm qua đủ thì chuỗi vẫn giữ và hôm nay còn kịp.`,
+    streakProgress: (today: number, min: number) => `${today} / ${min} phút để giữ chuỗi hôm nay`,
+    streakKept: (min: number) => `Đã đủ ${min} phút — chuỗi hôm nay đã được giữ`,
     streak: 'Chuỗi ngày tập',
     todayMinutes: 'Hôm nay',
     firstTime: 'Mới bắt đầu? Chưa cần đàn tốt — chỉ cần một cây đàn, một chiếc vĩ, và mười lăm phút.',

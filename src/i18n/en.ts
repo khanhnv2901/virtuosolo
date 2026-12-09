@@ -250,6 +250,9 @@ export const en: Dictionary = {
     tip: 'Tip',
     checkedOf: (a: number, b: number) => `${a}/${b} items checked`,
     lessonsDone: (a: number, b: number) => `${a}/${b} ${plural(b, 'lesson', 'lessons')}`,
+    tocTitle: 'In this lesson',
+    nextLessonCta: 'Continue to next lesson',
+    currentStatus: 'Current lesson',
   },
   progress: {
     title: 'Progress',
@@ -350,6 +353,8 @@ export const en: Dictionary = {
     quickTools: 'Quick tools',
     streakRule: (today: number, min: number) =>
       `You’ve practiced ${today} ${plural(today, 'minute', 'minutes')} today. The day streak only counts days with ${min}+ minutes; if yesterday counted, your streak is safe and you still have time today.`,
+    streakProgress: (today: number, min: number) => `${today} / ${min} min to keep today’s streak`,
+    streakKept: (min: number) => `${min} min reached — today’s streak is safe`,
     streak: 'Day streak',
     todayMinutes: 'Today',
     firstTime: 'Just starting out? You don’t need to play well yet — just a violin, a bow and fifteen minutes.',

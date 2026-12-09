@@ -34,9 +34,9 @@ function useTheme() {
 
 function Brand() {
   return (
-    <NavLink to="/" className="flex items-center gap-3 no-underline" aria-label={`${t.app.name} — ${t.nav.home}`}>
+    <NavLink to="/" className="flex items-center justify-center gap-3 no-underline lg:justify-start" aria-label={`${t.app.name} — ${t.nav.home}`}>
       <Logo />
-      <span className="font-display text-2xl font-semibold tracking-tight text-ink" style={{ fontVariationSettings: "'opsz' 72" }}>
+      <span className="hidden font-display text-2xl font-semibold tracking-tight text-ink lg:inline" style={{ fontVariationSettings: "'opsz' 72" }}>
         {t.app.name}
       </span>
     </NavLink>
@@ -52,40 +52,43 @@ export function Layout() {
 
   const sideLink = ({ isActive }: { isActive: boolean }) =>
     [
-      'flex items-center gap-3 rounded-[var(--radius-md)] px-4 min-h-12 font-semibold no-underline transition-colors',
+      'flex min-h-14 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1 py-1.5 text-center text-[11px] font-semibold leading-tight no-underline transition-colors lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-0 lg:text-left lg:text-base',
       isActive ? 'bg-accent text-accent-ink' : 'text-ink-soft hover:bg-surface-2',
     ].join(' ')
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+    <div className="min-h-dvh md:grid md:grid-cols-[5rem_1fr] lg:grid-cols-[17rem_1fr] short:block">
       <a href="#main" className="sr-only-focusable fixed left-3 top-3 z-50 rounded-md bg-accent px-4 py-2 text-accent-ink">
         {t.app.skipToContent}
       </a>
 
-      {/* Thanh bên (desktop) */}
-      <aside className="hidden border-r border-line bg-surface/70 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:px-5 lg:py-7">
+      {/* Thanh rail (tablet 768–1023 px) → thanh bên đầy đủ (desktop ≥ 1024 px) */}
+      <aside
+        data-testid="side-nav"
+        className="hidden border-r border-line bg-surface/70 md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:items-center md:px-1.5 md:py-5 lg:items-stretch lg:px-5 lg:py-7 short:hidden"
+      >
         <Brand />
-        <p className="mt-2 pl-0.5 text-sm text-ink-soft">{t.app.tagline}</p>
-        <nav aria-label={t.app.mainNav} className="mt-8 flex flex-col gap-1.5">
+        <p className="mt-2 hidden pl-0.5 text-sm text-ink-soft lg:block">{t.app.tagline}</p>
+        <nav aria-label={t.app.mainNav} className="mt-6 flex w-full flex-col gap-1.5 lg:mt-8">
           {navItems().map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={sideLink}>
               <n.icon size={22} />
-              {n.label}
+              <span>{n.label}</span>
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto w-full">
           <NavLink to="/cai-dat" className={sideLink}>
             <SettingsIcon size={22} />
-            {t.nav.settings}
+            <span>{t.nav.settings}</span>
           </NavLink>
         </div>
       </aside>
 
       <div className="min-w-0">
-        {/* Thanh trên (mobile dọc) — ẩn khi điện thoại nằm ngang */}
+        {/* Thanh trên (mobile dọc < 768 px) — ẩn ở tablet/desktop và khi điện thoại nằm ngang */}
         <div
-          className="wood-bar sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 lg:hidden short:hidden"
+          className="wood-bar sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 md:hidden short:hidden"
           style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}
         >
           <NavLink to="/" className="flex items-center gap-2.5 no-underline" aria-label={`${t.app.name} — ${t.nav.home}`}>
@@ -109,7 +112,7 @@ export function Layout() {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-4xl px-4 pb-28 pt-6 sm:px-8 sm:pt-10 lg:pb-16 short:max-w-none short:pb-4 short:pl-24 short:pr-4 short:pt-3"
+          className="mx-auto w-full max-w-4xl px-4 pb-28 pt-6 sm:px-8 sm:pt-10 md:pb-12 lg:pb-16 short:max-w-none short:pb-4 short:pl-24 short:pr-4 short:pt-3"
         >
           <SessionBar />
           <Suspense fallback={<p className="py-6 text-ink-soft">{t.app.loading}</p>}>
@@ -118,10 +121,11 @@ export function Layout() {
         </main>
       </div>
 
-      {/* Thanh dưới (mobile dọc) → thanh dọc mỏng khi điện thoại nằm ngang */}
+      {/* Thanh dưới (mobile dọc < 768 px) → thanh dọc mỏng khi điện thoại nằm ngang */}
       <nav
         aria-label={t.app.mainNav}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur lg:hidden short:inset-x-auto short:inset-y-0 short:left-0 short:flex short:w-[4.5rem] short:flex-col short:border-r short:border-t-0"
+        data-testid="bottom-nav"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur md:hidden short:inset-x-auto short:inset-y-0 short:left-0 short:flex short:w-[4.5rem] short:flex-col short:border-r short:border-t-0"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <ul className="mx-auto grid max-w-xl grid-cols-4 short:flex short:flex-1 short:flex-col short:justify-around short:py-1">

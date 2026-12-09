@@ -1,4 +1,4 @@
-import { Suspense, useContext } from 'react'
+import { Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useWakeLock } from '../../audio/useWakeLock'
 import { Link, useParams } from 'react-router'
 import { ExerciseEmbedContext, ToolEmbedContext } from '../../app/embedContext'
@@ -9,12 +9,16 @@ import { t } from '../../i18n'
 import { isLessonUnlocked, useProgress } from '../../store/progress'
 import { usePracticeTimer } from '../../store/usePracticeTimer'
 
-function BlockView({ block, lessonId }: { block: Block; lessonId: string }) {
+function BlockView({ block, lessonId, headingId }: { block: Block; lessonId: string; headingId?: string }) {
   const embeds = useContext(ToolEmbedContext)
   const exerciseEmbed = useContext(ExerciseEmbedContext)
   switch (block.type) {
     case 'heading':
-      return <h2 className="!mt-10">{block.text}</h2>
+      return (
+        <h2 id={headingId} className="!mt-10 scroll-mt-20 lg:scroll-mt-8">
+          {block.text}
+        </h2>
+      )
     case 'p':
       return <p>{block.text}</p>
     case 'steps':
@@ -105,13 +109,15 @@ function BlockView({ block, lessonId }: { block: Block; lessonId: string }) {
 
 const NO_CHECKS: readonly string[] = []
 
-function SelfCheck({ lesson }: { lesson: Lesson }) {
+function SelfCheck({ lesson, id }: { lesson: Lesson; id: string }) {
   const checks = useProgress((s) => s.lessons[lesson.id]?.checks ?? NO_CHECKS)
   const toggle = useProgress((s) => s.toggleCheck)
   const done = lesson.selfCheck.filter((c) => checks.includes(c.id)).length
   return (
     <Card>
-      <h2>{t.learn.selfCheck}</h2>
+      <h2 id={id} className="scroll-mt-20 lg:scroll-mt-8">
+        {t.learn.selfCheck}
+      </h2>
       <p className="mt-1 text-ink-soft">{t.learn.selfCheckHint}</p>
       <div className="mt-4">
         <ChecklistItems items={lesson.selfCheck} checked={checks} onToggle={(id) => toggle(lesson.id, id)} />
@@ -135,6 +141,65 @@ export default function LessonPage() {
   const unlockAll = useProgress((s) => s.unlockAll)
   const complete = useProgress((s) => s.completeLesson)
   const uncomplete = useProgress((s) => s.uncompleteLesson)
+
+  const tocItems = useMemo(() => {
+    if (!lesson) return [] as { id: string; text: string }[]
+    const headings = lesson.blocks
+      .map((b, i) => (b.type === 'heading' ? { id: `sec-${i}`, text: b.text } : null))
+      .filter((x): x is { id: string; text: string } => x !== null)
+    return [...headings, { id: 'sec-self-check', text: t.learn.selfCheck }]
+  }, [lesson])
+
+  const [readProgress, setReadProgress] = useState(0)
+  const [activeToc, setActiveToc] = useState('')
+  const completionRef = useRef<HTMLDivElement>(null)
+  const shouldFocusCompletion = useRef(false)
+  const completed = !!(lesson && lessonsProgress[lesson.id]?.completedAt)
+
+  useEffect(() => {
+    if (!lesson) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const doc = document.documentElement
+      const maxScroll = doc.scrollHeight - window.innerHeight
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
+      setReadProgress(ratio)
+
+      const first = tocItems[0]
+      const last = tocItems[tocItems.length - 1]
+      if (!first || !last) return
+      // Khi đã cuộn sát cuối trang thì đánh dấu mục cuối ("Tự kiểm tra").
+      if (maxScroll > 0 && window.scrollY >= maxScroll - 24) {
+        setActiveToc(last.id)
+        return
+      }
+      let currentId = first.id
+      for (const item of tocItems) {
+        const el = document.getElementById(item.id)
+        if (el && el.getBoundingClientRect().top <= 140) currentId = item.id
+      }
+      setActiveToc(currentId)
+    }
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update)
+    }
+    raf = window.requestAnimationFrame(update)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [lesson, tocItems])
+
+  useEffect(() => {
+    if (completed && shouldFocusCompletion.current) {
+      shouldFocusCompletion.current = false
+      completionRef.current?.focus()
+    }
+  }, [completed])
 
   if (!lesson) {
     return (
@@ -182,86 +247,177 @@ export default function LessonPage() {
   const progress = lessonsProgress[lesson.id]
   const checks = progress?.checks ?? []
   const left = lesson.selfCheck.filter((c) => !checks.includes(c.id)).length
-  const completed = !!progress?.completedAt
   const next = nextLesson(lesson.id)
   const prevLesson = previousLesson(lesson.id)
   const nextOpen = !!next && isLessonUnlocked(next.id, { lessons: lessonsProgress }, unlockAll)
+  const currentTocId = activeToc || tocItems[0]?.id || ''
+
+  function jumpToSection(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    e.preventDefault()
+    const el = document.getElementById(id)
+    if (!el) return
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    setActiveToc(id)
+  }
 
   return (
-    <article className="mx-auto w-full max-w-[54ch] space-y-6 lg:max-w-[54ch]">
-      <Link to="/hoc" className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
-        <ArrowLeftIcon size={18} /> {t.learn.backToMap}
-      </Link>
-      <PageHeader title={lesson.title} eyebrow={`${t.learn.stage(lesson.stage)} · ${lesson.id} · ${t.learn.minutesLong(lesson.minutes)}`} />
-
-      <Card className="bg-accent-soft/40">
-        <h2>{t.learn.goals}</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin-ink">
-          {lesson.goals.map((g, i) => (
-            <li key={i}>{g}</li>
-          ))}
-        </ul>
-      </Card>
-
-      <div className="space-y-5">
-        {lesson.blocks.map((b, i) => (
-          <BlockView key={i} block={b} lessonId={lesson.id} />
-        ))}
+    <div className="lg:grid lg:grid-cols-[minmax(0,54ch)_12rem] lg:items-start lg:justify-between lg:gap-6 xl:grid-cols-[minmax(0,54ch)_13.5rem] xl:gap-8">
+      {/* Thanh tiến độ đọc mảnh ở đầu trang (mobile/tablet, trang trí) */}
+      <div
+        aria-hidden="true"
+        data-testid="reading-progress"
+        className="pointer-events-none fixed inset-x-0 top-16 z-20 h-[3px] bg-line/40 md:left-20 md:top-0 lg:hidden short:left-[4.5rem] short:top-0"
+      >
+        <div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${Math.round(readProgress * 100)}%` }} />
       </div>
 
-      <SelfCheck lesson={lesson} />
+      <article className="mx-auto w-full max-w-[54ch] space-y-6 lg:mx-0">
+        <Link to="/hoc" className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
+          <ArrowLeftIcon size={18} /> {t.learn.backToMap}
+        </Link>
+        <PageHeader title={lesson.title} eyebrow={`${t.learn.stage(lesson.stage)} · ${lesson.id} · ${t.learn.minutesLong(lesson.minutes)}`} />
 
-      <Card>
-        <h2>{t.learn.practice}</h2>
-        <p className="mt-2">{lesson.practice.text}</p>
-        <p className="mt-1 text-sm text-ink-soft">{t.learn.minutesLong(lesson.practice.minutes)}</p>
-      </Card>
+        <Card className="bg-accent-soft/40">
+          <h2>{t.learn.goals}</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin-ink">
+            {lesson.goals.map((g, i) => (
+              <li key={i}>{g}</li>
+            ))}
+          </ul>
+        </Card>
 
-      <Card>
-        <h2>{t.learn.passCriteria}</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin-ink">
-          {lesson.passCriteria.map((p, i) => (
-            <li key={i}>{p}</li>
+        <div className="space-y-5">
+          {lesson.blocks.map((b, i) => (
+            <BlockView key={i} block={b} lessonId={lesson.id} headingId={b.type === 'heading' ? `sec-${i}` : undefined} />
           ))}
-        </ul>
-        <div className="mt-5">
-          {completed ? (
-            <div className="space-y-3">
-              <Notice tone="good" role="status" title={t.learn.completed} />
-              <div className="flex flex-wrap gap-3">
-                <Button variant="ghost" onClick={() => uncomplete(lesson.id)}>
-                  {t.learn.reopen}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div>
-              <Button size="lg" disabled={left > 0} onClick={() => complete(lesson.id)} icon={<CheckIcon />}>
-                {t.learn.markDone}
-              </Button>
-              {left > 0 && (
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-soft">
-                  <AlertIcon size={16} /> {t.learn.markDoneNeedChecks(left)}
-                </p>
-              )}
-            </div>
-          )}
         </div>
-      </Card>
-      <nav aria-label={t.learn.lessonNav} className="flex flex-wrap items-center justify-between gap-3">
-        {prevLesson ? (
-          <Link to={`/hoc/${prevLesson.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
-            <ArrowLeftIcon size={18} /> {t.learn.prevLessonLink}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next && nextOpen && (
-          <Link to={`/hoc/${next.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-5 font-semibold text-accent-ink no-underline hover:bg-accent-hover">
-            {t.learn.nextLessonLink} <ChevronRightIcon size={18} />
-          </Link>
-        )}
-      </nav>
-    </article>
+
+        <SelfCheck lesson={lesson} id="sec-self-check" />
+
+        <Card>
+          <h2>{t.learn.practice}</h2>
+          <p className="mt-2">{lesson.practice.text}</p>
+          <p className="mt-1 text-sm text-ink-soft">{t.learn.minutesLong(lesson.practice.minutes)}</p>
+        </Card>
+
+        <Card>
+          <h2>{t.learn.passCriteria}</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin-ink">
+            {lesson.passCriteria.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+          <div className="mt-5">
+            {completed ? (
+              <div
+                ref={completionRef}
+                tabIndex={-1}
+                role="status"
+                data-testid="lesson-completed-card"
+                className="smooth-panel rounded-[var(--radius-lg)] border-2 border-good bg-good-soft/45 p-5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--c-focus)]"
+              >
+                <div className="flex items-start gap-3.5">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-good text-accent-ink" aria-hidden="true">
+                    <CheckIcon size={24} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-xl font-semibold leading-snug text-ink">{t.learn.completed}</p>
+                    {lesson.goals[0] && <p className="mt-1 text-sm text-ink-soft">{lesson.goals[0]}</p>}
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  {next && nextOpen ? (
+                    <Link
+                      to={`/hoc/${next.id}`}
+                      className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-6 text-base font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover"
+                    >
+                      {t.learn.nextLessonCta} <ChevronRightIcon size={20} />
+                    </Link>
+                  ) : !next ? (
+                    <Link
+                      to="/hoc"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-6 text-base font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover"
+                    >
+                      {t.learn.backToMap} <ChevronRightIcon size={20} />
+                    </Link>
+                  ) : null}
+                  <Button variant="ghost" onClick={() => uncomplete(lesson.id)}>
+                    {t.learn.reopen}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <Button
+                  size="lg"
+                  disabled={left > 0}
+                  onClick={() => {
+                    shouldFocusCompletion.current = true
+                    complete(lesson.id)
+                  }}
+                  icon={<CheckIcon />}
+                >
+                  {t.learn.markDone}
+                </Button>
+                {left > 0 && (
+                  <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-soft">
+                    <AlertIcon size={16} /> {t.learn.markDoneNeedChecks(left)}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </Card>
+        <nav aria-label={t.learn.lessonNav} className="flex flex-wrap items-center justify-between gap-3">
+          {prevLesson ? (
+            <Link to={`/hoc/${prevLesson.id}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline">
+              <ArrowLeftIcon size={18} /> {t.learn.prevLessonLink}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && nextOpen && (
+            <Link to={`/hoc/${next.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-5 font-semibold text-accent-ink no-underline hover:bg-accent-hover">
+              {t.learn.nextLessonLink} <ChevronRightIcon size={18} />
+            </Link>
+          )}
+        </nav>
+      </article>
+
+      {/* Mục lục dính bên phải (desktop ≥ 1024 px) */}
+      <aside aria-label={t.learn.tocTitle} data-testid="lesson-toc" className="hidden lg:block">
+        <nav aria-label={t.learn.tocTitle} className="sticky top-8 border-l border-line pl-3">
+          <p className="mb-2 pl-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">{t.learn.tocTitle}</p>
+          <ul className="space-y-0.5 text-sm">
+            {tocItems.map((item) => {
+              const isActive = currentTocId === item.id
+              return (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={(e) => jumpToSection(e, item.id)}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={[
+                      'flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 leading-snug no-underline transition-colors',
+                      isActive ? 'bg-accent-soft/60 font-semibold text-ink' : 'text-ink-soft hover:bg-surface-2 hover:text-ink',
+                    ].join(' ')}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={[
+                        'h-2 w-2 shrink-0 rounded-full transition-colors',
+                        isActive ? 'bg-accent ring-2 ring-accent/30' : 'border border-line bg-transparent',
+                      ].join(' ')}
+                    />
+                    <span>{item.text}</span>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      </aside>
+    </div>
   )
 }

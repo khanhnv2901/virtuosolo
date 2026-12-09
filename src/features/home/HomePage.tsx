@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { getLesson } from '../../content/violin'
-import { BookIcon, Card, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, LuthierLabel, MetronomeIcon, DroneIcon, PageHeader, Stat, TunerIcon } from '../../design'
+import { BookIcon, Card, CheckIcon, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, LuthierLabel, MetronomeIcon, DroneIcon, PageHeader, ProgressBar, Stat, TunerIcon } from '../../design'
 import { TodaySession } from './TodaySession'
 import { t } from '../../i18n'
 import { STREAK_MIN_MINUTES, computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
@@ -23,49 +23,66 @@ export default function HomePage() {
   const started = Object.keys(lessonsProgress).length > 0
   const streak = computeStreak(sessions)
   const today = minutesByDate(sessions).get(localDateKey(new Date())) ?? 0
+  const streakSafe = today >= STREAK_MIN_MINUTES
+  const streakText = streakSafe ? t.home.streakKept(STREAK_MIN_MINUTES) : t.home.streakProgress(today, STREAK_MIN_MINUTES)
   const reminder = t.home.reminders[new Date().getDate() % t.home.reminders.length]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader title={t.home.title} eyebrow={t.app.tagline} eyebrowClassName="lg:hidden">
         {started ? t.home.greeting : t.home.firstTime}
       </PageHeader>
 
       <TodaySession />
 
-      <LuthierLabel>
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
-        {current ? (
-          <>
-            <h2 className="mt-1 max-w-[18ch] sm:max-w-none">
-              {current.id} · {current.title}
-            </h2>
-            <p className="mt-1 text-ink-soft">
-              {t.learn.stage(current.stage)} · {t.learn.minutesLong(current.minutes)}
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+        <Card className="flex flex-col justify-between space-y-3" data-testid="home-streak-strip">
+          <div className="grid grid-cols-2 gap-4">
+            <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
+            <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
+          </div>
+          <div className="space-y-1.5 border-t border-line/70 pt-2.5">
+            <ProgressBar value={Math.min(today, STREAK_MIN_MINUTES)} max={STREAK_MIN_MINUTES} label={streakText} />
+            <p className={['flex items-center gap-1.5 text-sm', streakSafe ? 'font-semibold text-good' : 'text-ink-soft'].join(' ')}>
+              {streakSafe && <CheckIcon size={16} className="shrink-0" />}
+              <span>{streakText}</span>
             </p>
+            {!streakSafe && (
+              <p className="text-xs leading-relaxed text-ink-soft" data-testid="streak-rule">
+                {t.home.streakRule(today, STREAK_MIN_MINUTES)}
+              </p>
+            )}
+          </div>
+        </Card>
+
+        <LuthierLabel className="flex flex-col justify-between" data-testid="home-current-lesson">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
+            {current ? (
+              <>
+                <h2 className="mt-1">
+                  {current.id} · {current.title}
+                </h2>
+                <p className="mt-1 text-sm text-ink-soft">
+                  {t.learn.stage(current.stage)} · {t.learn.minutesLong(current.minutes)}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2">{t.home.allDone}</p>
+            )}
+          </div>
+          {current && (
             <Link
               to={`/hoc/${current.id}`}
-              className="mt-4 inline-flex min-h-14 items-center gap-2 rounded-[var(--radius-md)] bg-accent px-7 text-lg font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover"
+              className="mt-3.5 inline-flex min-h-12 w-fit items-center gap-2 rounded-[var(--radius-md)] bg-accent px-6 text-base font-semibold text-accent-ink no-underline shadow-[0_2px_0_color-mix(in_srgb,var(--c-accent)_60%,black)] hover:bg-accent-hover"
             >
-              <BookIcon size={22} />
+              <BookIcon size={20} />
               {started ? t.home.resume : t.home.start}
-              <ChevronRightIcon size={20} />
+              <ChevronRightIcon size={18} />
             </Link>
-          </>
-        ) : (
-          <p className="mt-2">{t.home.allDone}</p>
-        )}
-      </LuthierLabel>
-
-      <Card className="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 min-[420px]:gap-6">
-        <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
-        <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
-      </Card>
-      {today < STREAK_MIN_MINUTES && (
-        <p className="-mt-3 text-sm text-ink-soft" data-testid="streak-rule">
-          {t.home.streakRule(today, STREAK_MIN_MINUTES)}
-        </p>
-      )}
+          )}
+        </LuthierLabel>
+      </div>
 
       <section aria-labelledby="quick-tools">
         <h2 id="quick-tools" className="mb-3">

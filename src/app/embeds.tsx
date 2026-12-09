@@ -34,7 +34,7 @@ function SoundingGuard({ stopLabel, render }: { stopLabel: string; render: (onSo
       {render(onSounding)}
       {stop && !visible && (
         <div
-          className="fixed right-4 z-50 bottom-[calc(env(safe-area-inset-bottom)+5rem)] lg:bottom-6"
+          className="fixed right-4 z-50 bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:bottom-6"
           role="region"
           aria-label={t.embed.floatingRegion}
         >

@@ -17,6 +17,10 @@
 - **Drone**: bố trí bàn phím chọn nốt thành hai tầng kiểu phím đàn (5 nốt thăng lệch vị trí ở hàng trên, 7 nốt tự nhiên ở hàng dưới) và đưa cụm chọn nhanh bốn dây buông lên đầu khay điều khiển.
 - **Bản đồ cần đàn**: thêm rãnh dây trên lược đàn (nut) và nhãn "½ cung" ("½ step") tại dải đánh dấu hai ngón sát nhau.
 - **Cài đặt**: thêm dải ba vùng `Chuẩn | Gần | Lệch` cập nhật trực tiếp theo hai thanh trượt ngưỡng cent.
+- **Trang bài học (`/hoc/:lessonId`)**: thêm mục lục dính bên phải ("Trong bài này") trên desktop (≥ 1024 px) theo dõi mục đang đọc qua `IntersectionObserver` và chuyển tiêu điểm khi bấm (tôn trọng `prefers-reduced-motion`), thanh tiến độ đọc mảnh ở đầu trang trên mobile/tablet (cập nhật qua ref, không re-render toàn trang), và thẻ hoàn thành bài trang trọng nhận tiêu điểm bàn phím kèm danh sách mục tiêu vừa đạt và nút "Sang bài tiếp theo" (hoặc "Về bản đồ giáo trình" ở bài cuối); bấm "Đánh dấu chưa xong" trả tiêu điểm về nút hoàn thành.
+- **Trang chủ (`/`)**: giữ `TodaySession` (buổi tập hằng ngày và câu hỏi chọn chặng) ngay đầu trang; đặt dải chuỗi ngày (kèm thanh tiến độ mốc 5 phút và giải thích quy tắc giữ chuỗi) và thẻ bài học hiện tại gọn ngay phía dưới để nằm trong màn hình đầu `1280×800`, giữ nguyên toàn bộ logic `buildSession` và nhật ký.
+- **Bản đồ giáo trình (`/hoc`)**: nối các bài trong từng chặng bằng một đường dọc mảnh như dây đàn; ba trạng thái phân biệt bằng hình dạng và nhãn trợ năng (đã xong = chấm đặc có dấu ✓, bài hiện tại = vòng đôi, chưa mở = vòng rỗng nét đứt có ổ khoá).
+- **Bố cục tablet (`768–1023 px`)**: thay thanh điều hướng dưới bằng thanh rail dọc ~80 px bên trái (biểu tượng + nhãn ngắn), giữ thanh dưới cho mobile (`< 768 px`), thanh dọc hẹp cho điện thoại nằm ngang (`short:`), và sidebar đầy đủ từ `1024 px`.
 
 ## [0.3.0] - 2026-12-09
 

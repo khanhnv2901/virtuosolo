@@ -1,4 +1,4 @@
-import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { RovingRadioGroup, type RadioOption } from './RovingRadioGroup'
 import { AlertIcon, CheckIcon, InfoIcon } from './icons'
 
@@ -14,6 +14,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: 'md' | 'lg'
   icon?: ReactNode
+  ref?: Ref<HTMLButtonElement>
 }
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {

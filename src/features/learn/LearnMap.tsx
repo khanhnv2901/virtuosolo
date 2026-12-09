@@ -48,40 +48,72 @@ export default function LearnMap() {
                     </div>
                     <span className="text-sm text-ink-soft">{t.learn.lessonsDone(done, items.length)}</span>
                   </div>
-                  <ul className="space-y-2.5">
+                  <ul className="relative space-y-2.5">
+                    {items.length > 1 && (
+                      <span aria-hidden="true" className="pointer-events-none absolute bottom-8 left-[1.375rem] top-8 w-[2px] -translate-x-1/2 bg-line" />
+                    )}
                     {items.map((l) => {
                       const completed = !!lessonsProgress[l.id]?.completedAt
                       const unlocked = isLessonUnlocked(l.id, progress, unlockAll)
                       const isCurrent = current === l.id
-                      const inner = (
-                        <>
+                      const state = completed ? 'done' : isCurrent ? 'current' : unlocked ? 'open' : 'locked'
+                      const marker =
+                        state === 'done' ? (
+                          <span className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-good text-accent-ink" aria-hidden="true">
+                            <CheckIcon size={20} />
+                          </span>
+                        ) : state === 'current' ? (
                           <span
+                            className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-accent bg-bg p-1"
+                            aria-hidden="true"
+                          >
+                            <span className="grid h-full w-full place-items-center rounded-full border-2 border-rosin bg-accent-soft font-num text-sm font-bold text-accent">
+                              {l.id}
+                            </span>
+                          </span>
+                        ) : state === 'open' ? (
+                          <span
+                            className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-accent/60 bg-surface font-num text-sm font-semibold text-accent"
+                            aria-hidden="true"
+                          >
+                            {l.id}
+                          </span>
+                        ) : (
+                          <span
+                            className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-dashed border-ink-faint/60 bg-bg text-ink-faint"
+                            aria-hidden="true"
+                          >
+                            <LockIcon size={18} />
+                          </span>
+                        )
+
+                      const statusSr = state === 'current' ? t.learn.currentStatus : state === 'open' ? t.common.open : null
+
+                      return (
+                        <li key={l.id} data-lesson-state={state} className="relative flex items-center gap-3.5">
+                          {marker}
+                          {/* Bài chưa mở vẫn dẫn tới trang bài để giải thích vì sao khoá. */}
+                          <Link
+                            to={`/hoc/${l.id}`}
                             className={[
-                              'grid h-11 w-11 shrink-0 place-items-center rounded-full font-num text-lg',
-                              completed ? 'bg-good text-accent-ink' : unlocked ? 'bg-accent-soft text-accent' : 'bg-surface-2 text-ink-faint',
+                              'flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 no-underline transition-colors',
+                              unlocked ? 'border-line bg-surface text-ink hover:border-accent' : 'border-dashed border-ink-faint/50 bg-transparent text-ink-soft',
+                              isCurrent ? 'border-rosin ring-2 ring-rosin/40' : '',
                             ].join(' ')}
                           >
-                            {completed ? <CheckIcon size={22} /> : unlocked ? l.id : <LockIcon size={20} />}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block font-semibold leading-snug">
-                              {l.id} · {l.title}
+                            <span className="min-w-0 flex-1">
+                              {statusSr && <span className="sr-only">{statusSr}: </span>}
+                              <span className="block font-semibold leading-snug">
+                                {l.id} · {l.title}
+                              </span>
+                              <span className="block text-sm text-ink-soft">
+                                {t.learn.minutesLong(l.minutes)}
+                                {completed && ` · ${t.common.done}`}
+                                {isCurrent && <strong className="ml-2 rounded-full bg-rosin-soft px-2 py-0.5 text-rosin-ink">{t.learn.goToCurrent}</strong>}
+                                {!unlocked && ` · ${t.common.locked}`}
+                              </span>
                             </span>
-                            <span className="block text-sm text-ink-soft">
-                              {t.learn.minutesLong(l.minutes)}
-                              {isCurrent && <strong className="ml-2 rounded-full bg-rosin-soft px-2 py-0.5 text-rosin-ink">{t.learn.goToCurrent}</strong>}
-                              {!unlocked && ` · ${t.common.locked}`}
-                            </span>
-                          </span>
-                          {unlocked ? <ChevronRightIcon className="shrink-0 text-ink-faint" /> : null}
-                        </>
-                      )
-                      const base = 'flex min-h-16 items-center gap-3.5 rounded-[var(--radius-md)] border p-3 no-underline'
-                      return (
-                        <li key={l.id}>
-                          {/* Bài chưa mở vẫn dẫn tới trang bài để giải thích vì sao khoá. */}
-                          <Link to={`/hoc/${l.id}`} className={`${base} ${unlocked ? 'border-line bg-surface text-ink hover:border-accent' : 'border-dashed border-line bg-transparent text-ink-soft'} ${isCurrent ? 'border-rosin ring-2 ring-rosin/40' : ''}`}>
-                            {inner}
+                            {unlocked ? <ChevronRightIcon className="shrink-0 text-ink-faint" /> : null}
                           </Link>
                         </li>
                       )

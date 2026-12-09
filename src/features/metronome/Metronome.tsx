@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MetronomePlayer } from '../../audio/metronome/player'
-import { METERS, MAX_BPM, MIN_BPM, TapTempo, clampBpm, type Meter } from '../../audio/metronome/scheduler'
+import { METERS, NO_ACCENT_ID, MAX_BPM, MIN_BPM, TapTempo, clampBpm, type Meter } from '../../audio/metronome/scheduler'
 import { isAudioSupported } from '../../audio/engine'
 import { useWakeLock } from '../../audio/useWakeLock'
+import { useReportSounding, type SoundingProps } from '../../audio/useReportSounding'
 import { Button, MinusIcon, Notice, PlayIcon, PlusIcon, Segmented, Slider, StopIcon } from '../../design'
 import { t } from '../../i18n'
 
-export interface MetronomeProps {
+export interface MetronomeProps extends SoundingProps {
   initialBpm?: number
   compact?: boolean
 }
@@ -15,7 +16,7 @@ function tempoName(bpm: number): string {
   return (t.metronome.tempoMarks.find((m) => bpm <= m.max) ?? t.metronome.tempoMarks[0])!.name
 }
 
-export function Metronome({ initialBpm = 60 }: MetronomeProps) {
+export function Metronome({ initialBpm = 60, onSounding }: MetronomeProps) {
   const [bpm, setBpmState] = useState(clampBpm(initialBpm))
   const [meterId, setMeterId] = useState<Meter['id']>('4/4')
   const [running, setRunning] = useState(false)
@@ -23,6 +24,14 @@ export function Metronome({ initialBpm = 60 }: MetronomeProps) {
   const player = useRef<MetronomePlayer | null>(null)
   useWakeLock(running)
   const tap = useRef(new TapTempo())
+  const [tapCount, setTapCount] = useState(0)
+  const tapTimer = useRef(0)
+  const stopNow = useCallback(() => {
+    player.current?.stop()
+    setRunning(false)
+    setActiveBeat(null)
+  }, [])
+  useReportSounding(onSounding, running, stopNow)
   const meter = METERS.find((m) => m.id === meterId) as Meter
 
   if (player.current === null) player.current = new MetronomePlayer()
@@ -79,6 +88,9 @@ export function Metronome({ initialBpm = 60 }: MetronomeProps) {
   function onTap() {
     const next = tap.current.tap(performance.now())
     if (next !== null) setBpm(next)
+    setTapCount((n) => n + 1)
+    window.clearTimeout(tapTimer.current)
+    tapTimer.current = window.setTimeout(() => setTapCount(0), 2000)
   }
 
   if (!isAudioSupported()) {
@@ -123,16 +135,21 @@ export function Metronome({ initialBpm = 60 }: MetronomeProps) {
       </div>
 
       <div className="space-y-4 short:space-y-2">
-      <div className="flex items-end gap-2">
+      <div>
+        <p className="font-medium" aria-hidden="true">
+          {t.metronome.bpmLabel}
+        </p>
+        <div className="flex items-center gap-2">
         <Button variant="secondary" className="!px-0 w-12 shrink-0" onClick={() => setBpm(bpm - 1)} aria-label={t.metronome.slower}>
           <MinusIcon />
         </Button>
         <div className="min-w-0 flex-1">
-          <Slider label={t.metronome.bpmLabel} value={bpm} min={MIN_BPM} max={MAX_BPM} onChange={setBpm} />
+          <Slider label={t.metronome.bpmLabel} value={bpm} min={MIN_BPM} max={MAX_BPM} onChange={setBpm} hideHeader />
         </div>
         <Button variant="secondary" className="!px-0 w-12 shrink-0" onClick={() => setBpm(bpm + 1)} aria-label={t.metronome.faster}>
           <PlusIcon />
         </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -144,14 +161,16 @@ export function Metronome({ initialBpm = 60 }: MetronomeProps) {
               setMeterId(id)
               player.current?.setMeter(METERS.find((m) => m.id === id) as Meter)
             }}
-            options={METERS.map((m) => ({ value: m.id, label: m.label, hint: m.note }))}
+            options={METERS.map((m) => ({ value: m.id, label: m.id === NO_ACCENT_ID ? t.metronome.noAccent : m.label, hint: m.note }))}
           />
         </div>
         <div>
           <Button variant="secondary" onClick={onTap}>
             {t.metronome.tap}
           </Button>
-          <p className="mt-1 text-xs text-ink-soft">{t.metronome.tapHint}</p>
+          <p className="mt-1 text-xs text-ink-soft" role="status">
+            {tapCount === 1 ? t.metronome.tapNext : tapCount > 1 ? t.metronome.tapCount(tapCount) : t.metronome.tapHint}
+          </p>
         </div>
       </div>
 

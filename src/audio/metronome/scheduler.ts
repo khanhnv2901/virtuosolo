@@ -5,7 +5,8 @@
  */
 
 export interface Meter {
-  id: '2/4' | '3/4' | '4/4' | '6/8'
+  /** 'flat' = đều, không nhấn phách nào (4 tiếng mỗi nhịp) */
+  id: '2/4' | '3/4' | '4/4' | '6/8' | 'flat'
   label: string
   beats: number
   /** Mức nhấn mỗi phách: 2 = mạnh, 1 = vừa, 0 = thường */
@@ -24,7 +25,11 @@ export const METERS: readonly Meter[] = [
     accents: [2, 0, 0, 1, 0, 0],
     note: 'Sáu tiếng tick mỗi nhịp (mỗi tiếng là một nốt móc đơn), nhấn ở tiếng 1 và 4.',
   },
+  { id: 'flat', label: 'Không nhấn', beats: 4, accents: [0, 0, 0, 0], note: 'Mọi tiếng tick như nhau, không nhấn phách mạnh.' },
 ]
+
+/** Nhịp "Không nhấn": mọi tiếng tick như nhau — dùng khi chỉ cần giữ tốc độ đều. */
+export const NO_ACCENT_ID = 'flat'
 
 export const MIN_BPM = 30
 export const MAX_BPM = 240

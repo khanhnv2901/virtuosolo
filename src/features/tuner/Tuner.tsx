@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MicGate } from '../../audio/MicGate'
 import { unlockAudio } from '../../audio/engine'
 import { Drone, playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
 import { useMicPitch } from '../../audio/useMicPitch'
 import { useWakeLock } from '../../audio/useWakeLock'
+import { useReportSounding, type SoundingProps } from '../../audio/useReportSounding'
+import { correctionArrow } from '../../audio/pitch/direction'
 import { ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, InfoIcon, NoteLabel, Notice, PlayIcon, Segmented, SpeakerIcon, StopIcon } from '../../design'
 import { t } from '../../i18n'
 import { midiToHz } from '../../music/notes'
@@ -27,7 +29,7 @@ const VERDICT_TEXT: Record<Verdict, string> = {
   high: t.tuner.tooHigh,
 }
 
-export interface TunerProps {
+export interface TunerProps extends SoundingProps {
   initialFeedback?: TunerFeedback
   /** Bản gọn khi nhúng trong bài học */
   compact?: boolean
@@ -35,7 +37,7 @@ export interface TunerProps {
   pageHeader?: boolean
 }
 
-export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = false }: TunerProps) {
+export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = false, onSounding }: TunerProps) {
   const settings = useProgress((s) => s.settings)
   const { a4, tolGood, tolNear } = settings
   const mic = useMicPitch(a4)
@@ -50,6 +52,14 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
 
   const listening = mic.state === 'listening'
   useWakeLock(listening || droneOn)
+  const stopTones = useCallback(() => {
+    toneRef.current?.stop()
+    droneRef.current?.stop()
+    window.clearTimeout(playTimer.current)
+    setPlaying(null)
+    setDroneOn(false)
+  }, [])
+  useReportSounding(onSounding, droneOn || playing !== null, stopTones)
 
   useEffect(
     () => () => {
@@ -138,6 +148,9 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       setPlaying(null)
       return
     }
+    // Chỉ một âm mẫu tại một thời điểm: bật âm mẫu thì tắt âm nền.
+    droneRef.current?.stop()
+    setDroneOn(false)
     const ctx = await unlockAudio()
     toneRef.current = playReferenceTone(ctx, midiToHz(s.midi, a4), 3)
     setPlaying(s.id)
@@ -150,6 +163,10 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       setDroneOn(false)
       return
     }
+    // Bật âm nền thì tắt âm mẫu đang phát.
+    toneRef.current?.stop()
+    window.clearTimeout(playTimer.current)
+    setPlaying(null)
     const ctx = await unlockAudio()
     if (!droneRef.current) droneRef.current = new Drone(ctx)
     droneRef.current.start(midiToHz(manualString.midi, a4), false)
@@ -158,6 +175,8 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
 
   function selectString(id: ViolinString['id']) {
     setManualId(id)
+    // Chạm một dây khi đang tự nhận → chuyển sang chọn tay với dây đó.
+    if (feedback !== 'listen' && mode === 'auto') setMode('manual')
     const s = VIOLIN_STRINGS.find((x) => x.id === id) as ViolinString
     if (droneOn) droneRef.current?.update(midiToHz(s.midi, a4), false)
   }
@@ -170,7 +189,9 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
   return (
     <div className="grid gap-4 short:grid-cols-2 short:items-start short:gap-x-6 short:gap-y-3">
       {pageHeader && <h1 className={showHeading ? 'short:hidden' : 'sr-only'}>{t.tuner.title}</h1>}
-      {pageHeader && !listening && <p className="-mt-2 max-w-prose text-ink-soft short:hidden">{t.tuner.intro}</p>}
+      {pageHeader && !listening && (
+        <p className="-mt-2 max-w-prose text-ink-soft short:hidden">{feedback === 'listen' ? t.tuner.introListen : feedback === 'self' ? t.tuner.introSelf : t.tuner.intro}</p>
+      )}
 
       {/* A — điều khiển */}
       <div className="space-y-2 short:col-start-2 short:row-start-1">
@@ -214,7 +235,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       {/* B — hiển thị */}
       <div className="short:col-start-1 short:row-span-2 short:row-start-1">
         {feedback === 'listen' ? (
-          <div className="rounded-[var(--radius-lg)] border border-line bg-surface-2 p-5 text-center">
+          <div className="flex min-h-[24.5rem] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-line bg-surface-2 p-5 text-center short:min-h-0">
             <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.5rem]">
               {manualString.id}
               <span className="ml-1 align-top text-2xl text-ink-soft">{manualString.noteName.slice(1)}</span>
@@ -262,8 +283,8 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   >
                     {far && <InfoIcon size={20} />}
                     {verdict === 'in-tune' && <CheckIcon size={20} />}
-                    {(verdict === 'low' || verdict === 'near-low') && <ArrowUpIcon size={20} />}
-                    {(verdict === 'high' || verdict === 'near-high') && <ArrowDownIcon size={20} />}
+                    {/* Quy ước chung với "Nhìn" và báo cáo bài tập: thấp → ↑, cao → ↓ */}
+                    {verdict && verdict !== 'in-tune' && (correctionArrow(match?.cents ?? 0) === 'up' ? <ArrowUpIcon size={20} /> : <ArrowDownIcon size={20} />)}
                     <span>{far && match ? t.tuner.farPillLabel(match.string.solfege, Math.round(match.cents)) : verdict ? VERDICT_TEXT[verdict] : t.tuner.noSignal}</span>
                     {match && !far && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
                   </div>
@@ -273,7 +294,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                 </div>
               </div>
             ) : (
-              <div className="rounded-[var(--radius-lg)] border border-dashed border-line bg-surface-2 p-6 text-center">
+              <div className="grid min-h-[22rem] place-content-center rounded-[var(--radius-lg)] border border-dashed border-line bg-surface-2 p-6 text-center short:min-h-0">
                 {/* Tự nghe: khi có âm thanh thì KHÔNG lộ dây, nốt hay cent. */}
                 {match ? (
                   <p className="text-ink-soft">{t.tuner.selfHidden}</p>
@@ -326,22 +347,27 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                 </span>
               </>
             )
+            const chosen = manualSelect && manualId === s.id
             const cls = [
               'flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-t-[var(--radius-md)] border-2 px-1 py-2 transition-colors',
-              active ? 'border-rosin bg-rosin-soft text-ink shadow-[0_0_0_4px_color-mix(in_srgb,var(--c-rosin)_30%,transparent)]' : 'border-line bg-surface',
-              manualSelect && manualId === s.id ? '!border-accent !bg-accent-soft' : '',
+              active ? 'border-rosin bg-rosin-soft text-ink' : 'border-line bg-surface hover:border-accent',
+              chosen ? '!border-accent !bg-accent-soft' : '',
             ].join(' ')
             return (
-              <div key={s.id} className="flex flex-col">
-                {manualSelect ? (
-                  <button type="button" className={cls} aria-pressed={manualId === s.id} aria-label={t.tuner.stringButton(s.solfege, s.noteName)} onClick={() => selectString(s.id)}>
-                    {body}
-                  </button>
-                ) : (
-                  <div className={cls} role="img" aria-label={t.tuner.stringButton(s.solfege, s.noteName) + (detected ? t.tuner.detectedSuffix : '')}>
-                    {body}
-                  </div>
-                )}
+              // Vòng sáng bọc cả thẻ dây lẫn nút "Nghe" bên dưới (không chỉ nửa trên).
+              <div
+                key={s.id}
+                className={['flex flex-col rounded-[var(--radius-md)]', active || chosen ? 'shadow-[0_0_0_4px_color-mix(in_srgb,var(--c-rosin)_35%,transparent)]' : ''].join(' ')}
+              >
+                <button
+                  type="button"
+                  className={cls}
+                  aria-pressed={manualSelect ? chosen : undefined}
+                  aria-label={manualSelect ? t.tuner.stringButton(s.solfege, s.noteName) : t.tuner.pickString(s.solfege, s.noteName) + (detected ? t.tuner.detectedSuffix : '')}
+                  onClick={() => selectString(s.id)}
+                >
+                  {body}
+                </button>
                 <button
                   type="button"
                   onClick={() => void playString(s)}

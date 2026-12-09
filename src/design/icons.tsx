@@ -81,6 +81,14 @@ export const SpeakerIcon = (p: IconProps) => (
     <path d="M16 9.500a3.500 3.500 0 0 1 0 5M18.500 7a7 7 0 0 1 0 10" />
   </Base>
 )
+/** Drone: nốt kéo dài (đầu nốt + dấu fermata) — không giống biểu tượng âm lượng. */
+export const DroneIcon = (p: IconProps) => (
+  <Base {...p}>
+    <ellipse cx="12" cy="16.500" rx="4" ry="3" />
+    <path d="M7 10a5 5 0 0 1 10 0" />
+    <circle cx="12" cy="7.500" r="0.900" fill="currentColor" stroke="none" />
+  </Base>
+)
 export const PlusIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M12 5v14M5 12h14" />

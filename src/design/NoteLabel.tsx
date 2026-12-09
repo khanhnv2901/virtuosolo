@@ -1,12 +1,19 @@
-/** Tên nốt lớn: chữ cái, dấu thăng nhỏ nâng lên, số quãng tám nhỏ ở chân — không chồng lên nhau. */
+/**
+ * Tên nốt lớn: chữ cái, bên phải là một cột nhỏ — dấu thăng ở trên, số quãng tám ở dưới — cao bằng chữ nên
+ * hai ký hiệu bám sát chữ cái, không trôi rời ra.
+ */
 export function NoteLabel({ letter, octave }: { letter: string; octave?: number }) {
   const base = letter.charAt(0)
   const accidental = letter.length > 1 ? letter.charAt(1) : ''
   return (
-    <span>
-      {base}
-      {accidental && <span className="relative -top-[0.35em] ml-0.5 text-[0.45em] text-accent">{accidental}</span>}
-      {octave !== undefined && <span className="ml-1 text-[0.3em] text-ink-soft">{octave}</span>}
+    <span className="inline-flex items-center">
+      <span>{base}</span>
+      {(accidental || octave !== undefined) && (
+        <span className="ml-[0.06em] inline-flex h-[2.1em] flex-col justify-between text-[0.3em] leading-none">
+          <span className="text-accent">{accidental || ' '}</span>
+          {octave !== undefined && <span className="text-ink-soft">{octave}</span>}
+        </span>
+      )}
     </span>
   )
 }

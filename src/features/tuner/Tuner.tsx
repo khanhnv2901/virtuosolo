@@ -229,7 +229,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       )}
 
       {/* A — điều khiển */}
-      <ControlTray padding="sm" className="flex flex-wrap items-center gap-2 sm:p-2.5 short:col-start-2 short:row-start-1 short:flex-col short:items-stretch">
+      <ControlTray padding="none" className="flex flex-wrap items-center gap-2 p-2 sm:p-2.5 short:col-start-2 short:row-start-1 short:flex-col short:items-stretch">
         <Segmented
           label={t.tuner.feedbackLabel}
           value={feedback}
@@ -295,7 +295,9 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
           <InstrumentFaceplate
             locked={locked}
             padding="sm"
-            className={`smooth-panel min-h-[21.5rem] sm:min-h-[23.5rem] short:min-h-0${listening ? '' : ' flex flex-col justify-center'}`}
+            // Khi đang nghe, chiều cao tối thiểu bằng nội dung đầy đủ của chế độ "Nhìn" để đổi Nhìn ↔ Tự nghe không làm khối dây nhích;
+            // lúc chưa bật micro giữ thấp hơn để nút "Bật micro" nằm trên thanh điều hướng ở màn 390×844.
+            className={`smooth-panel short:min-h-0 ${listening ? 'min-h-[23rem] sm:min-h-[25rem]' : 'flex min-h-[21.5rem] flex-col justify-center sm:min-h-[23.5rem]'}`}
           >
           <MicGate state={mic.state} onStart={mic.start}>
             {looking ? (
@@ -390,7 +392,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
 
       {/* C — bốn dây (luôn hiện để chọn dây; ở chế độ Nghe ẩn nút âm mẫu 3 giây tránh trùng với âm nền) */}
       <section aria-label={t.tuner.stringsLabel} className="short:col-start-2 short:row-start-2">
-        <ControlTray padding="sm" className="sm:p-3">
+        <ControlTray padding="none" className="p-2 sm:p-3">
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {VIOLIN_STRINGS.map((s) => {
             const active = highlightedId === s.id

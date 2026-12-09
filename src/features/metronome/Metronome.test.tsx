@@ -53,13 +53,13 @@ describe('Metronome — phím tắt, preset, nhấn giữ, con lắc và hình d
     const callsAfterHold = setBpmSpy.mock.calls.length
     expect(callsAfterHold).toBeGreaterThanOrEqual(3)
 
-    // Trượt ra khỏi nút: dừng giữ và đặt lại cờ didHold để lần click/Enter tiếp theo không bị nuốt
+    // Trượt ra khỏi nút rồi thả: dừng giữ; lần kích hoạt bằng bàn phím (detail = 0) kế tiếp không bị nuốt
     fireEvent.pointerLeave(faster)
     act(() => {
       vi.advanceTimersByTime(300)
     })
     expect(setBpmSpy.mock.calls.length).toBe(callsAfterHold)
-    fireEvent.click(faster)
+    fireEvent.click(faster, { detail: 0 })
     expect(setBpmSpy.mock.calls.length).toBe(callsAfterHold + 1)
 
     // Mất tiêu điểm cửa sổ (blur) cũng dừng nhấn giữ
@@ -73,6 +73,27 @@ describe('Metronome — phím tắt, preset, nhấn giữ, con lắc và hình d
       vi.advanceTimersByTime(300)
     })
     expect(setBpmSpy.mock.calls.length).toBe(beforeBlur)
+  })
+
+  it('nhấn giữ bằng cảm ứng (pointerup → pointerleave → click) không thêm thừa một nấc khi thả tay', () => {
+    vi.useFakeTimers()
+    render(<Metronome initialBpm={60} />)
+    const faster = screen.getByRole('button', { name: 'Nhanh hơn 1 BPM' })
+    fireEvent.pointerDown(faster, { button: 0, pointerType: 'touch' })
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    fireEvent.pointerUp(faster, { pointerType: 'touch' })
+    fireEvent.pointerLeave(faster, { pointerType: 'touch' })
+    const afterRelease = setBpmSpy.mock.calls.length
+    fireEvent.click(faster, { detail: 1 })
+    expect(setBpmSpy.mock.calls.length).toBe(afterRelease)
+
+    // Chạm thường sau đó vẫn bước một nấc
+    fireEvent.pointerDown(faster, { button: 0, pointerType: 'touch' })
+    fireEvent.pointerUp(faster, { pointerType: 'touch' })
+    fireEvent.click(faster, { detail: 1 })
+    expect(setBpmSpy.mock.calls.length).toBe(afterRelease + 1)
   })
 
   it('phím Space bỏ qua e.repeat và chặn toggle chồng khi start() đang chờ', async () => {

@@ -68,8 +68,8 @@ export const en: Dictionary = {
   tuner: {
     title: 'Tuner',
     intro: 'Play an open string. The needle shows whether the string is below or above the target pitch.',
-    modeAuto: 'Auto-detect string',
-    modeManual: 'Pick a string',
+    modeAuto: 'Auto-detect',
+    modeManual: 'Pick string',
     modeLabel: 'Tuning mode',
     feedbackLabel: 'Feedback mode',
     feedbackLook: 'Look',

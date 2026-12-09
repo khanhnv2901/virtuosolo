@@ -161,8 +161,13 @@ test.describe('công cụ nhúng trong bài học', () => {
 })
 
 test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome, tuner ổn định', () => {
-  test('bản đồ cần đàn 844×390: vùng chạm ≥ 44 px, không chồng nhau, số ngón ≥ 12 px', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 844, height: 390 } })
+  for (const [name, viewport] of [
+    ['844×390', { width: 844, height: 390 }],
+    ['768×1024', { width: 768, height: 1024 }],
+    ['1280×800', { width: 1280, height: 800 }],
+  ] as const) {
+  test(`bản đồ cần đàn ${name}: vùng chạm ≥ 44 px, không chồng nhau, số ngón ≥ 12 px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport })
     const page = await context.newPage()
     await page.goto('/cong-cu/can-dan')
     for (const pattern of ['2 cao', '2 thấp']) {
@@ -190,6 +195,7 @@ test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome,
     }
     await context.close()
   })
+  }
 
   for (const [name, viewport] of [
     ['390×844', { width: 390, height: 844 }],
@@ -247,16 +253,37 @@ test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome,
     })
   }
 
-  test('tuner 1280×800: bốn thẻ dây nằm trọn trong màn hình sau khi bật micro', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'vi-VN', permissions: ['microphone'] })
-    const page = await context.newPage()
-    await page.goto('/cong-cu/len-day')
-    await page.getByRole('button', { name: 'Bật micro' }).click()
-    await expect(page.getByRole('button', { name: 'Tắt micro' })).toBeVisible()
-    const strings = page.getByRole('region', { name: /Bốn dây/ })
-    const box = await strings.boundingBox()
-    expect(box).not.toBeNull()
-    expect((box?.y ?? 999) + (box?.height ?? 999)).toBeLessThanOrEqual(800)
-    await context.close()
-  })
+  const TUNER_LIVE = {
+    vi: { on: 'Bật micro', off: 'Tắt micro', strings: /Bốn dây/, look: 'Nhìn', self: 'Tự nghe' },
+    en: { on: 'Turn on microphone', off: 'Turn off microphone', strings: /strings/i, look: 'Look', self: 'By ear' },
+  } as const
+  for (const lang of ['vi', 'en'] as const) {
+    for (const [name, viewport] of [
+      ['1280×800', { width: 1280, height: 800 }],
+      ['844×390', { width: 844, height: 390 }],
+      ['390×844', { width: 390, height: 844 }],
+    ] as const) {
+      test(`tuner ${name} (${lang}) sau khi bật micro: bốn dây ổn định khi đổi Nhìn ↔ Tự nghe${name === '390×844' ? '' : ', nằm trọn trong màn hình'}`, async ({ browser }) => {
+        const L = TUNER_LIVE[lang]
+        const context = await browser.newContext({ viewport, locale: lang === 'vi' ? 'vi-VN' : 'en-US', permissions: ['microphone'] })
+        const page = await context.newPage()
+        await page.goto('/cong-cu/len-day')
+        await page.getByRole('button', { name: L.on }).click()
+        await expect(page.getByRole('button', { name: L.off })).toBeVisible()
+        await page.waitForTimeout(600)
+        const strings = page.getByRole('region', { name: L.strings })
+        const tops: number[] = []
+        for (const m of [L.look, L.self, L.look]) {
+          await page.getByRole('radio', { name: m, exact: true }).click()
+          await page.waitForTimeout(300)
+          const box = await strings.boundingBox()
+          expect(box).not.toBeNull()
+          tops.push((box?.y ?? 0) + (await page.evaluate(() => window.scrollY)))
+          if (name !== '390×844') expect((box?.y ?? 999) + (box?.height ?? 999)).toBeLessThanOrEqual(viewport.height)
+        }
+        expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1)
+        await context.close()
+      })
+    }
+  }
 })

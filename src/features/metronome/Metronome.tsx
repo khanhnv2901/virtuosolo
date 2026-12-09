@@ -79,11 +79,14 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
     }, 360)
   }
 
-  function stepOnce(delta: number) {
-    if (didHold.current) {
+  // Kích hoạt bằng bàn phím (detail = 0) luôn bước một nấc. Click của con trỏ ngay sau một lần nhấn giữ thì bỏ qua:
+  // trên cảm ứng trình duyệt bắn pointerup → pointerleave → click, nên cờ didHold chỉ được đặt lại ở pointerdown kế tiếp.
+  function onStepClick(detail: number, delta: number) {
+    if (detail !== 0 && didHold.current) {
       didHold.current = false
       return
     }
+    didHold.current = false
     setBpm(bpmRef.current + delta)
   }
 
@@ -191,7 +194,7 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
 
   return (
     <div className="grid gap-5 short:grid-cols-2 short:items-center short:gap-x-6 short:gap-y-3">
-      <InstrumentFaceplate padding="sm" className="space-y-4 sm:p-6 short:space-y-2">
+      <InstrumentFaceplate padding="none" className="space-y-4 p-2.5 sm:p-6 short:space-y-2">
         <div className="text-center">
           <p className="font-num text-[5.5rem] leading-none sm:text-[7.5rem] short:text-[4rem]" aria-live="off">
             {bpm}
@@ -250,7 +253,7 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
         {!compact && <p className="hidden text-center text-xs text-ink-faint lg:block">{t.metronome.shortcutsHint}</p>}
       </InstrumentFaceplate>
 
-      <ControlTray padding="sm" className="space-y-4 sm:p-4 short:space-y-2">
+      <ControlTray padding="none" className="space-y-4 p-2 sm:p-4 short:space-y-2">
         <div>
           <p className="font-medium" aria-hidden="true">
             {t.metronome.bpmLabel}
@@ -259,13 +262,13 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
             <Button
               variant="secondary"
               className="!px-0 w-12 shrink-0 select-none"
-              onClick={() => stepOnce(-1)}
+              onClick={(e) => onStepClick(e.detail, -1)}
               onPointerDown={(e) => {
                 if (e.button === 0) startHold(-1)
               }}
               onPointerUp={() => stopHold(false)}
-              onPointerLeave={() => stopHold(true)}
-              onPointerCancel={() => stopHold(true)}
+              onPointerLeave={() => stopHold(false)}
+              onPointerCancel={() => stopHold(false)}
               aria-label={t.metronome.slower}
             >
               <MinusIcon />
@@ -276,13 +279,13 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
             <Button
               variant="secondary"
               className="!px-0 w-12 shrink-0 select-none"
-              onClick={() => stepOnce(1)}
+              onClick={(e) => onStepClick(e.detail, 1)}
               onPointerDown={(e) => {
                 if (e.button === 0) startHold(1)
               }}
               onPointerUp={() => stopHold(false)}
-              onPointerLeave={() => stopHold(true)}
-              onPointerCancel={() => stopHold(true)}
+              onPointerLeave={() => stopHold(false)}
+              onPointerCancel={() => stopHold(false)}
               aria-label={t.metronome.faster}
             >
               <PlusIcon />

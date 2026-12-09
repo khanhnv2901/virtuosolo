@@ -2,6 +2,26 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [SemVer](https://semver.org/lang/vi/).
 
+## [0.3.0] - 2026-12-09
+
+"Tự nhìn mình" — gương camera, tự quay và xem lại, tiếng Anh, Chặng 5.
+
+### Thêm mới
+- **Gương camera** (`/cong-cu/guong`, `src/features/mirror/`): hình camera lật như soi gương, đường gióng tư thế kéo và xoay được bằng chuột/chạm **và** bàn phím (mũi tên dịch, Shift + mũi tên xoay, Alt = bước mịn), bốn bộ có sẵn (Chính diện, Nhìn nghiêng, Vĩ thẳng, Tự do), nút đặt lại, đổi camera khi có nhiều hơn một, đủ trạng thái quyền/không thiết bị/không hỗ trợ. Hình học đường gióng là mã thuần có test (`src/geometry/`). Camera dừng khi rời màn hình hoặc tab ẩn; hình ảnh không rời máy.
+- **Công cụ nhúng `mirror`** trong bài 1.2, 1.4, 2.1, 2.3 (thay lời khuyên "gương đứng nghiêng") và 3.1.
+- **Tự quay và xem lại**: hẹn giờ 3/5/10 giây, đếm ngược lớn, tối đa 60 giây (tự dừng), `mimeType` chọn theo `isTypeSupported` (webm/vp9, vp8, mp4) — không hỗ trợ thì gương vẫn dùng được. Đoạn quay chỉ nằm trong bộ nhớ (Blob URL), tối đa 3 đoạn, có "Tải về máy" và "Xoá", URL thu hồi khi xoá/rời trang; micro mở với ba bộ lọc tắt và đóng ngay khi quay xong. Xem lại lật gương như lúc quay, tốc độ 0,5×/1×, lặp, tua 5 giây, đặt cạnh checklist `selfCheck` của bài (điện thoại: video trên, checklist dưới); đánh dấu ghi vào tiến độ.
+- **Tiếng Anh** (giao diện và toàn bộ giáo trình, bài tập, nhãn sơ đồ): `src/i18n/en.ts`, `src/content/violin/en/` (nạp theo ngôn ngữ, JS ban đầu bản tiếng Việt không đổi), test khớp cấu trúc vi/en, ngôn ngữ mặc định theo trình duyệt, đổi trong Cài đặt có hiệu lực ngay (`<html lang>`, `<title>`). Tên nốt: Do-Re-Mi ở tiếng Việt, chữ cái ở tiếng Anh.
+- **Chặng 5 — âm giai và hợp âm rải** (5.1–5.5): hợp âm rải La, Rê, Sol (hai quãng tám), Đô trưởng; âm giai Đô trưởng; biến thể luyến 2/luyến 4 của bốn âm giai sinh bằng hàm thuần `slurVariant`; loại bài tập mới `arpeggio`. Chặng 6 hiện "sắp ra mắt".
+- **Buổi tập hằng ngày từ Chặng 5**: khối Kỹ thuật xoay giọng mỗi ngày (La → Rê → Sol → Đô).
+- **Thư viện bài tập lọc theo loại** (dây buông, mẫu ngón, âm giai, hợp âm rải, giai điệu).
+- **Bù trễ micro** chỉnh tay (−100…300 ms, Cài đặt → Âm thanh và cao độ) cộng vào độ trễ khi chấm cao độ.
+- **Câu hỏi "Bạn đang ở chặng nào?"** ở màn Hôm nay khi bật mở khoá hết mà chưa hoàn thành bài nào; buổi tập dựng theo chặng đã chọn.
+
+### Thay đổi
+- **Tiến độ V3**: `settings.lang`, `settings.latencyOffsetMs`, `settings.startStage`; V1/V2 nâng lên V3 không mất dữ liệu (người dùng cũ giữ tiếng Việt); nhập chấp nhận V1–V3; xuất ra V3.
+- `NoteInfo.solfege`, mô tả mẫu ngón và ghi chú nhịp metronome rời khỏi mã thuần vào từ điển; `t` là proxy tới ngôn ngữ hiện tại.
+- Lưu ý: kho giai điệu chưa thêm bài mới ở bản này (xem `docs/SPEC.md` §5) — chỉ thêm khi đối chiếu được từng nốt.
+
 ## [0.2.0] - 2026-12-09
 
 "Luyện tập có phản hồi" — chơi cùng bản nhạc, máy nghe cao độ từng nốt, buổi tập hằng ngày và nhật ký.

@@ -174,11 +174,11 @@ Mẫu ngón **"2 thấp"**: ngón 1 → 2 **nửa cung** (ngón 2 sát ngón 1),
 - **5.4 Đô trưởng một quãng tám** — C4→C5: dây G ngón 3; dây D: 0, 1, 2 **thấp** (Fa tự nhiên), 3; dây A: 0, 1, 2 thấp. Lần đầu dùng "2 thấp" trên dây Rê. Hợp âm rải C4–E4–G4–C5.
 - **5.5 Vòng âm giai hằng ngày** — cách tập một âm giai: nốt dài với drone → nốt đen → luyến 2 → luyến 4; mỗi ngày một giọng; nghe cộng hưởng dây buông ở các nốt Sol, Rê, La, Mi.
 
-Chặng 6+ hiện "sắp ra mắt".
+Chặng 6 ("Sắp ra mắt": thêm giọng, đổi thế tay, rung ngón) hiện "sắp ra mắt". Bài tập Chặng 5 và id: `arp-a-major`, `arp-d-major`, `arp-g-major-2oct`, `arp-c-major`, `scale-c-major-1oct`, cùng biến thể luyến `<id>-slur2` / `<id>-slur4` của các âm giai La, Rê, Sol, Đô trưởng (sinh bằng `slurVariant`).
 
 ### Kho giai điệu (v0.2)
 
-Chỉ dùng giai điệu **chắc chắn thuộc phạm vi công cộng** và **chép đúng nốt**: «Ah! vous dirai-je, maman» (dân gian Pháp, thế kỷ 18), «Frère Jacques», «Au clair de la lune», «Hot Cross Buns», chủ đề «Ode an die Freude» (Beethoven, 1824), «Mary Had a Little Lamb» (thập niên 1830). Tự chọn giọng và soạn ngón cho hợp mẫu ngón của chặng. Tên bài hiển thị kèm nguồn gốc. Trong v0.2: «Au clair de la lune» chỉ có **đoạn đầu** (4 ô nhịp, tên bài ghi rõ "đoạn đầu") vì phần giữa chưa được đối chiếu chắc chắn; mỗi bài hát có test đối chiếu độc lập với bản gốc viết ở Đô trưởng (khoảng cách giữa các nốt + độ dài). Thêm ở v0.3 (cùng điều kiện — không chắc từng nốt thì bỏ): «Hänschen klein» (Lightly Row), «Go Tell Aunt Rhody», «Long, Long Ago» (Bayly, 1833), «Oh! Susanna» (Foster, 1848), «Amazing Grace» (New Britain, 1829), điệp khúc «Jingle Bells» (Pierpont, 1857), «Auld Lang Syne»; «Au clair de la lune» trọn bài ở giọng Sol trưởng. **Dân ca Việt Nam vẫn chưa đưa vào**: chỉ thêm khi có bản ký âm đã được người biết nhạc đối chiếu — không ký âm theo trí nhớ.
+Chỉ dùng giai điệu **chắc chắn thuộc phạm vi công cộng** và **chép đúng nốt**: «Ah! vous dirai-je, maman» (dân gian Pháp, thế kỷ 18), «Frère Jacques», «Au clair de la lune», «Hot Cross Buns», chủ đề «Ode an die Freude» (Beethoven, 1824), «Mary Had a Little Lamb» (thập niên 1830). Tự chọn giọng và soạn ngón cho hợp mẫu ngón của chặng. Tên bài hiển thị kèm nguồn gốc. Trong v0.2: «Au clair de la lune» chỉ có **đoạn đầu** (4 ô nhịp, tên bài ghi rõ "đoạn đầu") vì phần giữa chưa được đối chiếu chắc chắn; mỗi bài hát có test đối chiếu độc lập với bản gốc viết ở Đô trưởng (khoảng cách giữa các nốt + độ dài). Dự kiến cho v0.3 (cùng điều kiện — không chắc từng nốt thì bỏ): «Hänschen klein» (Lightly Row), «Go Tell Aunt Rhody», «Long, Long Ago» (Bayly, 1833), «Oh! Susanna» (Foster, 1848), «Amazing Grace» (New Britain, 1829), điệp khúc «Jingle Bells» (Pierpont, 1857), «Auld Lang Syne»; «Au clair de la lune» trọn bài ở giọng Sol trưởng. **Trong bản phát hành v0.3.0 chưa bài nào trong danh sách này được thêm**: người soạn không đối chiếu được từng nốt và độ dài với một bản gốc đáng tin, nên theo quy tắc "không chắc thì bỏ" tất cả đều để lại cho bản sau, khi có người biết nhạc đối chiếu. **Dân ca Việt Nam vẫn chưa đưa vào**: chỉ thêm khi có bản ký âm đã được người biết nhạc đối chiếu — không ký âm theo trí nhớ.
 
 **Nội dung phải chính xác về sư phạm và an toàn.** Bài hát chỉ dùng giai điệu thuộc phạm vi công cộng (dân ca, giai điệu cổ điển), tự soạn lại; không chép từ giáo trình có bản quyền.
 
@@ -358,11 +358,13 @@ Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư th�
 - Tên nốt: tiếng Việt giữ "La (A)", tiếng Anh dùng chữ cái. Thuật ngữ tiếng Anh theo cách gọi chuẩn của giới violin (down-bow, frog, first position, low 2…).
 - `settings.lang: 'vi' | 'en'`; lần đầu mở: `vi` nếu ngôn ngữ trình duyệt bắt đầu bằng `vi`, ngược lại `en`. Đổi trong Cài đặt, áp dụng ngay, cập nhật `<html lang>` và `<title>`. Đường dẫn giữ nguyên (không dịch URL).
 - Bản tiếng Anh là bản dịch đầy đủ, giọng người thầy kiên nhẫn, không dịch máy từng chữ.
+- Triển khai: `t` (`src/i18n/index.ts`) là proxy tới từ điển của ngôn ngữ hiện tại; tiếng Anh (từ điển + giáo trình + tên bài tập) là các chunk riêng nạp bằng `import()` khi chọn English (và lúc khởi động nếu đã chọn), nên JS ban đầu của bản tiếng Việt không chứa chữ tiếng Anh. Đổi ngôn ngữ nạp gói mới rồi dựng lại cả cây React. Tên nốt dùng `pitchClassName` / `noteName` / `stringName` (Do-Re-Mi ở `vi`, chữ cái ở `en`). Mã thuần (`music/`, `audio/`) không còn chuỗi hiển thị (`NoteInfo.solfege`, mô tả mẫu ngón và ghi chú nhịp metronome chuyển vào từ điển).
 
 ### 10.4 Chặng 5 và kho giai điệu
 
 - `Exercise.kind` thêm `'arpeggio'`. Bài tập mới: hợp âm rải La/Rê/Đô trưởng một quãng tám, Sol trưởng hai quãng tám; âm giai Đô trưởng; các biến thể luyến 2/luyến 4 cho âm giai (sinh bằng hàm thuần từ âm giai gốc, có test).
 - `buildSession`: từ Chặng 5, khối Kỹ thuật xoay vòng âm giai/hợp âm rải theo ngày (mỗi ngày một giọng).
+- Biến thể luyến: hàm thuần `slurVariant(exercise, 2 | 4, meta)` (`src/music/exercise.ts`) gom nốt liền nhau thành dấu luyến, mỗi nhóm một đường vĩ, dấu lặng cắt nhóm. `buildSession` từ Chặng 5: giọng của ngày = `[A, D, G, C][ngày mod 4]` (chỉ tính các giọng đã có bài tập được giới thiệu), khối Kỹ thuật = hợp âm rải + một âm giai của giọng đó (luân phiên bản gốc / luyến 2 / luyến 4).
 - Thư viện `/luyen-tap` lọc được theo loại (dây buông, mẫu ngón, âm giai, hợp âm rải, giai điệu).
 - Giai điệu mới theo "Kho giai điệu" §5, gắn vào chặng phù hợp với mẫu ngón mà bài dùng.
 
@@ -372,11 +374,11 @@ Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư th�
 
 ### 10.6 ProgressV3
 
-`version: 3`; `settings.lang: 'vi' | 'en'`; thêm `settings.latencyOffsetMs`. `migrate` V1/V2 → V3 không mất dữ liệu (lang giữ `vi` cho người dùng cũ); nhập chấp nhận V1–V3.
+`version: 3`; `settings.lang: 'vi' | 'en'`; thêm `settings.latencyOffsetMs` và `settings.startStage` (§10.7). `migrate` V1/V2 → V3 không mất dữ liệu (lang giữ `vi` cho người dùng cũ); nhập chấp nhận V1–V3.
 
 ### 10.7 Việc tồn làm kèm
 
-- Người dùng bật `unlockAll` mà chưa hoàn thành bài nào: màn "Hôm nay" hỏi một lần "Bạn đang ở chặng nào?" và dựng buổi tập theo chặng đã chọn (lưu trong settings).
+- Người dùng bật `unlockAll` mà chưa hoàn thành bài nào: màn "Hôm nay" hỏi một lần "Bạn đang ở chặng nào?" và dựng buổi tập theo chặng đã chọn. Lưu trong `settings.startStage` (`0`–`5`, `null` = chưa hỏi), đổi lại được ở Cài đặt hoặc nút "Đổi chặng" trên màn Hôm nay; `buildSession` chỉ dùng nó khi chưa có bài nào hoàn thành.
 
 ### 10.8 Kiểm thử v0.3
 

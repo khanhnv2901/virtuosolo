@@ -179,7 +179,7 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                 label={t.mirror.presetLabel}
                 value={preset}
                 onChange={choosePreset}
-                options={GUIDE_PRESET_IDS.map((id) => ({ value: id, label: t.mirror.presets[id], hint: t.mirror.presetHints[id] }))}
+                options={GUIDE_PRESET_IDS.map((id) => ({ value: id, label: t.mirror.presets[id] }))}
               />
               <p className="mt-2 text-sm text-ink-soft">{t.mirror.presetHints[preset]}</p>
               <p className="mt-2 text-sm text-ink-soft">{t.mirror.guideHelp}</p>

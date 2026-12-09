@@ -167,7 +167,7 @@ Chặng 5+ hiện "sắp ra mắt".
 
 ### Kho giai điệu (v0.2)
 
-Chỉ dùng giai điệu **chắc chắn thuộc phạm vi công cộng** và **chép đúng nốt**: «Ah! vous dirai-je, maman» (dân gian Pháp, thế kỷ 18), «Frère Jacques», «Au clair de la lune», «Hot Cross Buns», chủ đề «Ode an die Freude» (Beethoven, 1824), «Mary Had a Little Lamb» (thập niên 1830). Tự chọn giọng và soạn ngón cho hợp mẫu ngón của chặng. Tên bài hiển thị kèm nguồn gốc. **Dân ca Việt Nam chưa đưa vào v0.2**: chỉ thêm khi có bản ký âm đã được người biết nhạc đối chiếu — không ký âm theo trí nhớ.
+Chỉ dùng giai điệu **chắc chắn thuộc phạm vi công cộng** và **chép đúng nốt**: «Ah! vous dirai-je, maman» (dân gian Pháp, thế kỷ 18), «Frère Jacques», «Au clair de la lune», «Hot Cross Buns», chủ đề «Ode an die Freude» (Beethoven, 1824), «Mary Had a Little Lamb» (thập niên 1830). Tự chọn giọng và soạn ngón cho hợp mẫu ngón của chặng. Tên bài hiển thị kèm nguồn gốc. Trong v0.2: «Au clair de la lune» chỉ có **đoạn đầu** (4 ô nhịp, tên bài ghi rõ "đoạn đầu") vì phần giữa chưa được đối chiếu chắc chắn; mỗi bài hát có test đối chiếu độc lập với bản gốc viết ở Đô trưởng (khoảng cách giữa các nốt + độ dài). **Dân ca Việt Nam chưa đưa vào v0.2**: chỉ thêm khi có bản ký âm đã được người biết nhạc đối chiếu — không ký âm theo trí nhớ.
 
 **Nội dung phải chính xác về sư phạm và an toàn.** Bài hát chỉ dùng giai điệu thuộc phạm vi công cộng (dân ca, giai điệu cổ điển), tự soạn lại; không chép từ giáo trình có bản quyền.
 
@@ -203,6 +203,8 @@ type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
     last: { accuracy: number; bpm: number; date: string };
     /** độ lệch trung bình (cent, có dấu) theo từng cao độ MIDI ở lượt gần nhất */
     tendency: Record<number, number>;
+    /** Tóm tắt các lượt gần nhất (cũ → mới), tối đa 30 — để vẽ đường xu hướng; không lưu khung cao độ */
+    history: { accuracy: number; bpm: number; date: string }[];
   }>;
   /** Nhật ký buổi tập, mới nhất ở cuối, giữ tối đa 400 mục */
   log: {
@@ -213,7 +215,7 @@ type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
   }[];
 };
 ```
-`migrate` nâng V1 → V2 không mất dữ liệu; nhập dữ liệu chấp nhận cả V1 và V2, chuẩn hoá và cắt bỏ trường lạ như ở v0.1. `accuracy` ∈ [0, 1] = (số nốt "chuẩn" + "gần") / số nốt được chấm.
+`migrate` nâng V1 → V2 không mất dữ liệu; nhập dữ liệu chấp nhận cả V1 và V2, chuẩn hoá và cắt bỏ trường lạ như ở v0.1. Trường `history` được thêm vào (so với bản nháp đầu) vì `best`/`last` không đủ để vẽ xu hướng theo bài tập. `accuracy` ∈ [0, 1] = (số nốt "chuẩn" + "gần") / số nốt được chấm.
 
 ## 7. Chất lượng
 
@@ -279,7 +281,7 @@ Tổng kết lượt: `accuracy`, số nốt từng loại, và **khuynh hướn
 
 Đường dẫn: `/luyen-tap` (thư viện bài tập theo chặng, kèm kết quả tốt nhất) và `/luyen-tap/:exerciseId`. Bài học nhúng bài tập qua block mới `{ type: 'exercise'; exerciseId; caption }`.
 
-Trạng thái: sẵn sàng → đếm vào (1 ô nhịp, đọc số trên màn hình) → đang chơi → báo cáo. Dừng được bất cứ lúc nào; tab ẩn thì dừng và tắt micro; giữ màn hình sáng khi đang chơi. Điều khiển: tempo (`bpmMin`–`bpmMax`, mặc định chậm), tiếng metronome bật/tắt, drone chủ âm bật/tắt, chế độ phản hồi.
+Trạng thái: sẵn sàng → đếm vào (1 ô nhịp, đọc số trên màn hình) → đang chơi → báo cáo. Nút chạy/dừng đặt ngay dưới bản nhạc (không phải cuộn trên điện thoại). Dừng được bất cứ lúc nào (lượt bị dừng giữa chừng không được lưu); tab ẩn thì dừng và tắt micro; giữ màn hình sáng khi đang chơi. Điều khiển: tempo (`bpmMin`–`bpmMax`, mặc định chậm), tiếng metronome bật/tắt, drone chủ âm bật/tắt, chế độ phản hồi.
 
 | Chế độ | Khi đang chơi | Micro |
 |---|---|---|
@@ -291,7 +293,7 @@ Báo cáo sau lượt (cả "Nhìn" và "Tự nghe"): bản nhạc với từng 
 
 Drone khi đang chấm: tiếng loa lọt vào micro làm sai kết quả → bật drone thì hiện lời nhắc dùng tai nghe; không tự động chặn.
 
-Các trạng thái micro (từ chối, không thiết bị…) dùng lại như tuner; không có micro vẫn dùng được chế độ "Nghe".
+Lượt mà micro không nghe thấy nốt nào (toàn "chưa nghe thấy") vẫn hiện báo cáo nhưng **không** được lưu vào tiến độ — đó là lỗi thiết bị/vị trí micro, không phải kết quả tập. Các trạng thái micro (từ chối, không thiết bị…) dùng lại như tuner; không có micro vẫn dùng được chế độ "Nghe".
 
 ### 9.4 Buổi tập hằng ngày & nhật ký
 
@@ -301,14 +303,14 @@ Hàm thuần `buildSession(progress, date, minutes)` (đặt trong `src/store/` 
 - Từ Chặng 3: **Khởi động** (~20 %: lên dây, dây buông kéo dài) → **Kỹ thuật** (~35 %: bài tập `pattern`/`scale` của chặng hiện tại, ưu tiên bài có `last.accuracy` thấp nhất hoặc lâu chưa tập) → **Bài** (~45 %: bài học đang dở hoặc một giai điệu).
 - Thời lượng theo `settings.sessionMinutes`.
 
-Màn "Hôm nay" (`/`) hiển thị buổi tập của ngày thành các bước; mỗi bước mở bài tập/bài học tương ứng rồi quay lại; giữa các khối có lời nhắc thả lỏng (vai, cổ, ngón cái hai tay). Kết thúc buổi: hỏi cảm nhận (khó · vừa · dễ) và ghi chú tuỳ chọn → ghi một mục `log`. Người học bỏ bước hay kết thúc sớm đều được, không trách.
+Trạng thái buổi tập đang chạy lưu trong `sessionStorage` (khoá `virtuosolo.today`, chỉ của ngày hôm nay); mỗi bước mở trang tương ứng kèm `?buoi=<id bước>`, khi đó thanh "Đang trong buổi tập hôm nay" có nút "Xong bước này, về buổi tập" (ghi độ chính xác nếu bước là bài tập vừa chơi hôm nay). Số phút của buổi = số phút tập thêm trong ngày kể từ lúc bắt đầu. Màn "Hôm nay" (`/`) hiển thị buổi tập của ngày thành các bước; mỗi bước mở bài tập/bài học tương ứng rồi quay lại; giữa các khối có lời nhắc thả lỏng (vai, cổ, ngón cái hai tay). Kết thúc buổi: hỏi cảm nhận (khó · vừa · dễ) và ghi chú tuỳ chọn → ghi một mục `log`. Người học bỏ bước hay kết thúc sớm đều được, không trách.
 
 Nhật ký hiển thị ở `/tien-do`: danh sách theo ngày (phút, các mục đã tập, độ chính xác, ghi chú) và đường xu hướng độ chính xác theo từng bài tập (SVG tự vẽ, token màu).
 
 ### 9.5 Việc tồn từ v0.1 làm kèm
 
 - Bản đồ cần đàn ở màn 390 px: vùng chạm ngón 2 và 3 không còn chồng nhau (mỗi vùng ≥ 44 px theo chiều chạm, hoặc tách theo chiều còn lại).
-- Chặng 3, 4 bỏ nhãn "sắp ra mắt"; thêm đề mục Chặng 5 "sắp ra mắt".
+- Chặng 3, 4 bỏ nhãn "sắp ra mắt"; thêm đề mục Chặng 5 ("Mở rộng": âm giai và hợp âm rải, kho bài mở rộng) "sắp ra mắt".
 
 ### 9.6 Kiểm thử v0.2
 

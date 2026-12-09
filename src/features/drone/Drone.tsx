@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { isAudioSupported, unlockAudio } from '../../audio/engine'
+import { useWakeLock } from '../../audio/useWakeLock'
 import { Drone as DroneSynth } from '../../audio/synth/synth'
-import { Button, Notice, PlayIcon, Segmented, StopIcon, Toggle } from '../../design'
+import { Button, NoteLabel, Notice, PlayIcon, RovingRadioGroup, Segmented, StopIcon, Toggle } from '../../design'
 import { t } from '../../i18n'
 import { NOTE_LETTERS, midiToHz, midiToNote, parseNote } from '../../music/notes'
 import { VIOLIN_STRINGS } from '../../music/violin'
@@ -24,6 +25,7 @@ export function Drone({ initialNote = 'A4', compact = false }: DroneProps) {
   const [fifth, setFifth] = useState(false)
   const [playing, setPlaying] = useState(false)
   const synth = useRef<DroneSynth | null>(null)
+  useWakeLock(playing)
 
   const midi = parseNote(`${letter.replace('♯', '#')}${octave}`)
   const hz = midiToHz(midi, a4)
@@ -76,8 +78,7 @@ export function Drone({ initialNote = 'A4', compact = false }: DroneProps) {
     <div className="space-y-6">
       <div className="text-center">
         <p className="font-num text-[6rem] leading-none sm:text-[8rem]" aria-live="polite">
-          {noteName.letter}
-          <span className="ml-1 align-top text-3xl text-ink-soft">{noteName.octave}</span>
+          <NoteLabel letter={noteName.letter} octave={noteName.octave} />
         </p>
         <p className="font-display text-xl text-ink-soft">
           {noteName.solfege} · {Math.round(hz * 10) / 10} {t.common.hz}
@@ -89,23 +90,16 @@ export function Drone({ initialNote = 'A4', compact = false }: DroneProps) {
         <p className="mb-2 font-medium" id="drone-note-label">
           {t.drone.noteLabel}
         </p>
-        <div role="radiogroup" aria-labelledby="drone-note-label" className="grid grid-cols-6 gap-2 sm:grid-cols-12">
-          {NOTE_LETTERS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              role="radio"
-              aria-checked={n === letter}
-              onClick={() => setLetter(n)}
-              className={[
-                'min-h-11 rounded-[var(--radius-sm)] border-2 font-semibold transition-colors',
-                n === letter ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface hover:border-accent',
-              ].join(' ')}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
+        <RovingRadioGroup
+          value={letter}
+          onChange={setLetter}
+          labelledBy="drone-note-label"
+          options={NOTE_LETTERS.map((n) => ({ value: n as string, label: n }))}
+          className="grid grid-cols-6 gap-2 sm:grid-cols-12"
+          itemClassName={(active) =>
+            ['min-h-11 rounded-[var(--radius-sm)] border-2 font-semibold transition-colors', active ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface hover:border-accent'].join(' ')
+          }
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4">

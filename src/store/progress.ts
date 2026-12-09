@@ -36,6 +36,12 @@ export const STREAK_MIN_MINUTES = 5
 
 export const DEFAULT_SETTINGS: Settings = { theme: 'system', a4: 440, tolGood: 10, tolNear: 25, lang: 'vi' }
 
+/** Vùng "gần" luôn rộng hơn vùng "chuẩn" ít nhất chừng này (cent). */
+export const TOL_GAP = 5
+export const TOL_GOOD_MIN = 3
+export const TOL_GOOD_MAX = 30
+export const TOL_NEAR_MAX = 60
+
 export const A4_MIN = 438
 export const A4_MAX = 445
 
@@ -139,8 +145,8 @@ export function migrateProgress(raw: unknown): ProgressV1 | null {
     const settings = base.settings
     if (s.theme === 'system' || s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme
     if (typeof s.a4 === 'number') settings.a4 = Math.min(A4_MAX, Math.max(A4_MIN, Math.round(s.a4)))
-    if (typeof s.tolGood === 'number') settings.tolGood = Math.min(30, Math.max(3, s.tolGood))
-    if (typeof s.tolNear === 'number') settings.tolNear = Math.min(60, Math.max(settings.tolGood, s.tolNear))
+    if (typeof s.tolGood === 'number') settings.tolGood = Math.min(TOL_GOOD_MAX, Math.max(TOL_GOOD_MIN, s.tolGood))
+    if (typeof s.tolNear === 'number') settings.tolNear = Math.min(TOL_NEAR_MAX, Math.max(settings.tolGood + TOL_GAP, s.tolNear))
   }
   return base
 }
@@ -205,8 +211,8 @@ export const useProgress = create<ProgressStore>()(
         set((s) => {
           const merged = { ...s.settings, ...patch }
           merged.a4 = Math.min(A4_MAX, Math.max(A4_MIN, Math.round(merged.a4)))
-          merged.tolGood = Math.max(3, merged.tolGood)
-          merged.tolNear = Math.max(merged.tolGood, merged.tolNear)
+          merged.tolGood = Math.min(TOL_GOOD_MAX, Math.max(TOL_GOOD_MIN, merged.tolGood))
+          merged.tolNear = Math.min(TOL_NEAR_MAX, Math.max(merged.tolGood + TOL_GAP, merged.tolNear))
           return { settings: merged }
         }),
       setUnlockAll: (value) => set({ unlockAll: value }),

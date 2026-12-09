@@ -14,4 +14,4 @@ pnpm dev          # máy chủ phát triển
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e
 ```
 
-Build cho GitHub Pages: `VITE_BASE=/virtuosolo/ pnpm build`. Biểu tượng PWA sinh bằng `node scripts/gen-icons.mjs`.
+`pnpm build` tạo `dist/` — site tĩnh thuần, phục vụ được bằng bất kỳ máy chủ tĩnh nào; nếu đặt dưới đường dẫn con thì build với `VITE_BASE=/duong-dan/ pnpm build`. Biểu tượng PWA sinh bằng `node scripts/gen-icons.mjs`.

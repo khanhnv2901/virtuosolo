@@ -121,7 +121,22 @@ describe('migrateProgress', () => {
     expect(out?.settings.a4).toBe(445)
     expect(out?.sessions).toHaveLength(1)
   })
+  it('tolNear luôn ≥ tolGood + 5', () => {
+    const out = migrateProgress({ version: 1, settings: { tolGood: 20, tolNear: 21 } })
+    expect(out?.settings.tolNear).toBe(25)
+  })
   it('dữ liệu chưa có version (v0) vẫn đưa về v1', () => {
     expect(migrateProgress({ lessons: {} })?.version).toBe(1)
+  })
+})
+
+describe('updateSettings', () => {
+  it('giữ vùng "gần" rộng hơn "chuẩn" ít nhất 5 cent', async () => {
+    const { useProgress } = await import('./progress')
+    useProgress.getState().updateSettings({ tolGood: 28, tolNear: 25 })
+    const s = useProgress.getState().settings
+    expect(s.tolNear).toBeGreaterThanOrEqual(s.tolGood + 5)
+    useProgress.getState().updateSettings({ tolGood: 3, tolNear: 3 })
+    expect(useProgress.getState().settings.tolNear).toBe(8)
   })
 })

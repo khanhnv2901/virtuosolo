@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { MetronomePlayer } from '../../audio/metronome/player'
 import { METERS, MAX_BPM, MIN_BPM, TapTempo, clampBpm, type Meter } from '../../audio/metronome/scheduler'
 import { isAudioSupported } from '../../audio/engine'
+import { useWakeLock } from '../../audio/useWakeLock'
 import { Button, MinusIcon, Notice, PlayIcon, PlusIcon, Segmented, Slider, StopIcon } from '../../design'
 import { t } from '../../i18n'
 
@@ -14,12 +15,13 @@ function tempoName(bpm: number): string {
   return (t.metronome.tempoMarks.find((m) => bpm <= m.max) ?? t.metronome.tempoMarks[0])!.name
 }
 
-export function Metronome({ initialBpm = 60, compact = false }: MetronomeProps) {
+export function Metronome({ initialBpm = 60 }: MetronomeProps) {
   const [bpm, setBpmState] = useState(clampBpm(initialBpm))
   const [meterId, setMeterId] = useState<Meter['id']>('4/4')
   const [running, setRunning] = useState(false)
   const [activeBeat, setActiveBeat] = useState<{ beat: number; accent: 0 | 1 | 2 } | null>(null)
   const player = useRef<MetronomePlayer | null>(null)
+  useWakeLock(running)
   const tap = useRef(new TapTempo())
   const meter = METERS.find((m) => m.id === meterId) as Meter
 
@@ -88,9 +90,10 @@ export function Metronome({ initialBpm = 60, compact = false }: MetronomeProps) 
   }
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-5 short:grid-cols-2 short:items-center short:gap-x-6 short:gap-y-3">
+      <div className="space-y-4 short:space-y-2">
       <div className="text-center">
-        <p className="font-num text-[6.5rem] leading-none sm:text-[8.5rem]" aria-live="off">
+        <p className="font-num text-[6rem] leading-none sm:text-[8.5rem] short:text-[4.5rem]" aria-live="off">
           {bpm}
         </p>
         <p className="text-lg text-ink-soft">
@@ -117,7 +120,9 @@ export function Metronome({ initialBpm = 60, compact = false }: MetronomeProps) 
           )
         })}
       </div>
+      </div>
 
+      <div className="space-y-4 short:space-y-2">
       <div className="flex items-end gap-2">
         <Button variant="secondary" className="!px-0 w-12 shrink-0" onClick={() => setBpm(bpm - 1)} aria-label={t.metronome.slower}>
           <MinusIcon />
@@ -142,11 +147,13 @@ export function Metronome({ initialBpm = 60, compact = false }: MetronomeProps) 
             options={METERS.map((m) => ({ value: m.id, label: m.label, hint: m.note }))}
           />
         </div>
-        <Button variant="secondary" onClick={onTap} title={t.metronome.tapHint}>
-          {t.metronome.tap}
-        </Button>
+        <div>
+          <Button variant="secondary" onClick={onTap}>
+            {t.metronome.tap}
+          </Button>
+          <p className="mt-1 text-xs text-ink-soft">{t.metronome.tapHint}</p>
+        </div>
       </div>
-      {!compact && <p className="text-sm text-ink-soft">{meter.note}</p>}
 
       <Button
         size="lg"
@@ -157,6 +164,7 @@ export function Metronome({ initialBpm = 60, compact = false }: MetronomeProps) 
       >
         {running ? t.metronome.stop : t.metronome.start}
       </Button>
+      </div>
     </div>
   )
 }

@@ -26,10 +26,11 @@ export interface GaugeProps {
   tolNear: number
   tone: 'good' | 'near' | 'bad' | 'idle'
   ariaLabel: string
+  className?: string
 }
 
 /** Mặt đồng hồ hình cung, lấy cảm hứng từ đường cong thân đàn và lỗ chữ f. */
-export function Gauge({ cents, tolGood, tolNear, tone, ariaLabel }: GaugeProps) {
+export function Gauge({ cents, tolGood, tolNear, tone, ariaLabel, className }: GaugeProps) {
   const ticks = useMemo(() => {
     const out: { x1: number; y1: number; x2: number; y2: number; major: boolean }[] = []
     for (let c = -50; c <= 50; c += 5) {
@@ -46,12 +47,12 @@ export function Gauge({ cents, tolGood, tolNear, tone, ariaLabel }: GaugeProps) 
   const deg = cents === null ? 0 : toDeg(cents)
 
   return (
-    <svg viewBox="0 0 340 200" role="img" aria-label={ariaLabel} className="mx-auto block w-full max-w-md">
+    <svg viewBox="0 0 340 200" role="img" aria-label={ariaLabel} className={className ?? "mx-auto block w-full max-w-md"}>
       <title>{t.tuner.gaugeLabel}</title>
       {/* nền cung */}
       <path d={arc(-SWEEP - 3, SWEEP + 3, R + 12)} fill="none" stroke="var(--c-surface-2)" strokeWidth="30" strokeLinecap="round" />
       {/* vùng "gần" và "chuẩn" */}
-      <path d={arc(-toDeg(tolNear), toDeg(tolNear), R - 5)} fill="none" stroke="var(--c-near-soft)" strokeWidth="14" />
+      <path d={arc(-toDeg(tolNear), toDeg(tolNear), R - 5)} fill="none" stroke="var(--c-rosin)" strokeWidth="14" opacity="0.6" />
       <path d={arc(-toDeg(tolGood), toDeg(tolGood), R - 5)} fill="none" stroke="var(--c-good)" strokeWidth="14" opacity="0.9" />
       {/* vạch chia */}
       {ticks.map((k, i) => (

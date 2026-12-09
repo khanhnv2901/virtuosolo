@@ -1,4 +1,5 @@
 import { useId, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { RovingRadioGroup, type RadioOption } from './RovingRadioGroup'
 import { AlertIcon, InfoIcon } from './icons'
 
 function cx(...parts: (string | false | null | undefined)[]): string {
@@ -64,10 +65,10 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <header className="mb-6 sm:mb-8">
-      {eyebrow && <p className="mb-1 text-sm font-semibold uppercase tracking-[0.14em] text-rosin">{eyebrow}</p>}
-      <h1>{title}</h1>
-      {children && <div className="mt-2 max-w-prose text-ink-soft">{children}</div>}
+    <header className="mb-6 sm:mb-8 short:mb-2">
+      {eyebrow && <p className="mb-1 text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink short:hidden">{eyebrow}</p>}
+      <h1 className="short:text-2xl">{title}</h1>
+      {children && <div className="mt-2 max-w-prose text-ink-soft short:hidden">{children}</div>}
     </header>
   )
 }
@@ -94,23 +95,16 @@ export function Toggle({
         </label>
         {hint && <p className="text-sm text-ink-soft">{hint}</p>}
       </div>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={cx(
-          'relative h-8 w-14 shrink-0 rounded-full border transition-colors',
-          checked ? 'border-accent bg-accent' : 'border-line bg-surface-2',
-        )}
-      >
-        <span
-          className={cx(
-            'absolute top-0.5 h-6 w-6 rounded-full bg-accent-ink shadow transition-[left]',
-            checked ? 'left-[calc(100%-1.625rem)]' : 'left-0.5 !bg-ink-faint',
-          )}
-        />
+      {/* Vùng chạm 44x56; thân công tắc 32x56, núm trượt bằng transform */}
+      <button id={id} type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex h-11 w-14 shrink-0 items-center justify-center rounded-full">
+        <span className={cx('relative block h-8 w-14 rounded-full border-2 transition-colors', checked ? 'border-accent bg-accent' : 'border-ink-faint bg-surface-2')}>
+          <span
+            className={cx(
+              'absolute left-0.5 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full shadow transition-transform duration-150',
+              checked ? 'translate-x-6 bg-accent-ink' : 'translate-x-0 bg-ink-faint',
+            )}
+          />
+        </span>
       </button>
     </div>
   )
@@ -127,31 +121,27 @@ export function Segmented<T extends string | number>({
 }: {
   value: T
   onChange: (v: T) => void
-  options: readonly { value: T; label: string; hint?: string }[]
+  options: readonly RadioOption<T>[]
   label: string
   className?: string
 }) {
+  const activeHint = options.find((o) => o.value === value)?.hint
   return (
-    <div role="radiogroup" aria-label={label} className={cx('inline-flex flex-wrap gap-1 rounded-[var(--radius-md)] border border-line bg-surface-2 p-1', className)}>
-      {options.map((o) => {
-        const active = o.value === value
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            title={o.hint}
-            onClick={() => onChange(o.value)}
-            className={cx(
-              'min-h-11 min-w-11 rounded-[calc(var(--radius-md)-4px)] px-3.5 font-semibold transition-colors',
-              active ? 'bg-accent text-accent-ink' : 'text-ink-soft hover:bg-surface',
-            )}
-          >
-            {o.label}
-          </button>
-        )
-      })}
+    <div className={className}>
+      <RovingRadioGroup
+        value={value}
+        onChange={onChange}
+        options={options}
+        label={label}
+        className="inline-flex flex-wrap gap-1 rounded-[var(--radius-md)] border border-line bg-surface-2 p-1"
+        itemClassName={(active) =>
+          cx(
+            'min-h-11 min-w-11 rounded-[calc(var(--radius-md)-4px)] px-3.5 font-semibold transition-colors',
+            active ? 'bg-accent text-accent-ink' : 'text-ink-soft hover:bg-surface',
+          )
+        }
+      />
+      {activeHint && <p className="mt-1.5 max-w-sm text-sm text-ink-soft">{activeHint}</p>}
     </div>
   )
 }
@@ -256,7 +246,7 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
 export function Stat({ value, unit, label, icon }: { value: string | number; unit?: string; label: string; icon?: ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      {icon && <span className="grid h-11 w-11 place-items-center rounded-full bg-rosin-soft text-rosin">{icon}</span>}
+      {icon && <span className="grid h-11 w-11 place-items-center rounded-full bg-rosin-soft text-rosin-ink">{icon}</span>}
       <div>
         <p className="font-num text-3xl leading-none">
           {value}

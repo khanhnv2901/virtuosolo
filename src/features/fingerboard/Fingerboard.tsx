@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { unlockAudio } from '../../audio/engine'
 import { playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
-import { Card, Segmented } from '../../design'
+import { Card, NoteLabel, Segmented } from '../../design'
 import { t } from '../../i18n'
 import { FINGER_PATTERNS, VIOLIN_STRINGS, firstPositionMap, fretFraction, type FingerPatternId, type FingerPosition } from '../../music/violin'
 import { useProgress } from '../../store/progress'
@@ -58,8 +58,8 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
         value={pattern}
         onChange={setPattern}
         options={[
-          { value: 'high2', label: t.fingerboard.high2, hint: FINGER_PATTERNS.high2.description },
-          { value: 'low2', label: t.fingerboard.low2, hint: FINGER_PATTERNS.low2.description },
+          { value: 'high2', label: t.fingerboard.high2 },
+          { value: 'low2', label: t.fingerboard.low2 },
         ]}
       />
       <p className="text-ink-soft">{FINGER_PATTERNS[pattern].description}</p>
@@ -95,6 +95,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
               return (
                 <g
                   key={`${si}-${f}`}
+                  className="fb-pos"
                   role="button"
                   tabIndex={0}
                   aria-label={label}
@@ -104,6 +105,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
                   style={{ cursor: 'pointer' }}
                 >
                   <circle cx={cx} cy={cy} r="23" fill="transparent" />
+                  <circle className="fb-ring" cx={cx} cy={cy} r={f === 0 ? 19 : 24} fill="none" stroke="var(--c-focus)" strokeWidth="3.5" />
                   <circle
                     cx={cx}
                     cy={cy}
@@ -127,14 +129,13 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
         </svg>
 
         <Card className="flex flex-col items-center justify-start gap-3 self-start text-center" aria-live="polite">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin">{t.fingerboard.selectedNote}</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.fingerboard.selectedNote}</p>
           {picked ? (
             <>
               <p className="font-num text-7xl leading-none">
-                {picked.note.letter}
-                <span className="ml-1 align-top text-2xl text-ink-soft">{picked.note.octave}</span>
+                <NoteLabel letter={picked.note.letter} octave={picked.note.octave} />
               </p>
-              <p className="font-display text-xl">{picked.note.solfege}</p>
+              <p className="font-display text-xl">{picked.note.solfege.replace(/(\d+)$/, ' $1')}</p>
               <p className="text-ink-soft">
                 {t.fingerboard.position(picked.string.id, picked.finger === 0 ? t.fingerboard.openString : t.fingerboard.finger(picked.finger), `${Math.round(picked.hz * 10) / 10} ${t.common.hz}`)}
               </p>

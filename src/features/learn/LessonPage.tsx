@@ -1,4 +1,5 @@
 import { Suspense, useContext } from 'react'
+import { useWakeLock } from '../../audio/useWakeLock'
 import { Link, useParams } from 'react-router'
 import { ToolEmbedContext } from '../../app/embedContext'
 import { diagramComponents } from '../../content/violin/diagrams'
@@ -33,7 +34,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <div>
           {block.title && <h3 className="mb-2">{block.title}</h3>}
-          <ul className="list-disc space-y-1.5 pl-6 marker:text-rosin">
+          <ul className="list-disc space-y-1.5 pl-6 marker:text-rosin-ink">
             {block.items.map((item, i) => (
               <li key={i}>{item}</li>
             ))}
@@ -71,7 +72,7 @@ function BlockView({ block }: { block: Block }) {
       if (!Tool) return null
       return (
         <section aria-label={`${t.learn.toolEmbed}: ${block.caption}`} className="rounded-[var(--radius-lg)] border-2 border-rosin/50 bg-surface-2 p-4 sm:p-6">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-rosin">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">
             {t.learn.toolEmbed} · {block.caption}
           </p>
           <Suspense fallback={<p>{t.app.loading}</p>}>
@@ -109,7 +110,7 @@ function SelfCheck({ lesson }: { lesson: Lesson }) {
                 >
                   {checked && <CheckIcon size={18} strokeWidth={3} />}
                 </span>
-                <span className={checked ? 'text-ink' : 'text-ink'}>{c.text}</span>
+                <span className={checked ? 'text-ink-soft line-through decoration-accent/60 decoration-2' : 'text-ink'}>{c.text}</span>
               </label>
             </li>
           )
@@ -128,6 +129,7 @@ function SelfCheck({ lesson }: { lesson: Lesson }) {
 export default function LessonPage() {
   const { lessonId = '' } = useParams()
   usePracticeTimer()
+  useWakeLock(true)
   const lesson = getLesson(lessonId)
   const lessonsProgress = useProgress((s) => s.lessons)
   const unlockAll = useProgress((s) => s.unlockAll)
@@ -178,7 +180,7 @@ export default function LessonPage() {
 
       <Card className="bg-accent-soft/40">
         <h2>{t.learn.goals}</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin">
+        <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin-ink">
           {lesson.goals.map((g, i) => (
             <li key={i}>{g}</li>
           ))}
@@ -201,7 +203,7 @@ export default function LessonPage() {
 
       <Card>
         <h2>{t.learn.passCriteria}</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin">
+        <ul className="mt-2 list-disc space-y-1 pl-6 marker:text-rosin-ink">
           {lesson.passCriteria.map((p, i) => (
             <li key={i}>{p}</li>
           ))}

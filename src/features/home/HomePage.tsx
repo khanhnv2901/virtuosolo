@@ -1,14 +1,14 @@
 import { Link } from 'react-router'
 import { getLesson } from '../../content/violin'
-import { BookIcon, Card, ChevronRightIcon, ClockIcon, FlameIcon, MicIcon, PageHeader, SpeakerIcon, Stat, ToolsIcon } from '../../design'
+import { BookIcon, Card, ChevronRightIcon, ClockIcon, FingerboardIcon, FlameIcon, MetronomeIcon, PageHeader, SpeakerIcon, Stat, TunerIcon } from '../../design'
 import { t } from '../../i18n'
 import { computeStreak, currentLessonId, localDateKey, minutesByDate, useProgress } from '../../store/progress'
 
 const QUICK = [
-  { to: '/cong-cu/len-day', label: t.tools.tuner, icon: MicIcon },
-  { to: '/cong-cu/metronome', label: t.tools.metronome, icon: ClockIcon },
+  { to: '/cong-cu/len-day', label: t.tools.tuner, icon: TunerIcon },
+  { to: '/cong-cu/metronome', label: t.tools.metronome, icon: MetronomeIcon },
   { to: '/cong-cu/drone', label: t.tools.drone, icon: SpeakerIcon },
-  { to: '/cong-cu/can-dan', label: t.tools.fingerboard, icon: ToolsIcon },
+  { to: '/cong-cu/can-dan', label: t.tools.fingerboard, icon: FingerboardIcon },
 ] as const
 
 export default function HomePage() {
@@ -29,7 +29,7 @@ export default function HomePage() {
 
       <Card className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full border-[14px] border-accent-soft/70" />
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin">{t.home.continueTitle}</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
         {current ? (
           <>
             <h2 className="mt-1 max-w-[18ch] sm:max-w-none">
@@ -79,7 +79,7 @@ export default function HomePage() {
       </section>
 
       <Card className="bg-rosin-soft/50">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin">{t.home.reminderTitle}</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.reminderTitle}</p>
         <p className="mt-1 font-display text-xl leading-snug">{reminder}</p>
       </Card>
     </div>

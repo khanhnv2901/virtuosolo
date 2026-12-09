@@ -12,7 +12,7 @@
   /* ebony: chữ nâu đen */
   --c-ink: #2a1c12;
   --c-ink-soft: #5e4a3a;
-  --c-ink-faint: #85705c;
+  --c-ink-faint: #6e5a48;
   /* varnish: vecni hổ phách / nâu đỏ */
   --c-accent: #7a3b1d;
   --c-accent-hover: #632d14;
@@ -20,15 +20,20 @@
   --c-accent-soft: #e9cdb0;
   /* rosin: vàng mật */
   --c-rosin: #b8801a;
+  /* rosin-ink: dùng cho chữ/biểu tượng (đạt AA); --c-rosin chỉ để trang trí */
+  --c-rosin-ink: #6f4a06;
   --c-rosin-soft: #f0dfae;
   /* trạng thái cao độ */
   --c-good: #4a6b2a;
   --c-good-soft: #dbe6c3;
-  --c-near: #9a6a0a;
+  --c-near: #75500a;
   --c-near-soft: #f3e0a8;
   --c-bad: #a8361f;
   --c-bad-soft: #f1cfc4;
   --c-focus: #1f5fa8;
+  /* thanh gỗ (thanh trên mobile): luôn là tông gỗ tối */
+  --c-wood: #6b3218;
+  --c-wood-ink: #fff3df;
   --c-shadow: 42 28 18;
 
   --font-display: 'Fraunces Variable', 'Georgia', serif;
@@ -49,12 +54,13 @@
   --c-line: #4d3a29;
   --c-ink: #f3e6d0;
   --c-ink-soft: #cdb89b;
-  --c-ink-faint: #a08a70;
+  --c-ink-faint: #b09b80;
   --c-accent: #d98a4e;
   --c-accent-hover: #e89c61;
   --c-accent-ink: #1c130d;
   --c-accent-soft: #4a2e1c;
   --c-rosin: #e0b04a;
+  --c-rosin-ink: #e0b04a;
   --c-rosin-soft: #4a3a14;
   --c-good: #9cc468;
   --c-good-soft: #2d3a1a;
@@ -63,6 +69,8 @@
   --c-bad: #ef8a72;
   --c-bad-soft: #4a2219;
   --c-focus: #7db4ee;
+  --c-wood: #3a2316;
+  --c-wood-ink: #f3e6d0;
   --c-shadow: 0 0 0;
 }
 
@@ -75,12 +83,14 @@
     --c-line: #4d3a29;
     --c-ink: #f3e6d0;
     --c-ink-soft: #cdb89b;
-    --c-ink-faint: #a08a70;
+    --c-ink-faint: #b09b80;
     --c-accent: #d98a4e;
     --c-accent-hover: #e89c61;
     --c-accent-ink: #1c130d;
     --c-accent-soft: #4a2e1c;
     --c-rosin: #e0b04a;
+    --c-rosin-ink: #e0b04a;
+  --c-rosin-ink: #e0b04a;
     --c-rosin-soft: #4a3a14;
     --c-good: #9cc468;
     --c-good-soft: #2d3a1a;
@@ -89,6 +99,10 @@
     --c-bad: #ef8a72;
     --c-bad-soft: #4a2219;
     --c-focus: #7db4ee;
+    --c-wood: #3a2316;
+    --c-wood-ink: #f3e6d0;
+  --c-wood: #3a2316;
+  --c-wood-ink: #f3e6d0;
     --c-shadow: 0 0 0;
   }
 }

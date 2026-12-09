@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { t } from '../../i18n'
-import { A4_MAX, A4_MIN, DEFAULT_SETTINGS, useProgress, type Theme } from '../../store/progress'
+import { A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type Theme } from '../../store/progress'
 
 
 export default function SettingsPage() {
@@ -67,8 +67,8 @@ export default function SettingsPage() {
           <Slider label={t.settings.a4} value={settings.a4} min={A4_MIN} max={A4_MAX} format={(v) => `${v} ${t.common.hz}`} onChange={(a4) => update({ a4 })} />
           <p className="text-sm text-ink-soft">{t.settings.a4Hint}</p>
         </div>
-        <Slider label={t.settings.tolGood} value={settings.tolGood} min={3} max={30} format={t.settings.centTol} onChange={(tolGood) => update({ tolGood })} />
-        <Slider label={t.settings.tolNear} value={settings.tolNear} min={5} max={60} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
+        <Slider label={t.settings.tolGood} value={settings.tolGood} min={TOL_GOOD_MIN} max={TOL_GOOD_MAX} format={t.settings.centTol} onChange={(tolGood) => update({ tolGood })} />
+        <Slider label={t.settings.tolNear} value={settings.tolNear} min={settings.tolGood + TOL_GAP} max={TOL_NEAR_MAX} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
         <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>
         <Button variant="secondary" onClick={() => update({ a4: DEFAULT_SETTINGS.a4, tolGood: DEFAULT_SETTINGS.tolGood, tolNear: DEFAULT_SETTINGS.tolNear })}>
           {t.settings.reset}

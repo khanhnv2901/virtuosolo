@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { lazy } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { PageHeader } from '../design'
 import { t } from '../i18n'
@@ -31,8 +31,7 @@ function NotFound() {
 export function AppRoutes() {
   return (
     <ToolEmbedContext.Provider value={toolEmbeds}>
-      <Suspense fallback={<p className="p-6 text-ink-soft">{t.app.loading}</p>}>
-        <Routes>
+      <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="hoc" element={<LearnMap />} />
@@ -46,8 +45,7 @@ export function AppRoutes() {
             <Route path="cai-dat" element={<SettingsPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
-        </Routes>
-      </Suspense>
+      </Routes>
     </ToolEmbedContext.Provider>
   )
 }

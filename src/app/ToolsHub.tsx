@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
-import { ChevronRightIcon, ClockIcon, MicIcon, PageHeader, SpeakerIcon, ToolsIcon } from '../design'
+import { ChevronRightIcon, FingerboardIcon, MetronomeIcon, PageHeader, SpeakerIcon, TunerIcon } from '../design'
 import { t } from '../i18n'
 
 const TOOLS = [
-  { to: '/cong-cu/len-day', label: t.tools.tuner, desc: t.tools.tunerDesc, icon: MicIcon, mic: true },
-  { to: '/cong-cu/metronome', label: t.tools.metronome, desc: t.tools.metronomeDesc, icon: ClockIcon, mic: false },
+  { to: '/cong-cu/len-day', label: t.tools.tuner, desc: t.tools.tunerDesc, icon: TunerIcon, mic: true },
+  { to: '/cong-cu/metronome', label: t.tools.metronome, desc: t.tools.metronomeDesc, icon: MetronomeIcon, mic: false },
   { to: '/cong-cu/drone', label: t.tools.drone, desc: t.tools.droneDesc, icon: SpeakerIcon, mic: false },
-  { to: '/cong-cu/can-dan', label: t.tools.fingerboard, desc: t.tools.fingerboardDesc, icon: ToolsIcon, mic: false },
+  { to: '/cong-cu/can-dan', label: t.tools.fingerboard, desc: t.tools.fingerboardDesc, icon: FingerboardIcon, mic: false },
 ] as const
 
 export default function ToolsHub() {
@@ -26,7 +26,7 @@ export default function ToolsHub() {
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-xl font-semibold">{tool.label}</span>
                 <span className="block text-sm text-ink-soft">{tool.desc}</span>
-                {tool.mic && <span className="mt-1 inline-block rounded-full bg-rosin-soft px-2 py-0.5 text-xs font-semibold text-rosin">{t.tools.needsMic}</span>}
+                {tool.mic && <span className="mt-1 inline-block rounded-full bg-rosin-soft px-2 py-0.5 text-xs font-semibold text-rosin-ink">{t.tools.needsMic}</span>}
               </span>
               <ChevronRightIcon className="shrink-0 text-ink-faint" />
             </Link>

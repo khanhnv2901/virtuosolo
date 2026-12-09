@@ -37,9 +37,10 @@ export const BookIcon = (p: IconProps) => (
 )
 export const ToolsIcon = (p: IconProps) => (
   <Base {...p}>
-    <circle cx="12" cy="12" r="8" />
-    <path d="M12 12 16 7.500" />
-    <circle cx="12" cy="12" r="1" fill="currentColor" />
+    <rect x="4.500" y="4.500" width="6" height="6" rx="1.500" />
+    <rect x="13.500" y="4.500" width="6" height="6" rx="1.500" />
+    <rect x="4.500" y="13.500" width="6" height="6" rx="1.500" />
+    <rect x="13.500" y="13.500" width="6" height="6" rx="1.500" />
   </Base>
 )
 export const ChartIcon = (p: IconProps) => (
@@ -161,3 +162,32 @@ export function Logo({ size = 36 }: { size?: number }) {
     </svg>
   )
 }
+
+/** Đồng hồ cao độ: cung + kim. */
+export const TunerIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4.500 16a8 8 0 0 1 15 0" />
+    <path d="M12 16 15.500 9.500" />
+    <circle cx="12" cy="16" r="1.200" fill="currentColor" />
+    <path d="M7 20h10" />
+  </Base>
+)
+
+/** Cần đàn: bốn dây và các chấm ngón. */
+export const FingerboardIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M8 3.500 6 20.500M11 3.500 10 20.500M14 3.500 14 20.500M17 3.500 18 20.500" />
+    <circle cx="10.500" cy="9" r="1.700" fill="currentColor" stroke="none" />
+    <circle cx="14.500" cy="13" r="1.700" fill="currentColor" stroke="none" />
+    <circle cx="7.500" cy="16" r="1.700" fill="currentColor" stroke="none" />
+  </Base>
+)
+
+/** Metronome: thân hình thang và con lắc. */
+export const MetronomeIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M8.500 20.500h7L17 6l-2.500-2.500h-5L7 6Z" />
+    <path d="M12 16 15 7" />
+    <circle cx="13.600" cy="10.500" r="1.200" fill="currentColor" />
+  </Base>
+)

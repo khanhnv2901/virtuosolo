@@ -20,7 +20,7 @@ export default function LearnMap() {
           return (
             <li key={stage.id}>
               <div className="mb-3 flex items-baseline gap-3">
-                <span className="font-num text-4xl text-rosin" aria-hidden="true">
+                <span className="font-num text-4xl text-rosin-ink" aria-hidden="true">
                   {stage.id}
                 </span>
                 <div>
@@ -64,7 +64,7 @@ export default function LearnMap() {
                             </span>
                             <span className="block text-sm text-ink-soft">
                               {t.learn.minutesLong(l.minutes)}
-                              {isCurrent && <strong className="ml-2 rounded-full bg-rosin-soft px-2 py-0.5 text-rosin">{t.learn.goToCurrent}</strong>}
+                              {isCurrent && <strong className="ml-2 rounded-full bg-rosin-soft px-2 py-0.5 text-rosin-ink">{t.learn.goToCurrent}</strong>}
                               {!unlocked && ` · ${t.common.locked}`}
                             </span>
                           </span>

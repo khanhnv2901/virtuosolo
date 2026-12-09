@@ -9,7 +9,7 @@ const LazyDrone = lazy(() => import('../features/drone').then((m) => ({ default:
 const LazyFingerboard = lazy(() => import('../features/fingerboard').then((m) => ({ default: m.Fingerboard })))
 
 function TunerEmbed({ preset }: ToolEmbedProps) {
-  return <LazyTuner compact initialFeedback={preset?.feedback === 'self' ? 'self' : 'look'} />
+  return <LazyTuner compact initialFeedback={preset?.feedback === 'self' ? 'self' : preset?.feedback === 'listen' ? 'listen' : 'look'} />
 }
 function MetronomeEmbed({ preset }: ToolEmbedProps) {
   return <LazyMetronome compact initialBpm={preset?.bpm ?? 60} />

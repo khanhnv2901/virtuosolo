@@ -2,7 +2,6 @@ import { lessons, lessonsOfStage, stages } from '../../content/violin'
 import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat } from '../../design'
 import { t } from '../../i18n'
 import { computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress } from '../../store/progress'
-import { usePracticeTimer } from '../../store/usePracticeTimer'
 
 function lastDays(n: number): Date[] {
   const out: Date[] = []
@@ -54,7 +53,6 @@ function WeekChart({ sessions }: { sessions: { date: string; minutes: number }[]
 }
 
 export default function ProgressPage() {
-  usePracticeTimer()
   const sessions = useProgress((s) => s.sessions)
   const lessonsProgress = useProgress((s) => s.lessons)
   const total = totalMinutes(sessions)

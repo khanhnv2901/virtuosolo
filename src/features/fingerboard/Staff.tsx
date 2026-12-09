@@ -14,6 +14,27 @@ export function staffStep(midi: number): { step: number; sharp: boolean } {
 const SPACING = 14 // khoảng cách dòng
 const BOTTOM = 126 // y của dòng E4
 
+/**
+ * Khoá Sol: thân đứng + vòng trên + xoắn ốc quấn quanh dòng Sol (dòng thứ hai từ dưới lên).
+ * `g` là toạ độ y của dòng Sol, `u` là khoảng cách giữa hai dòng kẻ.
+ */
+function clefPath(cx: number, g: number, u: number): string {
+  const P = (dx: number, dy: number) => `${(cx + dx * u).toFixed(1)} ${(g + dy * u).toFixed(1)}`
+  return [
+    // móc dưới, đi lên theo thân
+    `M ${P(-0.9, 3.2)}`,
+    `C ${P(-0.9, 4.3)} ${P(0.5, 4.5)} ${P(0.7, 3.2)}`,
+    `L ${P(0.45, -3.2)}`,
+    // vòng trên
+    `C ${P(0.3, -4.5)} ${P(1.9, -4.9)} ${P(1.9, -3.4)}`,
+    `C ${P(1.9, -2.0)} ${P(-0.2, -0.9)} ${P(-1.5, 0.6)}`,
+    // xoắn ốc quanh dòng Sol
+    `C ${P(-2.3, 1.9)} ${P(-0.4, 2.7)} ${P(1.0, 1.6)}`,
+    `C ${P(2.4, 0.5)} ${P(1.6, -1.1)} ${P(0.4, -1.0)}`,
+    `C ${P(-0.6, -0.9)} ${P(-0.9, 0.4)} ${P(-0.1, 0.8)}`,
+  ].join(' ')
+}
+
 export function Staff({ midi }: { midi: number | null }) {
   const lines = [0, 2, 4, 6, 8]
   const y = (step: number) => BOTTOM - (step * SPACING) / 2
@@ -30,14 +51,7 @@ export function Staff({ midi }: { midi: number | null }) {
         <line key={s} x1="14" x2="266" y1={y(s)} y2={y(s)} stroke="var(--c-ink-soft)" strokeWidth="1.4" />
       ))}
       {/* khoá Sol cách điệu */}
-      <path
-        d={`M62 ${y(5.5)} C 52 ${y(8.5)}, 54 ${y(11)}, 62 ${y(11.6)} C 70 ${y(11)}, 66 ${y(7.5)}, 58 ${y(5)} C 46 ${y(2.5)}, 44 ${y(-0.5)}, 58 ${y(0.4)} C 72 ${y(1)}, 74 ${y(5)}, 62 ${y(5.2)} C 54 ${y(5.2)}, 54 ${y(2.2)}, 62 ${y(2.4)} M62 ${y(11.6)} L 61 ${y(-2.6)}`}
-        fill="none"
-        stroke="var(--c-ink)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d={clefPath(58, y(2), SPACING)} fill="none" stroke="var(--c-ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       {note && (
         <g>
           {ledger.map((s) => (

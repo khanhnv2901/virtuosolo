@@ -43,14 +43,14 @@ test.describe('tuner với micro giả 440 Hz', () => {
   test('nhận ra A4 và ~0 cent, dây A sáng lên', async ({ page }) => {
     await page.goto('/cong-cu/len-day')
     await page.getByRole('button', { name: 'Bật micro' }).click()
-    await expect(page.getByText('La · A4')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('img', { name: /Dây La, A4 — đang nhận/ })).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('p.font-display', { hasText: 'La · A4' })).toBeVisible()
     await expect(page.getByText('Chuẩn rồi').first()).toBeVisible()
     const pill = page.locator('span.font-num', { hasText: 'cent' })
     await expect(pill).toBeVisible()
     const text = (await pill.textContent()) ?? ''
     const cents = Number(text.replace(/[^\d+-]/g, ''))
     expect(Math.abs(cents)).toBeLessThanOrEqual(5)
-    await expect(page.getByRole('img', { name: /Dây La, A4 — đang nhận/ })).toBeVisible()
   })
 })
 
@@ -78,7 +78,7 @@ test.describe('công cụ âm thanh', () => {
   test('bản đồ cần đàn: bấm ngón 3 dây La (mẫu 2 cao) ra Rê', async ({ page }) => {
     await page.goto('/cong-cu/can-dan')
     await page.getByRole('button', { name: /Dây A, Ngón 3: Rê5/ }).click()
-    await expect(page.getByText('Rê5', { exact: true })).toBeVisible()
+    await expect(page.getByText('Rê 5', { exact: true })).toBeVisible()
     await page.getByRole('radio', { name: '2 thấp' }).click()
     await expect(page.getByRole('button', { name: /Dây A, Ngón 2: Đô5/ })).toBeVisible()
   })

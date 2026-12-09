@@ -171,7 +171,7 @@ export const stage5LessonsEn: Lesson[] = [
       {
         type: 'warning',
         title: 'The E string',
-        text: 'On the E string, bow lightly and evenly: the thin string whistles easily if you press hard. Don’t press the low second finger down too hard.',
+        text: 'On the E string, use an even bow with enough weight and a steady contact point, and avoid touching the A string. Don’t press the low second finger down too hard.',
       },
     ],
     selfCheck: [

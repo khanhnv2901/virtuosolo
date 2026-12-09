@@ -45,10 +45,22 @@ describe('câu hỏi "Bạn đang ở chặng nào?" khi mở khoá hết (SPEC 
     await user.click(screen.getByRole('button', { name: 'Đổi chặng' }))
     expect(screen.getByTestId('stage-question')).toBeInTheDocument()
   })
-  it('đã hoàn thành một bài thì không hỏi nữa', () => {
+  it('đã hoàn thành một bài và đã chọn chặng thì không hỏi nữa', () => {
     useProgress.getState().setUnlockAll(true)
+    useProgress.getState().updateSettings({ startStage: 0 })
     useProgress.getState().completeLesson('0.1')
     setup()
     expect(screen.queryByTestId('stage-question')).not.toBeInTheDocument()
+  })
+  it('"Đổi chặng" sau khi đã hoàn thành vài bài vẫn hỏi lại (không rơi về bài 0.1)', async () => {
+    const user = userEvent.setup()
+    useProgress.getState().setUnlockAll(true)
+    useProgress.getState().updateSettings({ startStage: 4 })
+    useProgress.getState().completeLesson('4.1')
+    setup()
+    expect(screen.queryByTestId('stage-question')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Đổi chặng' }))
+    expect(screen.getByTestId('stage-question')).toBeInTheDocument()
+    expect(screen.queryByText(/0.1 · /)).not.toBeInTheDocument()
   })
 })

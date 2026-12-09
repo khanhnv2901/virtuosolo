@@ -401,7 +401,7 @@ export const stage3LessonsEn: Lesson[] = [
         title: 'The melodies',
         items: [
           'Hot Cross Buns (A major) — English folk tune, a street vendor’s cry from the 18th century. Just three notes, C♯, B and A, which makes it a good place to start.',
-          'Au clair de la lune, opening phrase (A major) — French folk song, 18th century.',
+          'Au clair de la lune — first phrase (A major). French folk song, 18th century.',
           'Ah! vous dirai-je, maman (A major) — French folk song, 18th century, known in English as “Twinkle, Twinkle, Little Star”.',
           'Mary Had a Little Lamb (D major) — 1830s.',
           'Frère Jacques (D major) — French folk song, 18th century. It has eighth notes and a low A (A3), played with finger 1 on the G string.',
@@ -427,7 +427,7 @@ export const stage3LessonsEn: Lesson[] = [
       {
         type: 'exercise',
         exerciseId: 'song-au-clair-a',
-        caption: 'Au clair de la lune, opening phrase (A major).',
+        caption: 'Au clair de la lune — first phrase (A major).',
       },
       {
         type: 'exercise',

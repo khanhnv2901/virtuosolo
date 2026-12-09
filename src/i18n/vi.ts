@@ -589,6 +589,7 @@ export const vi = {
     elapsed: (s: number, max: number) => `${s} / ${max} giây`,
     limitReached: 'Đã đủ 60 giây, đã tự dừng.',
     soundNote: 'Đoạn quay có cả tiếng đàn (micro mở, không lọc).',
+    noSoundNote: 'Không dùng được micro, nên đoạn quay chỉ có hình, không có tiếng.',
     recorderUnsupportedTitle: 'Trình duyệt này chưa quay được video',
     recorderUnsupportedBody: 'Gương vẫn dùng bình thường. Thử Chrome, Edge hoặc Firefox bản mới nếu bạn muốn tự quay.',
     recordError: 'Không quay được. Gương vẫn dùng bình thường — thử lại sau.',

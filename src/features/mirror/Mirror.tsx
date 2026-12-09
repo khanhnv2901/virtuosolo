@@ -180,7 +180,7 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                   type="button"
                   onClick={recorder.stop}
                   data-testid="overlay-stop"
-                  className="absolute bottom-3 left-1/2 flex min-h-14 -translate-x-1/2 items-center gap-2 rounded-[var(--radius-md)] bg-bad px-8 text-lg font-semibold text-accent-ink shadow-lg"
+                  className="absolute bottom-3 left-1/2 flex min-h-14 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] bg-bad px-6 text-lg font-semibold text-accent-ink shadow-lg"
                 >
                   <StopIcon size={24} />
                   {t.mirror.recordStop}
@@ -235,7 +235,7 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                     </Button>
                   )}
                   <p className="mt-2 text-sm text-ink-soft" aria-live="polite">
-                    {recorder.limitHit ? t.mirror.limitReached : recorder.withSound ? t.mirror.soundNote : ''}
+                    {recorder.limitHit ? t.mirror.limitReached : recorder.withSound === true ? t.mirror.soundNote : recorder.withSound === false ? t.mirror.noSoundNote : ''}
                   </p>
                   {recorder.error && (
                     <div className="mt-2">

@@ -24,8 +24,6 @@ export function TodaySession() {
   const sessionMinutes = useProgress((s) => s.settings.sessionMinutes)
   const addLogEntry = useProgress((s) => s.addLogEntry)
   const updateSettings = useProgress((s) => s.updateSettings)
-  const anyDone = Object.values(lessons).some((l) => l.completedAt)
-  const askStage = unlockAll && !anyDone
   const stored = useTodaySession()
   const [finishing, setFinishing] = useState(false)
   const [feel, setFeel] = useState<1 | 2 | 3 | undefined>(undefined)
@@ -75,7 +73,7 @@ export function TodaySession() {
   )
 
   // Đã mở khoá hết nhưng chưa học bài nào trong app: hỏi một lần "Bạn đang ở chặng nào?" (SPEC §10.7).
-  if (askStage && startStage === null && !active) {
+  if (unlockAll && startStage === null && !active) {
     return (
       <Card className="space-y-4" data-testid="stage-question">
         <div>

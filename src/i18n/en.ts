@@ -606,6 +606,7 @@ export const en: Dictionary = {
     elapsed: (s: number, max: number) => `${s} / ${max} seconds`,
     limitReached: 'Reached 60 seconds, stopped automatically.',
     soundNote: 'The clip includes sound (microphone on, unfiltered).',
+    noSoundNote: 'The microphone could not be used, so the clip has picture only, with no sound.',
     recorderUnsupportedTitle: 'This browser cannot record video',
     recorderUnsupportedBody: 'The mirror still works. Try a recent Chrome, Edge or Firefox if you want to record yourself.',
     recordError: 'Could not record. The mirror still works — try again later.',

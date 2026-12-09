@@ -171,7 +171,7 @@ export const stage5Lessons: Lesson[] = [
       {
         type: 'warning',
         title: 'Dây Mi',
-        text: 'Trên dây Mi, kéo vĩ nhẹ và đều: dây mảnh nên dễ rít nếu ép mạnh. Đừng ép ngón 2 thấp xuống quá mạnh.',
+        text: 'Trên dây Mi, kéo vĩ đều với đủ sức nặng và điểm tiếp xúc ổn định, tránh chạm sang dây La. Đừng ép ngón 2 thấp xuống quá mạnh.',
       },
     ],
     selfCheck: [

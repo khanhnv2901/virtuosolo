@@ -26,7 +26,7 @@ export function useRecorder(stream: MediaStream | null, mirrored: boolean) {
   const [clips, setClips] = useState<Clip[]>([])
   const [error, setError] = useState(false)
   const [limitHit, setLimitHit] = useState(false)
-  const [withSound, setWithSound] = useState(false)
+  const [withSound, setWithSound] = useState<boolean | null>(null)
   const [mime] = useState(recorderMimeType)
 
   const recorder = useRef<MediaRecorder | null>(null)
@@ -117,6 +117,7 @@ export function useRecorder(stream: MediaStream | null, mirrored: boolean) {
       pressedAt.current = performance.now()
       setError(false)
       setLimitHit(false)
+      setWithSound(null)
       setPhase('starting')
       // Xin micro trước đếm ngược. Không có micro thì vẫn quay hình.
       void navigator.mediaDevices

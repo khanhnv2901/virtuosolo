@@ -91,17 +91,19 @@ test.describe('drone', () => {
 })
 
 test.describe('tuner', () => {
-  test('chỉ một âm mẫu tại một thời điểm: bật âm mẫu thì tắt âm nền và ngược lại', async ({ page }) => {
+  test('chế độ Nghe ẩn nút âm mẫu 3 giây; chế độ Nhìn chỉ phát một âm mẫu tại một thời điểm', async ({ page }) => {
     await page.goto('/cong-cu/len-day')
-    await page.getByRole('radio', { name: 'Nghe', exact: true }).click()
-    await page.getByRole('button', { name: 'Bật âm nền' }).click()
-    await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
+    // Ở chế độ Nhìn: bật âm mẫu dây Rê rồi dây La thì chỉ một âm mẫu đang dừng được
     await page.getByRole('button', { name: /Âm mẫu dây Rê/ }).click()
-    await expect(page.getByRole('button', { name: 'Bật âm nền' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(1)
+    // Chuyển sang Nghe: dừng âm mẫu 3 giây và ẩn các nút âm mẫu 3 giây
+    await page.getByRole('radio', { name: 'Nghe', exact: true }).click()
+    await expect(page.getByRole('button', { name: /Âm mẫu dây/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Bật âm nền' }).click()
     await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(0)
+    await page.getByRole('button', { name: /Dây Rê/ }).click()
+    await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
   })
 
   test('lời giới thiệu theo từng chế độ', async ({ page }) => {

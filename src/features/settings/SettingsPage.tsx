@@ -136,6 +136,36 @@ export default function SettingsPage() {
           <Slider label={t.settings.tolNear} value={settings.tolNear} min={settings.tolGood + TOL_GAP} max={TOL_NEAR_MAX} format={t.settings.centTol} onChange={(tolNear) => update({ tolNear })} />
           <p className="text-sm text-ink-soft">{t.settings.rangeMinMax(settings.tolGood + TOL_GAP, TOL_NEAR_MAX)}</p>
         </div>
+        {/* Dải 3 vùng Chuẩn | Gần | Lệch cập nhật trực tiếp theo thanh trượt */}
+        <div
+          role="img"
+          aria-label={`${t.settings.tolZoneLabel}: ${t.settings.zoneGood} 0–${settings.tolGood}, ${t.settings.zoneNear} ${settings.tolGood}–${settings.tolNear}, ${t.settings.zoneOff} > ${settings.tolNear} ${t.common.cents}`}
+          data-testid="tol-zone-bar"
+          className="space-y-1.5"
+        >
+          <div className="flex h-8 w-full overflow-hidden rounded-[var(--radius-sm)] border border-line text-xs font-semibold">
+            <div
+              className="flex items-center justify-center truncate border-r border-good bg-good-soft px-1 text-good transition-[width] duration-150"
+              style={{ width: `${(settings.tolGood / TOL_NEAR_MAX) * 100}%` }}
+            >
+              {t.settings.zoneGood}
+            </div>
+            <div
+              className="flex items-center justify-center truncate border-r border-near bg-near-soft px-1 text-near transition-[width] duration-150"
+              style={{ width: `${((settings.tolNear - settings.tolGood) / TOL_NEAR_MAX) * 100}%` }}
+            >
+              {t.settings.zoneNear}
+            </div>
+            <div className="flex flex-1 items-center justify-center truncate bg-bad-soft px-1 text-bad">
+              {t.settings.zoneOff}
+            </div>
+          </div>
+          <div className="flex flex-wrap justify-between gap-2 text-xs text-ink-soft">
+            <span>{t.settings.zoneGood}: ±{settings.tolGood}</span>
+            <span>{t.settings.zoneNear}: ±{settings.tolNear}</span>
+            <span>{t.settings.zoneOff}: &gt;±{settings.tolNear} {t.common.cents}</span>
+          </div>
+        </div>
         <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>
         <div>
           <Slider label={t.settings.latency} value={settings.latencyOffsetMs} min={LATENCY_MIN} max={LATENCY_MAX} step={5} format={t.settings.latencyValue} onChange={(latencyOffsetMs) => update({ latencyOffsetMs })} />

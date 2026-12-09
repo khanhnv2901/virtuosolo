@@ -2,6 +2,16 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [SemVer](https://semver.org/lang/vi/).
 
+## [Chưa phát hành]
+
+### Thay đổi
+- **Hệ bề mặt ba tầng và nhãn luthier** (`src/design/`): thêm token viền *purfling* kép (`--c-purfling-outer`, `--c-purfling-inner`) và các thành phần `PaperSurface`, `InstrumentFaceplate`, `ControlTray`, `LuthierLabel`; áp dụng cho bốn công cụ, trình chơi bài tập, gương camera và thẻ bài học hiện tại ở Trang chủ.
+- **Tuner**: thêm xác nhận "đã chuẩn ổn định" khi giữ cao độ trong `±tolGood` liên tục ≥ 0,7 giây, hiển thị tần số Hz và dải ổn định cao độ 3 giây (chỉ hiện ở chế độ Nhìn, ẩn hoàn toàn ở chế độ Tự nghe); ẩn nút âm mẫu 3 giây trên từng dây khi đang ở chế độ Nghe.
+- **Metronome**: thanh con lắc và dãy phách phân biệt phách 1 bằng hình thoi (phách phụ hình vuông bo góc, phách thường hình tròn), thêm các mức chọn nhanh `50 · 60 · 76 · 96 · 120` BPM, hỗ trợ nhấn giữ `−`/`+` để chỉnh liên tục và phím tắt `Space` (bật/tắt), `↑`/`↓` (chỉnh BPM) khi tiêu điểm không nằm trong ô điều khiển.
+- **Drone**: bố trí bàn phím chọn nốt thành hai tầng kiểu phím đàn (5 nốt thăng lệch vị trí ở hàng trên, 7 nốt tự nhiên ở hàng dưới) và đưa cụm chọn nhanh bốn dây buông lên đầu khay điều khiển.
+- **Bản đồ cần đàn**: thêm rãnh dây trên lược đàn (nut) và nhãn "½ cung" ("½ step") tại dải đánh dấu hai ngón sát nhau.
+- **Cài đặt**: thêm dải ba vùng `Chuẩn | Gần | Lệch` cập nhật trực tiếp theo hai thanh trượt ngưỡng cent.
+
 ## [0.3.0] - 2026-12-09
 
 "Tự nhìn mình" — gương camera, tự quay và xem lại, tiếng Anh, Chặng 5.

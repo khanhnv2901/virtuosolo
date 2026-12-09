@@ -6,12 +6,14 @@ import { useMicPitch } from '../../audio/useMicPitch'
 import { useWakeLock } from '../../audio/useWakeLock'
 import { useReportSounding, type SoundingProps } from '../../audio/useReportSounding'
 import { correctionArrow } from '../../audio/pitch/direction'
-import { ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, InfoIcon, NoteLabel, Notice, PlayIcon, Segmented, SpeakerIcon, StopIcon } from '../../design'
+import { LOCK_DURATION_MS, createStabilityState, pushStability, type StabilityState } from '../../audio/pitch/stability'
+import { ArrowDownIcon, ArrowUpIcon, Button, CheckIcon, ControlTray, InfoIcon, InstrumentFaceplate, NoteLabel, Notice, PlayIcon, Segmented, SpeakerIcon, StopIcon } from '../../design'
 import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
 import { midiToHz } from '../../music/notes'
 import { VIOLIN_STRINGS, nearestString, type ViolinString } from '../../music/violin'
 import { useProgress } from '../../store/progress'
 import { Gauge } from './Gauge'
+import { StabilityRibbon } from './StabilityRibbon'
 import { verdictFor, verdictTone, type Verdict } from './verdict'
 
 type Mode = 'auto' | 'manual'
@@ -122,8 +124,40 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
 
   const looking = feedback === 'look'
   const selfMode = feedback === 'self'
-  // Mọi thứ lộ ra ngoài (chip sáng, aria-live) chỉ khi ở chế độ Nhìn.
+  // Mọi thứ lộ ra ngoài (chip sáng, aria-live, Hz, dải ổn định, khoá chuẩn) chỉ khi ở chế độ Nhìn.
   const revealLive = looking
+
+  // Theo dõi ổn định cao độ 3 giây và xác nhận "đã chuẩn" liên tục ≥ 700 ms (chỉ trong chế độ Nhìn).
+  const [stability, setStability] = useState<{ state: StabilityState; nowMs: number }>(() => ({
+    state: createStabilityState(),
+    nowMs: 0,
+  }))
+  const liveCents = revealLive && listening && match && !far ? match.cents : null
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      if (!revealLive || !listening) {
+        setStability({ state: createStabilityState(), nowMs: 0 })
+        return
+      }
+      const now = performance.now()
+      setStability((prev) => ({ state: pushStability(prev.state, now, liveCents, tolGood), nowMs: now }))
+    }, 0)
+    return () => window.clearTimeout(id)
+  }, [revealLive, listening, reading, liveCents, tolGood])
+
+  useEffect(() => {
+    if (!revealLive || !listening || liveCents === null || Math.abs(liveCents) > tolGood) return
+    const since = stability.state.inTuneSince
+    if (since === null || stability.state.locked) return
+    const wait = Math.max(0, LOCK_DURATION_MS - (performance.now() - since))
+    const id = window.setTimeout(() => {
+      const now = performance.now()
+      setStability((prev) => ({ state: pushStability(prev.state, now, liveCents, tolGood), nowMs: now }))
+    }, wait + 10)
+    return () => window.clearTimeout(id)
+  }, [revealLive, listening, liveCents, tolGood, stability.state.inTuneSince, stability.state.locked])
+
+  const locked = revealLive && listening && stability.state.locked
 
   // aria-live có tiết lưu: tối đa 1 lần / 1,5 s.
   const farText = far && reading && match ? t.tuner.farFromString(fmtNote(reading), fmtString(match.string.id), Math.round(match.cents)) : ''
@@ -194,7 +228,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
       )}
 
       {/* A — điều khiển */}
-      <div className="space-y-2 short:col-start-2 short:row-start-1">
+      <ControlTray className="space-y-2 short:col-start-2 short:row-start-1 short:!p-2.5">
         <Segmented
           label={t.tuner.feedbackLabel}
           value={feedback}
@@ -204,6 +238,10 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             if (f !== 'listen') {
               droneRef.current?.stop()
               setDroneOn(false)
+            } else {
+              toneRef.current?.stop()
+              window.clearTimeout(playTimer.current)
+              setPlaying(null)
             }
           }}
           options={[
@@ -232,12 +270,12 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             </Button>
           )}
         </div>
-      </div>
+      </ControlTray>
 
       {/* B — hiển thị */}
       <div className="short:col-start-1 short:row-span-2 short:row-start-1">
         {feedback === 'listen' ? (
-          <div className="flex min-h-[25.5rem] sm:min-h-[28.75rem] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-line bg-surface-2 p-5 text-center short:min-h-0">
+          <InstrumentFaceplate className="smooth-panel flex min-h-[26.5rem] sm:min-h-[30.5rem] flex-col items-center justify-center text-center short:min-h-0 short:!p-3">
             <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.5rem]">
               {manualString.id}
               <span className="ml-1 align-top text-2xl text-ink-soft">{manualString.noteName.slice(1)}</span>
@@ -251,31 +289,38 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             <p role="status" className="mt-3 text-sm text-ink-soft">
               {droneOn ? t.tuner.listenPlaying(fmtString(manualString.id), manualString.noteName) : t.tuner.listenPick}
             </p>
-          </div>
+          </InstrumentFaceplate>
         ) : (
-          <div className="min-h-[25.5rem] sm:min-h-[28.75rem] short:min-h-0">
+          <InstrumentFaceplate locked={locked} className="smooth-panel min-h-[26.5rem] sm:min-h-[30.5rem] short:min-h-0 short:!p-3">
           <MicGate state={mic.state} onStart={mic.start}>
             {looking ? (
-              <div className="min-h-[25.5rem] sm:min-h-[28.75rem] short:min-h-0">
+              <div>
                 <Gauge
-                  className="mx-auto block w-full max-w-xs short:max-w-[15rem]"
+                  className="mx-auto block w-full max-w-xs short:max-w-[14rem]"
                   cents={match && !far ? match.cents : null}
                   tolGood={tolGood}
                   tolNear={tolNear}
                   tone={tone}
-                  ariaLabel={far ? farText : match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, verdictText()[verdict]) : t.tuner.noSignal}
+                  locked={locked}
+                  ariaLabel={far ? farText : match && verdict ? t.tuner.gaugeAria(match.string.noteName, roundedCents, locked ? t.tuner.lockedInTune : verdictText()[verdict]) : t.tuner.noSignal}
                 />
                 <div className="-mt-1 text-center">
-                  <p className="font-num text-[4.5rem] leading-none sm:text-[6rem] short:text-[3.25rem]" aria-hidden="true">
+                  <p className="font-num text-[4.25rem] leading-none sm:text-[5.5rem] short:text-[3rem]" aria-hidden="true">
                     {far && reading ? <NoteLabel letter={reading.letter} octave={reading.octave} /> : bigName ? bigName.id : '–'}
                     {!far && bigName && <span className="ml-1 align-top text-2xl text-ink-soft">{bigName.noteName.slice(1)}</span>}
                   </p>
                   <p className="font-display text-lg text-ink-soft">
                     {far ? farText : bigName ? `${fmtString(bigName.id)} · ${bigName.noteName}` : mic.silentTooLong ? t.mic.listeningNoSignal : t.tuner.noSignal}
+                    {reading && (
+                      <span className="ml-2 font-num text-sm text-ink-faint" data-testid="tuner-hz">
+                        · {t.tuner.hzValue(reading.hz)}
+                      </span>
+                    )}
                   </p>
                   <div
+                    data-locked={locked ? 'true' : undefined}
                     className={[
-                      'mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-base font-bold sm:text-lg',
+                      'smooth-panel mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-base font-bold sm:text-lg',
                       tone === 'good' && 'border-good bg-good-soft text-good',
                       tone === 'near' && 'border-near bg-near-soft text-near',
                       tone === 'bad' && 'border-bad bg-bad-soft text-bad',
@@ -288,17 +333,18 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                     {verdict === 'in-tune' && <CheckIcon size={20} />}
                     {/* Quy ước chung với "Nhìn" và báo cáo bài tập: thấp → ↑, cao → ↓ */}
                     {verdict && verdict !== 'in-tune' && (correctionArrow(match?.cents ?? 0) === 'up' ? <ArrowUpIcon size={20} /> : <ArrowDownIcon size={20} />)}
-                    <span>{far && match ? t.tuner.farPillLabel(fmtString(match.string.id), Math.round(match.cents)) : verdict ? verdictText()[verdict] : t.tuner.noSignal}</span>
+                    <span>{far && match ? t.tuner.farPillLabel(fmtString(match.string.id), Math.round(match.cents)) : locked ? t.tuner.lockedInTune : verdict ? verdictText()[verdict] : t.tuner.noSignal}</span>
                     {match && !far && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(roundedCents)}</span>}
                   </div>
                   {far && match && (
                     <p className={['mx-auto mt-2 max-w-sm text-sm font-semibold', match.string.id === 'E' && match.cents > 0 ? 'text-bad' : 'text-ink'].join(' ')}>{farHint}</p>
                   )}
+                  <StabilityRibbon samples={stability.state.samples} nowMs={stability.nowMs} tolGood={tolGood} locked={locked} />
                 </div>
               </div>
             ) : (
-              <div className="grid min-h-[25.5rem] sm:min-h-[28.75rem] place-content-center rounded-[var(--radius-lg)] border border-dashed border-line bg-surface-2 p-6 text-center short:min-h-0">
-                {/* Tự nghe: khi có âm thanh thì KHÔNG lộ dây, nốt hay cent. */}
+              <div className="grid min-h-[22rem] sm:min-h-[25rem] place-content-center rounded-[var(--radius-md)] border border-dashed border-line bg-surface-2 p-6 text-center short:min-h-0">
+                {/* Tự nghe: khi có âm thanh thì KHÔNG lộ dây, nốt, Hz hay cent. */}
                 {match ? (
                   <p className="text-ink-soft">{t.tuner.selfHidden}</p>
                 ) : selfResult ? (
@@ -330,19 +376,21 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
               </div>
             )}
           </MicGate>
-          </div>
+          </InstrumentFaceplate>
         )}
         <div aria-live="polite" className="sr-only">
           {announceText ? announce : selfAnnounce}
         </div>
       </div>
 
-      {/* C — bốn dây (luôn hiện để nghe âm mẫu, kể cả khi chưa bật micro) */}
+      {/* C — bốn dây (luôn hiện để chọn dây; ở chế độ Nghe ẩn nút âm mẫu 3 giây tránh trùng với âm nền) */}
       <section aria-label={t.tuner.stringsLabel} className="short:col-start-2 short:row-start-2">
-        <div className="grid grid-cols-4 gap-2 sm:gap-4">
+        <ControlTray className="short:!p-2.5">
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {VIOLIN_STRINGS.map((s) => {
             const active = highlightedId === s.id
             const detected = revealLive && listening && !far && match?.string.id === s.id
+            const showRefBtn = feedback !== 'listen'
             const body = (
               <>
                 <span className="font-num text-3xl leading-none sm:text-4xl">{s.id}</span>
@@ -353,7 +401,8 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             )
             const chosen = manualSelect && manualId === s.id
             const cls = [
-              'flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-t-[var(--radius-md)] border-2 px-1 py-2 transition-colors',
+              'flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 border-2 px-1 py-2 transition-colors',
+              showRefBtn ? 'rounded-t-[var(--radius-md)]' : 'rounded-[var(--radius-md)]',
               active ? 'border-rosin bg-rosin-soft text-ink' : 'border-line bg-surface hover:border-accent',
               chosen ? '!border-accent !bg-accent-soft' : '',
             ].join(' ')
@@ -372,20 +421,23 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                 >
                   {body}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void playString(s)}
-                  aria-pressed={playing === s.id}
-                  aria-label={playing === s.id ? t.tuner.stopReference : t.tuner.referenceFor(fmtString(s.id), s.noteName)}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-b-[var(--radius-md)] border-2 border-t-0 border-line bg-surface-2 text-sm font-semibold text-accent hover:bg-accent-soft"
-                >
-                  {playing === s.id ? <StopIcon size={18} /> : <SpeakerIcon size={20} />}
-                  <span className="sr-only sm:not-sr-only">{playing === s.id ? t.common.stop : t.tuner.listen}</span>
-                </button>
+                {showRefBtn && (
+                  <button
+                    type="button"
+                    onClick={() => void playString(s)}
+                    aria-pressed={playing === s.id}
+                    aria-label={playing === s.id ? t.tuner.stopReference : t.tuner.referenceFor(fmtString(s.id), s.noteName)}
+                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-b-[var(--radius-md)] border-2 border-t-0 border-line bg-surface-2 text-sm font-semibold text-accent hover:bg-accent-soft"
+                  >
+                    {playing === s.id ? <StopIcon size={18} /> : <SpeakerIcon size={20} />}
+                    <span className="sr-only sm:not-sr-only">{playing === s.id ? t.common.stop : t.tuner.listen}</span>
+                  </button>
+                )}
               </div>
             )
           })}
         </div>
+        </ControlTray>
         {!compact && (
           <p className="mt-2 text-sm text-ink-soft short:hidden">
             {t.tuner.a4Label}: <strong>{a4} {t.common.hz}</strong>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { unlockAudio } from '../../audio/engine'
 import { playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
-import { Button, Card, NoteLabel, QUERY_SHORT, Segmented, SpeakerIcon, useMedia } from '../../design'
+import { Button, ControlTray, InstrumentFaceplate, NoteLabel, QUERY_SHORT, Segmented, SpeakerIcon, useMedia } from '../../design'
 import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
 import { FINGER_PATTERNS, VIOLIN_STRINGS, firstPositionMap, fretFraction, type FingerPatternId, type FingerPosition } from '../../music/violin'
 import { useProgress } from '../../store/progress'
@@ -120,7 +120,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
   )
 
   const summaryCard = (
-    <Card className="flex min-h-[27rem] flex-col items-center justify-start gap-3 self-start text-center" aria-live="polite">
+    <InstrumentFaceplate className="flex min-h-[27rem] flex-col items-center justify-start gap-3 self-start text-center" aria-live="polite">
       <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.fingerboard.selectedNote}</p>
       <div className="flex h-[12.5rem] flex-col items-center justify-center gap-2">
         {picked ? (
@@ -137,7 +137,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
       </div>
       <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
       {replay}
-    </Card>
+    </InstrumentFaceplate>
   )
 
   const boardSvg = (
@@ -150,9 +150,12 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
       // thay vì co bản đồ cho vừa chiều cao màn hình.
       style={short ? { width: '22rem', maxWidth: '100%' } : undefined}
     >
-      {/* mặt phím */}
+      {/* mặt phím + lược đàn (nut) có rãnh dây */}
       <path d={`M72 ${NUT_Y} L268 ${NUT_Y} L292 ${H - 10} L48 ${H - 10} Z`} fill="var(--c-surface-2)" stroke="var(--c-line)" strokeWidth="2" />
-      <rect x="66" y={NUT_Y - 7} width="208" height="9" rx="3" fill="var(--c-ink)" />
+      <rect x="66" y={NUT_Y - 7} width="208" height="9" rx="3" fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth="1" />
+      {VIOLIN_STRINGS.map((s, i) => (
+        <line key={`nut-${s.id}`} x1={sx(i)} x2={sx(i)} y1={NUT_Y - 7} y2={NUT_Y + 2} stroke="var(--c-rosin)" strokeWidth="1.6" />
+      ))}
       <text x="20" y={NUT_Y - 12} fontSize="13" fontWeight="600" fill="var(--c-ink-soft)">{t.fingerboard.nutLabel}</text>
       <text x={W / 2} y={H + 14} textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--c-ink-soft)">{t.fingerboard.bridgeLabel} ↓</text>
       {/* dây */}
@@ -163,12 +166,19 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
           <text x={sx(i)} y={NUT_Y - 29} textAnchor="middle" fontSize="12" fill="var(--c-ink-soft)">{fmtString(s.id)}</text>
         </g>
       ))}
-      {/* vạch nửa cung giữa hai ngón sát nhau */}
-      {([2, 3] as const).map((f) =>
-        pairHalf(f) ? (
-          <rect key={f} x="60" y={y((FINGER_PATTERNS[pattern].offsets[f - 1] as number) + 0.5) - 20} width="226" height="40" rx="14" fill="var(--c-rosin-soft)" opacity="0.7" />
-        ) : null,
-      )}
+      {/* vạch nửa cung giữa hai ngón sát nhau + nhãn "½ cung" */}
+      {([2, 3] as const).map((f) => {
+        if (!pairHalf(f)) return null
+        const midY = y((FINGER_PATTERNS[pattern].offsets[f - 1] as number) + 0.5)
+        return (
+          <g key={f}>
+            <rect x="60" y={midY - 20} width="226" height="40" rx="14" fill="var(--c-rosin-soft)" stroke="var(--c-rosin)" strokeWidth="1" strokeDasharray="4 3" opacity="0.85" />
+            <text x="309" y={midY + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--c-rosin-ink)" data-testid="half-step-label">
+              {t.fingerboard.halfStepShort}
+            </text>
+          </g>
+        )
+      })}
       {/* các vị trí */}
       {map.map((row, si) =>
         row.map((pos, f) => {
@@ -218,7 +228,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
   )
 
   const board = short ? (
-    <div className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain">
+    <div className="max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain">
       {boardSvg}
     </div>
   ) : (
@@ -226,7 +236,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
   )
 
   const controls = (
-    <div className="space-y-3">
+    <ControlTray className="space-y-3 short:!p-2.5">
       <Segmented
         label={t.fingerboard.patternLabel}
         value={pattern}
@@ -237,7 +247,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
         ]}
       />
       <p className="text-ink-soft short:hidden">{t.fingerboard.patterns[pattern].description}</p>
-    </div>
+    </ControlTray>
   )
 
   return (
@@ -245,7 +255,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
       <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
         <div className="space-y-4 md:col-start-2 md:row-start-1">{controls}</div>
         {narrow ? summaryCompact : <div className="md:col-start-2 md:row-start-2">{summaryCard}</div>}
-        <div className="md:col-start-1 md:row-span-2 md:row-start-1 short:row-span-2">{board}</div>
+        <InstrumentFaceplate className="md:col-start-1 md:row-span-2 md:row-start-1 short:row-span-2 !p-2 sm:!p-3 short:!p-0">{board}</InstrumentFaceplate>
       </div>
       {!compact && <p className="text-sm text-ink-soft short:hidden">{t.fingerboard.legend}</p>}
     </div>

@@ -42,6 +42,9 @@
   --c-mat-edge: #2a1c12;
   --c-wood: #6b3218;
   --c-wood-ink: #fff3df;
+  /* viền purfling kép cho mặt thiết bị và nhãn luthier */
+  --c-purfling-outer: #bca686;
+  --c-purfling-inner: #e7dbc5;
   --c-shadow: 42 28 18;
 
   --font-display: 'Fraunces Variable', 'Georgia', serif;
@@ -86,6 +89,8 @@
   --c-mat-edge: #e8d6b8;
   --c-wood: #3a2316;
   --c-wood-ink: #f3e6d0;
+  --c-purfling-outer: #5e4733;
+  --c-purfling-inner: #3b2c1f;
   --c-shadow: 0 0 0;
 }
 
@@ -105,7 +110,6 @@
     --c-accent-soft: #4a2e1c;
     --c-rosin: #e0b04a;
     --c-rosin-ink: #e0b04a;
-  --c-rosin-ink: #e0b04a;
     --c-rosin-soft: #4a3a14;
     --c-good: #9cc468;
     --c-good-soft: #2d3a1a;
@@ -115,17 +119,16 @@
     --c-bad-soft: #4a2219;
     --c-focus: #7db4ee;
     --c-ebony: #120b07;
-  /* vật liệu (sơ đồ): giữ đúng màu vật thật ở cả hai giao diện; chỉ viền --c-mat-edge đổi theo nền */
-  --c-mat-ebony: #1f140c;
-  --c-mat-stick: #9a5a2b;
-  --c-mat-hair: #f1e8d2;
-  --c-mat-varnish: #a8541f;
-  --c-mat-edge: #e8d6b8;
-  --c-wood: #3a2316;
+    /* vật liệu (sơ đồ): giữ đúng màu vật thật ở cả hai giao diện; chỉ viền --c-mat-edge đổi theo nền */
+    --c-mat-ebony: #1f140c;
+    --c-mat-stick: #9a5a2b;
+    --c-mat-hair: #f1e8d2;
+    --c-mat-varnish: #a8541f;
+    --c-mat-edge: #e8d6b8;
+    --c-wood: #3a2316;
     --c-wood-ink: #f3e6d0;
-  --c-ebony: #120b07;
-  --c-wood: #3a2316;
-  --c-wood-ink: #f3e6d0;
+    --c-purfling-outer: #5e4733;
+    --c-purfling-inner: #3b2c1f;
     --c-shadow: 0 0 0;
   }
 }

@@ -25,12 +25,14 @@ export interface GaugeProps {
   tolGood: number
   tolNear: number
   tone: 'good' | 'near' | 'bad' | 'idle'
+  /** Xác nhận đã giữ chuẩn liên tục trong vùng ±tolGood */
+  locked?: boolean
   ariaLabel: string
   className?: string
 }
 
 /** Mặt đồng hồ hình cung, lấy cảm hứng từ đường cong thân đàn và lỗ chữ f. */
-export function Gauge({ cents, tolGood, tolNear, tone, ariaLabel, className }: GaugeProps) {
+export function Gauge({ cents, tolGood, tolNear, tone, locked = false, ariaLabel, className }: GaugeProps) {
   const ticks = useMemo(() => {
     const out: { x1: number; y1: number; x2: number; y2: number; major: boolean }[] = []
     for (let c = -50; c <= 50; c += 5) {
@@ -53,7 +55,7 @@ export function Gauge({ cents, tolGood, tolNear, tone, ariaLabel, className }: G
       <path d={arc(-SWEEP - 3, SWEEP + 3, R + 12)} fill="none" stroke="var(--c-surface-2)" strokeWidth="30" strokeLinecap="round" />
       {/* vùng "gần" và "chuẩn" */}
       <path d={arc(-toDeg(tolNear), toDeg(tolNear), R - 5)} fill="none" stroke="var(--c-rosin)" strokeWidth="14" opacity="0.6" />
-      <path d={arc(-toDeg(tolGood), toDeg(tolGood), R - 5)} fill="none" stroke="var(--c-good)" strokeWidth="14" opacity="0.9" />
+      <path d={arc(-toDeg(tolGood), toDeg(tolGood), R - 5)} fill="none" stroke="var(--c-good)" strokeWidth={locked ? '18' : '14'} opacity={locked ? '1' : '0.9'} />
       {/* vạch chia */}
       {ticks.map((k, i) => (
         <line
@@ -84,8 +86,9 @@ export function Gauge({ cents, tolGood, tolNear, tone, ariaLabel, className }: G
         <path d={`M ${CX - 5} ${CY} L ${CX} ${CY - R + 16} L ${CX + 5} ${CY} Z`} fill={needleColor} />
         <line x1={CX} y1={CY} x2={CX} y2={CY + 14} stroke={needleColor} strokeWidth="5" strokeLinecap="round" />
       </g>
-      <circle cx={CX} cy={CY} r="12" fill="var(--c-accent)" />
-      <circle cx={CX} cy={CY} r="4.5" fill="var(--c-rosin)" />
+      <circle cx={CX} cy={CY} r="12" fill={locked ? 'var(--c-good)' : 'var(--c-accent)'} />
+      <circle cx={CX} cy={CY} r="4.5" fill={locked ? 'var(--c-accent-ink)' : 'var(--c-rosin)'} />
+      {locked && <circle cx={CX} cy={CY} r="17" fill="none" stroke="var(--c-good)" strokeWidth="2" opacity="0.7" />}
     </svg>
   )
 }

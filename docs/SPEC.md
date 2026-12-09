@@ -114,10 +114,10 @@ Mọi màn dùng micro phải có đủ trạng thái: chưa xin quyền (giải
 
 **Cảm giác**: một phòng tập bằng gỗ, ấm, yên tĩnh, thủ công — không phải dashboard công nghệ, không game hoá ồn ào.
 
-- **Màu** (token, có bản sáng & tối): nền *spruce* kem ấm; chữ *ebony* nâu đen; nhấn chính *varnish* hổ phách/nâu đỏ của vecni đàn; nhấn phụ *rosin* vàng mật; trạng thái: chuẩn = xanh rêu, gần = hổ phách, lệch = đỏ gạch. Tương phản đạt WCAG AA.
+- **Màu & bề mặt** (token, có bản sáng & tối): nền *spruce* kem ấm; chữ *ebony* nâu đen; nhấn chính *varnish* hổ phách/nâu đỏ của vecni đàn; nhấn phụ *rosin* vàng mật; trạng thái: chuẩn = xanh rêu, gần = hổ phách, lệch = đỏ gạch. Tương phản đạt WCAG AA. Hệ bề mặt gồm ba tầng rõ vai trò: **giấy nhạc** (`PaperSurface`) cho nội dung đọc, **mặt thiết bị** (`InstrumentFaceplate` với viền *purfling* kép) cho đồng hồ/máy gõ/buồng drone/bản nhạc/gương, và **khay điều khiển** (`ControlTray`, nền lún nhẹ) cho nút chọn và cài đặt nhanh; thẻ bài học hiện tại dùng khung nhãn *luthier* (`LuthierLabel`).
 - **Chữ**: Fraunces cho tiêu đề (có cá tính, hơi cổ điển), Be Vietnam Pro cho nội dung. Cỡ chữ nội dung ≥ 17px; số trên tuner/metronome phải đọc được từ cách 1 m.
 - **Bố cục**: mobile-first (điện thoại dựng trên giá nhạc, cả dọc lẫn ngang). Thanh điều hướng dưới trên mobile (Hôm nay · Học · Công cụ · Tiến độ), thanh bên trên desktop. Vùng chạm ≥ 44px.
-- **Tuner**: mặt đồng hồ hình cung lấy cảm hứng từ lỗ chữ f / đường cong thân đàn; kim chuyển động mượt; tên nốt rất lớn; mũi tên + chữ "thấp quá — vặn lên" / "cao quá — vặn xuống"; bốn dây hiển thị như bốn chốt, dây đang nhận sáng lên.
+- **Tuner**: mặt đồng hồ hình cung lấy cảm hứng từ lỗ chữ f / đường cong thân đàn; kim chuyển động mượt; tên nốt rất lớn kèm tần số Hz và dải ổn định cao độ 3 giây (chỉ ở chế độ "Nhìn", ẩn hoàn toàn ở "Tự nghe"); xác nhận "đã chuẩn ổn định" (chữ + biểu tượng + viền xanh) khi giữ trong `±tolGood` liên tục ≥ 0,7 giây; mũi tên + chữ "thấp quá — vặn lên" / "cao quá — vặn xuống"; bốn dây hiển thị như bốn chốt (ẩn nút âm mẫu 3 giây khi đang ở chế độ "Nghe").
 - **Sơ đồ**: SVG tự vẽ bằng code (bộ phận đàn, cầm vĩ, vị trí ngón), dùng chung token màu. Không dùng ảnh/video bên thứ ba.
 - **Chuyển động**: tiết chế; tôn trọng `prefers-reduced-motion`.
 - **Trợ năng**: điều hướng bàn phím đầy đủ, focus rõ, `aria-live` (lịch sự, có tiết lưu) cho kết quả tuner, nhãn đầy đủ.

@@ -128,6 +128,49 @@
       0 1px 0 color-mix(in srgb, var(--c-line) 80%, transparent),
       0 8px 24px -12px rgb(var(--c-shadow) / 0.25);
   }
+  /* Tầng 1 — giấy nhạc: nền phẳng thoáng, phân tách bằng đường kẻ mảnh */
+  .paper-surface {
+    background: var(--c-bg);
+    border-top: 1px solid var(--c-line);
+  }
+  /* Tầng 2 — mặt thiết bị: viền purfling kép lấy cảm hứng từ đường chỉ khảm quanh mặt đàn */
+  .faceplate {
+    background: var(--c-surface);
+    border: 1.5px solid var(--c-purfling-outer);
+    box-shadow:
+      inset 0 0 0 3px var(--c-surface),
+      inset 0 0 0 4px var(--c-purfling-inner),
+      0 10px 26px -14px rgb(var(--c-shadow) / 0.3);
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+  .faceplate[data-locked='true'] {
+    border-color: var(--c-good);
+    box-shadow:
+      inset 0 0 0 3px var(--c-surface),
+      inset 0 0 0 4px color-mix(in srgb, var(--c-good) 45%, transparent),
+      0 0 0 3px color-mix(in srgb, var(--c-good) 20%, transparent),
+      0 10px 26px -14px rgb(var(--c-shadow) / 0.3);
+  }
+  /* Tầng 3 — khay điều khiển: lún nhẹ để làm nổi bật mặt thiết bị */
+  .control-tray {
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-line);
+    box-shadow: inset 0 1px 2px rgb(var(--c-shadow) / 0.1);
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  /* Nhãn đóng mộc luthier cho thẻ bài học hiện tại */
+  .luthier-label {
+    background: var(--c-surface);
+    border: 1.5px solid var(--c-purfling-outer);
+    box-shadow:
+      inset 0 0 0 4px var(--c-surface),
+      inset 0 0 0 5px var(--c-purfling-inner),
+      0 8px 24px -12px rgb(var(--c-shadow) / 0.25);
+  }
+  /* Chuyển tiếp nhẹ cho thay đổi trạng thái (tôn trọng prefers-reduced-motion) */
+  .smooth-panel {
+    transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  }
   .sr-only-focusable:not(:focus) {
     position: absolute;
     width: 1px;

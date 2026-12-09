@@ -42,7 +42,7 @@ export function Button({ variant = 'primary', size = 'md', icon, className, chil
   )
 }
 
-/* ---------- Card ---------- */
+/* ---------- Ba tầng bề mặt + Nhãn luthier ---------- */
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
@@ -51,6 +51,36 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
       {...rest}
     />
   )
+}
+
+/** Tầng 1 — giấy nhạc: khu vực đọc/liệt kê nhẹ, không bọc hộp nổi. */
+export function PaperSurface({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx('paper-surface py-4', className)} {...rest} />
+}
+
+/** Tầng 2 — mặt thiết bị: viền purfling kép cho đồng hồ, mặt máy gõ nhịp, buồng drone, bản nhạc, gương. */
+export function InstrumentFaceplate({
+  locked,
+  className,
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { locked?: boolean }) {
+  return (
+    <div
+      data-locked={locked ? 'true' : undefined}
+      className={cx('faceplate rounded-[var(--radius-lg)] p-4 sm:p-6', className)}
+      {...rest}
+    />
+  )
+}
+
+/** Tầng 3 — khay điều khiển: nền lún nhẹ chứa công tắc, nút chọn chế độ, dây đàn. */
+export function ControlTray({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx('control-tray rounded-[var(--radius-md)] p-3 sm:p-4', className)} {...rest} />
+}
+
+/** Nhãn đóng mộc luthier: viền kép cổ điển cho thẻ bài học hiện tại ở Trang chủ. */
+export function LuthierLabel({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cx('luthier-label rounded-[var(--radius-lg)] p-5 sm:p-6', className)} {...rest} />
 }
 
 /* ---------- PageHeader ---------- */

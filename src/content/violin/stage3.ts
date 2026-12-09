@@ -38,6 +38,13 @@ export const stage3Lessons: Lesson[] = [
         title: 'Không bóp cần đàn',
         text: 'Lực bấm chỉ cần vừa đủ để dây chạm mặt phím. Nếu ngón cái ép vào cần để "đối lực" với ngón bấm, bàn tay sẽ nhanh mỏi và cứng. Nếu thấy tay run, đau hay chuột rút, hãy dừng, rũ tay và nghỉ ít nhất một phút.',
       },
+      {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'side' },
+        caption:
+          'Đứng nghiêng trước camera: đường ngang giúp bạn thấy đàn có giữ ngang không, và đường dọc cho thấy lưng và cổ có thẳng không khi ngón tay trái bắt đầu làm việc. Quay vài giây để xem lại cổ tay và khuỷu tay.',
+      },
       { type: 'heading', text: 'Ngón 1 trên dây La' },
       {
         type: 'p',

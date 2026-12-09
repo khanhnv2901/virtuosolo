@@ -13,7 +13,7 @@ export interface Stage {
 }
 
 /** Công cụ nhúng được trong bài. */
-export type ToolId = 'tuner' | 'metronome' | 'drone' | 'fingerboard'
+export type ToolId = 'tuner' | 'metronome' | 'drone' | 'fingerboard' | 'mirror'
 
 /** Sơ đồ SVG tự vẽ (src/content/violin/diagrams). */
 export type DiagramId =
@@ -42,7 +42,7 @@ export type Block =
       tool: ToolId
       caption: string
       /** Gợi ý cấu hình ban đầu của công cụ nhúng */
-      preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string }
+      preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string; guide?: 'front' | 'side' | 'bow' | 'free' }
     }
   /** Bài tập có bản nhạc + chấm cao độ (trình chơi `/luyen-tap`), nhúng trong bài học */
   | { type: 'exercise'; exerciseId: string; caption: string }

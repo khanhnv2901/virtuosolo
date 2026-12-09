@@ -109,6 +109,13 @@ export const stage1Lessons: Lesson[] = [
         title: 'Không nhún vai, không kẹp cổ',
         text: 'Nếu bạn thấy vai tự co lên đỡ đàn, hoặc cổ nghiêng kẹp đàn thật chặt, hãy bỏ đàn xuống, thả lỏng, rồi thử lại. Điều chỉnh đệm vai hoặc đệm cằm nếu cần. Một chiếc đàn đặt đúng sẽ tự ngồi vững mà không cần gồng.',
       },
+      {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'front' },
+        caption:
+          'Mở gương và đứng chính diện: đường ngang vai cho bạn thấy hai vai có ngang nhau không, và vai trái có nhún lên khi bạn giữ đàn không. Quay vài giây rồi xem lại bên cạnh checklist bên dưới.',
+      },
       { type: 'heading', text: 'Giữ đàn không cần tay trái' },
       {
         type: 'p',
@@ -279,6 +286,13 @@ export const stage1Lessons: Lesson[] = [
         type: 'warning',
         title: 'Cổ tay không gập',
         text: 'Cổ tay gập vào để đỡ cần đàn là lỗi rất hay gặp. Nếu thấy cổ tay bị gập, hãy hạ tay xuống, thả lỏng và đặt lại.',
+      },
+      {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'front' },
+        caption:
+          'Đứng chính diện trước gương: bạn nhìn thấy khuỷu tay trái có nằm dưới thân đàn không, và vai có nhún lên không. Quay vài giây rồi đối chiếu với checklist.',
       },
       { type: 'heading', text: 'Bài tập thả lỏng' },
       {

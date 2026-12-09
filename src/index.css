@@ -1,0 +1,132 @@
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import 'tailwindcss';
+@import './design/tokens.css';
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+  --color-ink-faint: var(--c-ink-faint);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-rosin: var(--c-rosin);
+  --color-rosin-soft: var(--c-rosin-soft);
+  --color-good: var(--c-good);
+  --color-good-soft: var(--c-good-soft);
+  --color-near: var(--c-near);
+  --color-near-soft: var(--c-near-soft);
+  --color-bad: var(--c-bad);
+  --color-bad-soft: var(--c-bad-soft);
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    /* vân gỗ rất nhẹ */
+    background-image: repeating-linear-gradient(
+      92deg,
+      transparent 0 46px,
+      color-mix(in srgb, var(--c-line) 22%, transparent) 46px 47px,
+      transparent 47px 121px
+    );
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 72;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--c-ink);
+  }
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+  h3 {
+    font-size: 1.2rem;
+  }
+  a {
+    color: var(--c-accent);
+    text-underline-offset: 3px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--c-rosin-soft);
+    color: var(--c-ink);
+  }
+}
+
+@layer components {
+  .font-num {
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 144;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .wood-bar {
+    background-image: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--c-accent) 92%, black) 0%,
+        var(--c-accent) 60%,
+        color-mix(in srgb, var(--c-accent) 85%, black) 100%
+      ),
+      repeating-linear-gradient(90deg, transparent 0 9px, rgb(0 0 0 / 0.06) 9px 10px);
+    background-blend-mode: normal;
+  }
+  .card-shadow {
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--c-line) 80%, transparent),
+      0 8px 24px -12px rgb(var(--c-shadow) / 0.25);
+  }
+  .sr-only-focusable:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

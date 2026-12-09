@@ -170,16 +170,22 @@ function ReadingProgress({ lessonId }: { lessonId: string }) {
   )
 }
 
-/** Mục lục dính bên phải (desktop ≥ 1024 px) — tự theo dõi mục đang đọc qua IntersectionObserver, tách khỏi state của LessonPage. */
+/**
+ * Mục lục dính bên phải (desktop ≥ 1024 px) — tự theo dõi mục đang đọc, tách khỏi state của LessonPage.
+ * Nghe `scroll` (passive, gộp theo rAF) chỉ khi ≥ 1024 px: bắt được cuộn chậm, cuộn mượt sau khi bấm mục lục
+ * và nhảy thẳng xuống cuối trang. `setActiveId` cùng giá trị không render lại.
+ */
 function LessonToc({ items }: { items: readonly { id: string; text: string }[] }) {
   const [activeId, setActiveId] = useState('')
 
   useEffect(() => {
-    if (items.length === 0 || typeof window.matchMedia !== 'function' || typeof IntersectionObserver === 'undefined') return
+    if (items.length === 0 || typeof window.matchMedia !== 'function') return
     const mq = window.matchMedia('(min-width: 1024px)')
-    let observer: IntersectionObserver | null = null
+    let raf = 0
+    let listening = false
 
     const pickActive = () => {
+      raf = 0
       const first = items[0]
       const last = items[items.length - 1]
       if (!first || !last) return
@@ -196,22 +202,34 @@ function LessonToc({ items }: { items: readonly { id: string; text: string }[] }
       setActiveId(current)
     }
 
-    const setup = () => {
-      observer?.disconnect()
-      observer = null
-      if (!mq.matches) return
-      observer = new IntersectionObserver(pickActive, { rootMargin: '0px 0px -65% 0px', threshold: 0 })
-      for (const item of items) {
-        const el = document.getElementById(item.id)
-        if (el) observer.observe(el)
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(pickActive)
+    }
+
+    const teardown = () => {
+      if (raf) window.cancelAnimationFrame(raf)
+      raf = 0
+      if (listening) {
+        window.removeEventListener('scroll', onScroll)
+        window.removeEventListener('resize', onScroll)
+        listening = false
       }
+    }
+
+    const setup = () => {
+      teardown()
+      if (!mq.matches) return
+      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', onScroll, { passive: true })
+      listening = true
+      onScroll()
     }
 
     setup()
     mq.addEventListener('change', setup)
     return () => {
       mq.removeEventListener('change', setup)
-      observer?.disconnect()
+      teardown()
     }
   }, [items])
 

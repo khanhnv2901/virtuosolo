@@ -36,7 +36,7 @@ export default function HomePage() {
       <TodaySession />
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
-        <Card className="flex flex-col justify-between space-y-3 p-4 sm:p-5" data-testid="home-streak-strip">
+        <Card className="flex flex-col justify-between space-y-3" data-testid="home-streak-strip">
           <div className="grid grid-cols-2 gap-4">
             <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
             <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
@@ -55,7 +55,7 @@ export default function HomePage() {
           </div>
         </Card>
 
-        <LuthierLabel className="flex flex-col justify-between p-4 sm:p-5" data-testid="home-current-lesson">
+        <LuthierLabel className="flex flex-col justify-between" data-testid="home-current-lesson">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.continueTitle}</p>
             {current ? (

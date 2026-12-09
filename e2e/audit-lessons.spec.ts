@@ -108,6 +108,39 @@ test.describe('PR B: trang học, Trang chủ, bản đồ giáo trình và than
     await expect(page.locator(firstHref!)).toBeFocused()
   })
 
+  test('bài học (1280×800): mục lục theo kịp khi cuộn chậm, sau khi bấm (cuộn mượt) và khi nhảy xuống cuối', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/hoc/0.1')
+    const tocNav = page.getByTestId('lesson-toc').getByRole('navigation', { name: 'Trong bài này' })
+    await expect(tocNav).toBeVisible()
+    const links = tocNav.getByRole('link')
+    expect(await links.count()).toBeGreaterThanOrEqual(3)
+    const secondId = ((await links.nth(1).getAttribute('href')) ?? '').slice(1)
+
+    // Cuộn chậm bằng bánh xe tới khi tiêu đề mục 2 lên gần đỉnh (top < 150) → mục 2 được đánh dấu
+    await page.mouse.move(640, 400)
+    for (let i = 0; i < 80; i++) {
+      const top = await page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().top ?? 0, secondId)
+      if (top < 150) break
+      await page.mouse.wheel(0, 60)
+      await page.waitForTimeout(30)
+    }
+    await expect(links.nth(1)).toHaveAttribute('aria-current', 'location')
+
+    // Về đầu trang rồi bấm mục 2 (cuộn mượt, không bật reduced motion) → khi cuộn xong vẫn đánh dấu mục 2
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(links.first()).toHaveAttribute('aria-current', 'location')
+    await links.nth(1).click()
+    await expect
+      .poll(async () => page.evaluate((id) => Math.round(document.getElementById(id)?.getBoundingClientRect().top ?? -1), secondId))
+      .toBeLessThan(60)
+    await expect(links.nth(1)).toHaveAttribute('aria-current', 'location')
+
+    // Nhảy thẳng xuống cuối trang → mục cuối ("Tự kiểm tra") được đánh dấu
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(links.last()).toHaveAttribute('aria-current', 'location')
+  })
+
   test('bài học: bấm hoàn thành chuyển focus vào thẻ hoàn thành, mở lại trả focus về nút hoàn thành; bài cuối (5.5) dẫn về bản đồ', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/hoc/0.1')

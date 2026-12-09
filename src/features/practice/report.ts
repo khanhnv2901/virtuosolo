@@ -1,7 +1,9 @@
 /** Dựng báo cáo sau lượt chơi từ kết quả chấm (thuần: không React, không DOM). Văn bản lấy từ `t.practice`. */
+import { ARROW_GLYPH, correctionArrow } from '../../audio/pitch/direction'
 import type { NoteGrade, NoteResult, RunSummary } from '../../audio/pitch/scoring'
 import { barIndexOfNotes, tonicMidi, type Exercise } from '../../music/exercise'
 import { midiToNote } from '../../music/notes'
+import { VIOLIN_STRINGS } from '../../music/violin'
 import { t } from '../../i18n'
 
 export type MarkTone = 'good' | 'near' | 'bad' | 'neutral'
@@ -34,7 +36,8 @@ export function markFor(result: NoteResult): NoteMark {
       const high = rounded > 0
       const detail = high ? t.practice.detailHigh(Math.abs(rounded)) : t.practice.detailLow(Math.abs(rounded))
       return {
-        symbol: high ? '↑' : '↓',
+        // Cùng quy ước với tuner và "Nhìn": thấp → ↑ (nâng lên), cao → ↓ (hạ xuống).
+        symbol: ARROW_GLYPH[correctionArrow(rounded)],
         cents: `${high ? '+' : '−'}${Math.abs(rounded)}`,
         tone: grade === 'near' ? 'near' : 'bad',
         grade,
@@ -98,10 +101,14 @@ export function buildReport(exercise: Exercise, bpm: number, results: readonly N
     marks[r.index] = mark
     details.push({ index: r.index, label: mark.label, mark })
   }
-  const firstOf = (midi: number) => exercise.notes.find((n) => n.midi === midi)
   const trends = summary.tendencies.slice(0, 3).map((tr) => {
-    const n = firstOf(tr.midi)
-    return t.practice.trendLine(noteName(tr.midi), t.practice.trendWhere(n?.finger, n?.string), tr.meanCents > 0, Math.round(Math.abs(tr.meanCents)), tr.count)
+    // Khoá "midi:dây:ngón" cho biết đúng ngón nào; khoá chỉ có cao độ thì lấy lần xuất hiện đầu tiên.
+    const [, str, fin] = tr.key.split(':')
+    const n = str === undefined ? exercise.notes.find((x) => x.midi === tr.midi) : undefined
+    const stringId = str ?? n?.string
+    const finger = fin !== undefined ? Number(fin) : n?.finger
+    const solfege = VIOLIN_STRINGS.find((s) => s.id === stringId)?.solfege
+    return t.practice.trendLine(noteName(tr.midi), t.practice.trendWhere(finger, solfege), tr.meanCents > 0, Math.round(Math.abs(tr.meanCents)), tr.count)
   })
   return {
     accuracyPct: Math.round(summary.accuracy * 100),

@@ -130,15 +130,11 @@ test.describe('buổi tập hôm nay và nhật ký', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Buổi tập hôm nay' })).toBeVisible()
     await page.getByRole('button', { name: 'Bắt đầu buổi tập' }).click()
-    // bước 1: lên dây
-    await expect(page).toHaveURL(/\/cong-cu\/len-day\?buoi=/)
+    // người mới chưa học 0.3 (lên dây an toàn): buổi tập chỉ có bài đang học, chưa có bước lên dây
+    await expect(page).toHaveURL(/\/hoc\/0\.1\?buoi=/)
     await expect(page.getByText('Đang trong buổi tập hôm nay').first()).toBeVisible()
     await page.getByRole('button', { name: 'Xong bước này, về buổi tập' }).click()
-    // bước 2: bài học đang dở
     await expect(page.getByTestId('today-session')).toContainText('Xong')
-    await page.getByRole('link', { name: /^Mở/ }).first().click()
-    await expect(page).toHaveURL(/\/hoc\/0\.1\?buoi=/)
-    await page.getByRole('button', { name: 'Xong bước này, về buổi tập' }).click()
     // kết thúc: cảm nhận + ghi chú
     await page.getByRole('button', { name: 'Kết thúc buổi tập' }).click()
     await page.getByRole('radio', { name: 'Vừa' }).click()
@@ -150,7 +146,6 @@ test.describe('buổi tập hôm nay và nhật ký', () => {
     const log = page.getByRole('heading', { name: 'Nhật ký buổi tập' }).locator('..')
     await expect(log).toContainText('Cảm nhận: Vừa')
     await expect(log).toContainText('Vai hơi căng, mai thả lỏng hơn.')
-    await expect(log).toContainText('Lên dây')
     await expect(log).toContainText('0.1 · Các bộ phận của đàn và vĩ')
     // vẫn còn sau khi tải lại (localStorage)
     await page.reload()

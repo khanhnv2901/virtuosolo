@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { getExercise, getLesson, lessons, lessonsOfStage, stages } from '../../content/violin'
 import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat } from '../../design'
 import { t } from '../../i18n'
-import { computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress, type ExerciseProgress, type LogEntry } from '../../store/progress'
+import { STREAK_MIN_MINUTES, computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress, type ExerciseProgress, type LogEntry } from '../../store/progress'
 
 function lastDays(n: number): Date[] {
   const out: Date[] = []
@@ -23,30 +23,41 @@ function WeekChart({ sessions }: { sessions: { date: string; minutes: number }[]
   const byDate = minutesByDate(sessions)
   const days = lastDays(14)
   const values = days.map((d) => byDate.get(localDateKey(d)) ?? 0)
-  const max = Math.max(30, ...values)
+  const max = Math.max(10, ...values)
   const W = 336
-  const H = 150
+  const H = 104
   const bw = W / days.length
+  const yOf = (v: number) => H - (v / max) * (H - 16)
   return (
-    <svg viewBox={`0 0 ${W} ${H + 26}`} role="img" aria-label={t.progress.chartAria} className="mx-auto w-full max-w-xl">
+    <svg viewBox={`0 0 ${W} ${H + 34}`} role="img" aria-label={t.progress.chartAria} className="mx-auto w-full max-w-xl">
       <title>{t.progress.chartAria}</title>
       <line x1="0" x2={W} y1={H} y2={H} stroke="var(--c-line)" strokeWidth="1.5" />
+      <line x1="0" x2={W} y1={yOf(STREAK_MIN_MINUTES)} y2={yOf(STREAK_MIN_MINUTES)} stroke="var(--c-ink-faint)" strokeWidth="1" strokeDasharray="5 4" />
+      <text x={W} y={yOf(STREAK_MIN_MINUTES) - 3} textAnchor="end" fontSize="11" fill="var(--c-ink-soft)">
+        {t.progress.refLine(STREAK_MIN_MINUTES)}
+      </text>
       {days.map((d, i) => {
         const v = values[i] as number
-        const h = (v / max) * (H - 18)
+        const h = H - yOf(v)
         const isToday = i === days.length - 1
+        const monthStart = i === 0 || d.getDate() === 1
         return (
           <g key={i}>
             <title>{t.progress.dayMinutes(`${d.getDate()}/${d.getMonth() + 1}`, v)}</title>
-            <rect x={i * bw + 4} y={H - h} width={bw - 8} height={Math.max(h, v > 0 ? 3 : 0)} rx="4" fill={v >= 5 ? 'var(--c-accent)' : 'var(--c-accent-soft)'} />
+            <rect x={i * bw + 4} y={H - h} width={bw - 8} height={Math.max(h, v > 0 ? 3 : 0)} rx="4" fill={v >= STREAK_MIN_MINUTES ? 'var(--c-accent)' : 'var(--c-accent-soft)'} />
             {v > 0 && (
-              <text x={i * bw + bw / 2} y={H - h - 4} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--c-ink-soft)">
+              <text x={i * bw + bw / 2} y={H - h - 4} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--c-ink-soft)">
                 {v}
               </text>
             )}
-            <text x={i * bw + bw / 2} y={H + 17} textAnchor="middle" fontSize="10" fontWeight={isToday ? 700 : 400} fill={isToday ? 'var(--c-accent)' : 'var(--c-ink-faint)'}>
+            <text x={i * bw + bw / 2} y={H + 16} textAnchor="middle" fontSize="11" fontWeight={isToday ? 700 : 400} fill={isToday ? 'var(--c-accent)' : 'var(--c-ink-soft)'}>
               {d.getDate()}
             </text>
+            {monthStart && (
+              <text x={i === 0 ? i * bw + 4 : i * bw + bw / 2} y={H + 30} textAnchor={i === 0 ? 'start' : 'middle'} fontSize="11" fontWeight="600" fill="var(--c-ink-soft)">
+                {t.progress.monthMark(d.getMonth() + 1)}
+              </text>
+            )}
           </g>
         )
       })}
@@ -98,7 +109,7 @@ function PracticeLog({ log }: { log: readonly LogEntry[] }) {
                     ))}
                   </ul>
                 )}
-                {e.note && <p className="mt-1 italic">{e.note}</p>}
+                {e.note && <p className="mt-1 italic [overflow-wrap:anywhere]">{e.note}</p>}
               </li>
             ))}
           </ul>
@@ -117,7 +128,7 @@ function PracticeLog({ log }: { log: readonly LogEntry[] }) {
 function TrendChart({ title, runs }: { title: string; runs: ExerciseProgress['history'] }) {
   const W = 336
   const H = 140
-  const pad = 28
+  const pad = 42
   const n = runs.length
   const x = (i: number) => (n === 1 ? W / 2 : pad + (i / (n - 1)) * (W - pad * 1.5))
   const y = (acc: number) => 12 + (1 - acc) * (H - 24)
@@ -217,7 +228,7 @@ export default function ProgressPage() {
         <div className="mt-4">
           <WeekChart sessions={sessions} />
         </div>
-        {sessions.length === 0 && <p className="mt-2 text-ink-soft">{t.progress.empty}</p>}
+        {sessions.length === 0 && log.length === 0 && <p className="mt-2 text-ink-soft">{t.progress.empty}</p>}
       </Card>
 
       <PracticeLog log={log} />

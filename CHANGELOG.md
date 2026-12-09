@@ -24,6 +24,15 @@
 
 ### Sửa lỗi
 - Bản đồ cần đàn ở màn 390 px: vùng chạm ngón 2 và ngón 3 không còn chồng nhau (cần đàn vẽ dài hơn, mỗi vùng chạm ≥ 44 px).
+- Mũi tên hướng sửa dùng MỘT quy ước ở tuner, "Nhìn" và báo cáo (thấp → ↑ nâng lên, cao → ↓ hạ xuống, luôn kèm chữ); có test ghim.
+- Trình chơi: "Nhìn" đọc đúng tên chế độ cho trình đọc màn hình; bấm Bắt đầu hai lần hay Dừng lúc đang khởi động không còn tạo hai lượt chạy; nút chạy/dừng luôn dính phía trên thanh điều hướng (cả khi điện thoại nằm ngang); tiêu điểm chuyển vào tiêu đề báo cáo.
+- Khuynh hướng nhóm theo cao độ + dây + ngón (khoá `"midi:dây:ngón"`, nhập được bản cũ), dây buông không thành khuynh hướng; nhập dữ liệu chặt hơn (ngày có thật, giới hạn nhật ký, bỏ `__proto__`).
+- Buổi tập hằng ngày chưa có bước lên dây cho tới khi xong bài 0.3.
+- Nội dung: thêm bài tập dây Sol cho bài 3.5; 4.5 nói đúng mẫu ngón mà bài dùng; 4.4 kiểm tra bằng cộng hưởng dây buông thay vì "rung rung"; chỉnh vài câu chưa chính xác.
+- Ghi chú nhật ký dài không làm trang Tiến độ rộng ra; nhãn trục biểu đồ không bị cắt.
+- Rà soát giao diện v0.1: ô chọn dây buông trên bản đồ cần đàn thấy được; Drone gọn trên 390 px và có bố cục điện thoại nằm ngang (cả bản đồ cần đàn); tuner chỉ phát một âm mẫu một lúc và bấm thẻ dây ở chế độ tự nhận sẽ chuyển sang chọn dây; metronome có "Không nhấn" và phản hồi lần chạm đầu; nút "Dừng" nổi khi công cụ nhúng trong bài học đang phát mà đã cuộn khỏi màn hình; liên kết "← Công cụ"; phím mũi tên trên bản đồ cần đàn; khoá nhạc vẽ lại.
+- Bài học: bề rộng đọc ≤ ~68 ký tự, "← Bài trước"/"Bài tiếp theo →" ở mọi bài, ô tự kiểm hình vuông bo góc, chú thích công cụ không viết hoa, trang bài chưa mở rõ ràng hơn; hộp thành công dùng dấu tick; Hôm nay giải thích quy tắc 5 phút, bỏ vòng trang trí; biểu đồ 14 ngày có mốc 5 phút và nhãn tháng; cài đặt thanh trượt ngưỡng cent cùng thang 3–60.
+- Sơ đồ: thêm token vật liệu (gỗ mun, gậy vĩ, lông vĩ, vecni) giữ đúng màu ở cả hai giao diện, có viền; vẽ lại sơ đồ cầm vĩ, khung tay trái, tư thế, cổ tay trái, điểm tiếp xúc, mức khuỷu tay; chữ trong sơ đồ ≥ 12 px ở 390 px.
 
 ## [0.1.0] - 2026-12-09
 

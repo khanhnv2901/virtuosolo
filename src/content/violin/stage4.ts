@@ -44,8 +44,8 @@ export const stage4Lessons: Lesson[] = [
           'Đặt đàn lên vai, thả lỏng vai và cổ như Bài 1.2.',
           'Đặt ngón 1 (Si) trên dây La và để ngón đó nằm yên.',
           'Đặt ngón 3 (Rê) lên, giữ cả hai ngón trên dây.',
-          'Đặt ngón 2 vào giữa theo cách quen thuộc để nghe Đô♯. Nhấc ngón 2 lên.',
-          'Đặt lại ngón 2, lần này dịch nó về phía ngón 1 cho đến khi nó chạm sát ngón 1. Nghe Đô tự nhiên: âm này trầm hơn Đô♯ một chút.',
+          'Đặt ngón 2 vào chỗ quen thuộc, sát ngón 3, để nghe Đô♯. Nhấc ngón 2 lên.',
+          'Đặt lại ngón 2, lần này dịch nó về phía ngón 1 cho đến khi nó chạm sát ngón 1. Nghe Đô tự nhiên: âm này thấp hơn Đô♯ nửa cung.',
           'Lặp lại hai vị trí vài lần và nghe sự khác biệt. Kiểm tra bằng tuner sau khi đã đoán bằng tai.',
         ],
       },
@@ -291,7 +291,7 @@ export const stage4Lessons: Lesson[] = [
           'Giữ khung bàn tay như sơ đồ và đặt ngón 1, 2, 3 lên dây trước.',
           'Đặt ngón út cong, bấm bằng đầu ngón. Không duỗi thẳng ngón út và không khoá khớp.',
           'Nếu bàn tay nhỏ, để cả bàn tay xoay nhẹ về phía ngón út thay vì căng duỗi ngón.',
-          'Kéo nốt vừa bấm và kéo dây buông bên cạnh. Chỉnh cho hai nốt trùng nhau: nghe "rung rung" thì chưa đúng.',
+          'Kéo nốt vừa bấm, rồi kéo dây buông bên cạnh, lần lượt từng nốt. Khi nốt bấm đúng cao độ, dây buông bên cạnh rung theo (cộng hưởng) và tiếng đàn vang hẳn lên; nếu không có sự cộng hưởng ấy, chỉnh nhẹ vị trí ngón út.',
           'Thả ngón út ra, rũ tay một chút trước khi lặp lại.',
         ],
       },
@@ -338,7 +338,7 @@ export const stage4Lessons: Lesson[] = [
     minutes: 25,
     goals: [
       'Chơi chủ đề "Ode an die Freude" (Beethoven, 1824) trong Sol trưởng.',
-      'Dùng cả hai mẫu ngón trong một giai điệu.',
+      'Chơi một giai điệu đi qua ba dây, dùng mẫu "2 thấp" trên dây La (Đô tự nhiên) và đổi dây Rê ↔ La đúng nhịp.',
       'Luyến hai cặp nốt móc đơn.',
     ],
     blocks: [
@@ -351,7 +351,7 @@ export const stage4Lessons: Lesson[] = [
         type: 'list',
         title: 'Những chỗ cần chú ý',
         items: [
-          'Các nốt Si, Đô, Rê trên dây La: Đô dùng mẫu "2 thấp" (Đô tự nhiên).',
+          'Các nốt Si, Đô, Rê trên dây La: Đô dùng mẫu "2 thấp" (Đô tự nhiên). Sol là ngón 3 trên dây Rê, Rê thấp là dây Rê buông.',
           'Nốt Sol trên dây Rê bằng ngón 3; ở ô nhịp thứ 12 có nốt Rê thấp là dây Rê buông.',
           'Ở hai ô nhịp có cặp nốt móc đơn Si – Đô, mỗi cặp luyến trong một đường vĩ.',
           'Có nốt đen chấm (dài một phách rưỡi) rồi nốt móc đơn: đếm "một, hai, và, ba" — nốt móc đơn rơi đúng vào chữ "và" sau "hai".',
@@ -392,7 +392,7 @@ export const stage4Lessons: Lesson[] = [
     ],
     selfCheck: [
       { id: 'knows-tune', text: 'Tôi hát được giai điệu và đếm đúng phách trước khi đàn.' },
-      { id: 'both-patterns', text: 'Tôi dùng đúng "2 thấp" cho Đô trên dây La và "2 sát 3" ở những chỗ khác.' },
+      { id: 'both-patterns', text: 'Tôi dùng đúng "2 thấp" cho Đô trên dây La và đổi dây Rê ↔ La đúng nhịp, không dừng.' },
       { id: 'dotted-rhythm', text: 'Tôi giữ đúng nốt đen chấm và nốt móc đơn đi liền sau đó.' },
       { id: 'slurs-smooth', text: 'Hai cặp nốt luyến nghe liền mạch trong một đường vĩ.' },
       { id: 'relaxed', text: 'Vai, cổ, ngón cái hai tay vẫn thả lỏng.' },

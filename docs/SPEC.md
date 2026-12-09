@@ -31,7 +31,7 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 ### v0.1.0 — "Nền tảng" (phiên bản đầu, phải phát hành được)
 1. Khung ứng dụng, hệ thiết kế, điều hướng, PWA cài được, chạy offline sau lần tải đầu.
 2. **Tuner violin**: nhận diện nốt + cent lệch, tự nhận dây G3/D4/A4/E5, chế độ chọn tay một dây, phát âm mẫu từng dây, chỉnh A4 (438–445 Hz).
-3. **Metronome**: 30–240 BPM, nhịp 2/4 3/4 4/4 6/8, nhấn phách mạnh, tap tempo, chỉ báo hình ảnh.
+3. **Metronome**: 30–240 BPM, nhịp 2/4 3/4 4/4 6/8 và "Không nhấn" (bốn tiếng đều nhau), nhấn phách mạnh, tap tempo, chỉ báo hình ảnh.
 4. **Drone**: giữ một nốt nền (chọn nốt + quãng tám, tuỳ chọn thêm quãng 5) để tập cao độ bằng tai.
 5. **Bản đồ cần đàn**: thế tay 1, bốn dây, chọn mẫu ngón (2 cao / 2 thấp), bấm vào vị trí để nghe nốt và xem tên nốt + khuông nhạc đơn giản.
 6. **Giáo trình**: Chặng 0, 1, 2 đầy đủ nội dung tiếng Việt (xem §5); Chặng 3+ hiện dưới dạng "sắp ra mắt".
@@ -150,7 +150,7 @@ Mẫu ngón **"2 sát 3"** (2 cao): dây buông → ngón 1 một cung, ngón 1 
 - **3.2 Ngón 2 và ngón 3 trên dây A** — C♯5 và D5; ngón 2 và 3 sát nhau. **Giữ ngón dưới khi đặt ngón trên** (đặt ngón 3 thì ngón 1, 2 vẫn nằm trên dây). Kiểm tra ngón 3 bằng cộng hưởng: D5 đúng thì dây Rê buông rung theo, tiếng đàn vang hẳn lên. Bài tập: 0-1-2-3-2-1-0.
 - **3.3 Cùng mẫu trên dây E** — F♯5, G♯5, A5; ngón 3 (A5) đúng thì dây La buông rung theo. Khuỷu tay trái đưa nhẹ sang phải khi xuống dây trầm, sang trái khi lên dây cao.
 - **3.4 Âm giai La trưởng một quãng tám** — A4→A5 (dây A: 0 1 2 3, dây E: 0 1 2 3) lên và xuống, nốt trắng ở 60 BPM, tập với drone La.
-- **3.5 Dây Rê và dây Sol; âm giai Rê trưởng** — cùng mẫu ngón; ngón 3 trên dây Rê (G4) cộng hưởng với dây Sol buông. Rê trưởng một quãng tám D4→D5 (dây D: 0 1 2 3, dây A: 0 1 2 3).
+- **3.5 Dây Rê và dây Sol; âm giai Rê trưởng** — cùng mẫu ngón; có bài tập riêng cho dây Sol (G A B C) và dây Rê; ngón 3 trên dây Rê (G4) cộng hưởng với dây Sol buông. Rê trưởng một quãng tám D4→D5 (dây D: 0 1 2 3, dây A: 0 1 2 3).
 - **3.6 Những giai điệu đầu tiên** — giai điệu chỉ dùng ngón 0–3, mẫu "2 sát 3", giọng La trưởng hoặc Rê trưởng.
 
 ### Chặng 4 — Mở rộng bàn tay trái (v0.2)
@@ -161,7 +161,7 @@ Mẫu ngón **"2 thấp"**: ngón 1 → 2 **nửa cung** (ngón 2 sát ngón 1),
 - **4.2 Âm giai Sol trưởng hai quãng tám** — G3→G5: dây G và D dùng "2 sát 3" (0 1 2 3), dây A và E dùng "2 thấp" (dây A: 0 1 2 3 = A B C D; dây E: 0 1 2 = E F♯ G).
 - **4.3 Luyến (slur)** — hai nốt trong một đường vĩ, rồi bốn nốt; chia đều chiều dài vĩ cho các nốt; ngón tay đổi nốt đúng lúc, vĩ không dừng.
 - **4.4 Ngón 4** — ngón út trên dây A = E5, **cùng cao độ với dây Mi buông** (dây D → A4, dây G → D4): so trực tiếp với dây buông bên cạnh. Ngón út cong, không duỗi khoá; nếu bàn tay nhỏ, cho phép cả bàn tay xoay nhẹ về phía ngón út thay vì căng duỗi. Nhắc nghỉ khi mỏi — đây là bài dễ gây căng nhất.
-- **4.5 Giai điệu tổng hợp** — giai điệu giọng Sol trưởng dùng cả hai mẫu ngón, có luyến.
+- **4.5 Giai điệu tổng hợp** — giai điệu giọng Sol trưởng đi qua ba dây (Rê buông, dây La với "2 thấp", chuyển dây Rê ↔ La), có luyến. (Chủ đề «Ode an die Freude» ở Sol trưởng không có nốt ngón 2 trên dây Sol/Rê nên không dùng "2 sát 3"; mẫu đó đã luyện ở 4.2.)
 
 Chặng 5+ hiện "sắp ra mắt".
 
@@ -201,8 +201,8 @@ type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
     runs: number;
     best: { accuracy: number; bpm: number; date: string };
     last: { accuracy: number; bpm: number; date: string };
-    /** độ lệch trung bình (cent, có dấu) theo từng cao độ MIDI ở lượt gần nhất */
-    tendency: Record<number, number>;
+    /** độ lệch trung bình (cent, có dấu) ở lượt gần nhất theo khoá `"midi:dây:ngón"` (vd `"76:A:4"` — Mi5 bằng ngón 4 dây La, tách khỏi Mi5 dây buông); bản cũ chỉ có `"midi"` vẫn nhập được */
+    tendency: Record<string, number>;
     /** Tóm tắt các lượt gần nhất (cũ → mới), tối đa 30 — để vẽ đường xu hướng; không lưu khung cao độ */
     history: { accuracy: number; bpm: number; date: string }[];
   }>;
@@ -275,7 +275,7 @@ type Exercise = {
 
 Độ trễ: trừ `baseLatency + outputLatency` của AudioContext (nếu trình duyệt cung cấp) cộng một hằng số phân tích (nửa cửa sổ + trễ bộ lọc trung vị); phần cắt 25 % đầu hấp thụ sai số còn lại. Không làm màn hiệu chỉnh độ trễ ở v0.2.
 
-Tổng kết lượt: `accuracy`, số nốt từng loại, và **khuynh hướng theo cao độ** — vd "Đô♯ (ngón 2 dây La) thường thấp 18 cent" — chỉ nêu khi cao độ đó xuất hiện ≥ 2 lần và trung bình vượt `tolGood`. Unit test bằng chuỗi khung tổng hợp: đúng, lệch ±15/±30, sai nốt, im lặng, vào trễ 100 ms, rung nhẹ, lẫn khung nhiễu.
+Tổng kết lượt: `accuracy`, số nốt từng loại, và **khuynh hướng theo cao độ + dây + ngón** (Mi5 bằng ngón 4 không gộp với Mi5 dây buông; dây buông là chuyện lên dây nên không nêu thành khuynh hướng) — vd "Đô♯ (ngón 2 dây La) thường thấp 18 cent" — chỉ nêu khi cao độ đó xuất hiện ≥ 2 lần và trung bình vượt `tolGood`. Unit test bằng chuỗi khung tổng hợp: đúng, lệch ±15/±30, sai nốt, im lặng, vào trễ 100 ms, rung nhẹ, lẫn khung nhiễu.
 
 ### 9.3 Trình chơi bài tập (`src/features/practice/`)
 
@@ -299,7 +299,7 @@ Lượt mà micro không nghe thấy nốt nào (toàn "chưa nghe thấy") vẫ
 
 Hàm thuần `buildSession(progress, date, minutes)` (đặt trong `src/store/` hoặc `src/music/`, có test, **tất định theo ngày**):
 
-- Trước khi xong Chặng 2: buổi tập = lên dây → bài học đang dở → ôn checklist bài trước.
+- Trước khi xong Chặng 2: buổi tập = bài học đang dở → ôn checklist bài trước. Bước **lên dây** chỉ thêm vào (đứng đầu) khi bài 0.3 (lên dây an toàn) đã hoàn thành — người mới chưa được dặn về dây Mi dễ đứt thì chưa bị đẩy tới tuner.
 - Từ Chặng 3: **Khởi động** (~20 %: lên dây, dây buông kéo dài) → **Kỹ thuật** (~35 %: bài tập `pattern`/`scale` của chặng hiện tại, ưu tiên bài có `last.accuracy` thấp nhất hoặc lâu chưa tập) → **Bài** (~45 %: bài học đang dở hoặc một giai điệu).
 - Thời lượng theo `settings.sessionMinutes`.
 

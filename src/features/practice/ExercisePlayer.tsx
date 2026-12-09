@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MicGate } from '../../audio/MicGate'
+import { correctionArrow } from '../../audio/pitch/direction'
 import { unlockAudio } from '../../audio/engine'
 import { ExerciseRunner } from '../../audio/practice/runner'
 import { summarize, type NoteResult, type RunSummary } from '../../audio/pitch/scoring'
@@ -65,11 +66,18 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const phaseRef = useRef(phase)
   const bpmRef = useRef(bpm)
   const loopRef = useRef<() => void>(() => {})
+  const startingRef = useRef(false)
+  const reportHeadingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     modeRef.current = mode
     phaseRef.current = phase
     bpmRef.current = bpm
   })
+
+  // Khi báo cáo hiện ra (kể cả sau khi thẻ tự đánh giá đóng) đưa tiêu điểm vào tiêu đề báo cáo, không để rơi về <body>.
+  useEffect(() => {
+    if (phase === 'report') reportHeadingRef.current?.focus()
+  }, [phase])
 
   const mic = useMicPitch(a4, {
     publish: false,
@@ -164,7 +172,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     setGuessShown(null)
     // Lưu kết quả (trừ khi micro không nghe thấy gì cả — lỗi thiết bị, không phải kết quả tập).
     if (summary.scored > 0 && summary.counts.missed < summary.scored) {
-      recordRun(exercise.id, { accuracy: summary.accuracy, bpm: usedBpm, tendency: summary.meanByMidi })
+      recordRun(exercise.id, { accuracy: summary.accuracy, bpm: usedBpm, tendency: summary.meanByKey })
     }
     if (modeRef.current === 'self') {
       setPhase('selfcheck')
@@ -187,7 +195,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       if (phaseRef.current === 'countin') {
         setPhase('playing')
         setCountBeat(0)
-        setAnnounce(modeRef.current === 'listen' ? t.practice.playingListen : t.practice.playingSelf)
+        setAnnounce(modeRef.current === 'listen' ? t.practice.playingListen : modeRef.current === 'look' ? t.practice.playingLook : t.practice.playingSelf)
       }
       if (snap.noteIndex >= 0) {
         scoreRef.current?.setCursor(snap.noteIndex, snap.progress, !reduce)
@@ -226,6 +234,10 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
   // ---------- bắt đầu ----------
   const begin = useCallback(async () => {
+    // Một lần bắt đầu tại một thời điểm (nhấn Enter lặp, bấm nhanh): lần sau bị bỏ qua.
+    if (startingRef.current || runnerRef.current) return
+    startingRef.current = true
+    try {
     setStopReason(null)
     setFinal(null)
     setLiveResults([])
@@ -237,17 +249,24 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     } else {
       await unlockAudio()
     }
-    runnerRef.current?.stop()
     const runner = new ExerciseRunner(
       { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear } },
       () => finishRun(),
     )
     runnerRef.current = runner
     await runner.start()
+    // Người học bấm Dừng (hoặc rời trang) trong lúc đang khởi động → huỷ.
+    if (runnerRef.current !== runner) {
+      runner.stop()
+      return
+    }
     setPhase('countin')
     setAnnounce(t.practice.countIn)
     window.cancelAnimationFrame(rafRef.current)
     rafRef.current = window.requestAnimationFrame(() => loopRef.current())
+    } finally {
+      startingRef.current = false
+    }
   }, [a4, bpm, exercise, finishRun, metronome, mic, tolGood, tolNear])
 
   async function toggleDrone(on: boolean) {
@@ -298,7 +317,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
       {/* Bản nhạc + con trỏ */}
       <Card className="relative p-3 sm:p-5">
-        <ScoreView abc={abc} ariaLabel={`${t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
+        <ScoreView abc={abc} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
         {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
             <div className="text-center">
@@ -322,8 +341,8 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
         {phase === 'report' && <p className="mt-1 text-sm text-ink-soft">{t.practice.legend}</p>}
       </Card>
 
-      {/* Nút chạy/dừng đặt ngay dưới bản nhạc để không phải cuộn */}
-      <div className="space-y-2">
+      {/* Nút chạy/dừng luôn nằm trong tầm với: dính phía trên thanh điều hướng dưới */}
+      <div className="card-shadow sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 space-y-2 rounded-[var(--radius-lg)] border border-line bg-surface/95 p-2 backdrop-blur lg:bottom-4 short:bottom-2">
         <div className="flex flex-wrap items-center gap-3">
           {running ? (
             <Button size="lg" variant="secondary" onClick={() => stopRun('user')} icon={<StopIcon />}>
@@ -349,7 +368,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
       {/* "Nhìn": chỉ báo lệch trực tiếp */}
       {mode === 'look' && (phase === 'playing' || phase === 'countin') && (
-        <Card aria-label={t.practice.liveTarget(live.target || '—')} className="text-center">
+        <Card role="group" aria-label={t.practice.liveTarget(live.target || '—')} className="text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{live.target ? t.practice.liveTarget(live.target) : t.practice.liveIdle}</p>
           <div
             className={[
@@ -363,8 +382,8 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
               .join(' ')}
           >
             {live.tone === 'good' && <CheckIcon size={20} />}
-            {live.cents !== null && live.cents < 0 && live.tone !== 'good' && <ArrowUpIcon size={20} />}
-            {live.cents !== null && live.cents > 0 && live.tone !== 'good' && <ArrowDownIcon size={20} />}
+            {/* Cùng quy ước với tuner và báo cáo: thấp → ↑ nâng lên, cao → ↓ hạ xuống (luôn kèm chữ). */}
+            {live.cents !== null && live.tone !== 'good' && (correctionArrow(live.cents) === 'up' ? <ArrowUpIcon size={20} /> : <ArrowDownIcon size={20} />)}
             <span>{live.text}</span>
             {live.cents !== null && <span className="font-num text-sm font-semibold opacity-80">{t.tuner.centsLabel(live.cents)}</span>}
           </div>
@@ -434,7 +453,9 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       {phase === 'report' && final && (
         <Card className="space-y-4" aria-labelledby="report-title">
           <div>
-            <h2 id="report-title">{t.practice.reportTitle}</h2>
+            <h2 id="report-title" ref={reportHeadingRef} tabIndex={-1} className="outline-offset-4">
+              {t.practice.reportTitle}
+            </h2>
             <p className="mt-1 font-display text-2xl">{t.practice.reportAccuracy(final.report.accuracyPct)}</p>
             <p className="text-ink-soft">{final.report.counts}</p>
             <p className="mt-1">{final.report.sentence}</p>

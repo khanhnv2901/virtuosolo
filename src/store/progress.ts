@@ -48,8 +48,8 @@ export interface ExerciseProgress {
   runs: number
   best: ExerciseRunSummary
   last: ExerciseRunSummary
-  /** Độ lệch trung bình (cent, có dấu) theo từng cao độ MIDI ở lượt gần nhất */
-  tendency: Record<number, number>
+  /** Độ lệch trung bình (cent, có dấu) ở lượt gần nhất, theo khoá "midi:dây:ngón" (vd "76:A:4"); bản cũ chỉ có "midi" */
+  tendency: Record<string, number>
   /** Tóm tắt các lượt gần nhất (cũ → mới), tối đa HISTORY_MAX — dùng vẽ đường xu hướng. Không lưu khung cao độ. */
   history: ExerciseRunSummary[]
 }
@@ -193,7 +193,16 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-const isDate = (v: unknown): v is string => typeof v === 'string' && DATE_RE.test(v)
+/** Ngày hợp lệ thật (không nhận 2026-99-99 hay 2026-02-31). */
+const isDate = (v: unknown): v is string => {
+  if (typeof v !== 'string' || !DATE_RE.test(v)) return false
+  const [y, m, d] = v.split('-').map(Number) as [number, number, number]
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+}
+const TENDENCY_KEY_RE = /^\d{1,3}(:[GDAE]:[0-4])?$/
+export const LOG_ITEMS_MAX = 40
+export const REF_MAX = 80
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
@@ -206,15 +215,14 @@ function parseExercises(raw: unknown): Record<string, ExerciseProgress> {
   const out: Record<string, ExerciseProgress> = {}
   if (!isRecord(raw)) return out
   for (const [id, v] of Object.entries(raw)) {
-    if (!isRecord(v)) continue
+    if (id === '__proto__' || id.length > REF_MAX || !isRecord(v)) continue
     const best = parseRunSummary(v.best)
     const last = parseRunSummary(v.last)
     if (!best || !last || !isNum(v.runs) || v.runs < 1) continue
-    const tendency: Record<number, number> = {}
+    const tendency: Record<string, number> = {}
     if (isRecord(v.tendency)) {
       for (const [k, c] of Object.entries(v.tendency)) {
-        const midi = Number(k)
-        if (Number.isInteger(midi) && isNum(c)) tendency[midi] = Math.round(c * 10) / 10
+        if (TENDENCY_KEY_RE.test(k) && isNum(c)) tendency[k] = Math.round(c * 10) / 10
       }
     }
     const history = Array.isArray(v.history) ? v.history.map(parseRunSummary).filter((r): r is ExerciseRunSummary => r !== null).slice(-HISTORY_MAX) : [last]
@@ -230,8 +238,8 @@ function parseLog(raw: unknown): LogEntry[] {
     if (!isRecord(e) || !isDate(e.date) || !isNum(e.minutes) || e.minutes < 0) continue
     const items: LogItem[] = []
     if (Array.isArray(e.items)) {
-      for (const it of e.items) {
-        if (!isRecord(it) || typeof it.ref !== 'string') continue
+      for (const it of e.items.slice(0, LOG_ITEMS_MAX)) {
+        if (!isRecord(it) || typeof it.ref !== 'string' || it.ref.length > REF_MAX) continue
         if (it.kind !== 'lesson' && it.kind !== 'exercise' && it.kind !== 'tool') continue
         const item: LogItem = { kind: it.kind, ref: it.ref }
         if (isNum(it.accuracy)) item.accuracy = clamp01(it.accuracy)
@@ -308,8 +316,8 @@ export function hasProgress(p: Pick<ProgressV1, 'lessons' | 'sessions'> & Partia
 export interface ExerciseRunInput {
   accuracy: number
   bpm: number
-  /** Độ lệch trung bình (cent) theo cao độ MIDI ở lượt này */
-  tendency: Record<number, number>
+  /** Độ lệch trung bình (cent) theo khoá "midi:dây:ngón" ở lượt này */
+  tendency: Record<string, number>
 }
 
 /** Hàm thuần: cập nhật bản ghi của một bài tập với một lượt vừa chơi. */

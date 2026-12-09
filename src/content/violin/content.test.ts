@@ -78,7 +78,7 @@ describe('nội dung giáo trình', () => {
       expect(l.blocks.some((b) => b.type === 'exercise'), `bài ${l.id}`).toBe(true)
     }
     const used = new Set(lessons.flatMap((l) => l.blocks.flatMap((b) => (b.type === 'exercise' ? [b.exerciseId] : []))))
-    for (const id of ['a-string-a-b', 'a-string-0123', 'e-string-0123', 'd-string-0123', 'scale-a-major-1oct', 'scale-d-major-1oct', 'song-twinkle-a', 'song-hot-cross-buns-a', 'song-au-clair-a', 'song-mary-d', 'song-frere-jacques-d', 'a-low2-contrast', 'scale-g-major-2oct', 'slur-a-major', 'finger4-vs-open', 'song-ode-g']) {
+    for (const id of ['a-string-a-b', 'a-string-0123', 'e-string-0123', 'g-string-0123', 'd-string-0123', 'scale-a-major-1oct', 'scale-d-major-1oct', 'song-twinkle-a', 'song-hot-cross-buns-a', 'song-au-clair-a', 'song-mary-d', 'song-frere-jacques-d', 'a-low2-contrast', 'scale-g-major-2oct', 'slur-a-major', 'finger4-vs-open', 'song-ode-g']) {
       expect(used.has(id), id).toBe(true)
     }
   })

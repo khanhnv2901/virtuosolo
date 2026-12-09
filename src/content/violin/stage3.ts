@@ -102,7 +102,7 @@ export const stage3Lessons: Lesson[] = [
       minutes: 10,
     },
     passCriteria: [
-      'Tôi chạy bài "Dây La: La – Si luân phiên" ở 60 BPM, chế độ "Tự nghe", với độ chính xác từ 70% trở lên (nốt "chuẩn" là trong ±10 cent, "gần" là trong ±25 cent).',
+      'Tôi chạy bài "Dây La: La – Si luân phiên" ở 60 BPM, chế độ "Tự nghe", với độ chính xác từ 70% trở lên (nốt "chuẩn" và "gần" tính theo ngưỡng cent trong Cài đặt).',
       'Tay trái tôi thả lỏng suốt bài, không đau, không bóp cần.',
     ],
   },
@@ -144,7 +144,7 @@ export const stage3Lessons: Lesson[] = [
       { type: 'heading', text: 'Kiểm tra Rê bằng cộng hưởng' },
       {
         type: 'p',
-        text: 'Rê (D5) trên dây La cao hơn dây Rê buông đúng một quãng tám. Khi bạn kéo Rê đúng, dây Rê buông (không chạm) sẽ rung theo và tiếng đàn vang hẳn lên. Nếu Rê chưa đúng, hiện tượng này không xảy ra. Đó là một cách kiểm tra bằng tai miễn phí, không cần tuner.',
+        text: 'Rê (D5) trên dây La cao hơn dây Rê buông đúng một quãng tám. Khi bạn kéo Rê đúng, dây Rê buông (không chạm) sẽ rung theo và tiếng đàn vang hẳn lên. Nếu Rê chưa đúng, sự cộng hưởng này yếu hẳn đi. Đó là một cách kiểm tra bằng tai miễn phí, không cần tuner.',
       },
       { type: 'heading', text: 'Bài tập 0 – 1 – 2 – 3 – 2 – 1 – 0' },
       { type: 'p', text: PLAYER_TIP },
@@ -281,7 +281,7 @@ export const stage3Lessons: Lesson[] = [
       {
         type: 'tip',
         title: 'Chuyển dây cho êm',
-        text: 'Khi từ Rê (ngón 3, dây La) sang Mi (dây Mi buông), nhấc ngón 3, nghiêng vĩ nhẹ sang dây Mi mà không dừng vĩ. Nghe Rê và Mi nối với nhau liền mạch.',
+        text: 'Khi từ Rê (ngón 3, dây La) sang Mi (dây Mi buông), giữ nguyên khung bàn tay (đừng thu tay về), nhấc các ngón nhẹ nhàng khi vĩ đã sang dây Mi và không dừng vĩ. Nghe Rê và Mi nối với nhau liền mạch.',
       },
     ],
     selfCheck: [
@@ -305,14 +305,14 @@ export const stage3Lessons: Lesson[] = [
     title: 'Dây Rê và dây Sol; âm giai Rê trưởng',
     minutes: 25,
     goals: [
-      'Dùng mẫu "2 sát 3" trên dây Rê: Mi, Fa♯, Sol.',
+      'Dùng mẫu "2 sát 3" trên dây Rê (Mi, Fa♯, Sol) và dây Sol (La, Si, Đô).',
       'Kiểm tra Sol (ngón 3) bằng cộng hưởng với dây Sol buông.',
       'Chơi âm giai Rê trưởng một quãng tám từ D4 lên D5.',
     ],
     blocks: [
       {
         type: 'p',
-        text: 'Mẫu ngón vẫn thế. Trên dây Rê: Rê buông, ngón 1 là Mi, ngón 2 là Fa♯, ngón 3 là Sol, với Fa♯ và Sol sát nhau. Dây Sol là dây trầm nhất; bàn tay vẫn bấm cùng khuôn đó.',
+        text: 'Mẫu ngón vẫn thế. Trên dây Rê: Rê buông, ngón 1 là Mi, ngón 2 là Fa♯, ngón 3 là Sol, với Fa♯ và Sol sát nhau. Dây Sol là dây trầm nhất: Sol buông, ngón 1 là La, ngón 2 là Si, ngón 3 là Đô, bàn tay vẫn bấm cùng khuôn đó.',
       },
       {
         type: 'warning',
@@ -325,6 +325,11 @@ export const stage3Lessons: Lesson[] = [
         text: 'Sol (G4) bấm bằng ngón 3 trên dây Rê cao hơn dây Sol buông đúng một quãng tám. Khi Sol đúng, dây Sol buông rung theo.',
       },
       { type: 'p', text: PLAYER_TIP },
+      {
+        type: 'exercise',
+        exerciseId: 'g-string-0123',
+        caption: 'Dây Sol: Sol – La – Si – Đô rồi đi xuống, có dấu lặng để thả tay. Dây này sẽ có mặt trong âm giai Sol trưởng ở Chặng 4.',
+      },
       {
         type: 'exercise',
         exerciseId: 'd-string-0123',
@@ -364,6 +369,7 @@ export const stage3Lessons: Lesson[] = [
       minutes: 12,
     },
     passCriteria: [
+      'Tôi chạy bài "Dây Sol: 0 – 1 – 2 – 3 – 2 – 1 – 0" ở 60 BPM, chế độ "Tự nghe", với độ chính xác từ 70% trở lên.',
       'Tôi chạy bài "Dây Rê: 0 – 1 – 2 – 3 – 2 – 1 – 0" ở 60 BPM, chế độ "Tự nghe", với độ chính xác từ 75% trở lên.',
       'Tôi chạy bài "Âm giai Rê trưởng, một quãng tám" ở 60 BPM, chế độ "Tự nghe", với độ chính xác từ 75% trở lên.',
     ],

@@ -25,6 +25,13 @@ export const stage3Exercises: Exercise[] = [
     notes: notes('E5 F#5 G#5 A5 | G#5 F#5 E5 R | E5:2 F#5:2 | G#5:2 A5:2 | G#5:2 F#5:2 | E5:4'),
   },
   {
+    id: 'g-string-0123',
+    title: 'Dây Sol: 0 – 1 – 2 – 3 – 2 – 1 – 0',
+    ...PATTERN,
+    key: 'G',
+    notes: notes('G3 A3 B3 C4 | B3 A3 G3 R | G3:2 A3:2 | B3:2 C4:2 | B3:2 A3:2 | G3:4'),
+  },
+  {
     id: 'd-string-0123',
     title: 'Dây Rê: 0 – 1 – 2 – 3 – 2 – 1 – 0',
     ...PATTERN,

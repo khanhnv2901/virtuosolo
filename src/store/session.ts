@@ -106,10 +106,14 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   // ----- Trước Chặng 3: lên dây → bài đang dở → ôn checklist bài trước -----
   if (current && current.stage <= 2) {
     const prev = previousLesson(current.id)
-    const tune = Math.max(1, Math.round(minutes * 0.15))
+    // Chưa học xong bài 0.3 (lên dây an toàn) thì chưa có bước lên dây: buổi tập chỉ gồm bài đang học (+ ôn bài trước).
+    const tuningTaught = !!progress.lessons['0.3']?.completedAt
+    const tune = tuningTaught ? Math.max(1, Math.round(minutes * 0.15)) : 0
     const review = prev ? Math.max(2, Math.round(minutes * 0.2)) : 0
     const main = Math.max(1, minutes - tune - review)
-    const steps: SessionStep[] = [tunerStep('warmup', tune), lessonStep('piece', current.id, current.title, main)]
+    const steps: SessionStep[] = []
+    if (tune > 0) steps.push(tunerStep('warmup', tune))
+    steps.push(lessonStep('piece', current.id, current.title, main))
     if (prev) steps.push(lessonStep('review', prev.id, prev.title, review, 'review'))
     return { date: dateKey, minutes, phase: 'foundation', steps }
   }

@@ -165,4 +165,26 @@ describe('ExerciseRunner — một đồng hồ audio cho đếm vào, con trỏ
     for (const g of gaps) expect(g).toBeCloseTo(1, 5)
     r.stop()
   })
+
+  it('start idempotent: hai lần gọi cùng lúc chỉ tạo một bộ lập lịch', async () => {
+    const r = new ExerciseRunner({ exercise, bpm: 120, mode: 'self', metronome: true, score }, vi.fn())
+    await Promise.all([r.start(), r.start()])
+    for (let t = 0.1; t < 2.2; t += 0.1) advanceTo(t)
+    r.stop()
+    const times = ticks.map((x) => x.time)
+    expect(new Set(times.map((x) => x.toFixed(4))).size).toBe(times.length) // không có tick trùng giờ
+  })
+
+  it('stop trong lúc đang khởi động huỷ lần khởi động: không có tick, không onFinish', async () => {
+    const onFinish = vi.fn()
+    const r = new ExerciseRunner({ exercise, bpm: 120, mode: 'self', metronome: true, score }, onFinish)
+    const starting = r.start()
+    r.stop()
+    await starting
+    expect(r.currentPhase).toBe('done')
+    advanceTo(1)
+    advanceTo(5)
+    expect(ticks).toHaveLength(0)
+    expect(onFinish).not.toHaveBeenCalled()
+  })
 })

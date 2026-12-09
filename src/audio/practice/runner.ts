@@ -55,6 +55,7 @@ export class ExerciseRunner {
   private frames: PitchFrame[] = []
   private phase: RunPhase = 'idle'
   private endedAt = Number.NaN
+  private starting = false
   private readonly meter: Meter
 
   constructor(
@@ -81,7 +82,13 @@ export class ExerciseRunner {
 
   /** Gọi trong cử chỉ người dùng. */
   async start(): Promise<void> {
+    // Idempotent: gọi lần hai (khi đang mở khoá audio hoặc đã chạy) không tạo thêm bộ lập lịch.
+    if (this.phase !== 'idle' || this.starting) return
+    this.starting = true
     const ctx = await unlockAudio()
+    this.starting = false
+    // `stop()` đến trong lúc chờ → huỷ lần khởi động đang treo.
+    if ((this.phase as RunPhase) === 'done') return
     this.ctx = ctx
     const scheduler = new MetronomeScheduler({
       now: () => ctx.currentTime,
@@ -173,6 +180,13 @@ export class ExerciseRunner {
     }
   }
 
+  /** Khoá khuynh hướng "midi:dây:ngón" của nốt thứ `index` (nếu bài tập có ghi dây/ngón). */
+  private tagOf(index: number): string | undefined {
+    const n = this.cfg.exercise.notes[index]
+    if (!n || n.midi === null || n.string === undefined || n.finger === undefined) return undefined
+    return `${n.midi}:${n.string}:${n.finger}`
+  }
+
   /** Các nốt đã kết thúc (đủ thời gian để chấm), chấm ngay — dùng cho chế độ "Nhìn". */
   finishedResults(): NoteResult[] {
     const ctx = this.ctx
@@ -182,7 +196,7 @@ export class ExerciseRunner {
     for (const n of this.tl.notes) {
       if (n.midi === null) continue
       if (now - this.t0 < n.end + 0.12) break
-      out.push(scoreNote({ index: n.index, midi: n.midi, start: this.t0 + n.start, end: this.t0 + n.end }, this.frames, this.cfg.score))
+      out.push(scoreNote({ index: n.index, midi: n.midi, start: this.t0 + n.start, end: this.t0 + n.end, tag: this.tagOf(n.index) }, this.frames, this.cfg.score))
     }
     return out
   }
@@ -190,7 +204,7 @@ export class ExerciseRunner {
   /** Chấm toàn bộ lượt. */
   results(): NoteResult[] {
     if (Number.isNaN(this.t0)) return []
-    const windows = this.tl.notes.map((n) => ({ index: n.index, midi: n.midi, start: this.t0 + n.start, end: this.t0 + n.end }))
+    const windows = this.tl.notes.map((n) => ({ index: n.index, midi: n.midi, start: this.t0 + n.start, end: this.t0 + n.end, tag: this.tagOf(n.index) }))
     return scoreRun(windows, this.frames, this.cfg.score)
   }
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { summarize, type NoteGrade, type NoteResult } from '../../audio/pitch/scoring'
 import { getExercise } from '../../content/violin'
 import { parseNote } from '../../music/notes'
+import { ARROW_GLYPH, correctionArrow } from '../../audio/pitch/direction'
 import { buildReport, markFor } from './report'
 
 const A4 = parseNote('A4')
@@ -9,19 +10,19 @@ const B4 = parseNote('B4')
 const ex = getExercise('a-string-0123')!
 const opts = { tolGood: 10 }
 
-function res(index: number, midi: number, grade: NoteGrade, cents?: number, heardMidi?: number): NoteResult {
-  return { index, midi, grade, cents, heardMidi, voiced: 30 }
+function res(index: number, midi: number, grade: NoteGrade, cents?: number, heardMidi?: number, key = String(midi)): NoteResult {
+  return { index, midi, key, grade, cents, heardMidi, voiced: 30 }
 }
 
 describe('markFor — ký hiệu bằng hình dạng và chữ, không chỉ màu', () => {
   it('chuẩn', () => expect(markFor(res(0, A4, 'good', 2))).toMatchObject({ symbol: '✓', tone: 'good' }))
-  it('gần/lệch cao → ↑ kèm cent', () => {
-    expect(markFor(res(0, A4, 'near', 18))).toMatchObject({ symbol: '↑', cents: '+18', tone: 'near' })
-    expect(markFor(res(0, A4, 'off', 31))).toMatchObject({ symbol: '↑', tone: 'bad' })
+  it('CAO → ↓ (hạ xuống) kèm cent, cùng quy ước với tuner', () => {
+    expect(markFor(res(0, A4, 'near', 18))).toMatchObject({ symbol: '↓', cents: '+18', tone: 'near' })
+    expect(markFor(res(0, A4, 'off', 31))).toMatchObject({ symbol: '↓', tone: 'bad' })
   })
-  it('thấp → ↓', () => {
+  it('THẤP → ↑ (nâng lên)', () => {
     const m = markFor(res(0, B4, 'near', -22))
-    expect(m.symbol).toBe('↓')
+    expect(m.symbol).toBe('↑')
     expect(m.cents).toBe('−22')
     expect(m.label).toContain('thấp 22 cent')
   })
@@ -35,6 +36,25 @@ describe('markFor — ký hiệu bằng hình dạng và chữ, không chỉ mà
     const m = markFor(res(0, A4, 'missed'))
     expect(m.symbol).toBe('–')
     expect(m.label).toContain('chưa nghe thấy')
+  })
+})
+
+describe('một quy ước mũi tên cho tuner, "Nhìn" và báo cáo', () => {
+  it('thấp → lên, cao → xuống (đi kèm chữ thấp/cao)', () => {
+    expect(correctionArrow(-18)).toBe('up')
+    expect(correctionArrow(18)).toBe('down')
+    // báo cáo và ô lệch dùng đúng hàm đó
+    for (const c of [-40, -18, -11, 11, 18, 40]) {
+      const m = markFor(res(0, A4, Math.abs(c) <= 25 ? 'near' : 'off', c))
+      expect(m.symbol).toBe(ARROW_GLYPH[correctionArrow(c)])
+      expect(m.label).toContain(c < 0 ? 'thấp' : 'cao')
+    }
+  })
+  it('trình chơi "Nhìn" và tuner dùng cùng hàm (kiểm bằng mã nguồn)', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const file of ['src/features/practice/ExercisePlayer.tsx', 'src/features/tuner/Tuner.tsx']) {
+      expect(readFileSync(file, 'utf8'), file).toContain('correctionArrow')
+    }
   })
 })
 
@@ -76,7 +96,7 @@ describe('buildReport', () => {
     const report = buildReport(ex, 60, results, s)
     expect(report.trends).toHaveLength(1)
     expect(report.trends[0]).toContain('Si4')
-    expect(report.trends[0]).toContain('ngón 1 dây A')
+    expect(report.trends[0]).toContain('ngón 1 dây La')
     expect(report.trends[0]).toContain('thấp')
     expect(report.advice).toContain('drone La')
   })
@@ -90,5 +110,12 @@ describe('buildReport', () => {
     const report = buildReport(ex, 60, low, summarize(low, opts))
     expect(report.sentence).not.toMatch(/(^|\s)sao(\s|$)|huy hiệu|điểm/i)
     expect(report.sentence.length).toBeGreaterThan(10)
+  })
+  it('khuynh hướng theo khoá có dây/ngón: ghi đúng ngón 4, không gộp với dây buông', () => {
+    const E5 = parseNote('E5')
+    const results = [res(0, E5, 'off', -20, undefined, `${E5}:A:4`), res(1, E5, 'off', -24, undefined, `${E5}:A:4`), res(2, E5, 'good', 0, undefined, `${E5}:E:0`)]
+    const report = buildReport(getExercise('finger4-vs-open')!, 60, results, summarize(results, opts))
+    expect(report.trends).toHaveLength(1)
+    expect(report.trends[0]).toContain('ngón 4 dây La')
   })
 })

@@ -238,6 +238,20 @@ describe('ProgressV2: migrate V1 → V2', () => {
     expect(ex?.history).toHaveLength(1)
     expect(ex).not.toHaveProperty('junk')
   })
+  it('khoá khuynh hướng "midi:dây:ngón" được giữ; khoá lạ bị bỏ; bản cũ chỉ có midi vẫn nhập được', () => {
+    const run = { accuracy: 0.5, bpm: 60, date: '2026-02-01' }
+    const out = migrateProgress({ version: 2, log: [], exercises: { a: { runs: 1, best: run, last: run, tendency: { '76:A:4': -18.26, '71': 3, 'x:y': 1, '76:Z:9': 2 } } } })
+    expect(out?.exercises.a?.tendency).toEqual({ '76:A:4': -18.3, '71': 3 })
+  })
+  it('bỏ id __proto__, ngày không có thật, giới hạn số mục và độ dài ref của nhật ký', () => {
+    const run = { accuracy: 0.5, bpm: 60, date: '2026-02-01' }
+    const exercises = JSON.parse('{"__proto__": {"runs":1,"best":{"accuracy":1,"bpm":60,"date":"2026-02-01"},"last":{"accuracy":1,"bpm":60,"date":"2026-02-01"},"tendency":{}}}')
+    const items = Array.from({ length: 100 }, (_, i) => ({ kind: 'tool', ref: i === 0 ? 'r'.repeat(500) : `t${i}` }))
+    const out = migrateProgress({ version: 2, exercises: { ...exercises, ok: { runs: 1, best: run, last: run } }, log: [{ date: '2026-99-99', minutes: 5, items: [] }, { date: '2026-02-31', minutes: 5, items: [] }, { date: '2026-02-28', minutes: 5, items }] })
+    expect(Object.keys(out?.exercises ?? {})).toEqual(['ok'])
+    expect(out?.log).toHaveLength(1)
+    expect(out?.log[0]?.items).toHaveLength(39) // 40 đầu tiên, trừ mục có ref quá dài
+  })
   it('chuẩn hoá log: tối đa 400 mục, ghi chú ≤ 280 ký tự, bỏ mục sai', () => {
     const entries = Array.from({ length: 450 }, (_, i) => ({ date: '2026-03-01', minutes: i, items: [{ kind: 'exercise', ref: 'x', accuracy: 0.5 }] }))
     const out = migrateProgress({ version: 2, exercises: {}, log: [...entries, { date: 'bad', minutes: 5, items: [] }, { date: '2026-03-02', minutes: 5, items: [{ kind: 'zzz', ref: 'q' }], feel: 9, note: 'x'.repeat(500) }] })

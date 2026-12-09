@@ -16,6 +16,8 @@ export interface NoteWindow {
   midi: number | null
   start: number
   end: number
+  /** Nhóm khuynh hướng: "midi:dây:ngón" (vd "76:A:4"); không có thì nhóm theo cao độ MIDI */
+  tag?: string
 }
 
 export type NoteGrade = 'good' | 'near' | 'off' | 'wrong' | 'missed'
@@ -23,6 +25,8 @@ export type NoteGrade = 'good' | 'near' | 'off' | 'wrong' | 'missed'
 export interface NoteResult {
   index: number
   midi: number
+  /** Khoá nhóm khuynh hướng (xem NoteWindow.tag) */
+  key: string
   grade: NoteGrade
   /** Độ lệch trung vị (cent, dương = cao). Có với good/near/off/wrong. */
   cents?: number
@@ -55,18 +59,18 @@ function median(values: number[]): number {
 }
 
 /** Chấm một nốt (không phải dấu lặng). `frames` có thể chứa cả khung ngoài cửa sổ. */
-export function scoreNote(window: NoteWindow & { midi: number }, frames: readonly PitchFrame[], opts: ScoreOptions): NoteResult {
-  const duration = window.end - window.start
-  const from = window.start + Math.min(duration * HEAD_TRIM_RATIO, HEAD_TRIM_MAX)
-  const to = window.end - duration * TAIL_TRIM_RATIO
+export function scoreNote(win: NoteWindow & { midi: number }, frames: readonly PitchFrame[], opts: ScoreOptions): NoteResult {
+  const duration = win.end - win.start
+  const from = win.start + Math.min(duration * HEAD_TRIM_RATIO, HEAD_TRIM_MAX)
+  const to = win.end - duration * TAIL_TRIM_RATIO
   const inRegion = frames.filter((f) => f.t >= from && f.t < to)
   const voicedFrames = inRegion.filter((f): f is PitchFrame & { hz: number } => f.hz !== null)
-  const base = { index: window.index, midi: window.midi, voiced: voicedFrames.length }
+  const base = { index: win.index, midi: win.midi, key: win.tag ?? String(win.midi), voiced: voicedFrames.length }
 
   if (inRegion.length === 0 || voicedFrames.length / inRegion.length < MIN_VOICED_RATIO) return { ...base, grade: 'missed' }
   if (to - from < SHORT_REGION && voicedFrames.length < MIN_SHORT_FRAMES) return { ...base, grade: 'missed' }
 
-  const target = midiToHz(window.midi, opts.a4)
+  const target = midiToHz(win.midi, opts.a4)
   const centsList = voicedFrames.map((f) => 1200 * Math.log2(f.hz / target))
   const cents = median(centsList)
   if (Math.abs(cents) > WRONG_CENTS) {
@@ -89,6 +93,8 @@ export function scoreRun(windows: readonly NoteWindow[], frames: readonly PitchF
 }
 
 export interface Tendency {
+  /** Khoá nhóm: "midi:dây:ngón" hoặc "midi" */
+  key: string
   midi: number
   /** Độ lệch trung bình có dấu (cent) */
   meanCents: number
@@ -102,29 +108,31 @@ export interface RunSummary {
   counts: Record<NoteGrade, number>
   /** Khuynh hướng nổi bật: cao độ xuất hiện ≥ 2 lần và |trung bình| > tolGood; xếp theo độ lệch giảm dần */
   tendencies: Tendency[]
-  /** Độ lệch trung bình theo mọi cao độ có ít nhất một mẫu (lưu vào tiến độ) */
-  meanByMidi: Record<number, number>
+  /** Độ lệch trung bình theo từng khoá (cao độ + dây + ngón) có ít nhất một mẫu — lưu vào tiến độ */
+  meanByKey: Record<string, number>
 }
 
 export function summarize(results: readonly NoteResult[], opts: Pick<ScoreOptions, 'tolGood'>): RunSummary {
   const counts: Record<NoteGrade, number> = { good: 0, near: 0, off: 0, wrong: 0, missed: 0 }
-  const samples = new Map<number, number[]>()
+  const samples = new Map<string, { midi: number; list: number[] }>()
   for (const r of results) {
     counts[r.grade]++
     if ((r.grade === 'good' || r.grade === 'near' || r.grade === 'off') && r.cents !== undefined) {
-      const list = samples.get(r.midi) ?? []
-      list.push(r.cents)
-      samples.set(r.midi, list)
+      const entry = samples.get(r.key) ?? { midi: r.midi, list: [] }
+      entry.list.push(r.cents)
+      samples.set(r.key, entry)
     }
   }
   const scored = results.length
-  const meanByMidi: Record<number, number> = {}
+  const meanByKey: Record<string, number> = {}
   const tendencies: Tendency[] = []
-  for (const [midi, list] of samples) {
+  for (const [key, { midi, list }] of samples) {
     const mean = list.reduce((a, b) => a + b, 0) / list.length
-    meanByMidi[midi] = Math.round(mean * 10) / 10
-    if (list.length >= 2 && Math.abs(mean) > opts.tolGood) tendencies.push({ midi, meanCents: mean, count: list.length })
+    meanByKey[key] = Math.round(mean * 10) / 10
+    // Dây buông (ngón 0) là chuyện lên dây, không phải khuynh hướng của ngón tay: không nêu thành khuynh hướng.
+    const openString = key.endsWith(':0')
+    if (!openString && list.length >= 2 && Math.abs(mean) > opts.tolGood) tendencies.push({ key, midi, meanCents: mean, count: list.length })
   }
   tendencies.sort((a, b) => Math.abs(b.meanCents) - Math.abs(a.meanCents))
-  return { accuracy: scored === 0 ? 0 : (counts.good + counts.near) / scored, scored, counts, tendencies, meanByMidi }
+  return { accuracy: scored === 0 ? 0 : (counts.good + counts.near) / scored, scored, counts, tendencies, meanByKey }
 }

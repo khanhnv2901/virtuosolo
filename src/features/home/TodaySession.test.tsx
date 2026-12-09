@@ -27,7 +27,7 @@ describe('TodaySession', () => {
   it('chưa bắt đầu: hiện xem trước các bước và nút bắt đầu', () => {
     setup()
     expect(screen.getByRole('heading', { name: 'Buổi tập hôm nay' })).toBeInTheDocument()
-    expect(screen.getByText('Lên dây')).toBeInTheDocument()
+    expect(screen.queryByText('Lên dây')).not.toBeInTheDocument() // chưa học 0.3
     expect(screen.getByText(/0\.1 · Các bộ phận của đàn và vĩ/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Bắt đầu buổi tập' })).toBeInTheDocument()
     expect(useTodaySession.getState().plan).toBeNull()
@@ -45,12 +45,12 @@ describe('TodaySession', () => {
 
   it('bỏ qua bước, kết thúc sớm, ghi một mục nhật ký với cảm nhận và ghi chú', async () => {
     const user = userEvent.setup()
-    const plan = (await import('../../store/session')).buildSession({ lessons: {}, exercises: {} }, new Date(), 15)
+    const plan = (await import('../../store/session')).buildSession({ lessons: Object.fromEntries(['0.1', '0.2', '0.3'].map((id) => [id, { checks: [], completedAt: 'x' }])), exercises: {} }, new Date(), 15)
     useTodaySession.getState().start(plan, 0)
     useTodaySession.getState().completeStep(plan.steps[0]?.id ?? '')
     setup()
-    await user.click(screen.getAllByRole('button', { name: 'Bỏ qua' })[0] as HTMLElement)
-    expect(screen.getByText(/Đã bỏ qua/)).toBeInTheDocument()
+    for (const b of screen.getAllByRole('button', { name: 'Bỏ qua' })) await user.click(b)
+    expect(screen.getAllByText(/Đã bỏ qua/).length).toBeGreaterThan(1)
     // đã giải quyết hết các bước → nút kết thúc chính
     await user.click(screen.getByRole('button', { name: 'Kết thúc buổi tập' }))
     await user.click(screen.getByRole('radio', { name: 'Dễ' }))

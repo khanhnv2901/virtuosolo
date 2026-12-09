@@ -91,6 +91,24 @@ describe('scoreNote', () => {
   })
 })
 
+describe('khuynh hướng theo cao độ + dây + ngón', () => {
+  const E5 = parseNote('E5')
+  const tagged = (index: number, tag: string, from: number, cents: number): [NoteWindow, PitchFrame[]] => [{ index, midi: E5, start: from, end: from + 1, tag }, frames(from, from + 1, E5, cents)]
+  it('Mi5 bằng ngón 4 và Mi5 dây buông không bị gộp', () => {
+    const parts = [tagged(0, `${E5}:A:4`, 0, -18), tagged(1, `${E5}:A:4`, 1, -20), tagged(2, `${E5}:E:0`, 2, 0), tagged(3, `${E5}:E:0`, 3, -3)]
+    const res = scoreRun(parts.map((p) => p[0]), parts.flatMap((p) => p[1]), opts)
+    const s = summarize(res, opts)
+    expect(s.tendencies).toHaveLength(1)
+    expect(s.tendencies[0]?.key).toBe(`${E5}:A:4`)
+    expect(Object.keys(s.meanByKey).sort()).toEqual([`${E5}:A:4`, `${E5}:E:0`].sort())
+  })
+  it('dây buông không thành khuynh hướng dù lệch', () => {
+    const parts = [tagged(0, `${E5}:E:0`, 0, -25), tagged(1, `${E5}:E:0`, 1, -26)]
+    const s = summarize(scoreRun(parts.map((p) => p[0]), parts.flatMap((p) => p[1]), opts), opts)
+    expect(s.tendencies).toEqual([])
+  })
+})
+
 describe('scoreRun + summarize', () => {
   const B4 = A4 + 2
   const windows = [win(0, A4, 0, 1), win(1, null, 1, 2), win(2, B4, 2, 3), win(3, A4, 3, 4), win(4, B4, 4, 5), win(5, A4, 5, 6)]
@@ -114,7 +132,7 @@ describe('scoreRun + summarize', () => {
     expect(s.tendencies[0]?.midi).toBe(B4)
     expect(s.tendencies[0]?.meanCents).toBeCloseTo(-20, 0)
     expect(s.tendencies[0]?.count).toBe(2)
-    expect(s.meanByMidi[B4]).toBeCloseTo(-20, 0)
+    expect(s.meanByKey[String(B4)]).toBeCloseTo(-20, 0)
   })
   it('một lần duy nhất thì chưa thành khuynh hướng', () => {
     const s = summarize(scoreRun([win(0, B4, 2, 3)], frames(2, 3, B4, -22), opts), opts)

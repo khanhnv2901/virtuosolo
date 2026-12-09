@@ -18,15 +18,21 @@ const ex = (accuracy: number, date: string): SessionInput['exercises'][string] =
 const sum = (steps: { minutes: number }[]) => steps.reduce((a, s) => a + s.minutes, 0)
 
 describe('buildSession — trước khi xong Chặng 2', () => {
-  it('người mới: lên dây → bài đầu tiên (không có bài trước để ôn)', () => {
+  it('người mới: chỉ bài đầu tiên — chưa có bước lên dây vì chưa học bài 0.3 (lên dây an toàn)', () => {
     const plan = buildSession(none, '2026-05-04', 15)
     expect(plan.phase).toBe('foundation')
-    expect(plan.steps.map((s) => [s.kind, s.ref])).toEqual([
-      ['tool', 'tuner'],
-      ['lesson', '0.1'],
-    ])
+    expect(plan.steps.map((s) => [s.kind, s.ref])).toEqual([['lesson', '0.1']])
+    expect(plan.steps[0]?.href).toBe('/hoc/0.1')
+    expect(plan.steps[0]?.minutes).toBe(15)
+  })
+  it('đang học 0.3 hoặc sớm hơn: chỉ bài đang học + ôn bài trước, không có bước lên dây', () => {
+    const plan = buildSession({ lessons: done('0.1', '0.2'), exercises: {} }, '2026-05-04', 15)
+    expect(plan.steps.map((s) => [s.kind, s.ref])).toEqual([['lesson', '0.3'], ['review', '0.2']])
+  })
+  it('có bước lên dây từ khi đã xong 0.3', () => {
+    const plan = buildSession({ lessons: done('0.1', '0.2', '0.3'), exercises: {} }, '2026-05-04', 15)
+    expect(plan.steps[0]).toMatchObject({ kind: 'tool', ref: 'tuner' })
     expect(plan.steps[0]?.href).toBe('/cong-cu/len-day')
-    expect(plan.steps[1]?.href).toBe('/hoc/0.1')
   })
   it('đang dở bài giữa chừng: lên dây → bài hiện tại → ôn checklist bài trước', () => {
     const plan = buildSession({ lessons: done('0.1', '0.2', '0.3', '1.1'), exercises: {} }, '2026-05-04', 20)
@@ -38,7 +44,7 @@ describe('buildSession — trước khi xong Chặng 2', () => {
   })
   it('tổng phút khớp thời lượng yêu cầu', () => {
     for (const m of [10, 15, 20, 30]) {
-      const plan = buildSession({ lessons: done('0.1'), exercises: {} }, '2026-05-04', m)
+      const plan = buildSession({ lessons: done('0.1', '0.2', '0.3'), exercises: {} }, '2026-05-04', m)
       expect(sum(plan.steps)).toBe(m)
     }
   })
@@ -84,6 +90,7 @@ describe('buildSession — từ Chặng 3', () => {
         'a-string-0123': ex(0.4, '2026-05-02'),
         'e-string-0123': ex(0.95, '2026-05-02'),
         'd-string-0123': ex(0.8, '2026-05-02'),
+        'g-string-0123': ex(0.85, '2026-05-02'),
         'scale-a-major-1oct': ex(0.7, '2026-05-02'),
         // scale-d-major-1oct chưa tập
       },

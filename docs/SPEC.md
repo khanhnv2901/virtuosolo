@@ -52,6 +52,12 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Bù trễ micro chỉnh tay cho phần chấm cao độ.
 - Thiết kế chi tiết: §10.
 
+### v0.4.0 — "Chỉn chu"
+- Hệ bề mặt ba tầng (giấy, mặt đàn có viền purfling, khay điều khiển) cho các công cụ; tuner có xác nhận "đã chuẩn ổn định", Hz và dải ổn định (ẩn ở Tự nghe); metronome có con lắc, hình dạng phách, mức chọn nhanh, nhấn giữ và phím tắt.
+- Trang bài học có mục lục dính (desktop), thanh tiến độ đọc (mobile/tablet) và thẻ hoàn thành; Trang chủ gọn trong màn hình đầu, buổi tập hằng ngày vẫn ở đầu trang; bản đồ giáo trình phân biệt trạng thái bằng hình dạng; thanh rail cho tablet 768–1023 px (§4).
+- Minh hoạ tay và tư thế vẽ lại thành một khối liền, đối chiếu với giáo trình thuộc phạm vi công cộng; chưa được giáo viên violin duyệt.
+- Không đổi logic tiến độ, buổi tập, chấm điểm, âm thanh, micro hay camera.
+
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
 ## 3. Kiến trúc

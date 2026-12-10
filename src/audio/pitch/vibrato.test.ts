@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest'
+import { seededRandom } from './testSignals'
+import {
+  analyzeVibrato,
+  percentile,
+  rateBand,
+  rateMatches,
+  targetRateHz,
+  widthBand,
+  type VibratoFrame,
+} from './vibrato'
+
+const FRAME_DT = 1 / 60
+
+/** Dãy khung tổng hợp: sin `rate` Hz, biên độ `amp` cent quanh `center`, `seconds` giây, nhiễu ± `noise`. */
+function synth(rate: number, amp: number, seconds: number, opts: { center?: number; noise?: number; seed?: number; jitter?: number } = {}): VibratoFrame[] {
+  const rand = seededRandom(opts.seed ?? 3)
+  const out: VibratoFrame[] = []
+  let phase = 0
+  for (let t = 0; t <= seconds; t += FRAME_DT) {
+    const r = rate * (1 + (opts.jitter ?? 0) * (rand() * 2 - 1))
+    phase += 2 * Math.PI * r * FRAME_DT
+    out.push({ t, cents: (opts.center ?? 0) + amp * Math.sin(phase) + (opts.noise ?? 0) * (rand() * 2 - 1) })
+  }
+  return out
+}
+
+describe('analyzeVibrato', () => {
+  it('đo sin 5 Hz ±15 cent: rate ≈ 5, width ≈ 30', () => {
+    const s = analyzeVibrato(synth(5, 15, 4))
+    expect(s).not.toBeNull()
+    expect(s!.rateHz).toBeGreaterThan(4.7)
+    expect(s!.rateHz).toBeLessThan(5.3)
+    expect(s!.widthCents).toBeGreaterThan(26)
+    expect(s!.widthCents).toBeLessThan(34)
+    expect(s!.regular).toBe(true)
+  })
+
+  it('mức đỉnh và tâm: rung đi xuống từ cao độ đúng (đỉnh 0, đáy −30)', () => {
+    const s = analyzeVibrato(synth(5.5, 15, 4, { center: -15 }))!
+    expect(s.topCents).toBeGreaterThan(-4)
+    expect(s.topCents).toBeLessThan(1)
+    expect(s.centerCents).toBeGreaterThan(-17)
+    expect(s.centerCents).toBeLessThan(-13)
+  })
+
+  it('nốt đứng yên ±2 cent nhiễu → null', () => {
+    expect(analyzeVibrato(synth(0, 0, 4, { noise: 2 }))).toBeNull()
+  })
+
+  it('dao động hẹp (±3 cent) → null (chưa thấy rung)', () => {
+    expect(analyzeVibrato(synth(5, 3, 4))).toBeNull()
+  })
+
+  it('rung không đều (tốc độ lúc nhanh lúc chậm) → regularity > 0,25', () => {
+    const frames: VibratoFrame[] = []
+    let phase = 0
+    for (let t = 0; t <= 4; t += FRAME_DT) {
+      phase += 2 * Math.PI * (5.5 + 2.8 * Math.sin(2 * Math.PI * 0.9 * t)) * FRAME_DT
+      frames.push({ t, cents: 15 * Math.sin(phase) })
+    }
+    const s = analyzeVibrato(frames)
+    expect(s).not.toBeNull()
+    expect(s!.regularity).toBeGreaterThan(0.25)
+    expect(s!.regular).toBe(false)
+  })
+
+  it('dao động 2 Hz (chế độ theo nhịp) vẫn đo được trong cửa sổ 3 giây', () => {
+    const s = analyzeVibrato(synth(2, 15, 4))
+    expect(s).not.toBeNull()
+    expect(s!.rateHz).toBeGreaterThan(1.7)
+    expect(s!.rateHz).toBeLessThan(2.3)
+    expect(s!.widthCents).toBeGreaterThan(22)
+  })
+
+  it('chịu được nhiễu và dao động 6 Hz ±10 cent', () => {
+    const s = analyzeVibrato(synth(6, 10, 4, { noise: 2 }))!
+    expect(s.rateHz).toBeGreaterThan(5.5)
+    expect(s.rateHz).toBeLessThan(6.5)
+    expect(s.widthCents).toBeGreaterThan(16)
+    expect(s.widthCents).toBeLessThan(24)
+  })
+
+  it('chịu được xu hướng trôi cao độ chậm', () => {
+    const frames = synth(5, 15, 4).map((f) => ({ t: f.t, cents: (f.cents as number) + 8 * f.t }))
+    const s = analyzeVibrato(frames)!
+    expect(s.rateHz).toBeGreaterThan(4.6)
+    expect(s.rateHz).toBeLessThan(5.4)
+  })
+
+  it('ít hơn 1,5 giây có tiếng → null', () => {
+    expect(analyzeVibrato(synth(5, 15, 1.2))).toBeNull()
+  })
+
+  it('khung không có tiếng bị bỏ: nửa cửa sổ im lặng → null', () => {
+    const frames = synth(5, 15, 4).map((f) => (f.t > 1 && f.t < 3.2 ? { t: f.t, cents: null } : f))
+    expect(analyzeVibrato(frames)).toBeNull()
+  })
+
+  it('chỉ dùng 3 giây gần nhất', () => {
+    const early = synth(0, 0, 3, { noise: 1 })
+    const late = synth(5, 15, 3.5).map((f) => ({ t: f.t + 3, cents: f.cents }))
+    const s = analyzeVibrato([...early, ...late])
+    expect(s).not.toBeNull()
+    expect(s!.rateHz).toBeGreaterThan(4.6)
+  })
+
+  it('ngoài dải 1,5–9 Hz → null', () => {
+    expect(analyzeVibrato(synth(12, 15, 4))).toBeNull()
+    expect(analyzeVibrato([])).toBeNull()
+  })
+})
+
+describe('mốc tham khảo', () => {
+  it('rateBand / widthBand', () => {
+    expect(rateBand(3)).toBe('slow')
+    expect(rateBand(5)).toBe('ok')
+    expect(rateBand(8)).toBe('fast')
+    expect(widthBand(5)).toBe('barely')
+    expect(widthBand(12)).toBe('narrow')
+    expect(widthBand(30)).toBe('good')
+    expect(widthBand(60)).toBe('wide')
+  })
+
+  it('tần số mong muốn = BPM × nhịp / 60; khớp trong ±0,4 Hz', () => {
+    expect(targetRateHz(60, 4)).toBe(4)
+    expect(targetRateHz(80, 3)).toBe(4)
+    expect(rateMatches(4.3, 4)).toBe(true)
+    expect(rateMatches(4.5, 4)).toBe(false)
+  })
+
+  it('percentile nội suy tuyến tính', () => {
+    expect(percentile([0, 10], 50)).toBe(5)
+    expect(percentile([1, 2, 3, 4, 5], 85)).toBeCloseTo(4.4)
+    expect(percentile([], 50)).toBeNaN()
+  })
+})

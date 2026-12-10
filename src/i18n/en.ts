@@ -584,6 +584,7 @@ export const en: Dictionary = {
       barely: 'Barely any vibrato. Let the finger pad roll a little wider.',
       narrow: 'A little narrow. Aim for about 15–40 cents.',
       good: 'A good width (15–40 cents).',
+      broad: 'A little wide (over 40 cents). Narrow it a little.',
       wide: 'Too wide; it sounds out of tune. Narrow it down.',
     },
     regularHint: {
@@ -602,7 +603,7 @@ export const en: Dictionary = {
     breakDone: 'Rested, carry on',
     safetyTitle: 'Keep it light and short',
     safetyBody:
-      'Practise vibrato for 5 minutes at most per session in the first week. Stop at once if you feel pain or tiredness in the wrist, thumb or forearm; if your shoulder or jaw tightens, stop, relax, then slow down.',
+      'Practice vibrato for 5 minutes at most per session in the first week. Stop at once if you feel pain or tiredness in the wrist, thumb or forearm; if your shoulder or jaw tightens, stop, relax, then slow down.',
   },
   tools: {
     title: 'Tools',

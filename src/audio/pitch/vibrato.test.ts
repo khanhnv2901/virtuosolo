@@ -111,6 +111,63 @@ describe('analyzeVibrato', () => {
   })
 })
 
+/** Nhiễu Gauss (Box–Muller) từ bộ sinh xác định. */
+function gauss(rand: () => number): number {
+  return Math.sqrt(-2 * Math.log(Math.max(1e-12, rand()))) * Math.cos(2 * Math.PI * rand())
+}
+
+describe('nốt đứng yên có nhiễu từng khung KHÔNG bị nhận là rung', () => {
+  for (const sigma of [2, 3]) {
+    it(`Gauss σ=${sigma} cent, 50 hạt giống → null`, () => {
+      let seen = 0
+      for (let seed = 1; seed <= 50; seed++) {
+        const rand = seededRandom(seed * 7919)
+        const frames: VibratoFrame[] = []
+        for (let t = 0; t <= 4; t += FRAME_DT) frames.push({ t, cents: sigma * gauss(rand) })
+        if (analyzeVibrato(frames) !== null) seen++
+      }
+      expect(seen).toBe(0)
+    })
+  }
+  it('đều ±5 cent (uniform) trên 50 hạt giống → null', () => {
+    let seen = 0
+    for (let seed = 1; seed <= 50; seed++) if (analyzeVibrato(synth(0, 0, 4, { noise: 5, seed })) !== null) seen++
+    expect(seen).toBe(0)
+  })
+  it('vẫn đo được 2 Hz, 5 Hz ±15, 6,5 Hz ±20, 8,5 Hz (kể cả có nhiễu σ=2)', () => {
+    const cases: Array<[number, number]> = [[2, 15], [5, 15], [6.5, 20], [8.5, 15]]
+    for (const [rate, amp] of cases) {
+      for (const seed of [1, 2, 3]) {
+        const rand = seededRandom(seed)
+        const frames = synth(rate, amp, 4).map((fr) => ({ t: fr.t, cents: (fr.cents as number) + 2 * gauss(rand) }))
+        const st = analyzeVibrato(frames)
+        expect(st, `${rate} Hz seed ${seed}`).not.toBeNull()
+        expect(Math.abs((st as { rateHz: number }).rateHz - rate), `${rate} Hz`).toBeLessThan(rate * 0.12 + 0.2)
+        expect((st as { widthCents: number }).widthCents).toBeGreaterThan(amp)
+      }
+    }
+  })
+  it('beat mode thấp nhất: 40 BPM × 2 nhịp = 1,33 Hz vẫn đọc được (tối thiểu 1,2 Hz)', () => {
+    const st = analyzeVibrato(synth(1.33, 20, 4))
+    expect(st).not.toBeNull()
+    expect(st!.rateHz).toBeGreaterThan(1.2)
+    expect(st!.rateHz).toBeLessThan(1.5)
+  })
+})
+
+describe('quãng im lặng ngắn không làm rung đều thành "chưa đều"', () => {
+  it('khoảng trống 0,1–0,15 giây giữa nốt rung đều 5 Hz: vẫn đều', () => {
+    for (const gap of [0.1, 0.13, 0.15]) {
+      const frames = synth(5, 15, 4).map((fr) => (fr.t > 2.3 && fr.t < 2.3 + gap ? { t: fr.t, cents: null } : fr))
+      const st = analyzeVibrato(frames)
+      expect(st, `gap ${gap}`).not.toBeNull()
+      expect(st!.regularity, `gap ${gap}`).toBeLessThan(0.25)
+      expect(st!.rateHz).toBeGreaterThan(4.6)
+      expect(st!.rateHz).toBeLessThan(5.4)
+    }
+  })
+})
+
 describe('mốc tham khảo', () => {
   it('rateBand / widthBand', () => {
     expect(rateBand(3)).toBe('slow')
@@ -119,6 +176,7 @@ describe('mốc tham khảo', () => {
     expect(widthBand(5)).toBe('barely')
     expect(widthBand(12)).toBe('narrow')
     expect(widthBand(30)).toBe('good')
+    expect(widthBand(45)).toBe('broad')
     expect(widthBand(60)).toBe('wide')
   })
 

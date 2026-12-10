@@ -30,16 +30,21 @@ export const VIBRATO_WINDOW_SEC = 3
 export const VIBRATO_MIN_VOICED_SEC = 1.5
 /** Cửa sổ trung bình trượt để trừ xu hướng (giây) */
 export const DETREND_SEC = 0.4
-export const VIBRATO_MIN_HZ = 1.5
+export const VIBRATO_MIN_HZ = 1.2
 export const VIBRATO_MAX_HZ = 9
-/** Dưới độ rộng này (cent) coi là chưa rung */
-export const VIBRATO_MIN_WIDTH = 8
+/** Dưới độ rộng này (cent) coi là chưa rung (đủ lớn để rung nhiễu ±vài cent từng khung không bị nhận nhầm) */
+export const VIBRATO_MIN_WIDTH = 10
 export const REGULAR_MAX = 0.25
 /** Vùng chết quanh 0 khi đếm cắt qua 0, để nhiễu ±vài cent không tạo chu kỳ giả */
-const CROSSING_DEADBAND = 3
+const CROSSING_DEADBAND = 4.5
+/** Cửa sổ trung vị THEO THỜI GIAN (giây) lọc nhiễu từng khung trước khi đếm chu kỳ */
+export const MEDIAN_WINDOW_SEC = 0.045
+/** Nửa chu kỳ ngắn hơn mức này (giây) bị bỏ: nhanh hơn ~9 Hz thì không phải rung */
+const MIN_HALF_CYCLE = 0.055
 /** Khoảng cách giữa hai khung lớn hơn mức này (giây) = có quãng không tiếng */
 const MAX_GAP = 0.12
 const MIN_HALF_CYCLES = 3
+const MIN_RUN_FRAMES = 8
 
 /** Mốc tham khảo (SPEC §12.2) */
 export const RATE_BEGINNER: readonly [number, number] = [4, 6]
@@ -51,7 +56,7 @@ export const WIDTH_WIDE = 50
 export const RATE_MATCH_TOLERANCE = 0.4
 
 export type RateBand = 'slow' | 'ok' | 'fast'
-export type WidthBand = 'barely' | 'narrow' | 'good' | 'wide'
+export type WidthBand = 'barely' | 'narrow' | 'good' | 'broad' | 'wide'
 
 export function rateBand(hz: number): RateBand {
   if (hz < RATE_BEGINNER[0]) return 'slow'
@@ -64,7 +69,7 @@ export function widthBand(cents: number): WidthBand {
   if (cents < WIDTH_GOOD[0]) return 'narrow'
   if (cents <= WIDTH_GOOD[1]) return 'good'
   if (cents > WIDTH_WIDE) return 'wide'
-  return 'good'
+  return 'broad'
 }
 
 /** Tần số rung mong muốn (Hz) = BPM × số nhịp rung mỗi phách / 60 */
@@ -107,8 +112,39 @@ function voicedSeconds(v: readonly Voiced[]): number {
   return total
 }
 
+/** Chia thành các đoạn liên tục (khoảng cách giữa hai khung ≤ MAX_GAP): quãng im lặng không được tính vào nửa chu kỳ nào. */
+function splitRuns(v: readonly Voiced[]): Voiced[][] {
+  const runs: Voiced[][] = []
+  let cur: Voiced[] = []
+  for (const p of v) {
+    const last = cur[cur.length - 1]
+    if (last && p.t - last.t > MAX_GAP) {
+      runs.push(cur)
+      cur = []
+    }
+    cur.push(p)
+  }
+  if (cur.length) runs.push(cur)
+  return runs
+}
+
+/** Trung vị theo thời gian: mỗi khung lấy trung vị của các khung trong ±window/2 giây. */
+function timeMedian(v: readonly Voiced[], window: number): number[] {
+  const half = window / 2
+  const out: number[] = []
+  let lo = 0
+  for (let i = 0; i < v.length; i++) {
+    const t = (v[i] as Voiced).t
+    while (lo < i && (v[lo] as Voiced).t < t - half) lo++
+    const vals: number[] = []
+    for (let j = lo; j < v.length && (v[j] as Voiced).t <= t + half; j++) vals.push((v[j] as Voiced).c)
+    out.push(median(vals))
+  }
+  return out
+}
+
 /** Trừ xu hướng bằng trung bình trượt (giây) quanh mỗi khung, theo thời gian. */
-function detrend(v: readonly Voiced[], span: number): number[] {
+function detrend(v: readonly Voiced[], values: readonly number[], span: number): number[] {
   const half = span / 2
   const out: number[] = []
   let lo = 0
@@ -116,16 +152,60 @@ function detrend(v: readonly Voiced[], span: number): number[] {
   let sum = 0
   for (let i = 0; i < v.length; i++) {
     const t = (v[i] as Voiced).t
-    while (hi < v.length && (v[hi] as Voiced).t <= t + half) sum += (v[hi++] as Voiced).c
-    while (lo < hi && (v[lo] as Voiced).t < t - half) sum -= (v[lo++] as Voiced).c
-    out.push((v[i] as Voiced).c - sum / (hi - lo))
+    while (hi < v.length && (v[hi] as Voiced).t <= t + half) sum += values[hi++] as number
+    while (lo < hi && (v[lo] as Voiced).t < t - half) sum -= values[lo++] as number
+    out.push((values[i] as number) - sum / (hi - lo))
   }
   return out
 }
 
+interface Segment {
+  start: number
+  end: number
+  sign: 1 | -1
+  min: number
+  max: number
+}
+
+/** Các nửa chu kỳ ĐẦY ĐỦ trong một đoạn liên tục (bỏ đoạn đầu và cuối dở dang). */
+function halfCycles(run: readonly Voiced[]): Segment[] {
+  const f = timeMedian(run, MEDIAN_WINDOW_SEC)
+  const d = detrend(run, f, DETREND_SEC)
+  const segments: Segment[] = []
+  let sign: 1 | -1 | 0 = 0
+  let cur: Segment | null = null
+  for (let i = 0; i < run.length; i++) {
+    const di = d[i] as number
+    const p = run[i] as Voiced
+    const fi = p.c // độ rộng lấy từ cent thô (trung vị làm dẹt đỉnh khi lấy mẫu 60 khung/giây); phát hiện chu kỳ dùng chuỗi đã lọc
+    const next: 1 | -1 | 0 = di > CROSSING_DEADBAND ? 1 : di < -CROSSING_DEADBAND ? -1 : 0
+    if (next !== 0 && next !== sign) {
+      let tc = p.t
+      if (i > 0 && sign !== 0) {
+        const prev = run[i - 1] as Voiced
+        const dp = d[i - 1] as number
+        tc = dp === di ? p.t : prev.t + ((0 - dp) / (di - dp)) * (p.t - prev.t)
+        tc = Math.min(p.t, Math.max(prev.t, tc))
+      }
+      if (cur) cur.end = tc
+      cur = { start: tc, end: tc, sign: next, min: fi, max: fi }
+      segments.push(cur)
+      sign = next
+    }
+    if (cur) {
+      cur.min = Math.min(cur.min, fi)
+      cur.max = Math.max(cur.max, fi)
+      cur.end = Math.max(cur.end, p.t)
+    }
+  }
+  return segments.slice(1, -1)
+}
+
 /**
  * Đo rung ngón trên cửa sổ 3 giây gần nhất của `frames`. Trả null khi chưa đủ tiếng hoặc chưa thấy dao động
- * (độ rộng < 8 cent, không đủ chu kỳ, hoặc tần số ngoài 1,5–9 Hz) — nghĩa là "chưa thấy rung", không phải lỗi.
+ * (độ rộng < 10 cent, không đủ chu kỳ, hoặc tần số ngoài 1,2–9 Hz) — nghĩa là "chưa thấy rung", không phải lỗi.
+ * Nhiễu từng khung được lọc bằng trung vị theo thời gian (~50 ms) và vùng chết khi đếm cắt qua 0; mỗi đoạn có tiếng
+ * liên tục được xử lý riêng, nên một quãng im lặng ngắn không làm sai độ đều.
  */
 export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | null {
   let latest = -Infinity
@@ -137,67 +217,27 @@ export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | 
     if (f.cents !== null && Number.isFinite(f.cents) && f.t > from) v.push({ t: f.t, c: f.cents })
   }
   v.sort((a, b) => a.t - b.t)
-  if (v.length < 8 || voicedSeconds(v) < VIBRATO_MIN_VOICED_SEC) return null
+  if (v.length < MIN_RUN_FRAMES || voicedSeconds(v) < VIBRATO_MIN_VOICED_SEC) return null
 
-  const d = detrend(v, DETREND_SEC)
-
-  // Cắt qua 0 có vùng chết: chỉ đổi dấu khi |d| vượt ngưỡng; ghi lại thời điểm nội suy.
-  interface Segment {
-    start: number
-    end: number
-    sign: 1 | -1
-    min: number
-    max: number
-  }
-  const segments: Segment[] = []
-  let sign: 1 | -1 | 0 = 0
-  let cur: Segment | null = null
-  for (let i = 0; i < v.length; i++) {
-    const di = d[i] as number
-    const p = v[i] as Voiced
-    const next: 1 | -1 | 0 = di > CROSSING_DEADBAND ? 1 : di < -CROSSING_DEADBAND ? -1 : 0
-    if (next !== 0 && next !== sign) {
-      // thời điểm cắt: nội suy giữa khung trước và khung này theo d
-      let tc = p.t
-      if (i > 0 && sign !== 0) {
-        const prev = v[i - 1] as Voiced
-        const dp = d[i - 1] as number
-        tc = dp === di ? p.t : prev.t + ((0 - dp) / (di - dp)) * (p.t - prev.t)
-        tc = Math.min(p.t, Math.max(prev.t, tc))
-      }
-      if (cur) cur.end = tc
-      cur = { start: tc, end: tc, sign: next, min: p.c, max: p.c }
-      segments.push(cur)
-      sign = next
-    }
-    if (cur) {
-      cur.min = Math.min(cur.min, p.c)
-      cur.max = Math.max(cur.max, p.c)
-      cur.end = Math.max(cur.end, p.t)
+  const halves: number[] = []
+  const widths: number[] = []
+  for (const run of splitRuns(v)) {
+    if (run.length < MIN_RUN_FRAMES) continue
+    const segs = halfCycles(run)
+    // nửa chu kỳ quá ngắn là nhiễu: bỏ nó (và không dùng làm cặp tính độ rộng)
+    const ok = segs.map((s) => s.end - s.start >= MIN_HALF_CYCLE)
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i] as Segment
+      if (!ok[i]) continue
+      halves.push(s.end - s.start)
+      const n = segs[i + 1]
+      if (n && ok[i + 1]) widths.push((s.sign === 1 ? s.max : n.max) - (s.sign === 1 ? n.min : s.min))
     }
   }
-  // Bỏ đoạn đầu và đoạn cuối (dở dang).
-  const full = segments.slice(1, -1)
-  if (full.length < MIN_HALF_CYCLES) return null
-
-  const halves = full.map((s) => s.end - s.start)
+  if (halves.length < MIN_HALF_CYCLES || widths.length === 0) return null
   const meanHalf = halves.reduce((a, b) => a + b, 0) / halves.length
-  if (meanHalf <= 0) return null
   const rateHz = 1 / (2 * meanHalf)
   if (rateHz < VIBRATO_MIN_HZ || rateHz > VIBRATO_MAX_HZ) return null
-
-  // Độ rộng: mỗi cặp đoạn liền kề (một trên, một dưới) cho một giá trị đỉnh-đến-đáy.
-  const widths: number[] = []
-  for (let i = 0; i + 1 < segments.length; i++) {
-    const a = segments[i] as Segment
-    const b = segments[i + 1] as Segment
-    // chỉ tính khi cả hai đoạn không phải đoạn dở dang ở hai đầu
-    if (i === 0 || i + 1 === segments.length - 1) continue
-    const hiSeg = a.sign === 1 ? a : b
-    const loSeg = a.sign === 1 ? b : a
-    widths.push(hiSeg.max - loSeg.min)
-  }
-  if (widths.length === 0) return null
   const widthCents = median(widths)
   if (widthCents < VIBRATO_MIN_WIDTH) return null
 

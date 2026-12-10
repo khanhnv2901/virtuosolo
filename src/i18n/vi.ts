@@ -569,6 +569,7 @@ export const vi = {
       barely: 'Gần như chưa rung. Cho bụng ngón lăn rộng hơn một chút.',
       narrow: 'Hơi hẹp. Mục tiêu khoảng 15–40 cent.',
       good: 'Độ rộng tốt (15–40 cent).',
+      broad: 'Hơi rộng (trên 40 cent). Thu hẹp lại một chút.',
       wide: 'Quá rộng, nghe như lạc giọng. Thu hẹp lại.',
     },
     regularHint: {

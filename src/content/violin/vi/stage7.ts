@@ -175,7 +175,7 @@ export const stage7Lessons: Lesson[] = [
       {
         type: 'tip',
         title: 'Nếu máy chưa thấy rung',
-        text: 'Máy chỉ báo "chưa thấy rung" khi dao động quá nhỏ (dưới khoảng 8 cent) hoặc chưa đều. Thử cho bụng ngón lăn rộng hơn một chút, nhưng không gồng. Độ rộng tốt khoảng 15 – 40 cent.',
+        text: 'Máy chỉ báo "chưa thấy rung" khi dao động quá nhỏ (dưới khoảng 10 cent) hoặc quá chậm hay quá nhanh để là nhịp rung. Nếu nhịp rung còn lúc nhanh lúc chậm, máy vẫn hiện số đo và ghi "Chưa đều". Thử cho bụng ngón lăn rộng hơn một chút, nhưng không gồng. Độ rộng tốt khoảng 15 – 40 cent.',
       },
       { type: 'tip', title: 'Về trình chơi', text: PLAYER_TIP },
     ],

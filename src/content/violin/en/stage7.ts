@@ -175,7 +175,7 @@ export const stage7LessonsEn: Lesson[] = [
       {
         type: 'tip',
         title: 'If the meter does not see vibrato',
-        text: 'The meter says “No vibrato seen yet” when the oscillation is too small (under about 8 cents) or not even. Try letting the pad roll a little wider, without tensing. A good width is about 15 – 40 cents.',
+        text: 'The meter says “No vibrato seen yet” when the oscillation is too small (under about 10 cents) or too slow or too fast to be a vibrato pulse. If the pulses speed up and slow down, it still shows a reading and marks it “Uneven”. Try letting the pad roll a little wider, without tensing. A good width is about 15 – 40 cents.',
       },
       { type: 'tip', title: 'About the player', text: PLAYER_TIP },
     ],

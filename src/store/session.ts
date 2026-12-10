@@ -40,6 +40,13 @@ export interface SessionInput {
   startStage?: StageId | null
 }
 
+/** Khối rung ngón (SPEC §12.7) không quá ngần này phút, kể cả khi buổi tập dài. */
+export const VIBRATO_BLOCK_MAX_MINUTES = 5
+
+/** Bài tập rung ngón của khối Kỹ thuật từ Chặng 7. */
+const VIBRATO_PULSE = 'vib-pulse-e5'
+const VIBRATO_LONG = ['vib-long-a-pos3', 'vib-long-a-pos1'] as const
+
 /** Giọng xoay vòng của khối Kỹ thuật từ Chặng 5 (mỗi ngày một giọng). */
 export const STAGE5_KEYS = ['A', 'D', 'G', 'C'] as const
 
@@ -126,7 +133,7 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   }
 
   // ----- Từ Chặng 3: Khởi động (20 %) → Kỹ thuật (35 %) → Bài (45 %) -----
-  const stage: StageId = current ? current.stage : 6
+  const stage: StageId = current ? current.stage : 7
   const currentIdx = current ? lessonIndex(current.id) : lessonIds.length
   const allExercises = getExercises()
   const warm = Math.round(minutes * 0.2)
@@ -146,7 +153,19 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   }
   const technical = allExercises.filter((e) => (e.kind === 'pattern' || e.kind === 'scale' || e.kind === 'arpeggio') && reached(e))
   const techPicks: typeof technical = []
-  if (stage >= 6) {
+  // Từ Chặng 7 (SPEC §12.7): khối rung ngón ≤ 5 phút; thời gian Kỹ thuật còn lại dành cho âm giai thế 3 của Chặng 6.
+  const vibratoSteps: SessionStep[] = []
+  if (stage >= 7) {
+    const pulse = technical.find((e) => e.id === VIBRATO_PULSE)
+    const longs = VIBRATO_LONG.flatMap((id) => technical.filter((e) => e.id === id))
+    const passed73 = !!progress.lessons['7.3']?.completedAt
+    const vib = !passed73 || longs.length === 0 ? pulse : longs[ordinal % longs.length]
+    const scale = technical.find((e) => e.id === 'scale-g-major-pos3')
+    const vibMinutes = vib ? Math.max(1, Math.min(VIBRATO_BLOCK_MAX_MINUTES, tech)) : 0
+    if (vib) vibratoSteps.push(exerciseStep('technique', vib, vibMinutes))
+    const rest = tech - vibMinutes
+    if (scale && (rest >= 2 || !vib)) vibratoSteps.push(exerciseStep('technique', scale, Math.max(1, rest)))
+  } else if (stage >= 6) {
     // Từ Chặng 6 (SPEC §11.4): một bài đổi thế (shift-1-a / shift-2-a luân phiên theo ngày) + âm giai Sol trưởng ở thế 3.
     // Chỉ dùng bài đã được giới thiệu; chưa có bài nào thì rơi xuống nhóm chung bên dưới (bài thế 3 của bài 6.1).
     const shifts = technical.filter((e) => e.id === 'shift-1-a' || e.id === 'shift-2-a')
@@ -165,21 +184,30 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
     if (arpeggio) techPicks.push(arpeggio)
     if (scale) techPicks.push(scale)
   }
-  if (techPicks.length === 0) {
+  if (vibratoSteps.length > 0) {
+    steps.push(...vibratoSteps)
+  } else if (techPicks.length === 0) {
     let pool = technical.filter((e) => e.stage === stage)
     if (pool.length === 0) pool = technical.filter((e) => e.stage >= 3)
     techPicks.push(...rank(pool, progress, ordinal))
   }
-  const techCount = Math.min(techPicks.length, tech >= 8 ? 2 : 1)
+  const techCount = vibratoSteps.length > 0 ? 0 : Math.min(techPicks.length, tech >= 8 ? 2 : 1)
   for (let i = 0; i < techCount; i++) {
     const ex = techPicks[i]
     if (ex) steps.push(exerciseStep('technique', ex, Math.max(1, Math.floor(tech / techCount))))
   }
 
-  // Từ Chặng 6 khối Bài là «Ode an die Freude» ở thế 3 khi đã mở bài 6.4.
-  const pos3Song = stage >= 6 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3' && reached(e)) : []
-  const songs = pos3Song.length > 0 ? pos3Song : allExercises.filter((e) => e.kind === 'song' && reached(e))
-  const useSong = !current || pos3Song.length > 0 || (ordinal % 3 === 0 && songs.length > 0)
+  // Từ Chặng 6 khối Bài là «Ode an die Freude» ở thế 3 khi đã mở bài 6.4; từ khi mở bài 7.5 là bản có rung ngón.
+  const vibSong = stage >= 7 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3-vib' && reached(e)) : []
+  const pos3Song = vibSong.length === 0 && stage >= 6 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3' && reached(e)) : []
+  const songs = vibSong.length > 0 ? vibSong : pos3Song.length > 0 ? pos3Song : allExercises.filter((e) => e.kind === 'song' && reached(e))
+  // Bài 7.1, 7.2 là bài động tác chưa có bài tập chấm: khối Bài là chính bài học (≤ 5 phút, vì là phần rung ngón).
+  const motionLesson = current !== undefined && (current.id === '7.1' || current.id === '7.2')
+  if (motionLesson && current) {
+    steps.push(lessonStep('piece', current.id, current.title, Math.min(piece, VIBRATO_BLOCK_MAX_MINUTES)))
+    return { date: dateKey, minutes, phase: 'practice', steps }
+  }
+  const useSong = !current || vibSong.length > 0 || pos3Song.length > 0 || (ordinal % 3 === 0 && songs.length > 0)
   if (useSong && songs.length > 0) {
     const song = rank(songs, progress, ordinal)[0]
     if (song) steps.push(exerciseStep('piece', song, piece))

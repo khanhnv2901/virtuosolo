@@ -80,9 +80,14 @@ export function scoreNote(win: NoteWindow & { midi: number }, frames: readonly P
   if (to - from < SHORT_REGION && voicedFrames.length < MIN_SHORT_FRAMES) return { ...base, grade: 'missed' }
 
   const target = midiToHz(win.midi, opts.a4)
-  const centsList = voicedFrames.map((f) => 1200 * Math.log2(f.hz / target))
+  let centsList = voicedFrames.map((f) => 1200 * Math.log2(f.hz / target))
   let cents = median(centsList)
-  if (opts.vibrato && percentile(centsList, 90) - percentile(centsList, 10) >= VIBRATO_SPREAD_CENTS) cents = percentile(centsList, VIBRATO_TOP_PERCENTILE)
+  if (opts.vibrato) {
+    // Gập các khung nhảy quãng tám (±1200 cent) về quanh trung vị: nếu không, phân vị 85 bị vài khung lỗi kéo đi.
+    const mid = cents
+    centsList = centsList.map((c) => c - 1200 * Math.round((c - mid) / 1200))
+    if (percentile(centsList, 90) - percentile(centsList, 10) >= VIBRATO_SPREAD_CENTS) cents = percentile(centsList, VIBRATO_TOP_PERCENTILE)
+  }
   if (Math.abs(cents) > WRONG_CENTS) {
     const heardHz = median(voicedFrames.map((f) => f.hz))
     return { ...base, grade: 'wrong', cents, heardMidi: Math.round(hzToMidi(heardHz, opts.a4)) }

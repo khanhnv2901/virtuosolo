@@ -179,3 +179,17 @@ describe('scoreNote với opts.vibrato (SPEC §12.4)', () => {
     expect(scoreNote(w, fr, vib).cents).toBeCloseTo(scoreNote(w, fr, opts).cents ?? 0, 6)
   })
 })
+
+describe('scoreNote vibrato: khung lỗi quãng tám', () => {
+  const w = { index: 0, midi: A4, start: 1, end: 3 }
+  const vib = { ...opts, vibrato: true }
+  it('nốt thẳng có 20% khung nhảy lên một quãng tám vẫn chấm đúng', () => {
+    const fr = frames(1, 3, A4, 0).map((f, i) => (i % 5 === 0 && f.hz !== null ? { t: f.t, hz: f.hz * 2 } : f))
+    const r = scoreNote(w, fr, vib)
+    expect(r.grade).toBe('good')
+  })
+  it('nốt rung đúng có vài khung lỗi quãng tám (lên và xuống) vẫn "đúng"', () => {
+    const fr = frames(1, 3, A4, -15, { vibrato: 15 }).map((f, i) => (i % 7 === 0 && f.hz !== null ? { t: f.t, hz: f.hz * (i % 14 === 0 ? 2 : 0.5) } : f))
+    expect(scoreNote(w, fr, vib).grade).toBe('good')
+  })
+})

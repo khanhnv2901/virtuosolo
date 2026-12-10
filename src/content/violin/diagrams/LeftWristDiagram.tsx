@@ -1,29 +1,56 @@
 import type { ReactNode } from 'react'
 import { t } from '../../../i18n'
-import { CheckIcon, CrossIcon, DiagramFrame, INNER_STROKE, Leader, Note, OUTER_STROKE, SkinShape, smoothPath } from './common'
+import { CheckIcon, CrossIcon, DiagramFrame, Leader, Note, OUTER_STROKE } from './common'
 import type { Point } from './common'
+import { Engraving, ENGRAVING_SIZE, engravingHeight } from './engraving'
+import type { EngravingId } from './engraving'
 
 const W = 400
-const H = 400
+const PANEL_W = 386
+const PANEL_X = 7
 
-/** Cần đàn nhìn từ bên cạnh: thanh gỗ phong + mặt phím gỗ mun phía trên. */
-function Neck() {
-  return (
-    <g>
-      <rect x={20} y={100} width={150} height={12} rx={5} fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
-      <rect x={20} y={95} width={150} height={6} rx={2} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
-    </g>
-  )
-}
+/**
+ * Hai hình vẽ có chung một tỉ lệ (cần đàn dày như nhau ở cả hai, ≈ 10,5 đơn vị gốc) và đặt giữa ô,
+ * nên so sánh trực tiếp được. Toạ độ dưới đây là toạ độ trong ô.
+ */
+const K = 1.45
+const PIC_W = ENGRAVING_SIZE.wristStraight.w * K
+const PIC_X = (PANEL_W - PIC_W) / 2
+const PIC_Y = 40
 
-function Panel({ x, ok, title, lines, children }: { x: number; ok: boolean; title: string; lines: readonly string[]; children: ReactNode }) {
+const STRAIGHT_H = 258
+const BENT_H = 316
+const STRAIGHT_Y = 34
+const BENT_Y = STRAIGHT_Y + STRAIGHT_H + 10
+const H = BENT_Y + BENT_H + 8
+
+const at = (x: number, y: number): Point => [PIC_X + x * K, PIC_Y + y * K]
+
+function Panel({
+  y,
+  height,
+  ok,
+  title,
+  lines,
+  picture,
+  children,
+}: {
+  y: number
+  height: number
+  ok: boolean
+  title: string
+  lines: readonly string[]
+  picture: EngravingId
+  children: ReactNode
+}) {
+  const captionTop = PIC_Y + engravingHeight(picture, PIC_W) + 22
   return (
-    <g transform={`translate(${x} 40)`}>
+    <g transform={`translate(${PANEL_X} ${y})`}>
       <rect
         x={0}
         y={0}
-        width={190}
-        height={344}
+        width={PANEL_W}
+        height={height}
         rx={14}
         fill={ok ? 'var(--c-good-soft)' : 'var(--c-bad-soft)'}
         fillOpacity={0.35}
@@ -35,9 +62,10 @@ function Panel({ x, ok, title, lines, children }: { x: number; ok: boolean; titl
       <text x={40} y={29} fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
         {title}
       </text>
+      <Engraving id={picture} x={PIC_X} y={PIC_Y} width={PIC_W} />
       {children}
       {lines.map((line, i) => (
-        <text key={line} x={12} y={[290, 309, 327][i] ?? 327} fontSize={15.2} fontWeight={i === 0 ? 600 : 400} fill={i === 0 ? 'var(--c-ink)' : 'var(--c-ink-soft)'}>
+        <text key={line} x={14} y={captionTop + i * 19} fontSize={15.2} fontWeight={i === 0 ? 600 : 400} fill={i === 0 ? 'var(--c-ink)' : 'var(--c-ink-soft)'}>
           {line}
         </text>
       ))}
@@ -45,90 +73,66 @@ function Panel({ x, ok, title, lines, children }: { x: number; ok: boolean; titl
   )
 }
 
-/**
- * Trục cẳng tay–bàn tay, ngón cái và ngón bấm (toạ độ trong ô 190 × 344; cần đàn: mặt phím y 95–101, gỗ cần y 100–112).
- * Đúng: cẳng tay và bàn tay thẳng hàng, ngón cái chạm cạnh cần, kẽ tay cách mặt dưới cần một khoảng.
- * Sai: cổ tay gập, bàn tay dựng đứng và áp sát mặt dưới cần.
- */
-export const WRIST_GEOMETRY = {
-  right: {
-    arm: [[34, 252], [80, 206], [118, 168], [134, 150]] as readonly Point[],
-    thumb: [[126, 156], [122, 136], [118, 116]] as readonly Point[],
-    fingers: [[146, 146], [160, 112], [162, 84], [150, 70], [132, 74], [124, 90]] as readonly Point[],
-    gapTop: 112,
-    gapBottom: 136,
-  },
-  wrong: {
-    arm: [[28, 252], [60, 234], [92, 218], [104, 172], [108, 130]] as readonly Point[],
-    thumb: [[100, 136], [96, 124], [94, 112]] as readonly Point[],
-    fingers: [[118, 118], [134, 100], [140, 84], [130, 74], [116, 80], [112, 92]] as readonly Point[],
-    gapTop: 112,
-    gapBottom: 114,
-  },
-} as const
+const HALO = { stroke: 'var(--c-surface)', strokeWidth: 3, paintOrder: 'stroke' } as const
 
-const HALO ={ stroke: 'var(--c-surface)', strokeWidth: 3, paintOrder: 'stroke' } as const
+function Tag({ x, y, anchor = 'start', soft = false, children }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; soft?: boolean; children: ReactNode }) {
+  return (
+    <text x={x} y={y + 4.8} textAnchor={anchor} fontSize={15.2} fontWeight={soft ? 400 : 600} fill={soft ? 'var(--c-ink-soft)' : 'var(--c-ink)'} {...HALO}>
+      {children}
+    </text>
+  )
+}
 
 export function LeftWristDiagram() {
   const d = t.diagrams.leftWrist
+  const gapTop = at(116, 26)
+  const gapBottom = at(116, 43)
   return (
     <DiagramFrame width={W} height={H} maxWidth={440} title={d.title} desc={d.desc}>
-      <Note x={200} y={18} anchor="middle" size={15.2} fill="var(--c-ink)" weight={600}>
+      <Note x={200} y={16} anchor="middle" size={15.2} fill="var(--c-ink)" weight={600}>
         {d.heading}
       </Note>
 
       {/* ĐÚNG: cẳng tay – cổ tay – bàn tay trên một đường thẳng; cần đàn tựa nhẹ, còn khoảng trống ở kẽ ngón cái–trỏ */}
-      <Panel x={7} ok title={d.rightTitle} lines={d.rightLines}>
-        {/* các ngón vòng ra sau cần đàn rồi bấm xuống mặt phím (phần sau cần vẽ trước, cần đàn che lên) */}
-        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.right.fingers), w: 12 }]} />
-        <Neck />
-        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.right.arm), w: 30 }, { d: smoothPath(WRIST_GEOMETRY.right.thumb), w: 12 }]} />
-        {/* trục thẳng từ cẳng tay qua cổ tay lên bàn tay */}
-        <line x1={22} y1={264} x2={140} y2={146} stroke="var(--c-good)" strokeWidth={1.6} strokeDasharray="5 4" />
-        <path d="M 78 186 Q 88 194 98 186" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-        {/* khoảng trống giữa mặt dưới cần và kẽ ngón cái–trỏ */}
+      <Panel y={STRAIGHT_Y} height={STRAIGHT_H} ok title={d.rightTitle} lines={d.rightLines} picture="wristStraight">
         <g stroke="var(--c-good)" strokeWidth={OUTER_STROKE} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <path d="M 140 116 L 140 134 M 136 120 L 140 115 L 144 120 M 136 130 L 140 135 L 144 130" />
+          <path d={`M ${gapTop[0]} ${gapTop[1] + 2} L ${gapBottom[0]} ${gapBottom[1] - 2} M ${gapTop[0] - 4} ${gapTop[1] + 7} L ${gapTop[0]} ${gapTop[1] + 2} L ${gapTop[0] + 4} ${gapTop[1] + 7} M ${gapBottom[0] - 4} ${gapBottom[1] - 7} L ${gapBottom[0]} ${gapBottom[1] - 2} L ${gapBottom[0] + 4} ${gapBottom[1] - 7}`} />
         </g>
-        <Leader from={[96, 136]} to={[138, 126]} />
-        <text x={8} y={142} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
-          {d.gap}
-        </text>
-        <text x={66} y={256} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
-          {d.wristStraight}
-        </text>
-        <text x={18} y={84} fontSize={15.2} fill="var(--c-ink-soft)">
+        <Tag x={62} y={52} soft>
           {d.neck}
-        </text>
+        </Tag>
+        <Leader from={[104, 58]} to={at(80, 24)} />
+        <Tag x={150} y={138} anchor="end">
+          {d.gap}
+        </Tag>
+        <Leader from={[156, 136]} to={[gapTop[0] - 2, (gapTop[1] + gapBottom[1]) / 2]} />
+        <Tag x={156} y={170} anchor="end">
+          {d.wristStraight}
+        </Tag>
+        <Leader from={[162, 170]} to={at(112, 82)} />
       </Panel>
 
-      {/* SAI: cổ tay gập, lòng bàn tay đẩy lên, cần đàn lọt sâu vào kẽ tay và bị bóp */}
-      <Panel x={203} ok={false} title={d.wrongTitle} lines={d.wrongLines}>
-        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.wrong.fingers), w: 12 }]} />
-        <Neck />
-        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.wrong.arm), w: 30 }, { d: smoothPath(WRIST_GEOMETRY.wrong.thumb), w: 12 }]} />
-        {/* cung nhấn mạnh góc gập cổ tay */}
-        <path d="M 66 224 A 30 30 0 0 1 104 206" fill="none" stroke="var(--c-bad)" strokeWidth={2.2} strokeLinecap="round" />
-
-        {/* mũi tên bóp cần (trên xuống, dưới lên) */}
+      {/* SAI: cổ tay gập, cần đàn lọt sâu vào kẽ tay và bị bóp */}
+      <Panel y={BENT_Y} height={BENT_H} ok={false} title={d.wrongTitle} lines={d.wrongLines} picture="wristBent">
         <g stroke="var(--c-bad)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <path d="M 160 58 L 160 88 M 155 82 L 160 89 L 165 82" />
-          <path d="M 160 148 L 160 118 M 155 124 L 160 117 L 165 124" />
+          <path d={`M ${at(120, 1)[0]} ${at(120, 1)[1]} L ${at(120, 14)[0]} ${at(120, 14)[1] - 2} M ${at(120, 14)[0] - 5} ${at(120, 14)[1] - 8} L ${at(120, 14)[0]} ${at(120, 14)[1] - 2} L ${at(120, 14)[0] + 5} ${at(120, 14)[1] - 8}`} />
+          <path d={`M ${at(120, 56)[0]} ${at(120, 56)[1]} L ${at(120, 38)[0]} ${at(120, 38)[1] + 2} M ${at(120, 38)[0] - 5} ${at(120, 38)[1] + 8} L ${at(120, 38)[0]} ${at(120, 38)[1] + 2} L ${at(120, 38)[0] + 5} ${at(120, 38)[1] + 8}`} />
         </g>
-        <Leader from={[48, 164]} to={[112, 118]} />
-        <text x={6} y={176} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
-          {d.sunk}
-        </text>
-        <text x={74} y={266} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
-          {d.wristBent}
-        </text>
-        <text x={14} y={84} fontSize={15.2} fill="var(--c-ink-soft)">
+        <Tag x={62} y={52} soft>
           {d.neck}
-        </text>
-        <text x={184} y={50} textAnchor="end" fontSize={15.2} fill="var(--c-ink-soft)">
+        </Tag>
+        <Leader from={[112, 58]} to={at(70, 28)} />
+        <Tag x={252} y={50}>
           {d.squeeze}
-        </text>
+        </Tag>
+        <Tag x={62} y={142}>
+          {d.sunk}
+        </Tag>
+        <Leader from={[148, 140]} to={at(75, 45)} />
+        <Tag x={62} y={212}>
+          {d.wristBent}
+        </Tag>
+        <Leader from={[150, 212]} to={at(110, 92)} />
       </Panel>
     </DiagramFrame>
   )

@@ -22,7 +22,7 @@ export const diagramsVi = {
   },
   bowContact: {
     title: 'Điểm tiếp xúc giữa lông vĩ và dây đàn',
-    desc: 'Nhìn từ trên xuống phần dây của cây violin: cuối mặt phím (đầu mặt phím gần ngựa đàn nhất) ở phía trên, ngựa đàn ở phía dưới, bốn dây Sol, Rê, La, Mi chạy giữa hai chỗ đó. Cây vĩ nằm ngang cắt ngang các dây, song song với ngựa đàn; hai mũi tên cùng độ dài ở hai đầu vĩ cho thấy khoảng cách đến ngựa đàn đều nhau. Vùng điểm tiếp xúc tô màu là một dải hẹp nằm ở giữa, cách đều cuối mặt phím và ngựa đàn. Hai lỗ f hai bên ngựa đàn là mốc tham chiếu. Cây vĩ dài, vươn ra xa hai bên thân đàn, có gốc vĩ ở bên phải (phía dây Mi, nơi tay phải cầm) và đầu vĩ nhọn ở bên trái (phía dây Sol). Chơi gần ngựa đàn thì âm to và sáng hơn, cần nhiều lực hơn; chơi gần mặt phím thì âm nhỏ và dịu hơn, cần ít lực hơn.',
+    desc: 'Hình vẽ nét mực phần dây của cây violin nhìn từ trên xuống: cuối mặt phím (đầu mặt phím gần ngựa đàn nhất) ở phía trên, ngựa đàn ở phía dưới, bốn dây Sol, Rê, La, Mi chạy giữa hai chỗ đó, hai lỗ f hai bên ngựa đàn. Cây vĩ nằm ngang cắt ngang các dây ở giữa quãng đường từ cuối mặt phím đến ngựa đàn, song song với ngựa đàn; một dải tô màu quanh vĩ là điểm tiếp xúc, và có chấm trên từng dây. Nét đứt kéo dài mép ngựa đàn ra hai bên, hai mũi tên cùng độ dài từ hai đầu vĩ xuống nét đứt cho thấy khoảng cách đến ngựa đàn đều nhau. Cây vĩ vươn ra xa hai bên thân đàn, có gốc vĩ ở bên phải (phía dây Mi, nơi tay phải cầm) và đầu vĩ nhọn ở bên trái (phía dây Sol). Chơi gần ngựa đàn thì âm to và sáng hơn, cần nhiều lực hơn; chơi gần mặt phím thì âm nhỏ và dịu hơn, cần ít lực hơn.',
     frog: 'gốc vĩ',
     tip: 'đầu vĩ',
     fHole: 'Lỗ f',
@@ -68,7 +68,7 @@ export const diagramsVi = {
   },
   bowParts: {
     title: 'Các bộ phận của cây vĩ',
-    desc: 'Cây vĩ nằm ngang, gốc vĩ ở bên trái, đầu vĩ ở bên phải. Từ trái sang phải: ốc vĩ ở tận cùng, gốc vĩ màu đen, thân vĩ là thanh gỗ phía trên, lông vĩ là dải lông phía dưới, và đầu vĩ ở mút phải. Thân vĩ cong nhẹ vào phía lông vĩ, nên ở giữa khoảng cách giữa thân và lông hẹp hơn hai đầu.',
+    desc: 'Hình vẽ nét mực cây vĩ nằm ngang, gốc vĩ ở bên trái, đầu vĩ ở bên phải. Từ trái sang phải: ốc vĩ ở tận cùng bên trái, gốc vĩ là khối gỗ đen có miếng đệm, thân vĩ là thanh gỗ dài phía trên, lông vĩ là dải lông căng phía dưới, và đầu vĩ ở mút phải. Một đường nét đứt thẳng nối hai đầu thân vĩ cho thấy thân vĩ cong nhẹ vào phía lông vĩ, nên ở giữa khoảng cách giữa thân và lông hẹp hơn hai đầu.',
     frog: 'Gốc vĩ',
     frogTerm: 'frog',
     stick: 'Thân vĩ',
@@ -83,18 +83,17 @@ export const diagramsVi = {
     note2: 'Nét đứt: đường thẳng để so sánh.',
   },
   elbowLevels: {
-    title: 'Độ cao khuỷu tay phải theo từng dây',
-    desc: 'Hình vẽ từ góc nhìn của chính người chơi, nhìn xuống phía ngựa đàn. Có bốn ô, mỗi ô là một dây: Sol (G) ở bên trái, rồi Rê (D), La (A), Mi (E) bên phải. Trong mỗi ô, cung cong là ngựa đàn, cây vĩ nằm tiếp tuyến trên dây đang chơi, và dải dày nối từ vĩ tới chấm đậm là cẳng tay và khuỷu tay phải; thanh nét đứt ở mép phải mỗi ô gợi ý thân người; mặt phẳng cẳng tay nghiêng theo vĩ. Khi chơi dây Sol, khuỷu tay cao nhất, nằm trên nét đứt tham chiếu. Dây Rê khuỷu hơi cao, dây La hơi thấp, dây Mi khuỷu thấp nhất, nằm dưới nét đứt. Cánh tay hạ dần khi đi từ dây Sol sang dây Mi.',
-    heading1: 'Nhìn từ chỗ người chơi đứng, xuống phía ngựa đàn',
-    heading2: 'Dây Sol ở bên trái của bạn, dây Mi ở bên phải',
+    title: 'Độ cao khuỷu tay phải: dây Sol và dây Mi',
+    desc: 'Hai hình vẽ nét mực người chơi nhìn từ phía sau, cây đàn kẹp trên vai trái ở bên trái hình, cây vĩ nằm gần như ngang qua vai. Hai hình dùng chung một thang nên đầu và vai khớp nhau; một đường nét đứt nằm ngang chạy qua cả hai hình ở độ cao vai, và một vòng tròn đánh dấu khuỷu tay phải trên mỗi hình. Hình bên trái là dây Sol (G): khuỷu tay phải nâng cao, ngang tầm vai, nằm trên nét đứt. Hình bên phải là dây Mi (E): khuỷu tay phải thấp, áp gần sườn, nằm hẳn dưới nét đứt. Dây Rê và dây La nằm ở giữa hai mức này: khuỷu hạ dần từ dây Sol sang dây Mi.',
+    heading1: 'Nhìn từ phía sau người chơi',
+    heading2: 'Đàn ở vai trái, vĩ gần như nằm ngang',
     stringTitle: (name: string, id: string): string => `Dây ${name} (${id})`,
-    /** Mức khuỷu cho dây G, D, A, E. */
-    levels: ['Khuỷu cao nhất', 'Khuỷu hơi cao', 'Khuỷu hơi thấp', 'Khuỷu thấp nhất'],
-    summary1: 'Vĩ tiếp tuyến với từng dây;',
+    levelHigh: 'Khuỷu nâng cao',
+    levelLow: 'Khuỷu hạ thấp',
+    summary1: 'Dây Rê và dây La nằm giữa hai mức này;',
     summary2: 'khuỷu hạ dần từ Sol sang Mi.',
-    legendArm: 'Dải dày, chấm đậm: cẳng tay, khuỷu phải',
-    legendBow: 'Thanh mảnh nâu: vĩ trên dây đang chơi',
-    legendBody: 'Nét đứt: thân người, mức tham chiếu',
+    legendElbow: 'Vòng tròn: khuỷu tay phải',
+    legendShoulder: 'Nét đứt: mức vai, chung cho hai hình',
   },
   leftHandFrame: {
     title: 'Khung tay trái',
@@ -112,7 +111,7 @@ export const diagramsVi = {
   },
   leftWrist: {
     title: 'Cổ tay trái: thẳng và gập',
-    desc: 'Hai hình bàn tay trái nhìn từ bên cạnh, cầm cần đàn nằm ngang ở phía trên. Hình bên trái có dấu tích, là cách đúng: cẳng tay và bàn tay nằm trên một đường thẳng chéo lên, cổ tay thẳng; cần đàn tựa nhẹ vào đầu ngón cái ở phía dưới và cạnh gốc ngón trỏ vắt qua phía trên, còn một khoảng trống nhỏ, có mũi tên đánh dấu, giữa cần đàn và kẽ ngón cái–trỏ. Hình bên phải có dấu nhân, là lỗi: cẳng tay nằm gần ngang rồi cổ tay gập mạnh lên, cần đàn lọt xuống kẽ ngón cái–trỏ nên không còn khoảng trống, ngón cái và ngón trỏ bóp cần đàn lại, có mũi tên chỉ lực bóp.',
+    desc: 'Hai hình vẽ nét mực bàn tay trái nhìn từ bên cạnh, cầm cần đàn chạy chéo từ cuộn xoắn bên trái lên phía trên bên phải; hình trên có dấu tích, hình dưới có dấu nhân. Hình trên là cách đúng: cẳng tay và bàn tay nằm trên một đường thẳng chéo lên, cổ tay thẳng; cần đàn tựa nhẹ vào đầu ngón cái ở phía dưới, các ngón vòng qua phía trên, còn một khoảng trống nhỏ, có mũi tên đánh dấu, giữa cần đàn và kẽ ngón cái–trỏ. Hình dưới là lỗi: cổ tay gập mạnh, cần đàn lọt sâu xuống kẽ ngón cái–trỏ nên không còn khoảng trống, các ngón và ngón cái bóp cần đàn lại, có hai mũi tên chỉ lực bóp.',
     heading: 'Tay trái nhìn từ bên cạnh',
     rightTitle: 'Đúng',
     rightLines: ['Cổ tay thẳng, tay nhẹ', 'Cần tựa nhẹ, còn chỗ', 'trống trên kẽ ngón'],
@@ -127,7 +126,7 @@ export const diagramsVi = {
   },
   postureAngle: {
     title: 'Tư thế đặt đàn: góc 45 độ và độ cao cuộn xoắn',
-    desc: 'Hình trên nhìn từ trên xuống: đầu và hai vai của người chơi vẽ bằng hình đơn giản, mặt hướng lên phía trên hình. Từ vai trái và cằm, cây đàn chĩa chếch sang trái, lệch khoảng 45 độ so với đường thẳng phía trước người chơi (nét đứt); góc 45 độ được đánh dấu bằng một cung tròn. Hình dưới nhìn từ bên cạnh: cuộn xoắn của cây đàn nằm ngang tầm mũi hoặc cằm, nét đứt ngang nối từ mũi tới cuộn xoắn, và mặt hơi cúi nghiêng về phía cây đàn một chút.',
+    desc: 'Hình trên là hình vẽ nét mực nhìn thẳng từ trên xuống: người chơi quay mặt về phía trên hình, thấy đỉnh đầu và hai vai. Cây đàn đặt trên vai trái, chĩa chếch lên phía trái-trên, cuộn xoắn ở góc trên bên trái, tay trái đỡ cần đàn. Từ cằm kẻ một đường nét đứt thẳng lên phía trước người chơi; một cung tròn đánh dấu góc giữa đường đó và trục cây đàn, ghi “khoảng 45 độ”. Hình dưới nhìn từ bên cạnh: cuộn xoắn của cây đàn nằm ngang tầm mũi hoặc cằm, nét đứt ngang nối từ mũi tới cuộn xoắn, và mặt hơi cúi nghiêng về phía cây đàn một chút.',
     partA: 'a) Nhìn từ trên xuống',
     front: 'phía trước',
     head: 'Đầu',
@@ -141,7 +140,7 @@ export const diagramsVi = {
   },
   violinParts: {
     title: 'Các bộ phận của cây violin',
-    desc: 'Cây violin nhìn từ phía trước, đầu cuộn xoắn hướng lên. Từ trên xuống: cuộn xoắn (scroll), hộp trục có bốn trục lên dây (pegs), cần đàn (neck) là phần gỗ nối hộp trục với thân đàn, mặt phím (fingerboard) là thanh gỗ đen phủ lên cần đàn và kéo dài xuống thân đàn. Thân đàn có hai khuỷ C thắt lại ở eo, hai lỗ f (f-holes) hai bên ngựa đàn (bridge), đuôi đàn có bốn chốt chỉnh tinh (fine tuners) trên dây cuối đàn, và đệm cằm (chinrest) bên trái. Bốn dây từ trái sang phải là Sol (G), Rê (D), La (A), Mi (E), từ trầm đến cao.',
+    desc: 'Hình vẽ nét mực cây violin nhìn từ phía trước, cuộn xoắn hướng lên, đệm cằm ở bên trái. Từ trên xuống: cuộn xoắn (scroll), hộp trục có bốn trục lên dây (pegs) hai bên, cần đàn (neck) nối hộp trục với thân đàn, mặt phím (fingerboard) là thanh gỗ đen phủ lên cần đàn và kéo dài xuống thân đàn. Thân đàn có hai khuỷ C thắt lại ở eo, hai lỗ f (f-holes) hai bên ngựa đàn (bridge), đuôi đàn có bốn chốt chỉnh tinh (fine tuners) trên dây cuối đàn, và đệm cằm (chinrest) ở góc dưới bên trái. Bốn dây từ trái sang phải là Sol (G), Rê (D), La (A), Mi (E), từ trầm đến cao.',
     scroll: 'Cuộn xoắn',
     scrollTerm: 'scroll',
     neck: 'Cần đàn',

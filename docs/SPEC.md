@@ -68,7 +68,7 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Chặng 7: rung ngón (vibrato) theo từng bước — động tác không đàn, động tác trên đàn ở thế 3 chưa kéo vĩ, nhịp rung đều theo metronome, rung liên tục ở các ngón và ở thế 1, rung ngón trong giai điệu.
 - Công cụ mới **Máy đo rung ngón** (`/cong-cu/rung-ngon`): vẽ đường cao độ vài giây gần nhất, đo tần số rung (Hz), độ rộng (cent) và độ đều; chế độ "theo nhịp" so với số nhịp rung mong muốn.
 - Chấm cao độ hiểu rung ngón ở các bài tập Chặng 7 (không phạt nốt có rung đúng).
-- Thêm giọng và giai điệu mới để sang bản sau (Chặng 8 "sắp ra mắt"). Thiết kế chi tiết: §12.
+- Thêm giọng và giai điệu mới để sang bản sau (Chặng 8 "sắp ra mắt"). Thiết kế chi tiết: §12. Phát hành 2026-12-10; nội dung Chặng 7 và cách chấm theo đỉnh rung chưa được người dạy violin đọc lại; ngưỡng phân tích rung ngón chỉ được kiểm bằng tín hiệu tổng hợp.
 
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 

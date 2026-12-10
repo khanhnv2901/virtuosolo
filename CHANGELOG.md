@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [0.5.1] - 2026-12-10
+
 ### Sửa lỗi
 - **Bản đồ cần đàn nhúng trong bài học** (các bài 4.x–6.x) không còn bị bóp ở màn hình ≥ 1024 px: bố cục chuyển sang theo bề rộng của khung chứa, nên trong cột bài học bản đồ và khay điều khiển xếp chồng, nút "Nghe lại" không còn xuống dòng. Trang công cụ riêng và điện thoại giữ nguyên.
 - **"1 days"** ở tiếng Anh (thẻ chuỗi ngày ở trang chủ và trang Tiến độ) nay là "1 day"; đơn vị "ngày" tính theo số đếm.

@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [0.6.0] - 2026-12-10
+
 "Rung ngón" — Chặng 7 (thiết kế ở `docs/SPEC.md` §12).
 
 ### Tính năng mới

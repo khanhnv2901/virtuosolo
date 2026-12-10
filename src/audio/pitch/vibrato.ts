@@ -237,14 +237,13 @@ export function measureVibrato(frames: readonly VibratoFrame[]): VibratoCandidat
 
   const halves: number[] = []
   const widths: number[] = []
-  let chain = 0
   let longest = 0
   for (const run of runs) {
     if (run.length < MIN_RUN_FRAMES) continue
     const segs = halfCycles(run)
     // nửa chu kỳ quá ngắn là nhiễu: bỏ nó (và không dùng làm cặp tính độ rộng)
     const ok = segs.map((s) => s.end - s.start >= MIN_HALF_CYCLE)
-    chain = 0
+    let chain = 0
     for (let i = 0; i < segs.length; i++) {
       const s = segs[i] as Segment
       if (!ok[i]) {

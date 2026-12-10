@@ -4,6 +4,10 @@ import type { ReactNode } from 'react'
 /** Cỡ chữ nhãn (đơn vị viewBox; viewBox rộng ~400 nên ≥ 13 vẫn đọc được trên điện thoại 360px). */
 export const LABEL_SIZE = 15.2
 
+/** Nét line-art kỹ thuật thống nhất cho các sơ đồ tay và tư thế: viền ngoài 1,75 px, nét trong 1 px. */
+export const OUTER_STROKE = 1.75
+export const INNER_STROKE = 1
+
 export type Point = readonly [number, number]
 
 interface DiagramFrameProps {

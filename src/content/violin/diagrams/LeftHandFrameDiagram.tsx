@@ -1,13 +1,8 @@
 import { t } from '../../../i18n'
-import { DiagramFrame, DoubleStroke, Leader, NumberBadge, Note } from './common'
+import { DiagramFrame, INNER_STROKE, Leader, Note, NumberBadge, OUTER_STROKE } from './common'
 
 /**
- * Khung tay trái nhìn từ bên cạnh. Thân đàn ở bên trái, cần đàn nằm ngang; cẳng tay và bàn tay nằm trên một đường
- * thẳng từ khuỷu (dưới thân đàn) lên cổ tay; ngón cái là một hình riêng ở dưới cần, đối diện ngón 1–2;
- * hai ngón cong từ trên rơi xuống dây. Nhãn nằm ở lề bên phải / phía dưới, nối bằng đường mảnh tới đúng bộ phận.
- */
-/**
- * Hình học của khung tay (đơn vị viewBox). Thân đàn bên trái, cần đàn kéo sang phải: đầu cần (nut) ở x1.
+ * Hình học của khung tay trái (đơn vị viewBox). Thân đàn bên trái, cần đàn kéo sang phải: đầu cần (nut) ở x1.
  * Ngón 1 gần đầu cần nhất; ngón cao hơn lùi dần về phía thân đàn (x giảm). Mọi đầu ngón nằm trên mặt phím;
  * ngón cái nằm dưới cần, gần đối diện ngón 1. Dùng chung cho hình vẽ và test.
  */
@@ -22,38 +17,99 @@ const G = FRAME_GEOMETRY
 export function LeftHandFrameDiagram() {
   const d = t.diagrams.leftHandFrame
   return (
-    <DiagramFrame
-      width={400}
-      height={372}
-      maxWidth={440}
-      title={d.title}
-      desc={d.desc}
-    >
+    <DiagramFrame width={400} height={372} maxWidth={440} title={d.title} desc={d.desc}>
       <Note x={200} y={16} anchor="middle" size={15.2} weight={600} fill="var(--c-ink)">
         {d.heading}
       </Note>
 
-      {/* thân đàn (trái), cần đàn, dây */}
-      <ellipse cx={58} cy={118} rx={50} ry={58} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.2} />
+      {/* thân đàn (trái) với đường chỉ khảm purfling mảnh 1 px */}
+      <path
+        d="M 16 74 C 46 56 88 64 106 94 L 106 140 C 88 170 46 178 16 160 C 4 148 4 86 16 74 Z"
+        fill="var(--c-mat-varnish)"
+        stroke="var(--c-mat-edge)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 22 80 C 48 64 84 72 100 98 L 100 136 C 84 162 48 170 22 154 C 12 144 12 90 22 80 Z"
+        fill="none"
+        stroke="var(--c-mat-edge)"
+        strokeOpacity={0.45}
+        strokeWidth={INNER_STROKE}
+      />
       <Note x={58} y={118} anchor="middle" size={15.2} weight={700} fill="var(--c-mat-hair)">
         {d.body}
       </Note>
-      <rect x={G.neck.x0} y={G.neck.top + 1} width={G.neck.x1 - G.neck.x0} height={G.neck.bottom - G.neck.top - 1} rx={6} fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={2} />
-      <line x1={G.neck.x0} y1={G.neck.top} x2={G.neck.x1} y2={G.neck.top} stroke="var(--c-ink-soft)" strokeWidth={2.2} />
 
-      {/* cẳng tay → cổ tay → bàn tay: một đường thẳng từ khuỷu */}
-      <DoubleStroke d="M 62 262 L 176 188" width={30} />
-      <ellipse cx={208} cy={166} rx={38} ry={26} transform="rotate(-32 208 166)" fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.6} />
-      <line x1={36} y1={278} x2={236} y2={148} stroke="var(--c-ink-soft)" strokeWidth={1.4} strokeDasharray="5 5" />
-      <circle cx={62} cy={262} r={13} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={2} />
+      {/* cần đàn (gỗ phong) + mặt phím gỗ mun phía trên + lược đàn (nut) ở x1 */}
+      <rect
+        x={G.neck.x0}
+        y={G.neck.top + 4}
+        width={G.neck.x1 - G.neck.x0}
+        height={G.neck.bottom - G.neck.top - 4}
+        rx={5}
+        fill="var(--c-mat-stick)"
+        stroke="var(--c-mat-edge)"
+        strokeWidth={OUTER_STROKE}
+      />
+      <rect
+        x={G.neck.x0 - 6}
+        y={G.neck.top}
+        width={G.neck.x1 - G.neck.x0 + 6}
+        height={6}
+        rx={2}
+        fill="var(--c-mat-ebony)"
+        stroke="var(--c-mat-edge)"
+        strokeWidth={INNER_STROKE}
+      />
+      {/* lược đàn (nut) ở đầu cần x1 */}
+      <rect x={G.neck.x1 - 3} y={G.neck.top - 2} width={5} height={8} rx={1.5} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
+      {/* dây đàn mảnh phía trên mặt phím */}
+      <line x1={G.neck.x0 - 6} y1={G.neck.top - 1} x2={G.neck.x1} y2={G.neck.top - 1} stroke="var(--c-mat-hair)" strokeWidth={INNER_STROKE} />
 
-      {/* ngón cái: hình riêng dưới cần, đầu ngón chạm cần, gần đối diện ngón 1 */}
-      <DoubleStroke d={`M 232 194 C 268 186 270 150 ${G.thumb.x + 2} ${G.thumb.y + 6}`} width={15} />
-      <circle cx={G.thumb.x} cy={G.thumb.y} r={8} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.4} />
+      {/* cẳng tay → cổ tay thẳng → mu bàn tay liền mạch */}
+      <path
+        d="M 48 250 L 166 174 C 180 162 200 150 222 154 C 236 158 242 172 234 184 C 224 196 202 204 184 206 L 74 276 C 60 284 40 264 48 250 Z"
+        fill="var(--c-accent-soft)"
+        stroke="var(--c-ink)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      {/* nét cổ tay thẳng (1 px) + trục thẳng từ khuỷu lên bàn tay */}
+      <path d="M 164 176 Q 174 190 182 204" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
+      <line x1={36} y1={278} x2={236} y2={148} stroke="var(--c-ink-soft)" strokeWidth={1.2} strokeDasharray="5 5" />
+      <circle cx={62} cy={262} r={11} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={2} />
 
-      {/* ngón 1 (gần đầu cần) và ngón 2 (lùi về phía thân đàn): cong từ dưới lên, đầu ngón rơi xuống dây */}
-      <DoubleStroke d={`M 214 166 C 224 144 236 122 ${G.tips[1].x} ${G.tips[1].y + 2}`} width={12} />
-      <DoubleStroke d={`M 186 168 C 192 146 200 122 ${G.tips[2].x} ${G.tips[2].y + 2}`} width={12} />
+      {/* ngón cái: thả lỏng dưới cần, đầu ngón chạm mặt dưới cần đối diện ngón 1 */}
+      <path
+        d={`M 224 184 C 246 182 260 162 252 134 C 249 124 ${G.thumb.x + 6} ${G.thumb.y - 5} ${G.thumb.x - 2} ${G.thumb.y - 3} C ${G.thumb.x - 8} ${G.thumb.y} ${G.thumb.x - 6} ${G.thumb.y + 8} ${G.thumb.x + 2} ${G.thumb.y + 12} C 242 154 234 166 218 172 Z`}
+        fill="var(--c-accent-soft)"
+        stroke="var(--c-ink)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      <path d="M 244 152 Q 248 156 244 162" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
+
+      {/* ngón 2 (lùi về phía thân đàn): cong vòm, đầu ngón rơi vuông góc xuống mặt phím */}
+      <path
+        d={`M 184 160 C 186 136 194 114 ${G.tips[2].x - 6} ${G.tips[2].y + 2} C ${G.tips[2].x - 2} ${G.tips[2].y - 4} ${G.tips[2].x + 6} ${G.tips[2].y - 2} ${G.tips[2].x + 7} ${G.tips[2].y + 5} C 206 122 200 142 198 164 Z`}
+        fill="var(--c-accent-soft)"
+        stroke="var(--c-ink)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      <line x1={194} y1={134} x2={204} y2={136} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
+
+      {/* ngón 1 (gần lược đàn nhất): cong vòm, đầu ngón chạm mặt phím */}
+      <path
+        d={`M 212 158 C 218 134 226 114 ${G.tips[1].x - 6} ${G.tips[1].y + 2} C ${G.tips[1].x - 2} ${G.tips[1].y - 4} ${G.tips[1].x + 6} ${G.tips[1].y - 2} ${G.tips[1].x + 7} ${G.tips[1].y + 5} C 238 122 232 142 226 164 Z`}
+        fill="var(--c-accent-soft)"
+        stroke="var(--c-ink)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      <line x1={226} y1={134} x2={236} y2={136} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
+
       <NumberBadge cx={G.tips[1].x} cy={76} n={1} r={11} />
       <NumberBadge cx={G.tips[2].x} cy={76} n={2} r={11} />
 

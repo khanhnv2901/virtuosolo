@@ -21,6 +21,7 @@
 - **Trang chủ (`/`)**: giữ `TodaySession` (buổi tập hằng ngày và câu hỏi chọn chặng) ngay đầu trang; đặt dải chuỗi ngày (kèm thanh tiến độ mốc 5 phút và giải thích quy tắc giữ chuỗi) và thẻ bài học hiện tại gọn ngay phía dưới để nằm trong màn hình đầu `1280×800`, giữ nguyên toàn bộ logic `buildSession` và nhật ký.
 - **Bản đồ giáo trình (`/hoc`)**: nối các bài trong từng chặng bằng một đường dọc mảnh như dây đàn; ba trạng thái phân biệt bằng hình dạng và nhãn trợ năng (đã xong = chấm đặc có dấu ✓, bài hiện tại = vòng đôi, chưa mở = vòng rỗng nét đứt có ổ khoá).
 - **Bố cục tablet (`768–1023 px`)**: thay thanh điều hướng dưới bằng thanh rail dọc ~80 px bên trái (biểu tượng + nhãn ngắn), giữ thanh dưới cho mobile (`< 768 px`), thanh dọc hẹp cho điện thoại nằm ngang (`short:`), và sidebar đầy đủ từ `1024 px`.
+- **Minh hoạ tay và tư thế** (`BowHoldDiagram`, `LeftHandFrameDiagram`, `LeftWristDiagram`, `PostureAngleDiagram`, `ElbowLevelsDiagram`): vẽ lại theo phong cách line-art kỹ thuật thống nhất (viền ngoài `1,75 px`, nét trong `1 px`, mảng phẳng theo token màu, bàn tay liền mạch cổ tay → mu bàn tay → ngón), giữ đúng các bất biến giải phẫu và bổ sung unit test toạ độ cho cầm vĩ và bốn mức khuỷu tay.
 
 ## [0.3.0] - 2026-12-09
 

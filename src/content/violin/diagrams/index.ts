@@ -9,6 +9,7 @@ import { LeftWristDiagram } from './LeftWristDiagram'
 import { PatternHigh2Diagram } from './PatternHigh2Diagram'
 import { PatternLow2Diagram } from './PatternLow2Diagram'
 import { PostureAngleDiagram } from './PostureAngleDiagram'
+import { VibratoMotionDiagram } from './VibratoMotionDiagram'
 import { ViolinPartsDiagram } from './ViolinPartsDiagram'
 
 export const diagramComponents: Record<DiagramId, ComponentType> = {
@@ -22,4 +23,5 @@ export const diagramComponents: Record<DiagramId, ComponentType> = {
   'pattern-high2': PatternHigh2Diagram,
   'pattern-low2': PatternLow2Diagram,
   'left-hand-frame': LeftHandFrameDiagram,
+  'vibrato-motion': VibratoMotionDiagram,
 }

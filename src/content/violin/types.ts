@@ -38,6 +38,7 @@ export type DiagramId =
   | 'pattern-high2'
   | 'pattern-low2'
   | 'left-hand-frame'
+  | 'vibrato-motion'
 
 export type Block =
   | { type: 'heading'; text: string }

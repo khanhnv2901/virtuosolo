@@ -4,7 +4,7 @@ import { lessonsVi as lessons, stagesVi as stages } from './vi'
 import { presetGuides } from '../../geometry/guides'
 import type { DiagramId, ToolId } from './types'
 
-const DIAGRAMS: DiagramId[] = ['violin-parts', 'bow-parts', 'bow-hold', 'bow-contact-point', 'elbow-levels', 'posture-angle', 'left-wrist', 'pattern-high2', 'pattern-low2', 'left-hand-frame']
+const DIAGRAMS: DiagramId[] = ['violin-parts', 'bow-parts', 'bow-hold', 'bow-contact-point', 'elbow-levels', 'posture-angle', 'left-wrist', 'pattern-high2', 'pattern-low2', 'left-hand-frame', 'vibrato-motion']
 const TOOLS: ToolId[] = ['tuner', 'metronome', 'drone', 'fingerboard', 'mirror']
 
 describe('nội dung giáo trình', () => {

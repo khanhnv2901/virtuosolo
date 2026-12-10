@@ -217,7 +217,7 @@ export function normalizeSettings(s: Settings): Settings {
   const exerciseFeedback: ExerciseFeedback = s.exerciseFeedback === 'listen' || s.exerciseFeedback === 'look' || s.exerciseFeedback === 'self' ? s.exerciseFeedback : 'self'
   const lang: Lang = s.lang === 'en' ? 'en' : 'vi'
   const latencyOffsetMs = Number.isFinite(s.latencyOffsetMs) ? Math.min(LATENCY_MAX, Math.max(LATENCY_MIN, Math.round(s.latencyOffsetMs))) : 0
-  const startStage = s.startStage === 0 || s.startStage === 1 || s.startStage === 2 || s.startStage === 3 || s.startStage === 4 || s.startStage === 5 ? s.startStage : null
+  const startStage = s.startStage === 0 || s.startStage === 1 || s.startStage === 2 || s.startStage === 3 || s.startStage === 4 || s.startStage === 5 || s.startStage === 6 ? s.startStage : null
   return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback, lang, latencyOffsetMs, startStage }
 }
 

@@ -40,6 +40,7 @@ export interface SessionInput {
   startStage?: StageId | null
 }
 
+
 /** Giọng xoay vòng của khối Kỹ thuật từ Chặng 5 (mỗi ngày một giọng). */
 export const STAGE5_KEYS = ['A', 'D', 'G', 'C'] as const
 
@@ -126,7 +127,7 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   }
 
   // ----- Từ Chặng 3: Khởi động (20 %) → Kỹ thuật (35 %) → Bài (45 %) -----
-  const stage: StageId = current ? current.stage : 5
+  const stage: StageId = current ? current.stage : 6
   const currentIdx = current ? lessonIndex(current.id) : lessonIds.length
   const allExercises = getExercises()
   const warm = Math.round(minutes * 0.2)
@@ -146,7 +147,15 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   }
   const technical = allExercises.filter((e) => (e.kind === 'pattern' || e.kind === 'scale' || e.kind === 'arpeggio') && reached(e))
   const techPicks: typeof technical = []
-  if (stage >= 5) {
+  if (stage >= 6) {
+    // Từ Chặng 6 (SPEC §11.4): một bài đổi thế (shift-1-a / shift-2-a luân phiên theo ngày) + âm giai Sol trưởng ở thế 3.
+    // Chỉ dùng bài đã được giới thiệu; chưa có bài nào thì rơi xuống nhóm chung bên dưới (bài thế 3 của bài 6.1).
+    const shifts = technical.filter((e) => e.id === 'shift-1-a' || e.id === 'shift-2-a')
+    const shift = shifts.length > 0 ? shifts[ordinal % shifts.length] : undefined
+    const scale = technical.find((e) => e.id === 'scale-g-major-pos3')
+    if (shift) techPicks.push(shift)
+    if (scale) techPicks.push(scale)
+  } else if (stage >= 5) {
     // Từ Chặng 5: mỗi ngày một giọng (La → Rê → Sol → Đô…), mỗi giọng một hợp âm rải + một âm giai (luân phiên gốc / luyến 2 / luyến 4).
     const withKey = STAGE5_KEYS.filter((k) => technical.some((e) => e.key === k && (e.kind === 'scale' || e.kind === 'arpeggio')))
     const key = withKey.length > 0 ? withKey[ordinal % withKey.length] : undefined
@@ -168,8 +177,10 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
     if (ex) steps.push(exerciseStep('technique', ex, Math.max(1, Math.floor(tech / techCount))))
   }
 
-  const songs = allExercises.filter((e) => e.kind === 'song' && reached(e))
-  const useSong = !current || (ordinal % 3 === 0 && songs.length > 0)
+  // Từ Chặng 6 khối Bài là «Ode an die Freude» ở thế 3 khi đã mở bài 6.4.
+  const pos3Song = stage >= 6 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3' && reached(e)) : []
+  const songs = pos3Song.length > 0 ? pos3Song : allExercises.filter((e) => e.kind === 'song' && reached(e))
+  const useSong = !current || pos3Song.length > 0 || (ordinal % 3 === 0 && songs.length > 0)
   if (useSong && songs.length > 0) {
     const song = rank(songs, progress, ordinal)[0]
     if (song) steps.push(exerciseStep('piece', song, piece))

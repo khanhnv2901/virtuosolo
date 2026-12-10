@@ -180,7 +180,7 @@ export const en: Dictionary = {
   },
   fingerboard: {
     title: 'Fingerboard map',
-    intro: 'First position on all four strings. Tap a spot to hear the note and see its name on the staff.',
+    intro: 'First and third position on all four strings. Tap a spot to hear the note and see its name on the staff.',
     patternLabel: 'Finger pattern',
     high2: 'High 2',
     low2: 'Low 2',
@@ -209,6 +209,16 @@ export const en: Dictionary = {
       'The small number is the finger, the large letter is the note name; an empty circle at the nut is an open string. The yellow area marks two fingers side by side (a half step).',
     position: (s: string, f: string, note: string) => `${s} string, ${f}: ${note}`,
     mapAria: 'Violin fingerboard, first position',
+    mapAria3: 'Violin fingerboard, third position',
+    positionLabel: 'Position',
+    position1: 'Position 1',
+    position3: 'Position 3',
+    pattern34: {
+      title: '“3 and 4 together” pattern (third position)',
+      description: 'Finger 1 sits where finger 3 sits in first position. Fingers 1 – 2 and 2 – 3 are a whole step apart; fingers 3 and 4 sit close together (a half step). Example on the A string: D – E – F♯ – G.',
+    },
+    breakLabel: 'Fingerboard shortened',
+    legend3: 'Small numbers are fingers, large letters are note names; the hollow circle above the nut is the open string. In third position the stretch of fingerboard near the nut is shortened. The yellow band marks two fingers close together (a half step).',
   },
   learn: {
     title: 'Learn violin',

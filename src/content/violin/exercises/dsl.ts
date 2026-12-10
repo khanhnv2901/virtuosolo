@@ -7,11 +7,13 @@
  * - `( … )` bao các nốt trong một dấu luyến (nốt đầu mang ký hiệu vĩ, các nốt còn lại thì không).
  * - `@Dây Ngón` ép dây và ngón (vd `E5:3@A4` = Mi5 bằng ngón 4 trên dây La). Không ghi thì tự chọn
  *   dây cao nhất mà nốt đạt được bằng ngón 0–3 theo mẫu "2 sát 3" hoặc "2 thấp".
+ * - `@Dây Ngón^3` thêm thế tay (chỉ 1 hoặc 3; không ghi = thế 1); hậu tố `>` (sau cùng) đánh dấu nốt ĐẾN của một lần đổi thế.
+ *   Nốt ở thế 3 luôn phải ghi `@` đầy đủ (không tự chọn dây/ngón).
  * - Dấu `|` chỉ để dễ đọc, bị bỏ qua (tổng phách được kiểm tra trong test nội dung).
  */
-import type { ExerciseNote, FingerNumber, StringId } from '../../../music/exercise'
+import type { ExerciseNote, FingerNumber, Position, StringId } from '../../../music/exercise'
 import { parseNote } from '../../../music/notes'
-import { VIOLIN_STRINGS } from '../../../music/violin'
+import { VIOLIN_STRINGS, fingerFor } from '../../../music/violin'
 
 /** offset nửa cung so với dây buông → ngón (ngón 4 không tự chọn) */
 const AUTO_FINGER: Record<number, FingerNumber> = { 0: 0, 2: 1, 3: 2, 4: 2, 5: 3 }
@@ -45,7 +47,7 @@ export function notes(spec: string, options: ParseOptions = {}): ExerciseNote[] 
       slurEnd = true
       tok = tok.slice(0, -1)
     }
-    const m = /^(R|[A-G][#b]?-?\d)(?::(\d*\.?\d+))?(?:@([GDAE])([0-4]))?$/.exec(tok)
+    const m = /^(R|[A-G][#b]?-?\d)(?::(\d*\.?\d+))?(?:@([GDAE])([0-4])(?:\^([13]))?(>)?)?$/.exec(tok)
     if (!m) throw new Error(`Nốt không hợp lệ: "${raw}"`)
     const beats = m[2] !== undefined ? Number(m[2]) : 1
     const note: ExerciseNote = { midi: m[1] === 'R' ? null : parseNote(m[1] as string), beats }
@@ -53,6 +55,8 @@ export function notes(spec: string, options: ParseOptions = {}): ExerciseNote[] 
       if (m[3] !== undefined) {
         note.string = m[3] as StringId
         note.finger = Number(m[4]) as FingerNumber
+        if (m[5] !== undefined) note.position = Number(m[5]) as Position
+        if (m[6] !== undefined) note.shift = true
       } else {
         const f = autoFingering(note.midi)
         if (!f) throw new Error(`Không tìm được ngón cho nốt "${raw}" (dùng @DâyNgón)`)
@@ -79,4 +83,26 @@ export function notes(spec: string, options: ParseOptions = {}): ExerciseNote[] 
   }
   if (inSlur) throw new Error('Dấu luyến chưa đóng')
   return out
+}
+
+/**
+ * Soạn lại ngón của một bài ở thế `position`, DÙNG CHUNG cao độ và trường độ với bài gốc: mỗi nốt lấy dây thấp nhất mà
+ * `fingerFor` cho phép (nốt trong `open` thì giữ dây buông). Báo lỗi nếu có nốt ngoài tầm tay ở thế đó.
+ */
+export function toPosition(base: readonly ExerciseNote[], position: Position, open: readonly number[] = []): ExerciseNote[] {
+  return base.map((n) => {
+    if (n.midi === null) return { ...n }
+    const out: ExerciseNote = { ...n, position }
+    delete out.shift
+    const candidates = VIOLIN_STRINGS.filter((s) => (open.includes(n.midi as number) ? n.midi === s.midi : true))
+    for (const s of candidates) {
+      const finger = fingerFor(n.midi, s.id, position)
+      if (finger !== null && (finger > 0 || open.includes(n.midi))) {
+        out.string = s.id
+        out.finger = finger
+        return out
+      }
+    }
+    throw new Error(`Nốt ${n.midi} ngoài tầm thế ${position}`)
+  })
 }

@@ -106,7 +106,7 @@ test.describe('Chặng 5, thư viện bài tập và câu hỏi chặng', () => 
     await expect(page.getByRole('link', { name: /Hợp âm rải La trưởng/ })).toBeVisible()
     await expect(page.getByRole('link', { name: /Âm giai La trưởng/ })).toHaveCount(0)
     await page.getByRole('radio', { name: 'Giai điệu' }).click()
-    await expect(page.getByRole('link', { name: /Ode an die Freude/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Ode an die Freude — chủ đề \(Sol trưởng\) / })).toBeVisible()
     await expect(page.getByRole('link', { name: /Hợp âm rải/ })).toHaveCount(0)
     await page.getByRole('radio', { name: 'Tất cả' }).click()
     await expect(page.getByRole('link', { name: /Hợp âm rải Đô trưởng/ })).toBeVisible()
@@ -119,7 +119,7 @@ test.describe('Chặng 5, thư viện bài tập và câu hỏi chặng', () => 
     await expect(page.getByText('Hợp âm rải La trưởng (một quãng tám)').first()).toBeVisible()
   })
 
-  test('đề mục Chặng 6 hiện "sắp ra mắt"', async ({ page }) => {
+  test('đề mục Chặng 7 hiện "sắp ra mắt"', async ({ page }) => {
     await page.goto('/hoc')
     await expect(page.getByText('Sắp ra mắt').first()).toBeVisible()
   })

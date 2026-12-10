@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import ABCJS from 'abcjs'
-import { abcLength, barCount, barIndexOfNotes, timeline, toAbc, tonicMidi, type Exercise, type ExerciseNote } from './exercise'
+import { abcLength, barCount, barIndexOfNotes, positionLabels, timeline, toAbc, tonicMidi, type Exercise, type ExerciseNote } from './exercise'
 import { parseNote } from './notes'
 
 const n = (name: string, beats = 1, extra: Partial<ExerciseNote> = {}): ExerciseNote => ({ midi: parseNote(name), beats, ...extra })
@@ -103,5 +103,38 @@ describe('ô nhịp và giọng', () => {
     expect(tonicMidi('A')).toBe(parseNote('A4'))
     expect(tonicMidi('D')).toBe(parseNote('D4'))
     expect(tonicMidi('G')).toBe(parseNote('G3'))
+  })
+})
+
+describe('thế tay trong bản nhạc (SPEC §11.1)', () => {
+  const shifty = make({
+    key: 'A',
+    notes: [
+      n('B4', 2, { string: 'A', finger: 1 }),
+      n('D5', 2, { string: 'A', finger: 1, position: 3, shift: true }),
+      n('D5', 2, { string: 'A', finger: 1, position: 3 }),
+      n('B4', 2, { string: 'A', finger: 1, position: 1, shift: true }),
+    ],
+  })
+  it('positionLabels: "III" ở nốt đầu tiên ở thế 3, "I" khi về thế 1, không nhãn khi giữ thế', () => {
+    expect(positionLabels(shifty)).toEqual([null, 'III', null, 'I'])
+    expect(positionLabels(make({ notes: [n('G4', 1, { position: 3 }), n('A4', 1, { position: 3 })] }))).toEqual(['III', null])
+    expect(positionLabels(make({ notes: [n('A4'), rest(), n('B4')] }))).toEqual([null, null, null])
+  })
+  it('toAbc: có chú thích "III"/"I" phía trên nốt và đường đổi thế (!slide!) trên nốt đến', () => {
+    const abc = toAbc(shifty, { bows: false })
+    expect(abc).toContain('"^III"')
+    expect(abc).toContain('"^I"')
+    expect(abc.match(/!slide!/g)?.length).toBe(2)
+  })
+  it('toAbc: tắt nhãn thế tay bằng positions:false; bài không có thế tay không có nhãn', () => {
+    expect(toAbc(shifty, { positions: false })).not.toMatch(/III|slide/)
+    expect(toAbc(make({ notes: [n('A4', 4)] }))).not.toMatch(/\^|slide/)
+  })
+  it('abcjs đọc được chuỗi có nhãn và đường đổi thế, không cảnh báo, đủ số nốt', () => {
+    const tune = ABCJS.parseOnly(toAbc(shifty))[0]
+    expect(tune?.warnings ?? []).toEqual([])
+    const lines = (tune?.lines ?? []) as { staff?: { voices: { el_type: string }[][] }[] }[]
+    expect(lines.flatMap((l) => l.staff?.[0]?.voices[0] ?? []).filter((e) => e.el_type === 'note')).toHaveLength(4)
   })
 })

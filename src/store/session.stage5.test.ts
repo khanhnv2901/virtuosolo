@@ -16,7 +16,8 @@ const upTo = (lastId: string): SessionInput['lessons'] => {
 const days = (n: number): string[] => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 5, 1 + i)).toISOString().slice(0, 10))
 
 describe('buildSession từ Chặng 5 (SPEC §10.4)', () => {
-  const all: SessionInput = { lessons: upTo('5.5'), exercises: {} }
+  // Đang ở bài 5.5 (chưa xong): vẫn là Chặng 5. Xong 5.5 thì đã sang Chặng 6 (xem session.stage6.test.ts).
+  const all: SessionInput = { lessons: upTo('5.4'), exercises: {} }
 
   it('khối Kỹ thuật dùng hợp âm rải / âm giai của một giọng, mỗi ngày một giọng xoay vòng', () => {
     const keys = days(8).map((d) => {
@@ -80,7 +81,8 @@ describe('buildSession với chặng người học chọn (SPEC §10.7)', () =>
   it('currentLessonId: bài chưa hoàn thành đầu tiên tại hoặc sau chặng đã chọn', () => {
     expect(currentLessonId({ lessons: done('4.1', '4.2') }, undefined, 4)).toBe('4.3')
     expect(currentLessonId({ lessons: done('4.1') }, undefined, null)).toBe('0.1')
-    expect(currentLessonId({ lessons: done('5.1', '5.2', '5.3', '5.4', '5.5') }, undefined, 5)).toBeNull()
+    expect(currentLessonId({ lessons: done('5.1', '5.2', '5.3', '5.4', '5.5') }, undefined, 5)).toBe('6.1')
+    expect(currentLessonId({ lessons: done('5.1', '5.2', '5.3', '5.4', '5.5', '6.1', '6.2', '6.3', '6.4') }, undefined, 5)).toBeNull()
   })
   it('không chọn (null) thì như người mới', () => {
     const plan = buildSession({ lessons: {}, exercises: {}, startStage: null }, '2026-06-02', 15)

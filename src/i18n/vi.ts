@@ -174,7 +174,7 @@ export const vi = {
   },
   fingerboard: {
     title: 'Bản đồ cần đàn',
-    intro: 'Thế tay 1 trên bốn dây. Bấm vào một vị trí để nghe nốt và xem tên nốt trên khuông nhạc.',
+    intro: 'Thế tay 1 và thế 3 trên bốn dây. Bấm vào một vị trí để nghe nốt và xem tên nốt trên khuông nhạc.',
     patternLabel: 'Mẫu ngón',
     high2: '2 cao',
     low2: '2 thấp',
@@ -202,6 +202,16 @@ export const vi = {
     legend: 'Số nhỏ là ngón tay, chữ lớn là tên nốt; vòng rỗng trên đầu cần là dây buông. Vùng vàng đánh dấu hai ngón sát nhau (nửa cung).',
     position: (s: string, f: string, note: string) => `Dây ${s}, ${f}: ${note}`,
     mapAria: 'Cần đàn violin, thế tay 1',
+    mapAria3: 'Cần đàn violin, thế tay 3',
+    positionLabel: 'Thế tay',
+    position1: 'Thế 1',
+    position3: 'Thế 3',
+    pattern34: {
+      title: 'Mẫu "3 sát 4" (thế 3)',
+      description: 'Ngón 1 đặt vào chỗ ngón 3 của thế 1. Ngón 1 – 2 và 2 – 3 cách một cung, ngón 3 và 4 sát nhau (nửa cung). Ví dụ trên dây La: Rê – Mi – Fa♯ – Sol.',
+    },
+    breakLabel: 'Cần đàn rút gọn',
+    legend3: 'Số nhỏ là ngón tay, chữ lớn là tên nốt; vòng rỗng trên đầu cần là dây buông. Ở thế 3 đoạn cần đàn gần đầu cần được rút gọn. Vùng vàng đánh dấu hai ngón sát nhau (nửa cung).',
   },
   learn: {
     title: 'Học violin',

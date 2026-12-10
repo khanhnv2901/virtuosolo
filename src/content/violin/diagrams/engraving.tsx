@@ -9,6 +9,14 @@ const LOADERS = {
   honeymanInside: () => import('./engravings/honeymanInside'),
   schroederSide: () => import('./engravings/schroederSide'),
   spohrLeftArm: () => import('./engravings/spohrLeftArm'),
+  violinFront: () => import('./engravings/violinFront'),
+  bowSide: () => import('./engravings/bowSide'),
+  bowContactTop: () => import('./engravings/bowContactTop'),
+  elbowG: () => import('./engravings/elbowG'),
+  elbowE: () => import('./engravings/elbowE'),
+  wristStraight: () => import('./engravings/wristStraight'),
+  wristBent: () => import('./engravings/wristBent'),
+  postureTop: () => import('./engravings/postureTop'),
 } as const
 
 export type EngravingId = keyof typeof LOADERS
@@ -19,6 +27,14 @@ export const ENGRAVING_SIZE: Record<EngravingId, { w: number; h: number }> = {
   honeymanInside: { w: 190, h: 173.1 },
   schroederSide: { w: 380, h: 289 },
   spohrLeftArm: { w: 380, h: 219.9 },
+  violinFront: { w: 200, h: 498.6 },
+  bowSide: { w: 400, h: 27.2 },
+  bowContactTop: { w: 380, h: 278.6 },
+  elbowG: { w: 190, h: 175.5 },
+  elbowE: { w: 165.7, h: 175.9 },
+  wristStraight: { w: 190, h: 100.3 },
+  wristBent: { w: 190, h: 139.7 },
+  postureTop: { w: 300, h: 296.4 },
 }
 
 export async function loadEngraving(id: EngravingId): Promise<{ w: number; h: number; d: string }> {

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
 /**
- * Bản khắc minh hoạ thuộc phạm vi công cộng (giáo trình violin thế kỷ 19 – đầu 20), đồ lại thành đường vector.
+ * Hình minh hoạ nét mực đồ lại thành đường vector: bản khắc thuộc phạm vi công cộng (giáo trình violin thế kỷ 19 – đầu 20)
+ * và hình minh hoạ do dự án tự vẽ.
  * Dữ liệu đường nằm trong `engravings/*.ts`, chỉ nạp khi sơ đồ cần (không nằm trong chunk trang bài học).
  */
 const LOADERS = {

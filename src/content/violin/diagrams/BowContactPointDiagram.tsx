@@ -1,172 +1,116 @@
 import { t } from '../../../i18n'
 import { DiagramFrame, Label, Leader, Note } from './common'
+import type { Point } from './common'
+import { Engraving } from './engraving'
 
 const W = 400
-const H = 456
+const H = 476
 
-const BODY =
-  'M 200 56 C 154 56 120 80 124 112 C 128 136 154 146 154 168 C 154 190 120 196 116 236 ' +
-  'C 112 286 154 316 200 316 C 246 316 288 286 284 236 C 280 196 246 190 246 168 ' +
-  'C 246 146 272 136 276 112 C 280 80 246 56 200 56 Z'
+/** Hình vẽ (gốc 380 × 278,6) đặt tại (PX, PY) với tỉ lệ 1:1. */
+const PX = 10
+const PY = 66
 
-const STRING_X = [177.5, 192.5, 207.5, 222.5]
+/** Đổi toạ độ trên hình gốc sang toạ độ viewBox. */
+const at = (x: number, y: number): Point => [PX + x, PY + y]
+
+/** Bốn dây trên hình gốc (hoành độ tại đường cây vĩ), từ Sol đến Mi, và mép trên ngựa đàn. */
+const STRING_X = [165.5, 181, 198.7, 217]
 const LETTERS = ['G', 'D', 'A', 'E']
+const BOW_Y = 166
+const BRIDGE_Y = 208
 
 function DoubleArrow({ x, y1, y2 }: { x: number; y1: number; y2: number }) {
   return (
     <g>
-      <line x1={x} y1={y1 + 6} x2={x} y2={y2 - 6} stroke="var(--c-ink-soft)" strokeWidth={1.5} strokeLinecap="round" />
-      <polygon points={`${x},${y1} ${x - 4.5},${y1 + 9} ${x + 4.5},${y1 + 9}`} fill="var(--c-ink-soft)" />
-      <polygon points={`${x},${y2} ${x - 4.5},${y2 - 9} ${x + 4.5},${y2 - 9}`} fill="var(--c-ink-soft)" />
+      <line x1={x} y1={y1 + 6} x2={x} y2={y2 - 6} stroke="var(--c-accent)" strokeWidth={1.6} strokeLinecap="round" />
+      <polygon points={`${x},${y1} ${x - 4.5},${y1 + 9} ${x + 4.5},${y1 + 9}`} fill="var(--c-accent)" />
+      <polygon points={`${x},${y2} ${x - 4.5},${y2 - 9} ${x + 4.5},${y2 - 9}`} fill="var(--c-accent)" />
     </g>
   )
 }
 
 export function BowContactPointDiagram() {
   const d = t.diagrams.bowContact
+  const bridgeLeft = at(0, BRIDGE_Y)
+  const bridgeRight = at(380, BRIDGE_Y)
+  const band = at(96, BOW_Y - 12)
   return (
-    <DiagramFrame
-      width={W}
-      height={H}
-      maxWidth={440}
-      title={d.title}
-      desc={d.desc}
-    >
-      {/* thân đàn nhìn từ trên */}
-      <g transform="translate(200 0) scale(0.84 1) translate(-200 0)">
-        <path d={BODY} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.5} strokeLinejoin="round" />
-        <path
-          d={BODY}
-          transform="translate(200 186) scale(0.94) translate(-200 -186)"
-          fill="none"
-          stroke="var(--c-mat-edge)"
-          strokeOpacity={0.5}
-          strokeWidth={1.2}
-        />
-      </g>
-
-      {/* đường ngựa đàn kéo dài (tham chiếu) */}
-      <line x1={20} y1={249} x2={376} y2={249} stroke="var(--c-ink-soft)" strokeOpacity={0.55} strokeWidth={1.2} strokeDasharray="5 5" />
-
-      {/* vùng điểm tiếp xúc */}
+    <DiagramFrame width={W} height={H} maxWidth={440} title={d.title} desc={d.desc}>
+      {/* vùng điểm tiếp xúc: dải nằm giữa cuối mặt phím và ngựa đàn */}
       <rect
-        x={120}
-        y={156}
-        width={160}
-        height={36}
+        x={band[0]}
+        y={band[1]}
+        width={198}
+        height={25}
         rx={10}
         fill="var(--c-good)"
-        fillOpacity={0.16}
+        fillOpacity={0.18}
         stroke="var(--c-good)"
         strokeWidth={1.6}
         strokeDasharray="6 4"
       />
 
-      {/* mặt phím */}
-      <path
-        d="M 172 24 L 228 24 L 234 100 Q 200 108 166 100 Z"
-        fill="var(--c-mat-ebony)"
-        fillOpacity={1}
-        stroke="var(--c-mat-edge)"
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
+      <Engraving id="bowContactTop" x={PX} y={PY} width={380} />
 
-      {/* dây cuối đàn */}
-      <path
-        d="M 188 262 L 212 262 L 218 312 Q 200 320 182 312 Z"
-        fill="var(--c-mat-ebony)"
-        fillOpacity={1}
-        stroke="var(--c-mat-edge)"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-      />
-
-      {/* bốn dây */}
+      {/* tên bốn dây */}
       {STRING_X.map((x, i) => (
-        <g key={LETTERS[i]}>
-          <line x1={x} y1={24} x2={x} y2={246} stroke="var(--c-rosin)" strokeWidth={1.3} />
-          <line x1={x} y1={252} x2={200 + (i - 1.5) * 6} y2={268} stroke="var(--c-rosin)" strokeWidth={1.1} />
-          <text x={x} y={17} textAnchor="middle" fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
-            {LETTERS[i]}
-          </text>
-        </g>
+        <text key={LETTERS[i]} x={at(x, 0)[0]} y={PY - 8} textAnchor="middle" fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
+          {LETTERS[i]}
+        </text>
       ))}
 
-      {/* ngựa đàn */}
-      <path
-        d="M 168 256 L 173 244 Q 200 237 227 244 L 232 256 Z"
-        fill="var(--c-mat-hair)"
-        stroke="var(--c-mat-edge)"
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-
-      {/* lỗ f: mốc tham chiếu hai bên ngựa đàn */}
-      {[false, true].map((mirror) => {
-        const m = (x: number) => (mirror ? 400 - x : x)
-        return (
-          <g key={mirror ? 'r' : 'l'}>
-            <path d={`M ${m(150)} 222 C ${m(144)} 232 ${m(152)} 242 ${m(147)} 254`} fill="none" stroke="var(--c-mat-edge)" strokeWidth={5} strokeLinecap="round" />
-            <path d={`M ${m(150)} 222 C ${m(144)} 232 ${m(152)} 242 ${m(147)} 254`} fill="none" stroke="var(--c-mat-ebony)" strokeWidth={2.4} strokeLinecap="round" />
-          </g>
-        )
+      {/* chấm tiếp xúc trên từng dây */}
+      {STRING_X.map((x, i) => {
+        const p = at(x, BOW_Y + 1)
+        return <circle key={LETTERS[i]} cx={p[0]} cy={p[1]} r={3.6} fill="var(--c-good)" stroke="var(--c-surface)" strokeWidth={1.2} />
       })}
 
-      {/* cây vĩ (góc nhìn người chơi: gốc vĩ và tay phải ở phía dây Mi bên phải, đầu vĩ chỉ sang phía dây Sol) */}
-      <rect x={44} y={167} width={296} height={14} rx={7} fill="var(--c-mat-hair)" stroke="var(--c-mat-edge)" strokeWidth={1.8} />
-      <line x1={32} y1={174} x2={368} y2={174} stroke="var(--c-mat-edge)" strokeWidth={8} strokeLinecap="round" />
-      <line x1={32} y1={174} x2={368} y2={174} stroke="var(--c-mat-stick)" strokeWidth={4.5} strokeLinecap="round" />
-      <path
-        d="M 52 164 L 12 172 Q 8 174 12 177 L 52 184 Z"
-        fill="var(--c-mat-ebony)"
-        stroke="var(--c-mat-edge)"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-      />
-      <rect x={338} y={162} width={54} height={24} rx={7} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={1.5} />
-      {STRING_X.map((x, i) => (
-        <circle key={LETTERS[i]} cx={x} cy={174} r={3.6} fill="var(--c-good)" stroke="var(--c-surface)" strokeWidth={1.2} />
-      ))}
-      <Note x={365} y={202} anchor="middle">
-        {d.frog}
-      </Note>
-      <Note x={30} y={202} anchor="middle">
-        {d.tip}
-      </Note>
+      {/* đường ngựa đàn kéo dài (tham chiếu) */}
+      <line x1={bridgeLeft[0]} y1={bridgeLeft[1]} x2={bridgeRight[0]} y2={bridgeRight[1]} stroke="var(--c-ink-soft)" strokeOpacity={0.7} strokeWidth={1.2} strokeDasharray="5 5" />
 
       {/* hai mũi tên bằng nhau: vĩ song song với ngựa đàn */}
-      <DoubleArrow x={96} y1={186} y2={247} />
-      <DoubleArrow x={330} y1={186} y2={247} />
+      <DoubleArrow x={at(36, 0)[0]} y1={at(0, BOW_Y + 11)[1]} y2={bridgeLeft[1]} />
+      <DoubleArrow x={at(336, 0)[0]} y1={at(0, BOW_Y + 11)[1]} y2={bridgeLeft[1]} />
 
-      <Leader from={[104, 214]} to={[148, 236]} />
-      <Label x={100} y={214} anchor="end" text={d.fHole} />
+      {/* đầu vĩ (trái) và gốc vĩ (phải) */}
+      <Note x={at(24, 0)[0]} y={at(0, 140)[1]} anchor="middle">
+        {d.tip}
+      </Note>
+      <Note x={at(342, 0)[0]} y={at(0, 140)[1]} anchor="middle">
+        {d.frog}
+      </Note>
 
-      {/* nhãn bên phải */}
-      <Leader from={[298, 86]} to={[235, 97]} />
-      <Label x={302} y={72} text={d.fingerboardEnd1} />
-      <Label x={302} y={90} text={d.fingerboardEnd2} />
-      <Leader from={[300, 136]} to={[276, 160]} />
-      <Label x={304} y={130} text={d.contact1} />
-      <Label x={304} y={148} text={d.contact2} />
-      <Leader from={[300, 249]} to={[232, 249]} />
-      <Label x={304} y={249} text={d.bridge} />
+      {/* cuối mặt phím */}
+      <Leader from={at(250, 36)} to={at(223, 118)} />
+      <Label x={at(246, 0)[0]} y={22} text={d.fingerboardEnd1} />
+      <Label x={at(246, 0)[0]} y={40} text={d.fingerboardEnd2} />
+
+      {/* điểm tiếp xúc */}
+      <Leader from={at(322, 96)} to={at(292, BOW_Y - 4)} />
+      <Label x={at(306, 0)[0]} y={at(0, 56)[1]} text={d.contact1} />
+      <Label x={at(306, 0)[0]} y={at(0, 74)[1]} text={d.contact2} />
+
+      {/* ngựa đàn và lỗ f */}
+      <Leader from={at(120, 264)} to={at(153, 218)} />
+      <Label x={at(70, 0)[0]} y={at(0, 272)[1]} text={d.bridge} />
+      <Leader from={at(326, 246)} to={at(282, 242)} />
+      <Label x={at(332, 0)[0]} y={at(0, 246)[1]} text={d.fHole} />
 
       {/* chú giải */}
-      <rect x={20} y={347} width={12} height={10} rx={3} fill="var(--c-good)" fillOpacity={0.3} stroke="var(--c-good)" strokeWidth={1.4} />
-      <Note x={40} y={352} size={15.2} fill="var(--c-ink)">
+      <rect x={20} y={372} width={12} height={10} rx={3} fill="var(--c-good)" fillOpacity={0.3} stroke="var(--c-good)" strokeWidth={1.4} />
+      <Note x={40} y={377} size={15.2} fill="var(--c-ink)">
         {d.legendZone}
       </Note>
-      <circle cx={26} cy={378} r={3.5} fill="var(--c-ink-soft)" />
-      <Note x={40} y={378} size={15.2} fill="var(--c-ink)">
+      <circle cx={26} cy={403} r={3.5} fill="var(--c-ink-soft)" />
+      <Note x={40} y={403} size={15.2} fill="var(--c-ink)">
         {d.legendNearBridge}
       </Note>
-      <circle cx={26} cy={404} r={3.5} fill="var(--c-ink-soft)" />
-      <Note x={40} y={404} size={15.2} fill="var(--c-ink)">
+      <circle cx={26} cy={429} r={3.5} fill="var(--c-ink-soft)" />
+      <Note x={40} y={429} size={15.2} fill="var(--c-ink)">
         {d.legendNearBoard}
       </Note>
-      <circle cx={26} cy={430} r={3.5} fill="var(--c-ink-soft)" />
-      <Note x={40} y={430} size={15.2} fill="var(--c-ink)">
+      <circle cx={26} cy={455} r={3.5} fill="var(--c-accent)" />
+      <Note x={40} y={455} size={15.2} fill="var(--c-ink)">
         {d.legendArrows}
       </Note>
     </DiagramFrame>

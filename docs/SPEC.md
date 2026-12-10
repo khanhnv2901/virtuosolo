@@ -62,7 +62,7 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 ### v0.5.0 — "Thế 3"
 - Chặng 6: thế tay thứ ba và đổi thế trên dây A và dây Rê (âm giai Sol trưởng ở thế 3, «Ode an die Freude» ở thế 3).
 - Bài tập có thông tin thế tay và dấu đổi thế; bản đồ cần đàn chọn thế 1/thế 3; buổi tập hằng ngày từ Chặng 6.
-- Chưa dạy rung ngón (vibrato). Thiết kế chi tiết: §11.
+- Chưa dạy rung ngón (vibrato). Thiết kế chi tiết: §11. Phát hành 2026-12-10; nội dung Chặng 6 chưa được người dạy violin đọc lại.
 
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 

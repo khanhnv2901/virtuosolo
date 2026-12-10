@@ -141,7 +141,7 @@ test.describe('PR B: trang học, Trang chủ, bản đồ giáo trình và than
     await expect(links.last()).toHaveAttribute('aria-current', 'location')
   })
 
-  test('bài học: bấm hoàn thành chuyển focus vào thẻ hoàn thành, mở lại trả focus về nút hoàn thành; bài cuối (6.4) dẫn về bản đồ', async ({ page }) => {
+  test('bài học: bấm hoàn thành chuyển focus vào thẻ hoàn thành, mở lại trả focus về nút hoàn thành; bài cuối (7.5) dẫn về bản đồ', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/hoc/0.1')
     await expect(page.getByRole('heading', { level: 1, name: 'Các bộ phận của đàn và vĩ' })).toBeVisible()
@@ -159,9 +159,9 @@ test.describe('PR B: trang học, Trang chủ, bản đồ giáo trình và than
     await card.getByRole('button', { name: 'Đánh dấu chưa xong' }).click()
     await expect(page.getByRole('button', { name: 'Tôi đã đạt — hoàn thành bài' })).toBeFocused()
 
-    // Bài cuối (6.4): hoàn thành hiện nút "Về bản đồ giáo trình" trỏ tới /hoc.
+    // Bài cuối (7.5): hoàn thành hiện nút "Về bản đồ giáo trình" trỏ tới /hoc.
     await page.addInitScript(unlockAll)
-    await page.goto('/hoc/6.4')
+    await page.goto('/hoc/7.5')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const lastBoxes = page.getByRole('checkbox')
     const ln = await lastBoxes.count()

@@ -97,11 +97,11 @@ test.describe('Chặng 6 — thế 3 và đổi thế (SPEC §11)', () => {
     await expect(page.getByTestId('today-session')).toContainText(/Đổi thế trên ngón/)
   })
 
-  test('Cài đặt: chọn chặng có Chặng 6, không có chặng "sắp ra mắt"; chọn được và lưu', async ({ page }) => {
+  test('Cài đặt: chọn chặng có Chặng 6 và 7, không có chặng "sắp ra mắt"; chọn được và lưu', async ({ page }) => {
     await setProgress(page, { unlockAll: true })
     await page.goto('/cai-dat')
     await expect(page.getByRole('radio', { name: /^6 · Thế 3 và đổi thế/ })).toBeVisible()
-    await expect(page.getByRole('radio', { name: /^7 · / })).toHaveCount(0)
+    await expect(page.getByRole('radio', { name: /^8 · / })).toHaveCount(0)
     await page.getByRole('radio', { name: /^6 · / }).click()
     await page.reload()
     await expect(page.getByRole('radio', { name: /^6 · / })).toHaveAttribute('aria-checked', 'true')

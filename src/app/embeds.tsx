@@ -11,6 +11,7 @@ const LazyMetronome = lazy(() => import('../features/metronome').then((m) => ({ 
 const LazyDrone = lazy(() => import('../features/drone').then((m) => ({ default: m.Drone })))
 const LazyPlayer = lazy(() => import('../features/practice').then((m) => ({ default: m.ExercisePlayer })))
 const LazyMirror = lazy(() => import('../features/mirror').then((m) => ({ default: m.Mirror })))
+const LazyVibrato = lazy(() => import('../features/vibrato').then((m) => ({ default: m.VibratoMeter })))
 const LazyFingerboard = lazy(() => import('../features/fingerboard').then((m) => ({ default: m.Fingerboard })))
 
 /**
@@ -67,6 +68,15 @@ function FingerboardEmbed({ preset }: ToolEmbedProps) {
   return <LazyFingerboard compact initialPosition={preset?.position === 3 ? 3 : 1} />
 }
 
+function VibratoEmbed({ preset }: ToolEmbedProps) {
+  return (
+    <SoundingGuard
+      stopLabel={t.embed.stopVibrato}
+      render={(onSounding) => <LazyVibrato compact onSounding={onSounding} initialBpm={preset?.bpm} initialPulses={preset?.pulses} />}
+    />
+  )
+}
+
 function MirrorEmbed({ preset, lessonId }: ToolEmbedProps) {
   return <LazyMirror compact initialGuide={preset?.guide} lessonId={lessonId} />
 }
@@ -77,6 +87,7 @@ export const toolEmbeds: Partial<Record<ToolId, ComponentType<ToolEmbedProps>>> 
   drone: DroneEmbed,
   fingerboard: FingerboardEmbed,
   mirror: MirrorEmbed,
+  vibrato: VibratoEmbed,
 }
 
 /** Bài tập có chấm nhúng trong bài học. */

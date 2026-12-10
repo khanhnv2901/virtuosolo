@@ -200,6 +200,15 @@ export const MetronomeIcon = (p: IconProps) => (
   </Base>
 )
 
+/** Máy đo rung ngón: đường cao độ lượn sóng trên một vạch nốt. */
+export const VibratoIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 12h18" opacity=".45" />
+    <path d="M3 12c1.200-5 2.300-5 3.500 0s2.300 5 3.500 0 2.300-5 3.500 0 2.300 5 3.500 0 1.200-3 1.500-3" />
+    <path d="M4 20h16" />
+  </Base>
+)
+
 export const MirrorIcon = (p: IconProps) => (
   <Base {...p}>
     <rect x="5" y="3" width="14" height="14" rx="7" />

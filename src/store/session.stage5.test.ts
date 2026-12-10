@@ -82,7 +82,8 @@ describe('buildSession với chặng người học chọn (SPEC §10.7)', () =>
     expect(currentLessonId({ lessons: done('4.1', '4.2') }, undefined, 4)).toBe('4.3')
     expect(currentLessonId({ lessons: done('4.1') }, undefined, null)).toBe('0.1')
     expect(currentLessonId({ lessons: done('5.1', '5.2', '5.3', '5.4', '5.5') }, undefined, 5)).toBe('6.1')
-    expect(currentLessonId({ lessons: done('5.1', '5.2', '5.3', '5.4', '5.5', '6.1', '6.2', '6.3', '6.4') }, undefined, 5)).toBeNull()
+    expect(currentLessonId({ lessons: done('5.1', '5.2', '5.3', '5.4', '5.5', '6.1', '6.2', '6.3', '6.4') }, undefined, 5)).toBe('7.1')
+    expect(currentLessonId({ lessons: done('7.1', '7.2', '7.3', '7.4', '7.5') }, undefined, 7)).toBeNull()
   })
   it('không chọn (null) thì như người mới', () => {
     const plan = buildSession({ lessons: {}, exercises: {}, startStage: null }, '2026-06-02', 15)

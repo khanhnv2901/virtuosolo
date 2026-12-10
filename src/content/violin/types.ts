@@ -5,7 +5,7 @@ import type { StageId } from '../../music/exercise'
 export type { StageId }
 
 export interface Stage {
-  id: StageId | 7
+  id: StageId | 8
   title: string
   summary: string
   /** true → chưa có bài, hiện "sắp ra mắt" */
@@ -13,7 +13,18 @@ export interface Stage {
 }
 
 /** Công cụ nhúng được trong bài. */
-export type ToolId = 'tuner' | 'metronome' | 'drone' | 'fingerboard' | 'mirror'
+export type ToolId = 'tuner' | 'metronome' | 'drone' | 'fingerboard' | 'mirror' | 'vibrato'
+
+/** Gợi ý cấu hình ban đầu của công cụ nhúng */
+export interface ToolPreset {
+  bpm?: number
+  feedback?: 'look' | 'listen' | 'self'
+  note?: string
+  guide?: 'front' | 'side' | 'bow' | 'free'
+  position?: 1 | 3
+  /** Máy đo rung ngón: số nhịp rung mỗi phách (chế độ theo nhịp, cùng `bpm`) */
+  pulses?: 2 | 3 | 4
+}
 
 /** Sơ đồ SVG tự vẽ (src/content/violin/diagrams). */
 export type DiagramId =
@@ -27,6 +38,7 @@ export type DiagramId =
   | 'pattern-high2'
   | 'pattern-low2'
   | 'left-hand-frame'
+  | 'vibrato-motion'
 
 export type Block =
   | { type: 'heading'; text: string }
@@ -41,8 +53,7 @@ export type Block =
       type: 'tool'
       tool: ToolId
       caption: string
-      /** Gợi ý cấu hình ban đầu của công cụ nhúng */
-      preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string; guide?: 'front' | 'side' | 'bow' | 'free'; position?: 1 | 3 }
+      preset?: ToolPreset
     }
   /** Bài tập có bản nhạc + chấm cao độ (trình chơi `/luyen-tap`), nhúng trong bài học */
   | { type: 'exercise'; exerciseId: string; caption: string }

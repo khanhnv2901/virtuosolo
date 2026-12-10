@@ -5,7 +5,7 @@ import { lessonIds } from './lessonIds'
 import type { Lesson, Stage } from './types'
 
 export { lessonIds } from './lessonIds'
-export type { Block, DiagramId, Lesson, SelfCheckItem, Stage, StageId, ToolId } from './types'
+export type { Block, DiagramId, Lesson, SelfCheckItem, Stage, StageId, ToolId, ToolPreset } from './types'
 
 export type ContentLang = 'vi' | 'en'
 

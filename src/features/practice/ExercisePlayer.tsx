@@ -81,6 +81,8 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
   const mic = useMicPitch(a4, {
     publish: false,
+    // Bài có rung ngón: bộ theo dõi không làm trơn, để dao động 5–7 Hz không bị bộ lọc trung vị làm dẹt (SPEC §12.2).
+    tracker: exercise.vibrato ? { medianSize: 1 } : undefined,
     onFrame: (f) => {
       const hz = f.reading?.hz ?? null
       latestHz.current = { hz, at: performance.now() }
@@ -251,7 +253,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       await unlockAudio()
     }
     const runner = new ExerciseRunner(
-      { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear }, latencyOffsetMs: settings.latencyOffsetMs },
+      { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear, vibrato: exercise.vibrato }, latencyOffsetMs: settings.latencyOffsetMs },
       () => finishRun(),
     )
     runnerRef.current = runner

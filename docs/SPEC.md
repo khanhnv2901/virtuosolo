@@ -64,6 +64,12 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Bài tập có thông tin thế tay và dấu đổi thế; bản đồ cần đàn chọn thế 1/thế 3; buổi tập hằng ngày từ Chặng 6.
 - Chưa dạy rung ngón (vibrato). Thiết kế chi tiết: §11. Phát hành 2026-12-10; nội dung Chặng 6 chưa được người dạy violin đọc lại.
 
+### v0.6.0 — "Rung ngón"
+- Chặng 7: rung ngón (vibrato) theo từng bước — động tác không đàn, động tác trên đàn ở thế 3 chưa kéo vĩ, nhịp rung đều theo metronome, rung liên tục ở các ngón và ở thế 1, rung ngón trong giai điệu.
+- Công cụ mới **Máy đo rung ngón** (`/cong-cu/rung-ngon`): vẽ đường cao độ vài giây gần nhất, đo tần số rung (Hz), độ rộng (cent) và độ đều; chế độ "theo nhịp" so với số nhịp rung mong muốn.
+- Chấm cao độ hiểu rung ngón ở các bài tập Chặng 7 (không phạt nốt có rung đúng).
+- Thêm giọng và giai điệu mới để sang bản sau (Chặng 8 "sắp ra mắt"). Thiết kế chi tiết: §12.
+
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
 ## 3. Kiến trúc
@@ -197,7 +203,17 @@ Khung tay ở thế 3: ngón 1 đặt vào chỗ ngón 3 ở thế 1; mẫu ngó
 - **6.3 Âm giai Sol trưởng ở thế 3** — một khung tay trên hai dây.
 - **6.4 Giai điệu ở thế 3** — «Ode an die Freude».
 
-Chặng 7 (rung ngón, thêm giọng) hiện "sắp ra mắt".
+### Chặng 7 — Rung ngón (v0.6)
+
+Học rung ngón từ cổ tay và bàn tay, bắt đầu ở thế 3 (gốc bàn tay chạm nhẹ vai đàn làm mốc), sau đó chuyển về thế 1. Rung đi từ cao độ đúng lùi xuống thấp một chút rồi trở về, không vượt lên trên. Chi tiết bài học, bài tập, công cụ và cách chấm: §12.
+
+- **7.1 Rung ngón là gì; động tác không có đàn**
+- **7.2 Động tác trên đàn, chưa kéo vĩ**
+- **7.3 Nhịp rung đều theo metronome**
+- **7.4 Rung liên tục; các ngón khác và thế 1**
+- **7.5 Rung ngón trong giai điệu**
+
+Chặng 8 (thêm giọng và giai điệu) hiện "sắp ra mắt".
 
 ### Kho giai điệu (v0.2)
 
@@ -460,3 +476,77 @@ Mỗi bài có `selfCheck`, `passCriteria` như các chặng trước (tiêu ch�
 - Unit: `fingerFor` (bảng §11.1, nốt ngoài tầm → `null`); mọi bài tập Chặng 6 khớp `fingerFor`; `song-ode-g-pos3` có cùng cao độ/trường độ với `song-ode-g`; khớp cấu trúc vi/en của Chặng 6; `startStage: 6`; `buildSession` từ Chặng 6; ABC sinh ra có "III" và dấu đổi thế.
 - E2E: mở bài 6.1 → bản đồ cần đàn ở thế 3 hiện đúng nốt dây A (Re/D, Mi/E, Fa♯/F♯, Sol/G); trình chơi `shift-2-a` hiện bản nhạc có "III"; chọn Chặng 6 ở câu hỏi chặng → buổi tập hôm nay có bài đổi thế; tiếng Anh hiển thị đủ.
 - Nội dung sư phạm của Chặng 6 cần một người dạy violin đọc lại trước khi phát hành nếu có thể; nếu không, ghi rõ trong ghi chú phát hành.
+
+## 12. v0.6.0 — thiết kế chi tiết
+
+"Rung ngón" — Chặng 7. Rung ngón là kỹ thuật dễ gây căng cứng nhất khi tự học, nên chặng này đi rất chậm: mỗi bài một động tác, giới hạn thời gian tập, nhắc nghỉ, và có công cụ đo để người học tự thấy mình rung đều hay chưa thay vì đoán. Điều kiện trước: đã qua Chặng 6 (thế 3), vì ở thế 3 gốc bàn tay chạm nhẹ vai đàn, cho một điểm tựa dễ cảm nhận.
+
+Lựa chọn sư phạm (ghi rõ để người dạy violin duyệt): dạy **rung từ cổ tay/bàn tay**; nhắc rằng có kiểu rung từ cánh tay, nhưng không dạy song song. Rung đi **từ cao độ đúng lùi về phía cuộn xoắn (thấp hơn) rồi trở về**, không vượt lên trên cao độ. Đầu ngón không trượt trên dây: chỉ bụng ngón lăn, khớp đầu ngón phải mềm. Ngón cái thả lỏng, không bóp cần.
+
+### 12.1 Mô hình dữ liệu
+
+- `StageId` thêm `7`; `settings.startStage` chấp nhận `0`–`7` (giá trị ngoài dải → `null`, không cần migrate).
+- `Exercise.vibrato?: true` — bài tập có rung ngón: trình chơi chấm cao độ theo §12.4 và hiện ký hiệu "vib." phía trên các nốt dài (≥ 2 phách).
+- Chặng "sắp ra mắt" chuyển thành Chặng 8 ("Thêm giọng và giai điệu").
+- `ToolId` thêm `'vibrato'`; block `tool` có `preset.pulses?: 2 | 3 | 4` (số nhịp rung mỗi phách) cùng `preset.bpm`.
+- Sơ đồ mới `vibrato-motion` (§12.6).
+
+### 12.2 Phân tích rung ngón (`src/audio/pitch/vibrato.ts`, thuần, có unit test)
+
+Đầu vào: dãy khung `{ t (giây), cents }` — cent lệch so với nốt gần nhất (hoặc nốt mục tiêu nếu có), **không làm trơn** (tracker riêng với `medianSize: 1`, vì bộ lọc trung vị 5 khung làm dẹt dao động 5–7 Hz). Cửa sổ trượt 3 giây; bỏ khung không có tiếng; cần ≥ 1,5 giây có tiếng mới trả kết quả.
+
+Đầu ra `VibratoStats`:
+- `rateHz`: tần số rung — đếm số lần dãy cent đã trừ xu hướng (trung bình trượt ~0,4 s) cắt qua 0, chia đôi theo thời gian; chỉ nhận dao động 1,5–9 Hz.
+- `widthCents`: độ rộng đỉnh-đến-đáy, trung vị qua các chu kỳ.
+- `topCents`: mức đỉnh (phân vị 85) và `centerCents`: trung vị — so với nốt.
+- `regularity`: hệ số biến thiên của độ dài các nửa chu kỳ; "đều" khi ≤ 0,25.
+- `null` khi không phát hiện dao động (độ rộng < 8 cent hoặc không đủ chu kỳ) — nghĩa là "chưa thấy rung", không phải lỗi.
+
+Mốc tham khảo hiển thị cho người học: người mới 4–6 Hz, thành thạo 5–7 Hz; độ rộng 15–40 cent (hẹp hơn 10: gần như chưa rung; rộng hơn 50: quá rộng, nghe như lạc giọng). Test bằng tín hiệu tổng hợp: sin 5 Hz ±15 cent → rate ≈ 5 ± 0,3, width ≈ 30 ± 4; nốt đứng yên ±2 cent nhiễu → `null`; rung không đều → `regularity` > 0,25; dao động 2 Hz (chế độ theo nhịp) vẫn đo được trong cửa sổ 3 giây.
+
+### 12.3 Máy đo rung ngón (`src/features/vibrato/`, `/cong-cu/rung-ngon`)
+
+- Một mặt đàn (InstrumentFaceplate) với đồ thị cao độ 4 giây gần nhất: trục ngang thời gian, trục dọc cent (−60…+30), đường ngang đậm ở cao độ đúng của nốt đang chơi, dải nhạt cho vùng rung "tốt" (từ 0 xuống −40). Tên nốt hiện ở góc. Vẽ bằng canvas hoặc SVG, 60 khung/giây, không giật layout.
+- Ba số đọc to, dễ nhìn: **Tần số** (Hz), **Độ rộng** (cent), **Độ đều** (chữ: "đều" / "chưa đều"); mỗi số có một câu gợi ý ngắn theo ngưỡng §12.2 (ví dụ "Hơi nhanh, thả lỏng cổ tay"). Không dùng màu làm tín hiệu duy nhất.
+- **Chế độ theo nhịp**: chọn BPM (40–100) và số nhịp rung mỗi phách (2/3/4); máy đếm nhịp tích hợp phát tiếng (dùng lại engine metronome); hiện tần số mong muốn = BPM × số nhịp / 60 và "khớp" khi |đo − mong muốn| ≤ 0,4 Hz.
+- Nhắc nghỉ: sau 5 phút micro mở liên tục, hiện lời nhắc nhẹ "Nghỉ tay một phút" (không chặn).
+- Micro theo quy ước chung (tắt xử lý echo/noise/AGC; dừng mọi track khi rời trang hoặc tab ẩn). Nhúng được trong bài với `preset.bpm`, `preset.pulses`. Thêm vào trang Công cụ và thanh điều hướng công cụ như các công cụ khác, có biểu tượng riêng.
+
+### 12.4 Chấm cao độ khi có rung ngón
+
+`scoreNote` nhận thêm `opts.vibrato?: boolean` (bật cho bài có `Exercise.vibrato`). Khi bật và dao động của các khung trong cửa sổ nốt có phân vị 90 − phân vị 10 ≥ 12 cent, cao độ của nốt = **phân vị 85** của cent (đỉnh rung, vì rung đi xuống từ cao độ đúng); nếu không thấy dao động thì dùng trung vị như cũ. Không đổi gì với các bài không có cờ `vibrato`. Test: nốt rung đúng (đỉnh 0, đáy −30) → "đúng"; cùng nốt nhưng đỉnh +20 → "lệch cao"; nốt không rung trong bài có cờ → chấm như cũ. Đây là lựa chọn cần người dạy violin xác nhận (có trường phái rung quanh tâm cao độ); ghi trong ghi chú phát hành.
+
+### 12.5 Bài tập Chặng 7 (id cố định, `vibrato: true`)
+
+| id | Nội dung | Ghi chú |
+|---|---|---|
+| `vib-pulse-e5` | Mi5 (dây A, ngón 2, thế 3), nốt tròn lặp 8 ô nhịp, 4/4, 60 BPM (40–80) | Dùng với chế độ theo nhịp; Mi5 trùng dây Mi buông để kiểm tra đỉnh rung |
+| `vib-long-a-pos3` | Dây A thế 3: Rê5 Mi5 Fa♯5 Sol5 rồi xuống, nốt tròn, ngón 1–4 | Ngón 4 rung hẹp hơn là bình thường |
+| `vib-long-d-pos3` | Dây D thế 3: Sol4 La4 Si4 rồi xuống, nốt tròn, ngón 1–3 | |
+| `vib-long-a-pos1` | Dây A thế 1: Si4 Đô♯5 Rê5 rồi xuống, nốt tròn, ngón 1–3 | Thế 1 khó hơn vì bàn tay không tựa vai đàn |
+| `song-ode-g-pos3-vib` | «Ode an die Freude», dữ liệu nốt và ngón **dùng chung** với `song-ode-g-pos3`; chỉ thêm cờ `vibrato` | Rung trên các nốt dài cuối câu |
+
+Mọi nốt khớp `fingerFor` (test như Chặng 6). Không thêm giai điệu mới.
+
+### 12.6 Giáo trình Chặng 7 (vi + en, cùng cấu trúc)
+
+Mỗi bài có cảnh báo chung: tập rung ngón **tối đa 5 phút mỗi lượt** trong tuần đầu; dừng ngay nếu đau hoặc mỏi ở cổ tay, ngón cái, cẳng tay; nếu vai hoặc hàm căng lên thì dừng, thả lỏng, rồi làm chậm lại.
+
+- **7.1 Rung ngón là gì; động tác không có đàn** — rung ngón là cao độ dao động nhẹ và đều (lùi xuống thấp một chút rồi về), làm tiếng đàn ấm và sống; người mới thường 4–6 lần mỗi giây. Động tác không đàn: tay trái giơ như cầm cần đàn, cổ tay thả lỏng, bàn tay đưa tới đưa lui từ cổ tay như vẫy nhẹ "tạm biệt" theo hướng dọc cần đàn; đặt đầu ngón 2 lên cẳng tay phải (thay cho dây) và để bụng ngón lăn tới lui, khớp đầu ngón mềm. Sơ đồ `vibrato-motion`. Gương camera (`guide: 'side'`) để xem cổ tay không gập cứng.
+- **7.2 Động tác trên đàn, chưa kéo vĩ** — thế 3 trên dây A, gốc bàn tay chạm nhẹ vai đàn. (1) "Lau dây": ngón 2 chạm nhẹ, không bấm, cả bàn tay trượt tới lui vài cm như lau dây; (2) bấm ngón 2 (Mi5), bụng ngón lăn về phía cuộn xoắn rồi về, đầu ngón không trượt; (3) đếm chậm: mỗi tiếng đếm một lần lăn. Ngón cái không bóp. Gương camera.
+- **7.3 Nhịp rung đều theo metronome** — kéo vĩ nốt tròn trên Mi5 (`vib-pulse-e5`): 60 BPM với 2, rồi 3, rồi 4 nhịp rung mỗi phách; khi 4 nhịp ở 60 đã đều, tăng lên 72 rồi 80. Nhúng Máy đo rung ngón ở chế độ theo nhịp (`preset.bpm: 60, pulses: 2`). Kiểm tra đỉnh rung bằng dây Mi buông. Tiêu chí đạt: 4 nhịp mỗi phách ở 60 BPM "khớp" và "đều" trong 4 phách liền, độ rộng 15–40 cent.
+- **7.4 Rung liên tục; các ngón khác và thế 1** — bỏ đếm, để rung liên tục 4,5–6 Hz; lần lượt ngón 1, 2, 3 (rồi 4, hẹp hơn) ở thế 3 trên dây A và dây D (`vib-long-a-pos3`, `vib-long-d-pos3`); rồi thế 1 (`vib-long-a-pos1`), nơi bàn tay không có vai đàn làm mốc. Nhúng Máy đo rung ngón (chế độ tự do). Nốt bắt đầu không rung rồi mới rung là bình thường lúc đầu.
+- **7.5 Rung ngón trong giai điệu** — «Ode an die Freude» ở thế 3 (`song-ode-g-pos3-vib`): rung trên nốt dài cuối câu, nốt ngắn để thẳng; nghe lại bản tự quay. Tiêu chí: chấm cao độ ở chế độ "Tự nghe" như các chặng trước (với cách chấm §12.4) và tự đánh giá rung đều trên các nốt dài.
+
+Sơ đồ `vibrato-motion` (SVG tự vẽ, dạng giản đồ): trên là đầu ngón nhìn nghiêng trên dây ở hai vị trí (đứng thẳng / bụng ngón lăn về phía cuộn xoắn) với mũi tên hai chiều; dưới là đồ thị cao độ theo thời gian: đường ngang "cao độ đúng", đường rung đi xuống dưới rồi trở về, ghi chú "một chu kỳ" và "độ rộng". Không vẽ bàn tay chi tiết.
+
+### 12.7 Buổi tập và các chỗ khác
+
+- `buildSession` từ Chặng 7: khối Kỹ thuật = `vib-pulse-e5` (khi chưa qua 7.3) hoặc luân phiên `vib-long-a-pos3` / `vib-long-a-pos1` theo ngày, **thời lượng khối rung ngón ≤ 5 phút**; khối Bài = `song-ode-g-pos3-vib` khi đã mở 7.5. Chặng trước không đổi.
+- Câu hỏi chặng và Cài đặt có Chặng 7. Bản đồ giáo trình và trang Tiến độ hiện Chặng 7 và Chặng 8 "sắp ra mắt".
+
+### 12.8 Kiểm thử v0.6
+
+- Unit: `vibrato.ts` (tín hiệu tổng hợp §12.2); `scoreNote` với `opts.vibrato` (§12.4); mọi bài Chặng 7 khớp `fingerFor`; `song-ode-g-pos3-vib` cùng nốt với `song-ode-g-pos3`; cấu trúc vi/en Chặng 7; `startStage: 7`; `buildSession` từ Chặng 7 (khối rung ngón ≤ 5 phút); nội dung hợp lệ (công cụ `vibrato`, sơ đồ `vibrato-motion` tồn tại).
+- E2E (micro giả): mở `/cong-cu/rung-ngon` với tín hiệu giả là sin có dao động tần số ~5 Hz ±15 cent quanh A4 → hiện tần số trong 4–6 Hz và độ rộng 20–40 cent; tín hiệu đứng yên → "chưa thấy rung"; chế độ theo nhịp hiện tần số mong muốn đúng; rời trang → track micro dừng. Bài 7.3 nhúng máy đo; tiếng Anh đủ; `diagram-text-fit` có bài 7.1.
+- Nội dung sư phạm Chặng 7 chưa được người dạy violin đọc; ghi rõ trong ghi chú phát hành.

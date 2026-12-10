@@ -17,8 +17,8 @@ const refs = (plan: ReturnType<typeof buildSession>, block: string): string[] =>
 
 describe('buildSession từ Chặng 6 (SPEC §11.4)', () => {
   // Đã xong 6.3, đang ở 6.4: mọi bài đổi thế + âm giai thế 3 đã được giới thiệu và bài hát đã mở.
+  // (Xong cả 6.4 thì đã sang Chặng 7: xem session.stage7.test.ts.)
   const atSong: SessionInput = { lessons: upTo('6.3'), exercises: {} }
-  const finished: SessionInput = { lessons: upTo('6.4'), exercises: {} }
 
   it('khối Kỹ thuật = một bài đổi thế (luân phiên shift-1-a / shift-2-a theo ngày) + scale-g-major-pos3', () => {
     const shifts = days(6).map((d) => {
@@ -31,16 +31,9 @@ describe('buildSession từ Chặng 6 (SPEC §11.4)', () => {
     expect(new Set(shifts)).toEqual(new Set(['shift-1-a', 'shift-2-a']))
     for (let i = 1; i < shifts.length; i++) expect(shifts[i]).not.toBe(shifts[i - 1])
   })
-  it('đã xong cả Chặng 6 (không còn bài đang dở) vẫn dựng buổi tập chặng 6', () => {
-    const plan = buildSession(finished, '2026-06-03', 30)
-    expect(plan.phase).toBe('practice')
-    expect(refs(plan, 'technique')).toContain('scale-g-major-pos3')
-    expect(refs(plan, 'technique').some((r) => r.startsWith('shift-'))).toBe(true)
-  })
-  it('khối Bài = song-ode-g-pos3 khi đã mở bài 6.4 (đang ở 6.4 hoặc đã xong)', () => {
+  it('khối Bài = song-ode-g-pos3 khi đã mở bài 6.4 (đang ở 6.4)', () => {
     for (const d of days(4)) {
       expect(refs(buildSession({ lessons: upTo('6.3'), exercises: {} }, d, 20), 'piece')).toEqual(['song-ode-g-pos3'])
-      expect(refs(buildSession(finished, d, 20), 'piece')).toEqual(['song-ode-g-pos3'])
     }
   })
   it('chưa mở 6.4 thì khối Bài là bài học đang dở; chỉ dùng bài tập đã được giới thiệu', () => {

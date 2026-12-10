@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 /** Mọi dòng chữ trong các sơ đồ tay/tư thế phải nằm trọn trong viewBox (chữ tràn sẽ bị cắt ở mọi bề rộng màn hình). */
-const LESSONS = ['0.1', '1.2', '1.4', '2.1', '2.2', '2.4', '3.1']
+const LESSONS = ['0.1', '1.2', '1.4', '2.1', '2.2', '2.4', '3.1', '7.1']
 
 for (const lang of ['vi', 'en'] as const) {
   test(`sơ đồ (${lang}): không dòng chữ nào tràn khỏi viewBox`, async ({ page }) => {

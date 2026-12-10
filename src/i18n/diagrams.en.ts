@@ -160,4 +160,18 @@ export const diagramsEn: DiagramsDictionary = {
     chinrestTerm: '',
     stringsNote: 'Four strings, low to high (front view)',
   },
+  vibratoMotion: {
+    title: 'The vibrato motion and the pitch line',
+    desc: 'A simplified schematic with no hand drawn. Top: the fingertip seen from the side on the string in two positions, one upright and one with the finger pad rolled toward the scroll (a little lower in pitch); the double-headed arrow between them shows the finger rolling to and fro without the fingertip sliding along the string. Bottom: pitch against time. One horizontal line is the true pitch; the vibrato line goes below the true pitch and returns to touch it again, repeating evenly; one cycle and the width are marked. Vibrato goes down from the true pitch and back, never above it.',
+    heading1: 'Fingertip from the side, on the string',
+    upright: 'Upright',
+    rolled: 'Rolled toward the scroll',
+    scrollEnd: '← scroll',
+    bridgeEnd: 'bridge →',
+    heading2: 'Pitch over time',
+    truePitch: 'true pitch',
+    oneCycle: 'one cycle',
+    width: 'width',
+    time: 'time →',
+  },
 }

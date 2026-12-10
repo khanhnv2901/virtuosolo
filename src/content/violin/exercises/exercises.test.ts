@@ -145,6 +145,8 @@ describe('chép giai điệu đúng nốt (so với bản gốc ở Đô trưở
     'song-ode-g':
       'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2',
   }
+  // Bản có rung ngón (Chặng 7) cùng nốt với bản thế 3.
+  REF['song-ode-g-pos3-vib'] = REF['song-ode-g-pos3'] as string
   for (const [id, ref] of Object.entries(REF)) {
     it(id, () => {
       const ex = getExercise(id)

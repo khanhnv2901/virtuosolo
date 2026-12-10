@@ -138,3 +138,23 @@ describe('thế tay trong bản nhạc (SPEC §11.1)', () => {
     expect(lines.flatMap((l) => l.staff?.[0]?.voices[0] ?? []).filter((e) => e.el_type === 'note')).toHaveLength(4)
   })
 })
+
+describe('ký hiệu rung ngón "vib." (SPEC §12.1)', () => {
+  const notes = [n('E5', 4, { position: 3 }), n('E5', 2, { position: 3 }), n('E5', 1, { position: 3 }), n('E5', 1, { position: 3 })]
+  const count = (abc: string) => (abc.match(/vib\./g) ?? []).length
+
+  it('chỉ nốt ≥ 2 phách của bài có cờ vibrato; nhãn thế tay đi cùng', () => {
+    const abc = toAbc(make({ stage: 7, vibrato: true, notes }), PLAIN)
+    expect(count(abc)).toBe(2)
+    expect(abc).toContain('"^III vib."')
+    expect(abc).toContain('"^vib."')
+  })
+  it('bài không có cờ, hoặc tắt bằng tuỳ chọn → không có "vib."', () => {
+    expect(count(toAbc(make({ notes }), PLAIN))).toBe(0)
+    expect(count(toAbc(make({ vibrato: true, notes }), { ...PLAIN, vibrato: false }))).toBe(0)
+  })
+  it('abcjs đọc được chuỗi có chú thích', () => {
+    const tune = ABCJS.parseOnly(toAbc(make({ vibrato: true, notes }), PLAIN))[0]
+    expect(tune).toBeDefined()
+  })
+})

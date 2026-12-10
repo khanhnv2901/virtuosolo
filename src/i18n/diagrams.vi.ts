@@ -159,6 +159,20 @@ export const diagramsVi = {
     chinrestTerm: 'chinrest',
     stringsNote: 'Bốn dây, từ thấp đến cao (nhìn từ phía trước đàn)',
   },
+  vibratoMotion: {
+    title: 'Chuyển động của rung ngón và đường cao độ',
+    desc: 'Sơ đồ giản lược, không vẽ bàn tay. Phần trên: đầu ngón tay nhìn nghiêng trên dây đàn ở hai vị trí, một là đứng thẳng, hai là bụng ngón lăn về phía cuộn xoắn (cao độ thấp hơn một chút); mũi tên hai chiều giữa hai vị trí cho thấy ngón lăn tới lui, đầu ngón không trượt trên dây. Phần dưới: đồ thị cao độ theo thời gian. Một đường ngang là cao độ đúng; đường rung đi xuống dưới cao độ đúng rồi trở về chạm lại đường đó, lặp lại đều đặn; có ghi chú một chu kỳ và độ rộng. Rung đi từ cao độ đúng xuống thấp hơn rồi về, không vượt lên trên.',
+    heading1: 'Đầu ngón nhìn nghiêng, trên dây',
+    upright: 'Đứng thẳng',
+    rolled: 'Lăn về phía cuộn xoắn',
+    scrollEnd: '← cuộn xoắn',
+    bridgeEnd: 'ngựa đàn →',
+    heading2: 'Cao độ theo thời gian',
+    truePitch: 'cao độ đúng',
+    oneCycle: 'một chu kỳ',
+    width: 'độ rộng',
+    time: 'thời gian →',
+  },
 }
 
 export type DiagramsDictionary = typeof diagramsVi

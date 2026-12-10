@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BookIcon, ChevronRightIcon, FingerboardIcon, MirrorIcon, MetronomeIcon, DroneIcon, PageHeader, TunerIcon } from '../design'
+import { BookIcon, ChevronRightIcon, FingerboardIcon, MirrorIcon, MetronomeIcon, DroneIcon, PageHeader, TunerIcon, VibratoIcon } from '../design'
 import { t } from '../i18n'
 
 const tools = () => [
@@ -8,6 +8,7 @@ const tools = () => [
   { to: '/cong-cu/drone', label: t.tools.drone, desc: t.tools.droneDesc, icon: DroneIcon, mic: false },
   { to: '/cong-cu/can-dan', label: t.tools.fingerboard, desc: t.tools.fingerboardDesc, icon: FingerboardIcon, mic: false },
   { to: '/cong-cu/guong', label: t.tools.mirror, desc: t.tools.mirrorDesc, icon: MirrorIcon, mic: false, camera: true },
+  { to: '/cong-cu/rung-ngon', label: t.tools.vibrato, desc: t.tools.vibratoDesc, icon: VibratoIcon, mic: true },
   { to: '/luyen-tap', label: t.tools.practice, desc: t.tools.practiceDesc, icon: BookIcon, mic: true },
 ] as const
 

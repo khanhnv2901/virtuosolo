@@ -7,6 +7,7 @@ import { stage3LessonsEn } from './stage3'
 import { stage4LessonsEn } from './stage4'
 import { stage5LessonsEn } from './stage5'
 import { stage6LessonsEn } from './stage6'
+import { stage7LessonsEn } from './stage7'
 
 export { exerciseTextEn } from './exercises'
 
@@ -36,8 +37,13 @@ export const stagesEn: readonly Stage[] = [
   },
   {
     id: 7,
-    title: 'Coming soon',
-    summary: 'Vibrato and more keys are on the way.',
+    title: 'Vibrato',
+    summary: 'Vibrato from the wrist: the motion without the violin, on the violin in third position, a steady pulse with the metronome, then continuous vibrato and vibrato in a melody. Includes the Vibrato Meter.',
+  },
+  {
+    id: 8,
+    title: 'More keys and melodies',
+    summary: 'More keys and new melodies are on the way.',
     comingSoon: true,
   },
 ]
@@ -50,4 +56,5 @@ export const lessonsEn: readonly Lesson[] = [
   ...stage4LessonsEn,
   ...stage5LessonsEn,
   ...stage6LessonsEn,
+  ...stage7LessonsEn,
 ]

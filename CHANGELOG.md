@@ -4,6 +4,22 @@
 
 ## [Chưa phát hành]
 
+"Rung ngón" — Chặng 7 (thiết kế ở `docs/SPEC.md` §12).
+
+### Tính năng mới
+- **Chặng 7 — Rung ngón**, năm bài học (7.1 rung ngón là gì và động tác không đàn; 7.2 động tác trên đàn ở thế 3, chưa kéo vĩ; 7.3 nhịp rung đều theo metronome; 7.4 rung liên tục, các ngón khác và thế 1; 7.5 rung ngón trong giai điệu), tiếng Việt và tiếng Anh. Dạy rung từ cổ tay và bàn tay, rung đi từ cao độ đúng xuống thấp một chút rồi về; mỗi bài có cảnh báo tập tối đa 5 phút mỗi lượt và dừng khi đau. Sơ đồ mới `vibrato-motion`.
+- **Máy đo rung ngón** (`/cong-cu/rung-ngon`, cũng nhúng được trong bài học): vẽ đường cao độ 4 giây gần nhất, đo tần số (Hz), độ rộng (cent) và độ đều, kèm gợi ý theo mốc tham khảo. Chế độ "Theo nhịp" có nhịp đếm (BPM 40–100, 2/3/4 nhịp rung mỗi phách) và báo "Khớp nhịp" khi lệch ≤ 0,4 Hz so với tần số mong muốn. Nhắc nghỉ sau 5 phút micro mở liên tục. Micro tắt xử lý, dừng khi rời trang hoặc tab ẩn.
+- **Phân tích rung ngón** thuần (`src/audio/pitch/vibrato.ts`) trên tracker không làm trơn, có unit test bằng tín hiệu tổng hợp.
+- Năm bài tập (`vib-pulse-e5`, `vib-long-a-pos3`, `vib-long-d-pos3`, `vib-long-a-pos1`, `song-ode-g-pos3-vib`, bài cuối dùng chung nốt với `song-ode-g-pos3`). Bản nhạc ghi "vib." trên các nốt từ 2 phách.
+
+### Thay đổi
+- **Chấm cao độ** hiểu rung ngón ở bài có cờ `vibrato`: khi các khung trong nốt dao động (P90 − P10 ≥ 12 cent) cao độ nốt là phân vị 85 (đỉnh rung) thay vì trung vị. Bài không có cờ chấm như cũ.
+- **Buổi tập hằng ngày** từ Chặng 7: khối rung ngón không quá 5 phút (bài nhịp rung trước khi qua 7.3, sau đó luân phiên hai bài rung dài), khối Bài là bản Ode có rung ngón khi đã mở 7.5. Câu hỏi chặng và Cài đặt có Chặng 7 (`startStage` nhận 0–7). Chặng "sắp ra mắt" nay là Chặng 8 "Thêm giọng và giai điệu".
+- Trang Công cụ có thẻ Máy đo rung ngón.
+
+### Lưu ý
+- Nội dung Chặng 7 chưa được người dạy violin đọc lại. Lựa chọn chấm theo **đỉnh rung** (rung đi xuống từ cao độ đúng) cũng chưa được người dạy violin xác nhận: có trường phái rung quanh tâm cao độ.
+
 ## [0.5.2] - 2026-12-10
 
 ### Thay đổi

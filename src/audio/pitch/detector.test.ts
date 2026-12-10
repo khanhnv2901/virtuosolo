@@ -120,3 +120,17 @@ describe('PitchTracker — hysteresis', () => {
     expect(r.name).toBe('A♯4')
   })
 })
+
+describe('PitchTracker — chống nhảy quãng tám khi không làm trơn (medianSize 1)', () => {
+  it('một khung nhảy lên quãng tám không được chấp nhận; nhảy bền vững (≥ 3 khung) thì được', () => {
+    const tracker = new PitchTracker({ a4: 440, medianSize: 1 })
+    run(tracker, 440, 8)
+    const one = tracker.process(synthSignal(880, N, SR, { startSample: 8 * HOP }), SR)
+    expect(one).not.toBeNull()
+    expect(Math.abs(centsBetween(one!.hz, 440))).toBeLessThan(5)
+    const back = run(tracker, 440, 2, undefined, 9)
+    expect(Math.abs(centsBetween(back!.hz, 440))).toBeLessThan(5)
+    const jump = run(tracker, 880, 4, undefined, 11)
+    expect(Math.abs(centsBetween(jump!.hz, 880))).toBeLessThan(5)
+  })
+})

@@ -30,6 +30,9 @@ export const DEFAULT_TRACKER_OPTIONS: TrackerOptions = {
   holdFrames: 6,
 }
 
+/** Số khung thô giữ lại để so với khung nhảy quãng tám. */
+const OCTAVE_HISTORY = 5
+
 export interface PitchReading extends PitchInfo {
   /** Tần số đã làm mượt (Hz) */
   hz: number
@@ -67,6 +70,8 @@ export class PitchTracker {
   private detector: PitchDetector<Float32Array> | null = null
   private detectorLength = 0
   private history: number[] = []
+  /** Lịch sử thô để kiểm tra nhảy quãng tám, độc lập với medianSize (medianSize 1 vẫn có chống nhảy quãng tám). */
+  private octaveHistory: number[] = []
   private octaveCandidates = 0
   private silentFrames = 0
   private displayedMidi: number | null = null
@@ -83,6 +88,7 @@ export class PitchTracker {
 
   reset(): void {
     this.history = []
+    this.octaveHistory = []
     this.octaveCandidates = 0
     this.silentFrames = 0
     this.displayedMidi = null
@@ -114,8 +120,8 @@ export class PitchTracker {
     }
     this.silentFrames = 0
 
-    if (this.history.length >= 3) {
-      const ref = median(this.history)
+    if (this.octaveHistory.length >= 3) {
+      const ref = median(this.octaveHistory)
       if (isOctaveAway(hz, ref)) {
         this.octaveCandidates++
         if (this.octaveCandidates < o.octaveConfirmFrames) {
@@ -123,6 +129,7 @@ export class PitchTracker {
         }
         // đủ khung liên tiếp: chấp nhận bước nhảy thật
         this.history = []
+        this.octaveHistory = []
         this.octaveCandidates = 0
       } else {
         this.octaveCandidates = 0
@@ -130,6 +137,8 @@ export class PitchTracker {
     }
     this.history.push(hz)
     if (this.history.length > o.medianSize) this.history.shift()
+    this.octaveHistory.push(hz)
+    if (this.octaveHistory.length > Math.max(o.medianSize, OCTAVE_HISTORY)) this.octaveHistory.shift()
     const smoothed = median(this.history)
 
     const nearest = hzToPitch(smoothed, o.a4)

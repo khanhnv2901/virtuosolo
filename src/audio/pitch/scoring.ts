@@ -3,6 +3,7 @@
  * đã trừ độ trễ) và cửa sổ thời gian của nốt (từ `timeline`), trả kết quả từng nốt và tổng kết lượt.
  */
 import { hzToMidi, midiToHz } from '../../music/notes'
+import { percentile } from './vibrato'
 
 export interface PitchFrame {
   /** Giây, theo đồng hồ audio (cùng gốc với cửa sổ nốt) */
@@ -40,6 +41,11 @@ export interface ScoreOptions {
   a4: number
   tolGood: number
   tolNear: number
+  /**
+   * Bài có rung ngón (SPEC §12.4): nếu các khung trong cửa sổ nốt dao động (phân vị 90 − phân vị 10 ≥ VIBRATO_SPREAD_CENTS),
+   * cao độ nốt = phân vị 85 (đỉnh rung — rung đi xuống từ cao độ đúng); không thấy dao động thì dùng trung vị như thường.
+   */
+  vibrato?: boolean
 }
 
 export const HEAD_TRIM_RATIO = 0.25
@@ -51,6 +57,9 @@ export const MIN_VOICED_RATIO = 0.3
 export const SHORT_REGION = 0.25
 export const MIN_SHORT_FRAMES = 5
 export const WRONG_CENTS = 50
+/** Bài có rung ngón: biên độ (P90 − P10, cent) từ mức này trở lên coi là đang rung. */
+export const VIBRATO_SPREAD_CENTS = 12
+export const VIBRATO_TOP_PERCENTILE = 85
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b)
@@ -71,8 +80,14 @@ export function scoreNote(win: NoteWindow & { midi: number }, frames: readonly P
   if (to - from < SHORT_REGION && voicedFrames.length < MIN_SHORT_FRAMES) return { ...base, grade: 'missed' }
 
   const target = midiToHz(win.midi, opts.a4)
-  const centsList = voicedFrames.map((f) => 1200 * Math.log2(f.hz / target))
-  const cents = median(centsList)
+  let centsList = voicedFrames.map((f) => 1200 * Math.log2(f.hz / target))
+  let cents = median(centsList)
+  if (opts.vibrato) {
+    // Gập các khung nhảy quãng tám (±1200 cent) về quanh trung vị: nếu không, phân vị 85 bị vài khung lỗi kéo đi.
+    const mid = cents
+    centsList = centsList.map((c) => c - 1200 * Math.round((c - mid) / 1200))
+    if (percentile(centsList, 90) - percentile(centsList, 10) >= VIBRATO_SPREAD_CENTS) cents = percentile(centsList, VIBRATO_TOP_PERCENTILE)
+  }
   if (Math.abs(cents) > WRONG_CENTS) {
     const heardHz = median(voicedFrames.map((f) => f.hz))
     return { ...base, grade: 'wrong', cents, heardMidi: Math.round(hzToMidi(heardHz, opts.a4)) }

@@ -20,13 +20,14 @@ beforeEach(() => {
 })
 
 describe('câu hỏi "Bạn đang ở chặng nào?" khi mở khoá hết (SPEC §10.7)', () => {
-  it('câu hỏi có Chặng 6 (Thế 3) nhưng không có chặng "sắp ra mắt"; chọn xong lưu startStage 6', async () => {
+  it('câu hỏi có Chặng 7 (Rung ngón) nhưng không có chặng "sắp ra mắt" (8); chọn xong lưu startStage 7', async () => {
     const user = userEvent.setup()
     useProgress.getState().setUnlockAll(true)
     setup()
-    expect(screen.queryByTestId('stage-choice-7')).not.toBeInTheDocument()
-    await user.click(screen.getByTestId('stage-choice-6'))
-    expect(useProgress.getState().settings.startStage).toBe(6)
+    expect(screen.queryByTestId('stage-choice-8')).not.toBeInTheDocument()
+    expect(screen.getByTestId('stage-choice-6')).toBeInTheDocument()
+    await user.click(screen.getByTestId('stage-choice-7'))
+    expect(useProgress.getState().settings.startStage).toBe(7)
   })
   it('không hỏi khi chưa bật mở khoá hết', () => {
     setup()

@@ -20,6 +20,7 @@ const PracticeLibrary = lazy(() => import('../features/practice/PracticeLibrary'
 const PracticePage = lazy(() => import('../features/practice/PracticePage'))
 const ProgressPage = lazy(() => import('../features/progress/ProgressPage'))
 const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
+const VibratoPage = lazy(() => import('../features/vibrato/VibratoPage'))
 const MirrorPage = lazy(() => import('../features/mirror/MirrorPage'))
 
 function NotFound() {
@@ -48,6 +49,7 @@ export function AppRoutes() {
             <Route path="cong-cu/drone" element={<DronePage />} />
             <Route path="cong-cu/can-dan" element={<FingerboardPage />} />
             <Route path="cong-cu/guong" element={<MirrorPage />} />
+            <Route path="cong-cu/rung-ngon" element={<VibratoPage />} />
             <Route path="luyen-tap" element={<PracticeLibrary />} />
             <Route path="luyen-tap/:exerciseId" element={<PracticePage />} />
             <Route path="tien-do" element={<ProgressPage />} />

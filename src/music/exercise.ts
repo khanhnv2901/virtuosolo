@@ -4,7 +4,7 @@
  */
 import { parseNote } from './notes'
 
-export type StageId = 0 | 1 | 2 | 3 | 4 | 5 | 6
+export type StageId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
 
 export type StringId = 'G' | 'D' | 'A' | 'E'
 export type FingerNumber = 0 | 1 | 2 | 3 | 4
@@ -46,6 +46,8 @@ export interface Exercise {
   bpmMin: number
   bpmMax: number
   notes: ExerciseNote[]
+  /** Bài có rung ngón (Chặng 7): chấm cao độ theo đỉnh rung (SPEC §12.4), hiện "vib." trên nốt dài. */
+  vibrato?: true
 }
 
 /** Số phách mỗi ô nhịp. */
@@ -171,6 +173,8 @@ export interface AbcOptions {
   bows?: boolean
   /** In nhãn thế tay ("III" / "I") và đường đổi thế. Mặc định true. */
   positions?: boolean
+  /** In "vib." phía trên các nốt dài (≥ 2 phách) của bài có cờ `vibrato`. Mặc định true. */
+  vibrato?: boolean
   /** Dòng tiêu đề T: (mặc định không in — tiêu đề nằm ngoài bản nhạc). */
   title?: boolean
 }
@@ -227,6 +231,10 @@ function abcLetter(letter: string, octave: number): string {
   return letter + ','.repeat(4 - octave)
 }
 
+/** Nốt từ ngần này phách trở lên của bài có rung ngón được ghi "vib." */
+export const VIBRATO_MARK_MIN_BEATS = 2
+const VIBRATO_MARK = 'vib.'
+
 const ACC_SYMBOL: Record<number, string> = { [-1]: '_', 0: '=', 1: '^' }
 const NL = String.fromCharCode(10)
 
@@ -235,7 +243,7 @@ const NL = String.fromCharCode(10)
  * dấu luyến `( )`, dấu hoá theo khoá nhạc và theo từng ô nhịp, nhóm móc theo phách.
  */
 export function toAbc(exercise: Exercise, options: AbcOptions = {}): string {
-  const { fingers = true, bows = true, positions = true, title = false } = options
+  const { fingers = true, bows = true, positions = true, vibrato = true, title = false } = options
   const labels = positions ? positionLabels(exercise) : []
   const sig = keySignature(exercise.key)
   const per = beatsPerBar(exercise)
@@ -260,7 +268,9 @@ export function toAbc(exercise: Exercise, options: AbcOptions = {}): string {
     } else {
       // Nhãn thế tay phía trên nốt; đường nối đổi thế do ScoreView vẽ (không dùng `!slide!`: abcjs luôn vẽ nó hướng lên).
       const label = labels[index]
-      if (label) token += `"^${label}"`
+      const vib = vibrato && exercise.vibrato && note.beats >= VIBRATO_MARK_MIN_BEATS ? VIBRATO_MARK : null
+      const above = [label, vib].filter(Boolean).join(' ')
+      if (above) token += `"^${above}"`
       if (fingers && note.finger !== undefined) token += `!${note.finger}!`
       if (bows && note.bow) token += note.bow === 'down' ? '!downbow!' : '!upbow!'
       const sp = spell(note.midi, exercise.key, sig)

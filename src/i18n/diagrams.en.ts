@@ -5,7 +5,7 @@ export const diagramsEn: DiagramsDictionary = {
     whole: 'whole step',
     nutLabel: 'nut end',
     bridgeDirection: 'toward the bridge →',
-    legendOpen: 'Empty ring = open string; numbered dot = finger down',
+    legendOpen: 'Ring = open string; numbered dot = finger down',
     legendLines: 'Solid line = half step, dashed line = whole step',
   },
   patternHigh2: {

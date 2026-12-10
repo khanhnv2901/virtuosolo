@@ -91,19 +91,19 @@ export function LeftHandFrameDiagram() {
       <NumberBadge cx={G.tips[2].x} cy={76} n={2} r={11} />
 
       {/* nhãn ở lề, đường nối mảnh tới đúng bộ phận */}
-      <Leader from={[282, 100]} to={[G.tips[1].x + 8, 100]} />
-      <Note x={284} y={96} size={15.2} fill="var(--c-ink)" weight={600}>
+      <Leader from={[278, 100]} to={[G.tips[1].x + 8, 100]} />
+      <Note x={280} y={96} size={15.2} fill="var(--c-ink)" weight={600}>
         {d.fingers1}
       </Note>
-      <Note x={284} y={114} size={15.2} fill="var(--c-ink)" weight={600}>
+      <Note x={280} y={114} size={15.2} fill="var(--c-ink)" weight={600}>
         {d.fingers2}
       </Note>
 
-      <Leader from={[288, 166]} to={[G.thumb.x + 8, G.thumb.y + 4]} />
-      <Note x={292} y={162} size={15.2} fill="var(--c-ink)" weight={600}>
+      <Leader from={[280, 166]} to={[G.thumb.x + 8, G.thumb.y + 4]} />
+      <Note x={282} y={162} size={15.2} fill="var(--c-ink)" weight={600}>
         {d.thumb1}
       </Note>
-      <Note x={292} y={180} size={15.2} fill="var(--c-ink)" weight={600}>
+      <Note x={282} y={180} size={15.2} fill="var(--c-ink)" weight={600}>
         {d.thumb2}
       </Note>
 

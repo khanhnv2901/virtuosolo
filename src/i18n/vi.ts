@@ -28,7 +28,9 @@ export const vi = {
     back: 'Quay lại',
     minutes: 'phút',
     minutesShort: 'ph',
-    days: 'ngày',
+    // Tiếng Việt không chia số ít/số nhiều; tham số giữ cho khớp chữ ký với bản tiếng Anh.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    daysUnit: (_n: number) => 'ngày',
     cents: 'cent',
     bpm: 'BPM',
     hz: 'Hz',

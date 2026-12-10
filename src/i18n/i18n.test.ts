@@ -42,6 +42,12 @@ describe('từ điển vi / en', () => {
     expect(en.progress.streakDays(1)).toMatch(/1 day\b/)
     expect(en.progress.streakDays(2)).toMatch(/2 days/)
   })
+  it('đơn vị "ngày" theo số đếm: tiếng Anh số ít ở 1, số nhiều ở 0 và ≥2; tiếng Việt luôn "ngày"', () => {
+    expect(en.common.daysUnit(1)).toBe('day')
+    expect(en.common.daysUnit(0)).toBe('days')
+    expect(en.common.daysUnit(2)).toBe('days')
+    for (const n of [0, 1, 5]) expect(vi.common.daysUnit(n)).toBe('ngày')
+  })
   it('hai bản có cùng số phần tử ở các mảng (nhắc thả lỏng, nhắc nhở)', () => {
     expect(en.today.relax).toHaveLength(vi.today.relax.length)
     expect(en.home.reminders.length).toBeGreaterThan(0)

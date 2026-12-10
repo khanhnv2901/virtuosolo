@@ -154,4 +154,35 @@ test.describe('Chặng 6 — thế 3 và đổi thế (SPEC §11)', () => {
     await expect(page.getByTestId('shift-line')).toHaveCount(8)
     await context.close()
   })
+
+  for (const [lang, listen] of [
+    ['vi', 'Nghe lại'],
+    ['en', 'Play again'],
+  ] as const) {
+    test(`bản đồ cần đàn nhúng trong bài 6.2 ở 1280 px (${lang}): cột điều khiển không bị bóp, nút nghe không xuống dòng`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+      const page = await context.newPage()
+      const settings = { lang, theme: 'light', a4: 440, tolGood: 10, tolNear: 25, sessionMinutes: 15, exerciseFeedback: 'self', latencyOffsetMs: 0, startStage: null }
+      await setProgress(page, { unlockAll: true, settings })
+      await page.goto('/hoc/6.2')
+      const button = page.getByRole('button', { name: listen }).first()
+      await button.scrollIntoViewIfNeeded()
+      await expect(button).toBeVisible()
+      const m = await button.evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)))
+        // khay điều khiển = cha của nhóm nút chọn thế tay
+        const tray = document.querySelector('[role="radiogroup"]')?.parentElement
+        return { lines: lines.size, trayWidth: tray?.getBoundingClientRect().width ?? 0 }
+      })
+      // Nhãn nút trên một dòng (biểu tượng + chữ có thể lệch nhau vài px nhưng không quá hai dòng)
+      expect(m.lines).toBeLessThanOrEqual(2)
+      const box = await button.boundingBox()
+      expect(box?.height ?? 999).toBeLessThan(64)
+      expect(m.trayWidth).toBeGreaterThanOrEqual(220)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+      await context.close()
+    })
+  }
 })

@@ -38,7 +38,7 @@ export default function HomePage() {
       <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
         <Card className="flex flex-col justify-between space-y-3" data-testid="home-streak-strip">
           <div className="grid grid-cols-2 gap-4">
-            <Stat value={streak} unit={t.common.days} label={t.home.streak} icon={<FlameIcon />} />
+            <Stat value={streak} unit={t.common.daysUnit(streak)} label={t.home.streak} icon={<FlameIcon />} />
             <Stat value={today} unit={t.common.minutesShort} label={t.home.todayMinutes} icon={<ClockIcon />} />
           </div>
           <div className="space-y-1.5 border-t border-line/70 pt-2.5">

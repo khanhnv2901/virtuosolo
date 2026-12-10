@@ -119,9 +119,9 @@ describe('nội dung giáo trình', () => {
     expect(nextLesson('7.5')).toBeUndefined()
   })
 
-  it('gương nhúng đúng ở bài 1.2, 1.4, 2.1, 2.3, 3.1, 7.1, 7.2 với bộ đường gióng hợp lệ', () => {
+  it('gương nhúng đúng ở bài 1.2, 1.4, 2.1, 2.3, 3.1, 7.1, 7.2, 7.5 với bộ đường gióng hợp lệ', () => {
     const withMirror = lessons.filter((l) => l.blocks.some((b) => b.type === 'tool' && b.tool === 'mirror')).map((l) => l.id)
-    expect(withMirror).toEqual(['1.2', '1.4', '2.1', '2.3', '3.1', '7.1', '7.2'])
+    expect(withMirror).toEqual(['1.2', '1.4', '2.1', '2.3', '3.1', '7.1', '7.2', '7.5'])
     for (const l of lessons) {
       for (const b of l.blocks) {
         if (b.type === 'tool' && b.tool === 'mirror') {

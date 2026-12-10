@@ -288,6 +288,12 @@ export const stage7Lessons: Lesson[] = [
         ],
       },
       {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'side' },
+        caption: 'Gương camera, góc nhìn nghiêng: tự quay một lượt rồi xem lại để đánh giá nhịp rung, cổ tay và vai.',
+      },
+      {
         type: 'tip',
         title: 'Máy chấm hiểu rung ngón',
         text: 'Ở các bài có cờ rung ngón, máy lấy đỉnh của nhịp rung làm cao độ của nốt (vì rung đi xuống từ cao độ đúng), nên nốt rung đúng không bị tính là thấp. Nốt không rung vẫn chấm như thường.',

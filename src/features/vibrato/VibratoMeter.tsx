@@ -3,6 +3,7 @@ import { MicGate } from '../../audio/MicGate'
 import { MetronomePlayer } from '../../audio/metronome/player'
 import { METERS, NO_ACCENT_ID, type Meter } from '../../audio/metronome/scheduler'
 import { DEFAULT_TRACKER_OPTIONS } from '../../audio/pitch/detector'
+import { NoteLock } from '../../audio/pitch/noteLock'
 import {
   analyzeVibrato,
   rateBand,
@@ -17,6 +18,7 @@ import { useReportSounding, type SoundingProps } from '../../audio/useReportSoun
 import { useWakeLock } from '../../audio/useWakeLock'
 import { Button, CheckIcon, ControlTray, InfoIcon, InstrumentFaceplate, Notice, PlayIcon, Segmented, Slider, StopIcon } from '../../design'
 import { noteName as fmtNote, t } from '../../i18n'
+import { hzToPitch, midiToHz } from '../../music/notes'
 import { useProgress } from '../../store/progress'
 import { PitchChart } from './PitchChart'
 
@@ -68,6 +70,8 @@ export function VibratoMeter({ initialBpm, initialPulses = 2, compact = false, o
   const playerRef = useRef<MetronomePlayer | null>(null)
   const bpmRef = useRef(bpm)
   const startingRef = useRef(false)
+  const mountedRef = useRef(true)
+  const lockRef = useRef(new NoteLock())
   if (playerRef.current === null) playerRef.current = new MetronomePlayer()
 
   const mic = useMicPitch(a4, {
@@ -78,8 +82,14 @@ export function VibratoMeter({ initialBpm, initialPulses = 2, compact = false, o
       const r = f.reading
       const voiced = r !== null && r.rms >= DEFAULT_TRACKER_OPTIONS.rmsGate
       const frames = framesRef.current
-      frames.push({ t: f.time, cents: voiced ? r.cents : null })
-      if (voiced) lastVoicedRef.current = { at: performance.now(), letter: r.letter, octave: r.octave }
+      // Cent so với nốt đã khoá trong suốt đoạn có tiếng (không nhảy sang nốt bên cạnh khi rung rộng).
+      const cents = lockRef.current.update(f.time, voiced ? r.hz : null, a4)
+      frames.push({ t: f.time, cents })
+      const locked = lockRef.current.midi
+      if (voiced && locked !== null) {
+        const p = hzToPitch(midiToHz(locked, a4), a4)
+        lastVoicedRef.current = { at: performance.now(), letter: p.letter, octave: p.octave }
+      }
       // Cắt bớt khung cũ theo lô để không dịch mảng mỗi khung.
       if (frames.length > 600 && (frames[0] as VibratoFrame).t < f.time - BUFFER_SECONDS) {
         const keepFrom = frames.findIndex((x) => x.t >= f.time - BUFFER_SECONDS)
@@ -101,6 +111,7 @@ export function VibratoMeter({ initialBpm, initialPulses = 2, compact = false, o
   useEffect(() => {
     if (!listening) {
       framesRef.current = []
+      lockRef.current.reset()
       goodRef.current = null
       lastVoicedRef.current = null
       listenSinceRef.current = null
@@ -136,6 +147,12 @@ export function VibratoMeter({ initialBpm, initialPulses = 2, compact = false, o
     }
   }, [mode])
   useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  useEffect(() => {
     const player = playerRef.current
     const onHide = () => {
       if (document.hidden) {
@@ -167,7 +184,9 @@ export function VibratoMeter({ initialBpm, initialPulses = 2, compact = false, o
     startingRef.current = true
     try {
       await p.start(bpmRef.current, METERS.find((m) => m.id === NO_ACCENT_ID) as Meter)
-      setClickOn(true)
+      // Rời trang (hoặc tab ẩn) trong lúc chờ mở audio: tắt nhịp đếm ngay, không để chạy mồ côi.
+      if (!mountedRef.current || document.hidden) p.stop()
+      else setClickOn(true)
     } finally {
       startingRef.current = false
     }

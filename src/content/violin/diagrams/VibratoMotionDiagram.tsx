@@ -13,8 +13,10 @@ export const VIBRATO_GEOMETRY = {
   fingerTop: 50,
   fingerLength: 102,
   fingerWidth: 26,
-  /** Độ nghiêng (độ) của ngón khi lăn, quay quanh đầu trên của ngón. */
+  /** Độ nghiêng (độ) của ngón khi lăn: quay quanh điểm chạm dây, đỉnh ngón ngả về phía cuộn xoắn (bên trái). */
   tiltDeg: 12,
+  /** Điểm chạm trên dây chỉ nhích nhẹ (đơn vị viewBox) sang phía cuộn xoắn: bụng ngón lăn, đầu ngón không trượt. */
+  contactShift: 4,
   panelCenters: [105, 315] as const,
   pitchY: 262,
   amplitude: 19,
@@ -27,7 +29,7 @@ const G = VIBRATO_GEOMETRY
 
 function Finger({ cx, ghost = false, tilt = 0 }: { cx: number; ghost?: boolean; tilt?: number }) {
   return (
-    <g transform={tilt ? `rotate(${tilt} ${cx} ${G.fingerTop})` : undefined}>
+    <g transform={tilt ? `rotate(${tilt} ${cx} ${G.fingerTop + G.fingerLength})` : undefined}>
       <rect
         x={cx - G.fingerWidth / 2}
         y={G.fingerTop}
@@ -60,8 +62,8 @@ export function VibratoMotionDiagram() {
   const d = t.diagrams.vibratoMotion
   const [ax, bx] = G.panelCenters
   const tiltRad = (G.tiltDeg * Math.PI) / 180
-  // đầu ngón sau khi nghiêng (quay quanh đỉnh ngón): dịch sang trái = về phía cuộn xoắn
-  const tipDx = G.fingerLength * Math.sin(tiltRad)
+  // đỉnh ngón sau khi quay quanh điểm chạm dây (góc âm = ngả về trái, phía cuộn xoắn)
+  const topDx = G.fingerLength * Math.sin(tiltRad)
   const stringX1 = (cx: number) => cx - 95
   const stringX2 = (cx: number) => cx + 95
 
@@ -99,9 +101,9 @@ export function VibratoMotionDiagram() {
       {/* phải: bụng ngón lăn về phía cuộn xoắn */}
       <line x1={stringX1(bx)} y1={G.stringY} x2={stringX2(bx)} y2={G.stringY} stroke="var(--c-ink-soft)" strokeWidth={2.2} strokeLinecap="round" />
       <Finger cx={bx} ghost />
-      <Finger cx={bx} tilt={G.tiltDeg} />
-      <line x1={bx - tipDx - 9} y1={G.stringY} x2={bx - tipDx + 9} y2={G.stringY} stroke="var(--c-accent)" strokeWidth={4} strokeLinecap="round" />
-      <DoubleArrow x1={bx - tipDx} x2={bx} y={G.stringY + 20} />
+      <Finger cx={bx} tilt={-G.tiltDeg} />
+      <line x1={bx - G.contactShift - 9} y1={G.stringY} x2={bx - G.contactShift + 9} y2={G.stringY} stroke="var(--c-accent)" strokeWidth={4} strokeLinecap="round" />
+      <DoubleArrow x1={bx - topDx} x2={bx} y={G.fingerTop - 12} />
       <Label x={bx} y={G.stringY + 46} anchor="middle" text={d.rolled} />
 
       {/* đồ thị cao độ theo thời gian */}

@@ -288,6 +288,12 @@ export const stage7LessonsEn: Lesson[] = [
         ],
       },
       {
+        type: 'tool',
+        tool: 'mirror',
+        preset: { guide: 'side' },
+        caption: 'Camera mirror, side view: record one run and watch it back to judge the vibrato, the wrist and the shoulder.',
+      },
+      {
         type: 'tip',
         title: 'The scorer understands vibrato',
         text: 'In exercises with the vibrato flag the scorer takes the top of the vibrato as the pitch of the note (because vibrato goes down from the true pitch), so a correct vibrato is not counted as flat. Notes without vibrato are scored as usual.',

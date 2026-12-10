@@ -4,6 +4,9 @@
 
 ## [Chưa phát hành]
 
+### Thay đổi
+- **Hình bàn tay và tư thế dùng bản khắc cũ thuộc phạm vi công cộng** thay cho hình vẽ tay bằng code: cầm vĩ (Honeyman, 1883: nhìn từ ngoài và từ phía ngón cái), tay trái trên cần đàn (Spohr, 1832), giữ đàn nhìn nghiêng (Schroeder, 1920). Bản khắc được đồ lại thành đường vector, tô bằng màu mực của giao diện (đổi theo sáng/tối), nạp riêng khi cần; nhãn, vòng nét đứt đánh dấu điểm chạm và dòng ghi nguồn vẽ đè lên. "Lỗi thường gặp" khi cầm vĩ chỉ còn chữ (bỏ ba hình minh hoạ vẽ tay). Sơ đồ góc 45° nhìn từ trên, cổ tay trái và mức khuỷu tay vẫn là sơ đồ vẽ bằng code.
+
 ## [0.4.0] - 2026-12-10
 
 "Chỉn chu" — giao diện công cụ như mặt đàn, trang học và bố cục tablet, minh hoạ tay và tư thế vẽ lại.

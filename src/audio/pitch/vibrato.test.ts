@@ -180,6 +180,55 @@ describe('quãng trống 0,1 giây ở 60 khung/giây (khung bị bỏ hẳn, kh
   })
 })
 
+/** Dãy khung có nhiễu: sin `rate` Hz ±amp, rung chậm dần/nhanh dần (period CV ~ cv) nếu cv > 0; nhiễu do `noise`. */
+function noisy(rate: number, amp: number, seed: number, noise: (r: () => number) => number, cv = 0): VibratoFrame[] {
+  const r = seededRandom(seed * 7919 + 13)
+  const out: VibratoFrame[] = []
+  let phase = 0
+  for (let t = 0; t <= 4; t += FRAME_DT) {
+    const rr = cv ? rate * (1 + cv * Math.sin(2 * Math.PI * 0.7 * t + seed)) : rate
+    phase += 2 * Math.PI * rr * FRAME_DT
+    out.push({ t, cents: (amp ? amp * Math.sin(phase) : 0) + noise(r) })
+  }
+  return out
+}
+const count = (fn: (seed: number) => VibratoFrame[]): number => {
+  let n = 0
+  for (let seed = 1; seed <= 50; seed++) if (analyzeVibrato(fn(seed)) !== null) n++
+  return n
+}
+
+describe('nhiễu nặng (cổng lọc, ngưỡng chọn từ số đo)', () => {
+  // Đo trên 50 hạt giống (xem báo cáo PR): Gauss σ=4 → 0/50, đều ±8 → 2/50, Gauss σ=5 → 0/50.
+  it('nốt đứng yên: Gauss σ=4 và đều ±8 cent cho tối đa 3/50 kết quả sai', () => {
+    expect(count((s) => noisy(0, 0, s, (r) => 4 * gauss(r)))).toBeLessThanOrEqual(3)
+    expect(count((s) => noisy(0, 0, s, (r) => (r() * 2 - 1) * 8))).toBeLessThanOrEqual(3)
+    expect(count((s) => noisy(0, 0, s, (r) => 5 * gauss(r)))).toBeLessThanOrEqual(3)
+  })
+  it('rung thật rộng ≥ 15 cent (±8) kèm nhiễu σ=3: 1,33–6,5 Hz đo được ≥ 48/50', () => {
+    for (const rate of [1.33, 2, 3, 4, 5, 6.5]) {
+      expect(count((s) => noisy(rate, 8, s, (r) => 3 * gauss(r))), `${rate} Hz`).toBeGreaterThanOrEqual(48)
+    }
+  })
+  it('8,5 Hz ±10 cent kèm nhiễu σ=3: ≥ 45/50; 8,5 Hz ±15: 50/50', () => {
+    expect(count((s) => noisy(8.5, 10, s, (r) => 3 * gauss(r)))).toBeGreaterThanOrEqual(45)
+    expect(count((s) => noisy(8.5, 15, s, (r) => 3 * gauss(r)))).toBe(50)
+  })
+  it('rung người mới không đều (chu kỳ CV ~0,3) kèm nhiễu vẫn hiện số đo và đánh dấu "chưa đều"', () => {
+    let shown = 0
+    let uneven = 0
+    for (let seed = 1; seed <= 20; seed++) {
+      const st = analyzeVibrato(noisy(5, 15, seed, (r) => 3 * gauss(r), 0.55))
+      if (st) {
+        shown++
+        if (!st.regular) uneven++
+      }
+    }
+    expect(shown).toBeGreaterThanOrEqual(19)
+    expect(uneven).toBeGreaterThanOrEqual(15)
+  })
+})
+
 describe('mốc tham khảo', () => {
   it('rateBand / widthBand', () => {
     expect(rateBand(3)).toBe('slow')

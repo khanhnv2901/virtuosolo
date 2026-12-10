@@ -29,14 +29,14 @@ export const VIBRATO_WINDOW_SEC = 3
 /** Cần ngần này giây có tiếng trong cửa sổ mới trả kết quả */
 export const VIBRATO_MIN_VOICED_SEC = 1.5
 /** Cửa sổ trung bình trượt để trừ xu hướng (giây) */
-export const DETREND_SEC = 0.4
+export const DETREND_SEC = 0.8
 export const VIBRATO_MIN_HZ = 1.2
 export const VIBRATO_MAX_HZ = 9
 /** Dưới độ rộng này (cent) coi là chưa rung (đủ lớn để rung nhiễu ±vài cent từng khung không bị nhận nhầm) */
 export const VIBRATO_MIN_WIDTH = 10
 export const REGULAR_MAX = 0.25
 /** Vùng chết quanh 0 khi đếm cắt qua 0, để nhiễu ±vài cent không tạo chu kỳ giả */
-const CROSSING_DEADBAND = 4.5
+const CROSSING_DEADBAND = 3.5
 /** Cửa sổ trung vị THEO THỜI GIAN (giây) lọc nhiễu từng khung trước khi đếm chu kỳ */
 export const MEDIAN_WINDOW_SEC = 0.045
 /** Nửa chu kỳ ngắn hơn mức này (giây) bị bỏ: nhanh hơn ~9 Hz thì không phải rung */
@@ -211,7 +211,15 @@ function halfCycles(run: readonly Voiced[]): Segment[] {
  * Nhiễu từng khung được lọc bằng trung vị theo thời gian (~50 ms) và vùng chết khi đếm cắt qua 0; mỗi đoạn có tiếng
  * liên tục được xử lý riêng, nên một quãng im lặng ngắn không làm sai độ đều.
  */
-export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | null {
+export interface VibratoCandidate extends VibratoStats {
+  /** Hệ số biến thiên của độ rộng từng chu kỳ (nhiễu cho các chu kỳ có biên độ rất khác nhau) */
+  widthCv: number
+  /** Số nửa chu kỳ liên tiếp dài nhất (không bị đứt bởi nửa chu kỳ quá ngắn hay đoạn im lặng) */
+  chain: number
+}
+
+/** Số đo trước khi lọc nhiễu (dùng để chọn ngưỡng trong test); `analyzeVibrato` = số đo + cổng lọc. */
+export function measureVibrato(frames: readonly VibratoFrame[]): VibratoCandidate | null {
   let latest = -Infinity
   for (const f of frames) if (f.t > latest) latest = f.t
   if (!Number.isFinite(latest)) return null
@@ -229,14 +237,22 @@ export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | 
 
   const halves: number[] = []
   const widths: number[] = []
+  let chain = 0
+  let longest = 0
   for (const run of runs) {
     if (run.length < MIN_RUN_FRAMES) continue
     const segs = halfCycles(run)
     // nửa chu kỳ quá ngắn là nhiễu: bỏ nó (và không dùng làm cặp tính độ rộng)
     const ok = segs.map((s) => s.end - s.start >= MIN_HALF_CYCLE)
+    chain = 0
     for (let i = 0; i < segs.length; i++) {
       const s = segs[i] as Segment
-      if (!ok[i]) continue
+      if (!ok[i]) {
+        chain = 0
+        continue
+      }
+      chain++
+      longest = Math.max(longest, chain)
       halves.push(s.end - s.start)
       const n = segs[i + 1]
       if (n && ok[i + 1]) widths.push((s.sign === 1 ? s.max : n.max) - (s.sign === 1 ? n.min : s.min))
@@ -252,7 +268,11 @@ export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | 
   const std = Math.sqrt(halves.reduce((a, h) => a + (h - meanHalf) ** 2, 0) / halves.length)
   const regularity = std / meanHalf
   const cents = v.map((p) => p.c)
+  const meanW = widths.reduce((a, b) => a + b, 0) / widths.length
+  const widthCv = Math.sqrt(widths.reduce((a, w) => a + (w - meanW) ** 2, 0) / widths.length) / meanW
   return {
+    widthCv,
+    chain: longest,
     rateHz,
     widthCents,
     topCents: percentile(cents, 85),
@@ -260,4 +280,29 @@ export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | 
     regularity,
     regular: regularity <= REGULAR_MAX,
   }
+}
+
+/**
+ * Cổng lọc nhiễu (chọn từ số đo trên tín hiệu tổng hợp có nhiễu từng khung, xem vibrato.test.ts): nhiễu làm các nửa chu kỳ
+ * dài ngắn thất thường và chủ yếu cho tần số thấp (≈ 1,2–3 Hz), nên
+ * - mọi tần số: cần ≥ minChain nửa chu kỳ liên tiếp và độ đều (hệ số biến thiên) ≤ maxRegularity;
+ * - dưới slowRateHz: chặt hơn (≤ slowMaxRegularity và ≥ slowMinChain nửa chu kỳ liên tiếp).
+ * Rung của người mới còn lúc nhanh lúc chậm (CV ≈ 0,3) vẫn qua cổng và được đánh dấu "chưa đều" (> REGULAR_MAX).
+ */
+export const GATE = { minChain: 3, maxRegularity: 0.55, slowRateHz: 3.5, slowMaxRegularity: 0.3, slowMinChain: 5 }
+
+function passesGate(c: VibratoCandidate): boolean {
+  if (c.chain < GATE.minChain || c.regularity > GATE.maxRegularity) return false
+  if (c.rateHz < GATE.slowRateHz && (c.regularity > GATE.slowMaxRegularity || c.chain < GATE.slowMinChain)) return false
+  return true
+}
+
+/** Đo rung ngón: số đo (`measureVibrato`) + cổng lọc nhiễu. */
+export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | null {
+  const c = measureVibrato(frames)
+  if (!c || !passesGate(c)) return null
+  const { widthCv: _w, chain: _c, ...stats } = c
+  void _w
+  void _c
+  return stats
 }

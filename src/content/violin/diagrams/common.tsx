@@ -4,6 +4,10 @@ import type { ReactNode } from 'react'
 /** Cỡ chữ nhãn (đơn vị viewBox; viewBox rộng ~400 nên ≥ 13 vẫn đọc được trên điện thoại 360px). */
 export const LABEL_SIZE = 15.2
 
+/** Nét line-art kỹ thuật thống nhất cho các sơ đồ tay và tư thế: viền ngoài 1,75 px, nét trong 1 px. */
+export const OUTER_STROKE = 1.75
+export const INNER_STROKE = 1
+
 export type Point = readonly [number, number]
 
 interface DiagramFrameProps {
@@ -131,12 +135,55 @@ export function NumberBadge({ cx, cy, n, r = 10 }: BadgeProps) {
   )
 }
 
-/** Nét "viền kép" cho ngón tay / thân đàn: viền ngoài đậm, ruột sáng. */
-export function DoubleStroke({ d, width }: { d: string; width: number }) {
+/** Đường cong mượt (Catmull-Rom → Bézier bậc ba) đi qua mọi điểm của một trục (ngón tay, cẳng tay…). */
+export function smoothPath(pts: readonly Point[]): string {
+  const first = pts[0]
+  if (!first) return ''
+  let d = `M ${first[0]} ${first[1]}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i]
+    const p1 = pts[i]
+    const p2 = pts[i + 1]
+    const p3 = pts[i + 2] ?? p2
+    if (!p0 || !p1 || !p2 || !p3) continue
+    const c1: Point = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]
+    const c2: Point = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
+    d += ` C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`
+  }
+  return d
+}
+
+export interface SkinStroke {
+  d: string
+  /** Bề dày phần da (đơn vị viewBox). */
+  w: number
+}
+
+/**
+ * Vẽ bàn tay / cánh tay thành MỘT khối da liền mạch: lớp viền (nét dày hơn 2 × OUTER_STROKE) cho mọi phần trước,
+ * rồi lớp da phủ lên. Ngón, mu bàn tay và cẳng tay hoà thành một hình, không có đường nối giữa chúng.
+ * `dashed`: phần nằm khuất (sau cây vĩ, sau cần đàn) chỉ vẽ nét đứt.
+ */
+export function SkinShape({ back, strokes, dashed = false }: { back?: string; strokes: readonly SkinStroke[]; dashed?: boolean }) {
+  if (dashed) {
+    return (
+      <g fill="none" stroke="var(--c-ink)" strokeWidth={INNER_STROKE * 1.4} strokeDasharray="4 3" strokeLinecap="round">
+        {strokes.map((s) => (
+          <path key={s.d} d={s.d} />
+        ))}
+      </g>
+    )
+  }
   return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} stroke="var(--c-accent)" strokeWidth={width + 4} />
-      <path d={d} stroke="var(--c-accent-soft)" strokeWidth={width} />
+    <g strokeLinecap="round" strokeLinejoin="round">
+      {back && <path d={back} fill="var(--c-ink)" stroke="var(--c-ink)" strokeWidth={OUTER_STROKE * 2} />}
+      {strokes.map((s) => (
+        <path key={`o${s.d}`} d={s.d} fill="none" stroke="var(--c-ink)" strokeWidth={s.w + OUTER_STROKE * 2} />
+      ))}
+      {back && <path d={back} fill="var(--c-accent-soft)" />}
+      {strokes.map((s) => (
+        <path key={`i${s.d}`} d={s.d} fill="none" stroke="var(--c-accent-soft)" strokeWidth={s.w} />
+      ))}
     </g>
   )
 }

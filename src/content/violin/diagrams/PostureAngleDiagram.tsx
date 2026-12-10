@@ -1,63 +1,80 @@
 import { t } from '../../../i18n'
-import { DiagramFrame, Label, Leader, Note } from './common'
+import { DiagramFrame, INNER_STROKE, Label, Leader, Note, OUTER_STROKE } from './common'
 
 const W = 400
 const H = 560
 
-/** Tâm xoay của cây đàn trong hình nhìn từ trên (dưới cằm, trên vai trái). */
-const PX = 184
-const PY = 236
+/** Tâm xoay của cây đàn trong hình nhìn từ trên (dưới hàm trái, trên xương đòn trái). */
+const PX = 170
+const PY = 252
+/** Phóng to cây đàn ở hình (a): thân đàn dài ≈ 1,4 lần bề ngang đầu như tỉ lệ thật. */
+const VS = 1.36
 
 export function PostureAngleDiagram() {
   const d = t.diagrams.postureAngle
-  // cung 45° giữa đường thẳng phía trước và trục cây đàn
-  const r = 84
+  const r = 96
   const k = r * Math.SQRT1_2
   return (
-    <DiagramFrame
-      width={W}
-      height={H}
-      maxWidth={440}
-      title={d.title}
-      desc={d.desc}
-    >
+    <DiagramFrame width={W} height={H} maxWidth={440} title={d.title} desc={d.desc}>
+      {/* ===== (a) Nhìn từ trên ===== */}
       <Note x={14} y={16} size={15.2} weight={700} fill="var(--c-ink)">
         {d.partA}
       </Note>
 
-      {/* phía trước */}
-      <line x1={PX} y1={PY} x2={PX} y2={50} stroke="var(--c-ink-soft)" strokeOpacity={0.75} strokeWidth={1.4} strokeDasharray="6 5" />
+      {/* đường thẳng phía trước */}
+      <line x1={PX} y1={PY} x2={PX} y2={50} stroke="var(--c-ink-soft)" strokeOpacity={0.75} strokeWidth={1.2} strokeDasharray="6 5" />
       <Note x={PX + 8} y={52} size={15.2}>
         {d.front}
       </Note>
 
-      {/* vai và đầu */}
-      <ellipse cx={216} cy={262} rx={96} ry={30} fill="var(--c-surface-2)" stroke="var(--c-ink-soft)" strokeWidth={2} />
-      {/* đầu hơi quay sang trái, về phía cây đàn (mũi chỉ chếch lên-trái) */}
-      <g transform="rotate(-18 220 238)">
-        <ellipse cx={220} cy={238} rx={30} ry={36} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} />
-        <path d="M 212 204 Q 220 188 228 204" fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} strokeLinejoin="round" />
-      </g>
+      {/* hai vai nhìn từ trên (đường nét liền mạch, thả lỏng) */}
+      <path
+        d="M 122 262 C 122 238 164 232 216 232 C 268 232 310 238 310 262 C 310 284 268 292 216 292 C 164 292 122 284 122 262 Z"
+        fill="var(--c-surface-2)"
+        stroke="var(--c-ink-soft)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      <path d="M 140 260 Q 216 250 292 260" fill="none" stroke="var(--c-ink-soft)" strokeOpacity={0.5} strokeWidth={INNER_STROKE} />
 
-      {/* cây đàn nhìn từ trên: thân, cần, cuộn xoắn */}
-      <g transform={`translate(${PX} ${PY}) rotate(-45)`}>
-        <rect x={-4.5} y={-150} width={9} height={84} rx={3} fill="var(--c-line)" stroke="var(--c-ink-soft)" strokeWidth={1.6} />
-        <circle cx={0} cy={-158} r={9} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
+      {/* đầu nhìn từ trên, hơi quay trái về phía cây đàn (mũi chỉ chếch lên-trái) */}
+      <g transform="rotate(-22 220 238)">
         <path
-          d="M 0 2 C -14 2 -20 -6 -20 -16 C -20 -26 -12 -28 -12 -38 C -12 -46 -17 -50 -16 -58 C -15 -68 -8 -74 0 -74 C 8 -74 15 -68 16 -58 C 17 -50 12 -46 12 -38 C 12 -28 20 -26 20 -16 C 20 -6 14 2 0 2 Z"
+          d="M 190 238 C 190 214 204 200 214 199 C 216 194 224 194 226 199 C 236 200 250 214 250 238 C 250 260 238 274 220 274 C 202 274 190 260 190 238 Z"
           fill="var(--c-accent-soft)"
-          stroke="var(--c-accent)"
-          strokeWidth={2.2}
+          stroke="var(--c-ink)"
+          strokeWidth={OUTER_STROKE}
           strokeLinejoin="round"
         />
+        {/* hai tai gợi hướng đầu (1 px) */}
+        <path d="M 190 232 C 185 234 185 244 190 246 M 250 232 C 255 234 255 244 250 246" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
       </g>
 
-      {/* cung 45° */}
+      {/* cây đàn nhìn từ trên: thân vecni, mặt phím gỗ mun, cuộn xoắn */}
+      <g transform={`translate(${PX} ${PY}) rotate(-45) scale(${VS})`}>
+        {/* cần đàn & cuộn xoắn */}
+        <rect x={-4.5} y={-132} width={9} height={66} rx={3} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE / VS} />
+        <circle cx={0} cy={-140} r={8} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE / VS} />
+        <path d="M -3 -140 A 3 3 0 1 1 3 -140" fill="none" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE / VS} />
+        {/* thân đàn */}
+        <path
+          d="M 0 2 C -14 2 -20 -6 -20 -16 C -20 -26 -12 -28 -12 -38 C -12 -46 -17 -50 -16 -58 C -15 -68 -8 -74 0 -74 C 8 -74 15 -68 16 -58 C 17 -50 12 -46 12 -38 C 12 -28 20 -26 20 -16 C 20 -6 14 2 0 2 Z"
+          fill="var(--c-mat-varnish)"
+          stroke="var(--c-mat-edge)"
+          strokeWidth={OUTER_STROKE / VS}
+          strokeLinejoin="round"
+        />
+        {/* mặt phím kéo lên thân + ngựa đàn (1 px) */}
+        <rect x={-4.5} y={-76} width={9} height={30} rx={1.5} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE / VS} />
+        <line x1={-7} y1={-36} x2={7} y2={-36} stroke="var(--c-mat-hair)" strokeWidth={1.6 / VS} strokeLinecap="round" />
+      </g>
+
+      {/* cung góc ≈ 45° */}
       <path
         d={`M ${PX} ${PY - r} A ${r} ${r} 0 0 0 ${(PX - k).toFixed(1)} ${(PY - k).toFixed(1)}`}
         fill="none"
         stroke="var(--c-accent)"
-        strokeWidth={2.4}
+        strokeWidth={2}
         strokeLinecap="round"
       />
       <text
@@ -78,51 +95,67 @@ export function PostureAngleDiagram() {
       <Label x={334} y={156} anchor="start" text={d.head} />
       <Leader from={[326, 286]} to={[300, 274]} />
       <Label x={330} y={286} text={d.shoulder} />
-      <Leader from={[96, 78]} to={[70, 118]} />
-      <Label x={100} y={72} anchor="start" text={d.scroll} />
+      <Leader from={[60, 72]} to={[PX - 128, PY - 128]} />
+      <Label x={64} y={66} anchor="start" text={d.scroll} />
 
       <Note x={200} y={312} anchor="middle">
         {d.angleNote}
       </Note>
 
-      {/* ===== b) nhìn nghiêng ===== */}
+      {/* ===== (b) Nhìn nghiêng ===== */}
       <Note x={14} y={344} size={15.2} weight={700} fill="var(--c-ink)">
         {d.partB}
       </Note>
 
-      {/* vai + thân */}
-      <path d="M 40 520 L 40 470 Q 40 446 78 442 L 150 442 Q 176 444 176 470 L 176 520 Z" fill="var(--c-surface-2)" stroke="var(--c-ink-soft)" strokeWidth={2} />
-      {/* cổ */}
-      <rect x={96} y={420} width={28} height={30} rx={8} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2} />
-      {/* đầu hơi cúi: xoay nhẹ, mũi hướng phải */}
-      <g transform="rotate(8 110 398)">
-        <ellipse cx={108} cy={396} rx={36} ry={40} fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} />
-        <path d="M 142 392 L 160 408 L 142 414" fill="var(--c-accent-soft)" stroke="var(--c-accent)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      {/* thân và vai thả lỏng (không nhún vai) */}
+      <path
+        d="M 42 520 L 42 472 C 42 450 66 442 96 442 L 146 442 C 168 444 176 458 176 476 L 176 520 Z"
+        fill="var(--c-surface-2)"
+        stroke="var(--c-ink-soft)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      {/* cổ và đầu cúi nhẹ (~8°) về phía đàn, hàm tựa lên đàn (liền mạch) */}
+      <g transform="rotate(8 108 446)">
+      <path
+        d="M 94 446 L 94 426 C 78 418 72 402 74 384 C 78 362 96 352 116 356 C 134 360 144 374 146 392 L 158 406 L 144 412 C 142 424 134 430 122 432 L 122 446 Z"
+        fill="var(--c-accent-soft)"
+        stroke="var(--c-ink)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      {/* đường xương hàm & tai (1 px) */}
+      <path d="M 104 394 C 100 398 100 406 105 408 M 114 426 Q 130 426 140 418" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
       </g>
 
-      {/* đàn: thân nằm trên vai, cần chĩa ra phía trước gần như ngang, cuộn xoắn ngang tầm mũi.
-          Tỉ lệ: thân ~ 60 %, cần + cuộn xoắn ~ 40 % chiều dài cây đàn. */}
-      <g transform="translate(112 452) rotate(82) scale(1.35)">
+      {/* đàn nằm ngang trên xương đòn trái, cuộn xoắn ngang tầm mũi/cằm */}
+      <g transform="translate(118 462) rotate(82) scale(1.32)">
         <path
           d="M 0 2 C -14 2 -20 -6 -20 -16 C -20 -26 -12 -28 -12 -38 C -12 -46 -17 -50 -16 -58 C -15 -68 -8 -74 0 -74 C 8 -74 15 -68 16 -58 C 17 -50 12 -46 12 -38 C 12 -28 20 -26 20 -16 C 20 -6 14 2 0 2 Z"
           fill="var(--c-mat-varnish)"
           stroke="var(--c-mat-edge)"
-          strokeWidth={1.8}
+          strokeWidth={OUTER_STROKE / 1.32}
           strokeLinejoin="round"
         />
       </g>
-      <line x1={206} y1={434} x2={278} y2={416} stroke="var(--c-mat-edge)" strokeWidth={9} strokeLinecap="round" />
-      <line x1={206} y1={434} x2={278} y2={416} stroke="var(--c-mat-ebony)" strokeWidth={5.5} strokeLinecap="round" />
-      <circle cx={288} cy={414} r={10} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={2.2} />
+      {/* cần đàn + mặt phím + cuộn xoắn */}
+      <path
+        d="M 212 438 L 280 416 L 282 424 L 214 446 Z"
+        fill="var(--c-mat-ebony)"
+        stroke="var(--c-mat-edge)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      <circle cx={290} cy={416} r={9.5} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
+      <path d="M 288 416 A 3.5 3.5 0 1 1 294 416" fill="none" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
 
       {/* đường ngang tầm mũi / cằm */}
-      <line x1={162} y1={414} x2={380} y2={414} stroke="var(--c-accent)" strokeWidth={1.4} strokeDasharray="5 5" />
-      <Label x={380} y={372} anchor="end" text={d.scroll} />
-      <Leader from={[300, 384]} to={[290, 403]} />
-      <Note x={380} y={474} anchor="end">
+      <line x1={162} y1={414} x2={380} y2={414} stroke="var(--c-accent)" strokeWidth={1.3} strokeDasharray="5 5" />
+      <Label x={290} y={384} anchor="middle" text={d.scroll} />
+      <Note x={392} y={506} anchor="end">
         {d.levelNote1}
       </Note>
-      <Note x={380} y={492} anchor="end">
+      <Note x={392} y={526} anchor="end">
         {d.levelNote2}
       </Note>
       <Note x={80} y={536} anchor="middle">

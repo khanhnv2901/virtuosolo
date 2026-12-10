@@ -57,6 +57,12 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Trang bài học có mục lục dính (desktop), thanh tiến độ đọc (mobile/tablet) và thẻ hoàn thành; Trang chủ gọn trong màn hình đầu, buổi tập hằng ngày vẫn ở đầu trang; bản đồ giáo trình phân biệt trạng thái bằng hình dạng; thanh rail cho tablet 768–1023 px (§4).
 - Minh hoạ tay và tư thế vẽ lại thành một khối liền, đối chiếu với giáo trình thuộc phạm vi công cộng; chưa được giáo viên violin duyệt.
 - Không đổi logic tiến độ, buổi tập, chấm điểm, âm thanh, micro hay camera.
+- v0.4.1: hình bàn tay và tư thế dùng bản khắc thuộc phạm vi công cộng (§4).
+
+### v0.5.0 — "Thế 3"
+- Chặng 6: thế tay thứ ba và đổi thế trên dây A và dây Rê (âm giai Sol trưởng ở thế 3, «Ode an die Freude» ở thế 3).
+- Bài tập có thông tin thế tay và dấu đổi thế; bản đồ cần đàn chọn thế 1/thế 3; buổi tập hằng ngày từ Chặng 6.
+- Chưa dạy rung ngón (vibrato). Thiết kế chi tiết: §11.
 
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
@@ -180,7 +186,18 @@ Mẫu ngón **"2 thấp"**: ngón 1 → 2 **nửa cung** (ngón 2 sát ngón 1),
 - **5.4 Đô trưởng một quãng tám** — C4→C5: dây G ngón 3; dây D: 0, 1, 2 **thấp** (Fa tự nhiên), 3; dây A: 0, 1, 2 thấp. Lần đầu dùng "2 thấp" trên dây Rê. Hợp âm rải C4–E4–G4–C5.
 - **5.5 Vòng âm giai hằng ngày** — cách tập một âm giai: nốt dài với drone → nốt đen → luyến 2 → luyến 4; mỗi ngày một giọng; nghe cộng hưởng dây buông ở các nốt Sol, Rê, La, Mi.
 
-Chặng 6 ("Sắp ra mắt": thêm giọng, đổi thế tay, rung ngón) hiện "sắp ra mắt". Bài tập Chặng 5 và id: `arp-a-major`, `arp-d-major`, `arp-g-major-2oct`, `arp-c-major`, `scale-c-major-1oct`, cùng biến thể luyến `<id>-slur2` / `<id>-slur4` của các âm giai La, Rê, Sol, Đô trưởng (sinh bằng `slurVariant`).
+Bài tập Chặng 5 và id: `arp-a-major`, `arp-d-major`, `arp-g-major-2oct`, `arp-c-major`, `scale-c-major-1oct`, cùng biến thể luyến `<id>-slur2` / `<id>-slur4` của các âm giai La, Rê, Sol, Đô trưởng (sinh bằng `slurVariant`).
+
+### Chặng 6 — Thế 3 và đổi thế (v0.5)
+
+Khung tay ở thế 3: ngón 1 đặt vào chỗ ngón 3 ở thế 1; mẫu ngón "3 sát 4" (1–2 một cung, 2–3 một cung, 3–4 nửa cung). Dây A: D5–E5–F♯5–G5; dây D: G4–A4–B4–C5. Chi tiết bài học, bài tập và bảng cao độ: §11.
+
+- **6.1 Thế tay là gì; tìm thế 3** — cả bàn tay, ngón cái và cổ tay di chuyển cùng nhau; kiểm tra E5 (ngón 2) với dây Mi buông.
+- **6.2 Đổi thế trên một ngón** — nhả lực, cánh tay đưa bàn tay đi, ngón trượt, bấm lại; chậm và nghe được tiếng trượt trước, nhanh sau.
+- **6.3 Âm giai Sol trưởng ở thế 3** — một khung tay trên hai dây.
+- **6.4 Giai điệu ở thế 3** — «Ode an die Freude».
+
+Chặng 7 (rung ngón, thêm giọng) hiện "sắp ra mắt".
 
 ### Kho giai điệu (v0.2)
 
@@ -392,3 +409,54 @@ Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư th�
 - Unit: hình học đường gióng, sinh biến thể luyến, khớp cấu trúc vi/en, migrate → V3, `buildSession` từ Chặng 5, chọn `mimeType`.
 - E2E (camera + micro giả của Chromium): gương hiện video đã lật; kéo đường gióng bằng bàn phím; quay 2 giây → phát lại được → đánh dấu checklist còn sau khi tải lại; rời trang thì track camera dừng; từ chối quyền camera hiện hướng dẫn; đổi sang tiếng Anh → điều hướng, một bài học và trình chơi hiển thị tiếng Anh, tải lại vẫn giữ; không có yêu cầu mạng ra ngoài.
 - Không còn chuỗi tiếng Việt cứng ngoài `src/i18n/` và `src/content/` (test quét mã nguồn theo dấu tiếng Việt).
+
+## 11. v0.5.0 — thiết kế chi tiết
+
+"Thế 3" — thế tay thứ ba và đổi thế. Lấp khoảng trống #3 (lộ trình): sau Chặng 5 người học có đủ âm giai ở thế 1, bước tự nhiên tiếp theo là ra khỏi thế 1. **Chưa dạy rung ngón (vibrato)**: dễ gây căng cứng nếu tự học không có người xem, để cho bản sau.
+
+### 11.1 Mô hình dữ liệu
+
+- `ExerciseNote.position?: 1 | 3` (mặc định 1). `StageId` thêm `6`.
+- `ExerciseNote.shift?: true` trên nốt **đến** của một lần đổi thế: bản nhạc vẽ một đường gạch nối từ nốt trước (ABC: chú thích ngón kèm dấu `-` nối, hoặc decoration tương đương abcjs hỗ trợ), và chữ "III" phía trên nốt đầu tiên ở thế 3, "I" khi trở về thế 1.
+- Hàm thuần `fingerFor(midi, string, position)` (`src/music/`) trả về ngón (0–4) hoặc `null` nếu nốt không nằm trong tầm tay ở thế đó, theo mẫu khung tay "1-2 một cung, 2-3 một cung, 3-4 nửa cung" ở thế 3 (và các mẫu hiện có ở thế 1). Test: mọi nốt của mọi bài tập Chặng 6 có `finger`/`position` khớp `fingerFor` (bắt lỗi soạn ngón sai).
+- Bảng cao độ thế 3 (khung "3 sát 4"), đối chiếu trong test:
+  - dây G: 1 = C4, 2 = D4, 3 = E4, 4 = F4
+  - dây D: 1 = G4, 2 = A4, 3 = B4, 4 = C5
+  - dây A: 1 = D5, 2 = E5, 3 = F♯5, 4 = G5
+  - dây E: 1 = A5, 2 = B5, 3 = C♯6, 4 = D6 (chỉ hiện trên bản đồ cần đàn, chưa dùng trong bài tập)
+- ProgressV3 giữ nguyên `version`; `settings.startStage` chấp nhận `0`–`6`. Không cần migrate (giá trị cũ vẫn hợp lệ). Test: nhập dữ liệu có `startStage: 6` giữ nguyên; giá trị ngoài dải → `null`.
+
+### 11.2 Bài tập Chặng 6 (id cố định)
+
+| id | Nội dung | Kiểm tra bằng tai |
+|---|---|---|
+| `pos3-a-string` | Dây A thế 3: D5 E5 F♯5 G5 lên xuống, nốt trắng | E5 (ngón 2) = dây Mi buông; D5 (ngón 1) vang cùng dây Rê buông |
+| `pos3-d-string` | Dây D thế 3: G4 A4 B4 C5 lên xuống, nốt trắng | A4 (ngón 2) = dây La buông; G4 vang cùng dây Sol buông |
+| `shift-1-a` | Đổi thế trên ngón 1, dây A: B4 (thế 1) ↔ D5 (thế 3), nốt tròn rồi nốt trắng | D5 vang cùng dây Rê buông |
+| `shift-2-a` | Đổi thế trên ngón 2, dây A: C♯5 (thế 1) ↔ E5 (thế 3) | E5 phải trùng dây Mi buông — chơi đôi với dây Mi để nghe |
+| `scale-g-major-pos3` | Âm giai Sol trưởng một quãng tám **hoàn toàn ở thế 3**: G4–C5 trên dây D (ngón 1–4), D5–G5 trên dây A (ngón 1–4), lên và xuống | cùng mẫu ngón trên hai dây |
+| `song-ode-g-pos3` | «Ode an die Freude» (dữ liệu nốt **dùng chung** với `song-ode-g`, đã có test đối chiếu) soạn ngón ở thế 3; D4 là dây Rê buông | — |
+
+Tempo mặc định 50–60 BPM, `bpmMin` 40. Không thêm giai điệu mới nào (quy tắc "không chắc thì bỏ" ở §5 vẫn áp dụng).
+
+### 11.3 Giáo trình Chặng 6 (vi + en, cùng cấu trúc)
+
+- **6.1 Thế tay là gì; tìm thế 3** — thế tay = chỗ đặt cả khung bàn tay trên cần đàn; thế 3: ngón 1 đặt vào chỗ ngón 3 ở thế 1 (dây A: Rê). Cả bàn tay, ngón cái và cổ tay **cùng di chuyển** như một khối; ngón cái đi theo, không ở lại; ở thế 3 lòng bàn tay có thể chạm nhẹ vai đàn — đó là mốc, không phải chỗ tựa. Bài tập `pos3-a-string`, `pos3-d-string`. Sơ đồ: bản đồ cần đàn ở thế 3.
+- **6.2 Đổi thế trên một ngón** — nhả lực bấm (ngón vẫn chạm dây), cánh tay đưa bàn tay đi, ngón trượt, đến nơi mới bấm lại; lúc đầu để nghe rõ tiếng trượt, sau đó trượt nhanh dần. Không nhún vai, không bóp cần khi trượt. Bài tập `shift-1-a`, `shift-2-a`. Cảnh báo: đổi thế chậm mà đúng trước, nhanh sau.
+- **6.3 Âm giai Sol trưởng ở thế 3** — cùng một khung tay "3 sát 4" trên hai dây; đổi dây mà không đổi thế. Bài tập `scale-g-major-pos3`.
+- **6.4 Giai điệu ở thế 3** — «Ode an die Freude» ở thế 3; so sánh cảm giác với bản thế 1 đã học ở 4.5. Bài tập `song-ode-g-pos3`.
+
+Mỗi bài có `selfCheck`, `passCriteria` như các chặng trước (tiêu chí đạt dựa trên độ chính xác chấm cao độ ở chế độ "Tự nghe", như 3.1). Bỏ dòng "Chặng 6 sắp ra mắt"; chặng "sắp ra mắt" mới là Chặng 7 (rung ngón, thêm giọng).
+
+### 11.4 Công cụ và buổi tập
+
+- **Bản đồ cần đàn**: thêm chọn thế `1 | 3` (nút chọn, có nhãn chữ, không chỉ màu); ở thế 3 hiện bốn dây với các nốt trong bảng §11.1, vùng chạm ≥ 44 px như hiện có. Nhúng trong bài 6.1 với `preset.position = 3`.
+- **`buildSession`** từ Chặng 6: khối Kỹ thuật = một bài đổi thế (`shift-1-a` / `shift-2-a` luân phiên theo ngày) + `scale-g-major-pos3`; khối Bài = `song-ode-g-pos3` khi đã mở 6.4. Các chặng trước không đổi. Test như `session.stage5.test.ts`.
+- Câu hỏi "Bạn đang ở chặng nào?" và chọn chặng ở Cài đặt có thêm Chặng 6.
+- Trình chơi bài tập: hiện "III"/"I" và gạch nối đổi thế trên bản nhạc (theo §11.1); chấm cao độ không đổi (tiếng trượt giữa hai nốt nằm ngoài cửa sổ chấm của nốt).
+
+### 11.5 Kiểm thử v0.5
+
+- Unit: `fingerFor` (bảng §11.1, nốt ngoài tầm → `null`); mọi bài tập Chặng 6 khớp `fingerFor`; `song-ode-g-pos3` có cùng cao độ/trường độ với `song-ode-g`; khớp cấu trúc vi/en của Chặng 6; `startStage: 6`; `buildSession` từ Chặng 6; ABC sinh ra có "III" và dấu đổi thế.
+- E2E: mở bài 6.1 → bản đồ cần đàn ở thế 3 hiện đúng nốt dây A (Re/D, Mi/E, Fa♯/F♯, Sol/G); trình chơi `shift-2-a` hiện bản nhạc có "III"; chọn Chặng 6 ở câu hỏi chặng → buổi tập hôm nay có bài đổi thế; tiếng Anh hiển thị đủ.
+- Nội dung sư phạm của Chặng 6 cần một người dạy violin đọc lại trước khi phát hành nếu có thể; nếu không, ghi rõ trong ghi chú phát hành.

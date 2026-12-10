@@ -4,7 +4,9 @@
 
 ## [Chưa phát hành]
 
-Chặng 6 "Thế 3 và đổi thế" (thiết kế ở `docs/SPEC.md` §11).
+## [0.5.0] - 2026-12-10
+
+"Thế 3" — Chặng 6: thế tay thứ ba và đổi thế (thiết kế ở `docs/SPEC.md` §11).
 
 ### Thêm
 - **Chặng 6 — Thế 3 và đổi thế**, bốn bài học (6.1 thế tay là gì và tìm thế 3; 6.2 đổi thế trên một ngón; 6.3 âm giai Sol trưởng ở thế 3; 6.4 giai điệu ở thế 3), tiếng Việt và tiếng Anh, mỗi bài có checklist tự kiểm và điều kiện đạt. Chặng "sắp ra mắt" nay là Chặng 7 (rung ngón, thêm giọng). Rung ngón vẫn chưa được dạy.
@@ -14,8 +16,11 @@ Chặng 6 "Thế 3 và đổi thế" (thiết kế ở `docs/SPEC.md` §11).
 - **Bản đồ cần đàn**: chọn thế `Thế 1 | Thế 3` (nút có nhãn chữ); ở thế 3 hiện bốn dây với các nốt của bảng thế 3, vùng chạm ≥ 44 px. Bài 6.1 và 6.2 nhúng sẵn ở thế 3.
 - **Buổi tập hằng ngày** từ Chặng 6: khối Kỹ thuật gồm một bài đổi thế (luân phiên theo ngày) và `scale-g-major-pos3`, khối Bài là `song-ode-g-pos3` khi đã mở bài 6.4. Chỉ dùng bài tập đã được giới thiệu. Câu hỏi "Bạn đang ở chặng nào?" và Cài đặt có thêm Chặng 6 (`startStage` nhận 0–6; dữ liệu cũ vẫn hợp lệ).
 
+### Sửa lỗi
+- Bản đồ cần đàn nhúng trong bài học không còn làm trang cuộn ngang ở bản tiếng Anh trên điện thoại (360–390 px).
+
 ### Lưu ý
-- Nội dung sư phạm của Chặng 6 chưa được một người dạy violin đọc lại; cần làm trước khi phát hành.
+- Cao độ, số ngón và kỹ thuật đổi thế của Chặng 6 đã qua một lượt rà soát độc lập, nhưng nội dung chưa được một người dạy violin đọc lại.
 
 ## [0.4.1] - 2026-12-10
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { PitchTracker, type PitchReading } from './pitch/detector'
+import { PitchTracker, type PitchReading, type TrackerOptions } from './pitch/detector'
 import { isAudioSupported, unlockAudio } from './engine'
 import { isMicSupported, openMic, MicError, type MicSession } from './mic'
 
@@ -37,6 +37,8 @@ export interface MicPitchOptions {
   onFrame?: (frame: MicFrame) => void
   /** false → không cập nhật state `reading`/`level`/`silentTooLong` mỗi khung (tránh render lại liên tục). Mặc định true. */
   publish?: boolean
+  /** Ghi đè tuỳ chọn bộ theo dõi lúc mở micro (vd `medianSize: 1` để đo rung ngón không làm trơn). */
+  tracker?: Partial<TrackerOptions>
 }
 
 const SILENT_HINT_MS = 2500
@@ -101,7 +103,7 @@ export function useMicPitch(a4: number, options: MicPitchOptions = {}): MicPitch
       }
       pendingRef.current = false
       sessionRef.current = session
-      const tracker = new PitchTracker({ a4: a4Ref.current })
+      const tracker = new PitchTracker({ ...optionsRef.current.tracker, a4: a4Ref.current })
       trackerRef.current = tracker
       const buffer = new Float32Array(session.analyser.fftSize)
       let lastSignalAt = performance.now()

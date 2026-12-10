@@ -147,3 +147,35 @@ describe('scoreRun + summarize', () => {
     expect(s.accuracy).toBe(0)
   })
 })
+
+describe('scoreNote với opts.vibrato (SPEC §12.4)', () => {
+  const w = { index: 0, midi: A4, start: 1, end: 3 }
+  const vib = { ...opts, vibrato: true }
+  it('nốt rung đúng (đỉnh ≈ 0, đáy −30) → good; không có cờ thì chấm theo trung vị (thấp ~−15 → near)', () => {
+    const fr = frames(1, 3, A4, -15, { vibrato: 15 })
+    const r = scoreNote(w, fr, vib)
+    expect(r.grade).toBe('good')
+    expect(r.cents).toBeGreaterThan(-5)
+    const plain = scoreNote(w, fr, opts)
+    expect(plain.grade).toBe('near')
+    expect(plain.cents).toBeLessThan(-10)
+  })
+  it('cùng nốt nhưng đỉnh +20 (rung quanh +5) → lệch cao', () => {
+    const r = scoreNote(w, frames(1, 3, A4, 5, { vibrato: 15 }), vib)
+    expect(r.grade).not.toBe('good')
+    expect(r.cents).toBeGreaterThan(10)
+  })
+  it('nốt không rung trong bài có cờ → chấm như cũ', () => {
+    for (const c of [0, -15, 15]) {
+      const fr = frames(1, 3, A4, c)
+      const a = scoreNote(w, fr, vib)
+      const b = scoreNote(w, fr, opts)
+      expect(a.grade).toBe(b.grade)
+      expect(a.cents).toBeCloseTo(b.cents ?? 0, 6)
+    }
+  })
+  it('rung rất hẹp (±4 cent) → vẫn theo trung vị', () => {
+    const fr = frames(1, 3, A4, -6, { vibrato: 4 })
+    expect(scoreNote(w, fr, vib).cents).toBeCloseTo(scoreNote(w, fr, opts).cents ?? 0, 6)
+  })
+})

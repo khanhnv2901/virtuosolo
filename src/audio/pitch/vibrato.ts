@@ -41,8 +41,9 @@ const CROSSING_DEADBAND = 4.5
 export const MEDIAN_WINDOW_SEC = 0.045
 /** Nửa chu kỳ ngắn hơn mức này (giây) bị bỏ: nhanh hơn ~9 Hz thì không phải rung */
 const MIN_HALF_CYCLE = 0.055
-/** Khoảng cách giữa hai khung lớn hơn mức này (giây) = có quãng không tiếng */
-const MAX_GAP = 0.12
+/** Ngưỡng tách đoạn: SPLIT_GAP_RATIO × khoảng cách khung trung vị (tối thiểu MIN_SPLIT_GAP giây) */
+const SPLIT_GAP_RATIO = 2.5
+const MIN_SPLIT_GAP = 0.03
 const MIN_HALF_CYCLES = 3
 const MIN_RUN_FRAMES = 8
 
@@ -102,27 +103,30 @@ interface Voiced {
   c: number
 }
 
-/** Tổng thời gian có tiếng: cộng khoảng giữa các khung liên tiếp, bỏ qua quãng đứt. */
-function voicedSeconds(v: readonly Voiced[]): number {
-  let total = 0
-  for (let i = 1; i < v.length; i++) {
-    const dt = (v[i] as Voiced).t - (v[i - 1] as Voiced).t
-    if (dt <= MAX_GAP) total += dt
-  }
-  return total
-}
-
-/** Chia thành các đoạn liên tục (khoảng cách giữa hai khung ≤ MAX_GAP): quãng im lặng không được tính vào nửa chu kỳ nào. */
-function splitRuns(v: readonly Voiced[]): Voiced[][] {
+/**
+ * Chia thành các đoạn có tiếng liên tục: tách tại MỌI khung im lặng và tại chỗ khoảng cách giữa hai khung lớn hơn
+ * SPLIT_GAP_RATIO lần khoảng cách khung thường gặp (ở 60 khung/giây, quãng im 0,1 giây chỉ làm khoảng cách tăng gấp ~7 lần
+ * nhưng vẫn < 0,12 giây, nên không thể dùng một ngưỡng tuyệt đối).
+ */
+function splitRuns(all: readonly { t: number; c: number | null }[]): Voiced[][] {
+  const dts: number[] = []
+  for (let i = 1; i < all.length; i++) dts.push((all[i] as { t: number }).t - (all[i - 1] as { t: number }).t)
+  const maxDt = dts.length ? Math.max(MIN_SPLIT_GAP, SPLIT_GAP_RATIO * median(dts)) : MIN_SPLIT_GAP
   const runs: Voiced[][] = []
   let cur: Voiced[] = []
-  for (const p of v) {
-    const last = cur[cur.length - 1]
-    if (last && p.t - last.t > MAX_GAP) {
-      runs.push(cur)
+  let prevT = -Infinity
+  for (const p of all) {
+    if (p.c === null) {
+      if (cur.length) runs.push(cur)
       cur = []
+    } else {
+      if (cur.length && p.t - prevT > maxDt) {
+        runs.push(cur)
+        cur = []
+      }
+      cur.push({ t: p.t, c: p.c })
     }
-    cur.push(p)
+    prevT = p.t
   }
   if (cur.length) runs.push(cur)
   return runs
@@ -212,16 +216,20 @@ export function analyzeVibrato(frames: readonly VibratoFrame[]): VibratoStats | 
   for (const f of frames) if (f.t > latest) latest = f.t
   if (!Number.isFinite(latest)) return null
   const from = latest - VIBRATO_WINDOW_SEC
-  const v: Voiced[] = []
+  const all: { t: number; c: number | null }[] = []
   for (const f of frames) {
-    if (f.cents !== null && Number.isFinite(f.cents) && f.t > from) v.push({ t: f.t, c: f.cents })
+    if (f.t > from) all.push({ t: f.t, c: f.cents !== null && Number.isFinite(f.cents) ? f.cents : null })
   }
-  v.sort((a, b) => a.t - b.t)
-  if (v.length < MIN_RUN_FRAMES || voicedSeconds(v) < VIBRATO_MIN_VOICED_SEC) return null
+  all.sort((x, y) => x.t - y.t)
+  const runs = splitRuns(all)
+  const voicedFrames = runs.reduce((n, r) => n + r.length, 0)
+  const voicedSec = runs.reduce((n, r) => n + ((r[r.length - 1] as Voiced).t - (r[0] as Voiced).t), 0)
+  if (voicedFrames < MIN_RUN_FRAMES || voicedSec < VIBRATO_MIN_VOICED_SEC) return null
+  const v = runs.flat()
 
   const halves: number[] = []
   const widths: number[] = []
-  for (const run of splitRuns(v)) {
+  for (const run of runs) {
     if (run.length < MIN_RUN_FRAMES) continue
     const segs = halfCycles(run)
     // nửa chu kỳ quá ngắn là nhiễu: bỏ nó (và không dùng làm cặp tính độ rộng)

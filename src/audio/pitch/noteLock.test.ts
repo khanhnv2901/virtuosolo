@@ -46,4 +46,26 @@ describe('NoteLock', () => {
     lock.update(1, hzAt(E5 + 3, 0), 440)
     expect(lock.midi).toBe(E5 + 3)
   })
+
+  it('A4 → A♯4 chơi lệch thấp 25 cent (legato, cách A4 +75) thì chuyển khoá sang A♯4', () => {
+    const lock = new NoteLock()
+    const A4 = parseNote('A4')
+    for (let i = 0; i < 30; i++) lock.update(i / 60, hzAt(A4, 0), 440)
+    let last = 0
+    for (let i = 30; i < 90; i++) last = lock.update(i / 60, hzAt(A4 + 1, -25), 440) as number
+    expect(lock.midi).toBe(A4 + 1)
+    expect(last).toBeCloseTo(-25, 0)
+  })
+  it('nốt bắt đầu thấp 55 cent rồi giữ thấp 25 cent: khoá về nốt đúng, không kẹt ở nốt dưới', () => {
+    const lock = new NoteLock()
+    const A4 = parseNote('A4')
+    for (let i = 0; i < 12; i++) lock.update(i / 60, hzAt(A4, -55), 440)
+    for (let i = 12; i < 90; i++) lock.update(i / 60, hzAt(A4, -25), 440)
+    expect(lock.midi).toBe(A4)
+  })
+  it('rung rộng trên nốt thấp (tâm −45, đáy −75) không đổi nốt', () => {
+    const lock = new NoteLock()
+    for (let i = 0; i < 240; i++) lock.update(i / 60, hzAt(E5, -45 + 30 * Math.sin(2 * Math.PI * 5.5 * (i / 60))), 440)
+    expect(lock.midi).toBe(E5)
+  })
 })

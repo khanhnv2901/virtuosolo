@@ -157,13 +157,25 @@ describe('nốt đứng yên có nhiễu từng khung KHÔNG bị nhận là run
 
 describe('quãng im lặng ngắn không làm rung đều thành "chưa đều"', () => {
   it('khoảng trống 0,1–0,15 giây giữa nốt rung đều 5 Hz: vẫn đều', () => {
-    for (const gap of [0.1, 0.13, 0.15]) {
-      const frames = synth(5, 15, 4).map((fr) => (fr.t > 2.3 && fr.t < 2.3 + gap ? { t: fr.t, cents: null } : fr))
+    for (const [gap, start] of [[0.1, 2.3], [0.1, 2.34], [0.1, 2.38], [0.1, 2.0], [0.1, 1.8], [0.13, 2.3], [0.15, 2.3]] as const) {
+      const frames = synth(5, 15, 4).map((fr) => (fr.t > start && fr.t < start + gap ? { t: fr.t, cents: null } : fr))
       const st = analyzeVibrato(frames)
       expect(st, `gap ${gap}`).not.toBeNull()
       expect(st!.regularity, `gap ${gap}`).toBeLessThan(0.25)
       expect(st!.rateHz).toBeGreaterThan(4.6)
       expect(st!.rateHz).toBeLessThan(5.4)
+    }
+  })
+})
+
+describe('quãng trống 0,1 giây ở 60 khung/giây (khung bị bỏ hẳn, không phải khung im)', () => {
+  it('vẫn đều, ≈ 5 Hz, ở nhiều pha khác nhau của chu kỳ', () => {
+    for (const start of [1.8, 1.9, 2.0, 2.05, 2.1, 2.15, 2.2]) {
+      const frames = synth(5, 15, 4).filter((fr) => !(fr.t > start && fr.t < start + 0.1))
+      const st = analyzeVibrato(frames)
+      expect(st, `start ${start}`).not.toBeNull()
+      expect(st!.regular, `start ${start}: ${st!.regularity}`).toBe(true)
+      expect(Math.abs(st!.rateHz - 5)).toBeLessThan(0.3)
     }
   })
 })

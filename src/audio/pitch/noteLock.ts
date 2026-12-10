@@ -6,8 +6,18 @@
  */
 import { hzToMidi, midiToHz } from '../../music/notes'
 
+function median(values: readonly number[]): number {
+  const s = [...values].sort((a, b) => a - b)
+  const m = s.length >> 1
+  return s.length % 2 ? (s[m] as number) : ((s[m - 1] as number) + (s[m] as number)) / 2
+}
+
 export const SWITCH_CENTS = 80
 export const SWITCH_SEC = 0.15
+/** Cửa sổ (giây) tính trung vị cent để chọn lại nốt khi nốt được chơi lệch 50–80 cent so với nốt khoá */
+export const MEDIAN_SEC = 0.35
+/** Trung vị cent vượt mức này (so với nốt khoá) thì chọn lại nốt gần trung vị nhất */
+export const MEDIAN_SWITCH_CENTS = 50
 /** Im lặng quá ngần này giây thì bỏ khoá */
 export const RELEASE_SEC = 0.3
 
@@ -15,6 +25,7 @@ export class NoteLock {
   private lockedMidi: number | null = null
   private farSince: number | null = null
   private lastVoiced: number | null = null
+  private recent: { t: number; c: number }[] = []
 
   /** Nốt (MIDI) đang khoá, null nếu chưa có */
   get midi(): number | null {
@@ -25,6 +36,7 @@ export class NoteLock {
     this.lockedMidi = null
     this.farSince = null
     this.lastVoiced = null
+    this.recent = []
   }
 
   /** Cập nhật với một khung (hz = null khi im lặng); trả cent so với nốt khoá, hoặc null khi im lặng. */
@@ -42,10 +54,25 @@ export class NoteLock {
       if (t - this.farSince >= SWITCH_SEC) {
         this.lockedMidi = Math.round(hzToMidi(hz, a4))
         this.farSince = null
+        this.recent = []
         cents = centsOf(this.lockedMidi)
       }
     } else {
       this.farSince = null
+    }
+    // Đường chậm: nốt được chơi lệch 50–80 cent (vd legato, hoặc bắt đầu thấp rồi chỉnh) không bao giờ vượt SWITCH_CENTS,
+    // nên dùng trung vị cent trong MEDIAN_SEC gần nhất; rung rộng quanh một nốt thấp (trung vị ≈ −45) không làm đổi nốt.
+    this.recent.push({ t, c: cents })
+    while (this.recent.length > 1 && t - (this.recent[0] as { t: number }).t > MEDIAN_SEC) this.recent.shift()
+    const oldest = (this.recent[0] as { t: number }).t
+    if (t - oldest >= MEDIAN_SEC * 0.85) {
+      const med = median(this.recent.map((r) => r.c))
+      if (Math.abs(med) > MEDIAN_SWITCH_CENTS) {
+        this.lockedMidi += Math.round(med / 100)
+        this.farSince = null
+        this.recent = []
+        cents = centsOf(this.lockedMidi)
+      }
     }
     return cents
   }

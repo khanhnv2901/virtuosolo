@@ -1,8 +1,11 @@
 import { t } from '../../../i18n'
 import { DiagramFrame, INNER_STROKE, Label, Leader, Note, OUTER_STROKE } from './common'
+import { Engraving } from './engraving'
 
 const W = 400
-const H = 560
+const H = 668
+/** Cuộn xoắn trong hình khắc (b), toạ độ viewBox. */
+const SCROLL_B = [304, 452] as const
 
 /** Tâm xoay của cây đàn trong hình nhìn từ trên (dưới hàm trái, trên xương đòn trái). */
 const PX = 170
@@ -107,59 +110,18 @@ export function PostureAngleDiagram() {
         {d.partB}
       </Note>
 
-      {/* thân và vai thả lỏng (không nhún vai) */}
-      <path
-        d="M 42 520 L 42 472 C 42 450 66 442 96 442 L 146 442 C 168 444 176 458 176 476 L 176 520 Z"
-        fill="var(--c-surface-2)"
-        stroke="var(--c-ink-soft)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      {/* cổ và đầu cúi nhẹ (~8°) về phía đàn, hàm tựa lên đàn (liền mạch) */}
-      <g transform="rotate(8 108 446)">
-      <path
-        d="M 94 446 L 94 426 C 78 418 72 402 74 384 C 78 362 96 352 116 356 C 134 360 144 374 146 392 L 158 406 L 144 412 C 142 424 134 430 122 432 L 122 446 Z"
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      {/* đường xương hàm & tai (1 px) */}
-      <path d="M 104 394 C 100 398 100 406 105 408 M 114 426 Q 130 426 140 418" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-      </g>
-
-      {/* đàn nằm ngang trên xương đòn trái, cuộn xoắn ngang tầm mũi/cằm */}
-      <g transform="translate(118 462) rotate(82) scale(1.32)">
-        <path
-          d="M 0 2 C -14 2 -20 -6 -20 -16 C -20 -26 -12 -28 -12 -38 C -12 -46 -17 -50 -16 -58 C -15 -68 -8 -74 0 -74 C 8 -74 15 -68 16 -58 C 17 -50 12 -46 12 -38 C 12 -28 20 -26 20 -16 C 20 -6 14 2 0 2 Z"
-          fill="var(--c-mat-varnish)"
-          stroke="var(--c-mat-edge)"
-          strokeWidth={OUTER_STROKE / 1.32}
-          strokeLinejoin="round"
-        />
-      </g>
-      {/* cần đàn + mặt phím + cuộn xoắn */}
-      <path
-        d="M 212 438 L 280 416 L 282 424 L 214 446 Z"
-        fill="var(--c-mat-ebony)"
-        stroke="var(--c-mat-edge)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <circle cx={290} cy={416} r={9.5} fill="var(--c-mat-varnish)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
-      <path d="M 288 416 A 3.5 3.5 0 1 1 294 416" fill="none" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
-
-      {/* đường ngang tầm mũi / cằm */}
-      <line x1={162} y1={414} x2={380} y2={414} stroke="var(--c-accent)" strokeWidth={1.3} strokeDasharray="5 5" />
-      <Label x={290} y={384} anchor="middle" text={d.scroll} />
-      <Note x={392} y={506} anchor="end">
+      {/* hình khắc nhìn nghiêng (Schroeder 1920): đàn nằm ngang, cuộn xoắn ngang tầm mũi/cằm, có đường gióng */}
+      <Engraving id="schroederSide" x={40} y={356} width={320} />
+      <Leader from={[SCROLL_B[0], SCROLL_B[1] - 34]} to={SCROLL_B} />
+      <Label x={SCROLL_B[0]} y={SCROLL_B[1] - 44} anchor="middle" text={d.scroll} />
+      <Note x={200} y={612} anchor="middle">
         {d.levelNote1}
       </Note>
-      <Note x={392} y={526} anchor="end">
+      <Note x={200} y={632} anchor="middle">
         {d.levelNote2}
       </Note>
-      <Note x={80} y={536} anchor="middle">
-        {d.shoulderLower}
+      <Note x={400} y={658} anchor="end" size={12}>
+        {d.source}
       </Note>
     </DiagramFrame>
   )

@@ -20,10 +20,10 @@ describe('nội dung giáo trình', () => {
     expect(new Set(ids).size).toBe(ids.length)
     for (const l of lessons) expect(l.id.startsWith(`${l.stage}.`)).toBe(true)
   })
-  it('chỉ chặng 7 là "sắp ra mắt"; chặng 0–6 đều có bài', () => {
-    expect(stages.map((s) => s.id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
-    expect(stages.filter((s) => s.comingSoon).map((s) => s.id)).toEqual([7])
-    expect(lessons.some((l) => (l.stage as number) === 7)).toBe(false)
+  it('chỉ chặng 8 là "sắp ra mắt"; chặng 0–7 đều có bài', () => {
+    expect(stages.map((s) => s.id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
+    expect(stages.filter((s) => s.comingSoon).map((s) => s.id)).toEqual([8])
+    expect(lessons.some((l) => (l.stage as number) === 8)).toBe(false)
     for (const s of stages.filter((s) => !s.comingSoon)) {
       expect(lessons.some((l) => l.stage === s.id)).toBe(true)
     }

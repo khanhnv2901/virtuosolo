@@ -37,4 +37,9 @@ export const exerciseTextVi: Record<string, ExerciseText> = {
   'shift-2-a': { title: 'Đổi thế trên ngón 2 (dây La): Đô♯ ↔ Mi' },
   'scale-g-major-pos3': { title: 'Âm giai Sol trưởng ở thế 3, một quãng tám' },
   'song-ode-g-pos3': { title: 'Ode an die Freude — chủ đề (Sol trưởng, thế 3)', origin: 'Beethoven, Giao hưởng số 9, 1824' },
+  'vib-pulse-e5': { title: 'Rung nhịp trên Mi5 (nốt tròn, thế 3)' },
+  'vib-long-a-pos3': { title: 'Rung trên dây La ở thế 3: Rê – Mi – Fa♯ – Sol' },
+  'vib-long-d-pos3': { title: 'Rung trên dây Rê ở thế 3: Sol – La – Si' },
+  'vib-long-a-pos1': { title: 'Rung trên dây La ở thế 1: Si – Đô♯ – Rê' },
+  'song-ode-g-pos3-vib': { title: 'Ode an die Freude — chủ đề (Sol trưởng, thế 3, có rung ngón)', origin: 'Beethoven, Giao hưởng số 9, 1824' },
 }

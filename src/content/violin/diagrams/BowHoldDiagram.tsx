@@ -1,326 +1,221 @@
 import { t } from '../../../i18n'
-import { CrossIcon, DiagramFrame, INNER_STROKE, Label, Leader, Note, OUTER_STROKE } from './common'
+import { CrossIcon, DiagramFrame, INNER_STROKE, Label, Leader, Note, OUTER_STROKE, SkinShape, smoothPath } from './common'
+import type { Point, SkinStroke as Stroke } from './common'
 
 const W = 400
-const H = 1128
+const H = 1156
 
-/** Toạ độ giải phẫu chính của cách cầm vĩ (dùng chung cho hình vẽ và unit test). */
+/**
+ * Hình học cầm vĩ, trong hệ toạ độ của góc nhìn (a) "nhìn từ ngoài": gốc vĩ bên trái, thân vĩ nằm ngang ở y = 0.
+ * Góc nhìn (b) "nhìn từ trong" là bản lật trái–phải của CÙNG bộ toạ độ này (x → MIRROR_X − x), nên hai hình luôn khớp nhau.
+ * Mỗi ngón là một đường trục (các điểm điều khiển của đường cong), được vẽ bằng nét dày bo tròn để cả bàn tay liền một khối.
+ */
 export const BOW_HOLD_GEOMETRY = {
-  outside: {
-    forearmEndX: 20,
-    frogX: 82,
-    tipX: 388,
-    stickY: 176,
-    hairY: 198,
-    thumbTip: { x: 118, y: 185 },
-    pinkyTip: { x: 120, y: 171 },
+  stickY: 0,
+  hairY: 40,
+  /** Mép trước của gốc vĩ (chỗ nối gốc vĩ – thân vĩ). */
+  frogFrontX: 132,
+  frogBackX: 40,
+  tipX: 392,
+  fingerWidth: 15,
+  /** Đường trục từng ngón: điểm đầu là khớp gốc ngón ở mu bàn tay, điểm cuối là đầu ngón. */
+  fingers: {
+    pinky: [[78, -46], [58, -34], [56, -16], [68, -9]] as readonly Point[],
+    ring: [[114, -48], [114, -26], [110, -6], [106, 8], [102, 20]] as readonly Point[],
+    middle: [[148, -48], [148, -26], [146, -6], [141, 8], [136, 22]] as readonly Point[],
+    index: [[180, -46], [182, -26], [178, -8], [172, 6], [166, 22]] as readonly Point[],
   },
-  inside: {
-    frogX: 318,
-    tipX: 12,
-    stickY: 362,
-    hairY: 400,
-    thumbTip: { x: 268, y: 372 },
-    thumbJoint: { x: 240, y: 386 },
-  },
+  /** Ngón cái: gốc dưới lòng bàn tay → khớp cong lồi ra phía đầu vĩ → đầu ngón chạm chỗ nối gốc–thân vĩ, trên lông vĩ. */
+  thumb: [[156, -40], [150, -14], [146, 6], [134, 11]] as readonly Point[],
 } as const
 
-/** Lông vĩ: dải sáng có viền mảnh, rõ ở cả hai giao diện. */
-function Hair({ x1, x2, y }: { x1: number; x2: number; y: number }) {
+/** Trục x để lật hình (a) thành hình (b). */
+const MIRROR_X = 400
+
+/** Mu bàn tay + cổ tay + cẳng tay (hình (a)); cẳng tay đi lên phía gốc vĩ. */
+const HAND_BACK =
+  'M -6 -128 C 14 -114 34 -102 56 -95 C 98 -106 156 -102 186 -76 C 198 -64 194 -48 180 -44 L 74 -38 C 58 -38 46 -48 38 -60 C 26 -70 10 -80 -8 -88 Z'
+
+/** Cây vĩ trong hệ toạ độ (a): thân vĩ y = 0, gốc vĩ bên trái. */
+function Bow({ x2 = 392 }: { x2?: number }) {
+  const g = BOW_HOLD_GEOMETRY
   return (
     <g>
-      <rect x={x1} y={y} width={x2 - x1} height={6} rx={3} fill="var(--c-mat-hair)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
-      <line x1={x1 + 4} y1={y + 3} x2={x2 - 4} y2={y + 3} stroke="var(--c-mat-edge)" strokeOpacity={0.35} strokeWidth={INNER_STROKE} />
+      {/* lông vĩ */}
+      <rect x={g.frogFrontX} y={g.hairY - 3} width={x2 - 20 - g.frogFrontX} height={6} rx={3} fill="var(--c-mat-hair)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
+      {/* đầu vĩ */}
+      <path d={`M ${x2 - 22} -4 L ${x2} -1 L ${x2 - 8} ${g.hairY + 3} L ${x2 - 22} ${g.hairY + 3} Z`} fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} strokeLinejoin="round" />
+      {/* gốc vĩ (khối gỗ mun), ốc vĩ, vòng kẹp lông, mắt khảm */}
+      <path
+        d={`M ${g.frogBackX} 4 L ${g.frogFrontX} 4 Q ${g.frogFrontX + 6} 24 ${g.frogFrontX} ${g.hairY + 4} L ${g.frogBackX + 18} ${g.hairY + 4} Q ${g.frogBackX - 2} ${g.hairY + 4} ${g.frogBackX} 22 Z`}
+        fill="var(--c-mat-ebony)"
+        stroke="var(--c-mat-edge)"
+        strokeWidth={OUTER_STROKE}
+        strokeLinejoin="round"
+      />
+      <rect x={g.frogFrontX - 14} y={g.hairY - 8} width={14} height={12} rx={2} fill="var(--c-surface-2)" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
+      <circle cx={g.frogBackX + 34} cy={22} r={5} fill="var(--c-mat-hair)" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
+      <rect x={g.frogBackX - 22} y={-4} width={24} height={8} rx={3} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
+      {/* thân vĩ */}
+      <rect x={g.frogBackX - 4} y={-4.5} width={x2 - 20 - g.frogBackX} height={9} rx={4.5} fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
     </g>
   )
 }
 
-/** Thân vĩ: gỗ nâu phẳng có viền ngoài 1,75 px và nét gân mảnh 1 px. */
-function StickBar({ x1, x2, y, h = 8 }: { x1: number; x2: number; y: number; h?: number }) {
+/** Vòng đánh dấu điểm tiếp xúc quan trọng. */
+function ContactRing({ at, color = 'var(--c-accent)' }: { at: Point; color?: string }) {
+  return <circle cx={at[0]} cy={at[1]} r={13} fill="none" stroke={color} strokeWidth={2.5} strokeDasharray="5 3" />
+}
+
+type Variant = 'correct' | 'stiffThumb' | 'straightPinky' | 'fist'
+
+function fingerStrokes(variant: Variant): Stroke[] {
+  const f = BOW_HOLD_GEOMETRY.fingers
+  const w = BOW_HOLD_GEOMETRY.fingerWidth
+  if (variant === 'fist') {
+    // các ngón quặp sâu, siết vòng quanh thân vĩ như nắm búa
+    return [78, 112, 146, 180].map((x) => ({ d: smoothPath([[x, -30], [x + 8, -12], [x + 10, 10], [x - 2, 20], [x - 12, 10]]), w }))
+  }
+  const pinky: readonly Point[] = variant === 'straightPinky' ? [[78, -46], [78, -28], [78, -9]] : f.pinky
+  return [
+    { d: smoothPath(pinky), w: w - 2 },
+    { d: smoothPath(f.ring), w },
+    { d: smoothPath(f.middle), w },
+    { d: smoothPath(f.index), w },
+  ]
+}
+
+/** Bàn tay ở góc nhìn (a): mu bàn tay ở trên, các ngón vắt qua thân vĩ về phía người xem; ngón cái nằm sau (nét đứt). */
+function HandOutside({ variant = 'correct' }: { variant?: Variant }) {
+  const back = variant === 'fist' ? HAND_BACK.replace(/-(\d+)/g, (_m, n: string) => `-${Math.max(0, Number(n) - 16)}`) : HAND_BACK
   return (
     <g>
-      <rect x={x1} y={y - h / 2} width={x2 - x1} height={h} rx={h / 2} fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
-      <line x1={x1 + 6} y1={y - 1} x2={x2 - 6} y2={y - 1} stroke="var(--c-mat-hair)" strokeOpacity={0.35} strokeWidth={INNER_STROKE} />
+      <SkinShape dashed strokes={[{ d: smoothPath(BOW_HOLD_GEOMETRY.thumb), w: 16 }]} />
+      <Bow />
+      <SkinShape back={back} strokes={fingerStrokes(variant)} />
+      {variant !== 'fist' && (
+        <g fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round">
+          {/* nếp đốt ngón và đường khớp gốc ngón (chỉ gợi ý, rất nhẹ) */}
+          <path d="M 70 -52 Q 128 -60 186 -54" opacity={0.6} />
+          <path d="M 107 -22 Q 114 -20 121 -22" />
+          <path d="M 141 -22 Q 148 -20 155 -22" />
+          <path d="M 175 -24 Q 182 -21 189 -24" />
+        </g>
+      )}
     </g>
   )
 }
 
-/** Gốc vĩ (khối gỗ đen + mắt khảm + vòng bạc); `mirror` lật trái–phải quanh trục x = 200. */
-function Frog({ top, mirror = false }: { top: number; mirror?: boolean }) {
-  const body = `M 38 ${top} L 130 ${top} Q 138 ${top + 22} 130 ${top + 46} L 54 ${top + 46} Q 34 ${top + 46} 36 ${top + 24} Z`
+/** Bàn tay ở góc nhìn (b): lòng bàn tay ở trên, các ngón vòng ra sau thân vĩ, ngón cái ở tiền cảnh. */
+function HandInside({ variant = 'correct', clipId }: { variant?: Variant; clipId: string }) {
+  const g = BOW_HOLD_GEOMETRY
+  const thumb: readonly Point[] = variant === 'stiffThumb' ? [[156, -40], [146, -12], [136, 10]] : g.thumb
   return (
-    <g transform={mirror ? 'translate(400 0) scale(-1 1)' : undefined}>
-      {/* ốc vĩ (screw) ở đầu gốc */}
-      <rect x={16} y={top - 4} width={20} height={8} rx={3} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} />
-      <path d={body} fill="var(--c-mat-ebony)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} strokeLinejoin="round" />
-      {/* vòng kẹp lông (ferrule) */}
-      <rect x={118} y={top + 32} width={14} height={14} rx={2} fill="var(--c-surface-2)" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
-      {/* mắt khảm trên gốc vĩ */}
-      <circle cx={72} cy={top + 23} r={5} fill="var(--c-mat-hair)" stroke="var(--c-mat-edge)" strokeWidth={INNER_STROKE} />
+    <g>
+      <clipPath id={clipId}>
+        <rect x={-40} y={-200} width={480} height={198} />
+      </clipPath>
+      <g transform={`translate(${MIRROR_X} 0) scale(-1 1)`}>
+        {/* các ngón vòng ra sau thân vĩ: chỉ thấy phần phía trên thân vĩ */}
+        <g clipPath={`url(#${clipId})`}>
+          <SkinShape back={HAND_BACK} strokes={fingerStrokes('correct')} />
+        </g>
+        <Bow />
+        <SkinShape strokes={[{ d: smoothPath(thumb), w: 16 }]} />
+        {variant === 'correct' && <path d="M 146 -6 Q 152 -2 152 4" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />}
+      </g>
     </g>
   )
 }
 
-/** Hình minh hoạ lỗi (ô 150 × 100, thân vĩ nằm ngang ở y = 62) theo cùng phong cách line-art 1,75 px / 1 px. */
+/** Ô hình nhỏ cho "lỗi thường gặp": dùng lại đúng bàn tay của hình chính, chỉ đổi một chi tiết. */
 function MistakeIcon({ index }: { index: number }) {
-  const d = t.diagrams.bowHold
-  const base = 62
+  const variant: Variant = index === 0 ? 'stiffThumb' : index === 1 ? 'straightPinky' : 'fist'
+  const focus: Point = index === 0 ? [MIRROR_X - 140, 2] : index === 1 ? [78, -24] : [124, 12]
   return (
-    <g>
-      <StickBar x1={10} x2={140} y={base} h={7} />
-      <text x={140} y={base + 24} textAnchor="end" fontSize={15.2} fill="var(--c-ink-soft)">
-        {d.iconStick}
-      </text>
-      {index === 0 && (
-        <g>
-          {/* ngón cái duỗi thẳng đơ, khoá khớp đẩy dưới thân vĩ */}
-          <path
-            d={`M 26 ${base + 32} L 84 ${base + 2} C 90 ${base - 1} 96 ${base + 4} 92 ${base + 10} L 36 ${base + 40} Z`}
-            fill="var(--c-bad-soft)"
-            stroke="var(--c-bad)"
-            strokeWidth={OUTER_STROKE}
-            strokeLinejoin="round"
-          />
-          <line x1={48} y1={base + 22} x2={74} y2={base + 9} stroke="var(--c-bad)" strokeWidth={INNER_STROKE} strokeDasharray="3 3" />
-          <text x={18} y={base - 14} fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
-            {d.iconThumb}
-          </text>
-        </g>
-      )}
-      {index === 1 && (
-        <g>
-          {/* bàn tay + ngón út duỗi thẳng đứng đơ trên thân vĩ */}
-          <path
-            d={`M 28 ${base - 48} L 96 ${base - 48} C 102 ${base - 48} 102 ${base - 26} 94 ${base - 26} L 58 ${base - 26} L 58 ${base - 5} C 58 ${base - 1} 44 ${base - 1} 44 ${base - 5} L 44 ${base - 26} L 28 ${base - 26} Z`}
-            fill="var(--c-bad-soft)"
-            stroke="var(--c-bad)"
-            strokeWidth={OUTER_STROKE}
-            strokeLinejoin="round"
-          />
-          <line x1={51} y1={base - 26} x2={51} y2={base - 8} stroke="var(--c-bad)" strokeWidth={INNER_STROKE} strokeDasharray="3 3" />
-          <text x={72} y={base - 10} fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
-            {d.iconPinky}
-          </text>
-        </g>
-      )}
-      {index === 2 && (
-        <g>
-          {/* nắm tay bóp chặt như nắm búa */}
-          <path
-            d={`M 42 ${base - 24} C 42 ${base - 32} 108 ${base - 32} 108 ${base - 24} L 108 ${base + 8} C 108 ${base + 16} 42 ${base + 16} 42 ${base + 8} Z`}
-            fill="var(--c-bad-soft)"
-            stroke="var(--c-bad)"
-            strokeWidth={OUTER_STROKE}
-            strokeLinejoin="round"
-          />
-          {[-18, -6, 6, 18].map((dx) => (
-            <line key={dx} x1={75 + dx} y1={base - 16} x2={75 + dx} y2={base + 10} stroke="var(--c-bad)" strokeWidth={INNER_STROKE} />
-          ))}
-          <text x={75} y={base - 34} textAnchor="middle" fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
-            {d.iconFist}
-          </text>
-        </g>
-      )}
-    </g>
+    <svg x={0} y={0} width={150} height={100} viewBox={index === 0 ? '170 -70 220 146' : '10 -70 220 146'} overflow="hidden">
+      {index === 0 ? <HandInside variant={variant} clipId="bowhold-mistake-clip" /> : <HandOutside variant={variant} />}
+      <ContactRing at={focus} color="var(--c-bad)" />
+    </svg>
   )
 }
 
 export function BowHoldDiagram() {
   const d = t.diagrams.bowHold
+  const g = BOW_HOLD_GEOMETRY
+  const thumbTip = g.thumb[g.thumb.length - 1] ?? [0, 0]
+  const pinkyTip = g.fingers.pinky[g.fingers.pinky.length - 1] ?? [0, 0]
+  const A_Y = 200 // thân vĩ của hình (a)
+  const B_Y = 470 // thân vĩ của hình (b)
   return (
     <DiagramFrame width={W} height={H} maxWidth={440} title={d.title} desc={d.desc}>
       {/* ===== (a) Nhìn từ ngoài ===== */}
       <Note x={14} y={16} size={15.2} weight={700} fill="var(--c-ink)">
         {d.partA}
       </Note>
-
-      {/* ngón cái nằm phía sau thân vĩ (mờ): cong, đầu ngón chạm chỗ nối gốc–thân vĩ, trên lông vĩ */}
-      <g opacity={0.68}>
-        <path
-          d="M 164 128 C 160 156 144 180 120 190 C 112 192 108 184 114 178 C 134 170 144 150 148 128 Z"
-          fill="var(--c-accent-soft)"
-          stroke="var(--c-ink)"
-          strokeWidth={OUTER_STROKE}
-          strokeLinejoin="round"
-        />
-        <path d="M 134 166 Q 140 172 145 170" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
+      <g transform={`translate(0 ${A_Y})`}>
+        <HandOutside />
+        <ContactRing at={thumbTip} />
+        <ContactRing at={pinkyTip} />
       </g>
-
-      {/* lông vĩ, đầu vĩ, gốc vĩ, thân vĩ */}
-      <Hair x1={104} x2={368} y={196} />
-      <path d="M 368 193 L 392 199 L 368 205 Z" fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} strokeLinejoin="round" />
-      <Frog top={176} />
-      <StickBar x1={36} x2={392} y={176} h={8} />
-
-      {/* cẳng tay đi về phía gốc vĩ (trái) → cổ tay → mu bàn tay liền mạch */}
-      <path
-        d="M 18 46 L 122 72 C 154 64 204 68 232 90 C 242 98 242 114 232 122 L 126 126 C 110 126 100 116 96 106 L 18 82 Z"
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      {/* nét cổ tay và khớp mu bàn tay (1 px) */}
-      <path d="M 104 76 Q 98 94 102 108" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-      <path d="M 128 112 Q 178 106 226 112" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-      {/* ngón trỏ (tựa đốt giữa lên thân vĩ, hơi nghiêng về phía đầu vĩ) */}
-      <path
-        d="M 212 112 C 218 134 222 154 224 176 C 224 186 238 186 238 176 C 236 152 232 132 226 110 Z"
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <line x1={220} y1={144} x2={232} y2={143} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-      <line x1={223} y1={164} x2={235} y2={163} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-      {/* ngón giữa (ôm qua thân vĩ đối diện ngón cái) */}
-      <path
-        d="M 180 116 C 184 140 186 160 186 184 C 186 194 200 194 200 184 C 200 160 198 138 194 114 Z"
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <line x1={186} y1={148} x2={198} y2={148} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-      <line x1={187} y1={168} x2={199} y2={168} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-      {/* ngón áp út (ôm qua gốc vĩ) */}
-      <path
-        d="M 150 118 C 152 140 154 160 154 184 C 154 194 168 194 168 184 C 168 160 166 138 164 116 Z"
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <line x1={155} y1={150} x2={166} y2={150} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-      <line x1={156} y1={170} x2={167} y2={170} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-      {/* ngón út: CONG, đứng bằng đầu ngón trên đỉnh thân vĩ */}
-      <path
-        d="M 122 118 C 104 128 100 152 114 170 C 120 176 130 170 125 162 C 115 150 118 136 132 126 Z"
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <path d="M 109 144 Q 116 146 119 142" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-      {/* tên ngón (không dùng số, tránh nhầm với số ngón tay trái) */}
-      <Leader from={[84, 46]} to={[112, 146]} />
-      <Label x={70} y={36} text={d.pinky} />
-      <Leader from={[140, 56]} to={[158, 138]} />
-      <Label x={118} y={46} text={d.ring} />
-      <Leader from={[192, 48]} to={[191, 144]} />
-      <Label x={192} y={40} anchor="middle" text={d.middle} />
-      <Leader from={[264, 140]} to={[234, 148]} />
-      <Label x={268} y={140} text={d.index} />
-      <Leader from={[150, 240]} to={[118, 189]} />
-      <Label x={150} y={248} anchor="middle" text={d.thumbBehind} />
-
-      <Note x={50} y={246} anchor="middle">
+      <Leader from={[58, 66]} to={[64, A_Y - 22]} />
+      <Label x={58} y={56} anchor="middle" text={d.pinky} />
+      <Leader from={[112, 52]} to={[114, A_Y - 26]} />
+      <Label x={112} y={42} anchor="middle" text={d.ring} />
+      <Leader from={[170, 66]} to={[148, A_Y - 26]} />
+      <Label x={176} y={56} anchor="middle" text={d.middle} />
+      <Leader from={[250, 150]} to={[180, A_Y - 14]} />
+      <Label x={254} y={150} text={d.index} />
+      <Leader from={[150, A_Y + 78]} to={[thumbTip[0] + 4, A_Y + thumbTip[1] + 8]} />
+      <Label x={150} y={A_Y + 88} anchor="middle" text={d.thumbBehind} />
+      <Note x={60} y={A_Y + 62} anchor="middle">
         {d.frog}
       </Note>
-      <Note x={330} y={158} anchor="middle">
+      <Note x={320} y={A_Y - 18} anchor="middle">
         {d.stick}
       </Note>
-      <Note x={320} y={218} anchor="middle">
+      <Note x={290} y={A_Y + 60} anchor="middle">
         {d.hair}
       </Note>
-      <Note x={380} y={238} anchor="end">
+      <Note x={392} y={A_Y + 60} anchor="end">
         {d.tip}
       </Note>
 
       {/* ===== (b) Nhìn từ trong: lật trái–phải so với (a) ===== */}
-      <Note x={14} y={284} size={15.2} weight={700} fill="var(--c-ink)">
+      <Note x={14} y={320} size={15.2} weight={700} fill="var(--c-ink)">
         {d.partB}
       </Note>
-      <g transform="translate(0 66)">
-        {/* bàn tay & cổ tay phía sau (đi về phía gốc vĩ ở bên phải) */}
-        <path
-          d="M 176 312 C 194 292 254 288 302 294 L 382 276 L 382 312 L 306 330 C 276 338 206 338 182 328 C 172 324 170 318 176 312 Z"
-          fill="var(--c-accent-soft)"
-          stroke="var(--c-ink)"
-          strokeWidth={OUTER_STROKE}
-          strokeLinejoin="round"
-        />
-        <path d="M 314 296 Q 320 312 314 328" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-        {/* gốc vĩ bên phải, đầu vĩ bên trái (lật ngược so với hình a), thân vĩ */}
-        <Frog top={362} mirror />
-        <path d="M 32 359 L 8 365 L 32 371 Z" fill="var(--c-mat-stick)" stroke="var(--c-mat-edge)" strokeWidth={OUTER_STROKE} strokeLinejoin="round" />
-        <StickBar x1={8} x2={364} y={362} h={9} />
-
-        {/* bốn ngón từ bàn tay vắt xuống ôm thân vĩ phía trên */}
-        {[
-          { x: 292, tipY: 356 }, // út (gần gốc vĩ)
-          { x: 266, tipY: 356 }, // áp út
-          { x: 238, tipY: 356 }, // giữa
-          { x: 210, tipY: 356 }, // trỏ (về phía đầu vĩ)
-        ].map((f) => (
-          <g key={f.x}>
-            <path
-              d={`M ${f.x - 7} 322 C ${f.x - 8} 336 ${f.x - 7} 348 ${f.x - 5} ${f.tipY} C ${f.x - 3} ${f.tipY + 4} ${f.x + 5} ${f.tipY + 4} ${f.x + 7} ${f.tipY} C ${f.x + 8} 348 ${f.x + 8} 336 ${f.x + 6} 322 Z`}
-              fill="var(--c-accent-soft)"
-              stroke="var(--c-ink)"
-              strokeWidth={OUTER_STROKE}
-              strokeLinejoin="round"
-            />
-            <line x1={f.x - 4} y1={342} x2={f.x + 4} y2={342} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-          </g>
-        ))}
-
-        {/* lông vĩ nằm dưới ngón cái */}
-        <Hair x1={28} x2={272} y={400} />
-
-        {/* ngón cái (tiền cảnh): CONG rõ ở khớp, đầu ngón chạm thân vĩ ngay chỗ nối với gốc vĩ, phía trên lông vĩ */}
-        <path
-          d="M 216 328 L 232 384 C 235 392 244 394 252 389 L 273 376 C 278 372 273 364 266 367 L 247 378 L 232 326 Z"
-          fill="var(--c-accent-soft)"
-          stroke="var(--c-ink)"
-          strokeWidth={OUTER_STROKE}
-          strokeLinejoin="round"
-        />
-        {/* nếp khớp cong của ngón cái */}
-        <path d="M 236 377 Q 243 383 249 380" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-        <circle cx={268} cy={372} r={15} fill="none" stroke="var(--c-accent)" strokeWidth={OUTER_STROKE} strokeDasharray="4 3" />
-
-        {/* tên ngón, so le hai hàng cho khỏi chồng */}
-        <Leader from={[320, 270]} to={[294, 326]} />
-        <Label x={322} y={256} anchor="middle" text={d.pinky} />
-        <Leader from={[274, 292]} to={[266, 328]} />
-        <Label x={278} y={280} anchor="middle" text={d.ring} />
-        <Leader from={[222, 270]} to={[238, 330]} />
-        <Label x={220} y={256} anchor="middle" text={d.middle} />
-        <Leader from={[176, 292]} to={[210, 326]} />
-        <Label x={166} y={280} anchor="middle" text={d.index} />
-        <Leader from={[244, 442]} to={[245, 391]} />
-        <Label x={232} y={454} text={d.thumb} />
-
-        <Note x={346} y={436} anchor="middle">
-          {d.frog}
-        </Note>
-        <Note x={70} y={346} anchor="middle">
-          {d.stick}
-        </Note>
-        <Note x={150} y={428} anchor="middle">
-          {d.hair}
-        </Note>
-        <Note x={14} y={382} anchor="start">
-          {d.tip}
-        </Note>
-        <Note x={14} y={494}>
-          {d.dashedNote1}
-        </Note>
-        <Note x={14} y={514}>
-          {d.dashedNote2}
-        </Note>
+      <g transform={`translate(0 ${B_Y})`}>
+        <HandInside clipId="bowhold-inside-clip" />
+        <ContactRing at={[MIRROR_X - thumbTip[0], thumbTip[1]]} />
       </g>
+      {/* hình (b) chỉ ghi ngón giữa (đối diện ngón cái) và ngón cái; tên các ngón khác đã có ở hình (a) */}
+      <Leader from={[196, B_Y - 52]} to={[MIRROR_X - 148, B_Y - 28]} />
+      <Label x={190} y={B_Y - 52} anchor="end" text={d.middle} />
+      <Leader from={[MIRROR_X - 150, B_Y + 78]} to={[MIRROR_X - 148, B_Y - 4]} />
+      <Label x={MIRROR_X - 150} y={B_Y + 88} anchor="middle" text={d.thumb} />
+      <Note x={MIRROR_X - 60} y={B_Y + 62} anchor="middle">
+        {d.frog}
+      </Note>
+      <Note x={80} y={B_Y - 18} anchor="middle">
+        {d.stick}
+      </Note>
+      <Note x={110} y={B_Y + 60} anchor="middle">
+        {d.hair}
+      </Note>
+      <Note x={8} y={B_Y + 60}>
+        {d.tip}
+      </Note>
+      <Note x={14} y={B_Y + 118}>
+        {d.dashedNote1}
+      </Note>
+      <Note x={14} y={B_Y + 138}>
+        {d.dashedNote2}
+      </Note>
 
       {/* chú giải */}
       {d.legend.map((row, i) => {
-        const y = 604 + i * 44
+        const y = 650 + i * 44
         return (
           <g key={row.name}>
             <circle cx={22} cy={y} r={4} fill="var(--c-accent)" />
@@ -334,29 +229,28 @@ export function BowHoldDiagram() {
         )
       })}
 
-      {/* lỗi thường gặp: mỗi lỗi một hàng, hình lớn bên trái, lời giải thích bên phải */}
-      <text x={14} y={796} fontSize={15.2} fontWeight={700} fill="var(--c-bad)">
+      {/* lỗi thường gặp: cùng bàn tay của hình chính, chỉ đổi một chi tiết, vòng đỏ chỉ chỗ sai */}
+      <text x={14} y={840} fontSize={15.2} fontWeight={700} fill="var(--c-bad)">
         {d.mistakesHeading}
       </text>
       {d.mistakes.map((m, i) => {
-        const y = 812 + i * 104
+        const y = 852 + i * 100
         return (
           <g key={m.title}>
-            <rect x={10} y={y} width={380} height={96} rx={12} fill="var(--c-bad-soft)" fillOpacity={0.5} stroke="var(--c-bad)" strokeOpacity={0.7} strokeWidth={1} />
-            <g transform={`translate(12 ${y - 2}) scale(0.95)`}>
+            <rect x={10} y={y} width={380} height={92} rx={12} fill="var(--c-bad-soft)" fillOpacity={0.5} stroke="var(--c-bad)" strokeOpacity={0.7} strokeWidth={1} />
+            {/* ô hình có nền sáng để bàn tay nổi rõ */}
+            <rect x={16} y={y + 6} width={120} height={80} rx={8} fill="var(--c-surface)" stroke="var(--c-bad)" strokeOpacity={0.4} strokeWidth={1} />
+            <g transform={`translate(16 ${y + 6}) scale(0.8)`}>
               <MistakeIcon index={i} />
             </g>
-            <CrossIcon cx={176} cy={y + 20} r={9} />
-            <text x={192} y={y + 25} fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
-              {d.wrong}
-            </text>
-            <text x={166} y={y + 48} fontSize={15.2} fontWeight={600} fill="var(--c-ink)">
+            <CrossIcon cx={154} cy={y + 22} r={8} />
+            <text x={168} y={y + 27} fontSize={15.2} fontWeight={700} fill="var(--c-ink)">
               {m.title}
             </text>
-            <text x={166} y={y + 68} fontSize={15.2} fill="var(--c-ink)">
+            <text x={146} y={y + 52} fontSize={14} fill="var(--c-ink)">
               {m.line1}
             </text>
-            <text x={166} y={y + 86} fontSize={15.2} fill="var(--c-ink)">
+            <text x={146} y={y + 72} fontSize={14} fill="var(--c-ink)">
               {m.line2}
             </text>
           </g>

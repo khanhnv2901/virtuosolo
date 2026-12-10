@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { t } from '../../../i18n'
-import { CheckIcon, CrossIcon, DiagramFrame, INNER_STROKE, Note, OUTER_STROKE } from './common'
+import { CheckIcon, CrossIcon, DiagramFrame, INNER_STROKE, Leader, Note, OUTER_STROKE, SkinShape, smoothPath } from './common'
+import type { Point } from './common'
 
 const W = 400
 const H = 400
@@ -44,7 +45,29 @@ function Panel({ x, ok, title, lines, children }: { x: number; ok: boolean; titl
   )
 }
 
-const HALO = { stroke: 'var(--c-surface)', strokeWidth: 3, paintOrder: 'stroke' } as const
+/**
+ * Trục cẳng tay–bàn tay, ngón cái và ngón bấm (toạ độ trong ô 190 × 344; cần đàn: mặt phím y 95–101, gỗ cần y 100–112).
+ * Đúng: cẳng tay và bàn tay thẳng hàng, ngón cái chạm cạnh cần, kẽ tay cách mặt dưới cần một khoảng.
+ * Sai: cổ tay gập, bàn tay dựng đứng và áp sát mặt dưới cần.
+ */
+export const WRIST_GEOMETRY = {
+  right: {
+    arm: [[34, 252], [80, 206], [118, 168], [134, 150]] as readonly Point[],
+    thumb: [[126, 156], [122, 136], [118, 116]] as readonly Point[],
+    fingers: [[146, 146], [160, 112], [162, 84], [150, 70], [132, 74], [124, 90]] as readonly Point[],
+    gapTop: 112,
+    gapBottom: 136,
+  },
+  wrong: {
+    arm: [[28, 252], [60, 234], [92, 218], [104, 172], [108, 130]] as readonly Point[],
+    thumb: [[100, 136], [96, 124], [94, 112]] as readonly Point[],
+    fingers: [[118, 118], [134, 100], [140, 84], [130, 74], [116, 80], [112, 92]] as readonly Point[],
+    gapTop: 112,
+    gapBottom: 114,
+  },
+} as const
+
+const HALO ={ stroke: 'var(--c-surface)', strokeWidth: 3, paintOrder: 'stroke' } as const
 
 export function LeftWristDiagram() {
   const d = t.diagrams.leftWrist
@@ -54,71 +77,56 @@ export function LeftWristDiagram() {
         {d.heading}
       </Note>
 
-      {/* ĐÚNG: cổ tay thẳng, có khoảng trống dưới cần đàn */}
+      {/* ĐÚNG: cẳng tay – cổ tay – bàn tay trên một đường thẳng; cần đàn tựa nhẹ, còn khoảng trống ở kẽ ngón cái–trỏ */}
       <Panel x={7} ok title={d.rightTitle} lines={d.rightLines}>
+        {/* các ngón vòng ra sau cần đàn rồi bấm xuống mặt phím (phần sau cần vẽ trước, cần đàn che lên) */}
+        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.right.fingers), w: 12 }]} />
         <Neck />
+        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.right.arm), w: 30 }, { d: smoothPath(WRIST_GEOMETRY.right.thumb), w: 12 }]} />
         {/* trục thẳng từ cẳng tay qua cổ tay lên bàn tay */}
-        <line x1={8} y1={260} x2={148} y2={120} stroke="var(--c-ink-soft)" strokeOpacity={0.75} strokeWidth={1.2} strokeDasharray="4 4" />
+        <line x1={22} y1={264} x2={140} y2={146} stroke="var(--c-good)" strokeWidth={1.6} strokeDasharray="5 4" />
+        <path d="M 78 186 Q 88 194 98 186" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
 
-        {/* cẳng tay → cổ tay thẳng → lòng/mu bàn tay → ngón cái (dưới cần) & ngón bấm (vắt trên mặt phím) liền mạch */}
-        <path
-          d="M 14 238 L 96 154 C 106 144 114 140 120 132 L 125 113 C 127 109 135 110 134 117 L 130 138 C 138 134 146 122 152 108 C 156 96 154 88 148 87 C 142 86 140 92 146 95 C 150 97 160 88 156 80 C 166 84 168 102 160 122 C 152 142 138 158 120 172 L 36 260 Z"
-          fill="var(--c-accent-soft)"
-          stroke="var(--c-ink)"
-          strokeWidth={OUTER_STROKE}
-          strokeLinejoin="round"
-        />
-        {/* nét cổ tay thẳng và nếp ngón (1 px) */}
-        <path d="M 74 176 Q 85 188 94 198" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-        <path d="M 122 136 Q 130 142 136 138" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-        <text x={70} y={246} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
-          {d.wristStraight}
-        </text>
-        <text x={26} y={84} fontSize={15.2} fill="var(--c-ink-soft)">
-          {d.neck}
-        </text>
         {/* khoảng trống giữa mặt dưới cần và kẽ ngón cái–trỏ */}
         <g stroke="var(--c-good)" strokeWidth={OUTER_STROKE} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <path d="M 106 115 L 106 138 M 102 119 L 106 114 L 110 119 M 102 134 L 106 139 L 110 134" />
+          <path d="M 140 116 L 140 134 M 136 120 L 140 115 L 144 120 M 136 130 L 140 135 L 144 130" />
         </g>
-        <text x={4} y={134} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
+        <Leader from={[96, 136]} to={[138, 126]} />
+        <text x={8} y={142} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
           {d.gap}
+        </text>
+        <text x={66} y={256} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
+          {d.wristStraight}
+        </text>
+        <text x={18} y={84} fontSize={15.2} fill="var(--c-ink-soft)">
+          {d.neck}
         </text>
       </Panel>
 
-      {/* SAI: cổ tay gập (bánh xèo), kẽ tay tì sát vào cần đàn */}
+      {/* SAI: cổ tay gập, lòng bàn tay đẩy lên, cần đàn lọt sâu vào kẽ tay và bị bóp */}
       <Panel x={203} ok={false} title={d.wrongTitle} lines={d.wrongLines}>
+        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.wrong.fingers), w: 12 }]} />
         <Neck />
-
-        {/* cẳng tay → cổ tay gập gấp khúc → lòng bàn tay đẩy sát lên mặt dưới cần đàn, không còn khoảng trống */}
-        <path
-          d="M 12 240 L 66 218 C 76 214 82 204 86 190 L 96 113 L 146 113 C 154 102 158 90 150 84 C 144 80 138 84 142 90 C 146 94 144 102 134 112 L 108 112 L 102 198 C 98 222 86 236 68 244 L 22 262 Z"
-          fill="var(--c-accent-soft)"
-          stroke="var(--c-ink)"
-          strokeWidth={OUTER_STROKE}
-          strokeLinejoin="round"
-        />
-        {/* nét gấp khúc ở cổ tay (1 px) */}
-        <path d="M 74 218 Q 84 224 94 216" fill="none" stroke="var(--c-bad)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
+        <SkinShape strokes={[{ d: smoothPath(WRIST_GEOMETRY.wrong.arm), w: 30 }, { d: smoothPath(WRIST_GEOMETRY.wrong.thumb), w: 12 }]} />
         {/* cung nhấn mạnh góc gập cổ tay */}
-        <path d="M 80 202 A 26 26 0 0 0 56 218" fill="none" stroke="var(--c-bad)" strokeWidth={OUTER_STROKE} strokeLinecap="round" />
+        <path d="M 66 224 A 30 30 0 0 1 104 206" fill="none" stroke="var(--c-bad)" strokeWidth={2.2} strokeLinecap="round" />
 
-        {/* mũi tên bóp cần */}
-        <g stroke="var(--c-bad)" strokeWidth={OUTER_STROKE} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <path d="M 102 66 L 102 88 M 97 82 L 102 89 L 107 82" />
-          <path d="M 80 148 L 80 116 M 75 122 L 80 115 L 85 122" />
+        {/* mũi tên bóp cần (trên xuống, dưới lên) */}
+        <g stroke="var(--c-bad)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path d="M 160 58 L 160 88 M 155 82 L 160 89 L 165 82" />
+          <path d="M 160 148 L 160 118 M 155 124 L 160 117 L 165 124" />
         </g>
-        <text x={82} y={266} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
-          {d.wristBent}
-        </text>
-        <text x={16} y={84} fontSize={15.2} fill="var(--c-ink-soft)">
-          {d.neck}
-        </text>
-        <text x={4} y={176} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
+        <Leader from={[48, 164]} to={[112, 118]} />
+        <text x={6} y={176} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
           {d.sunk}
         </text>
-        <text x={112} y={64} fontSize={15.2} fill="var(--c-ink-soft)">
+        <text x={74} y={266} fontSize={15.2} fontWeight={600} fill="var(--c-ink)" {...HALO}>
+          {d.wristBent}
+        </text>
+        <text x={14} y={84} fontSize={15.2} fill="var(--c-ink-soft)">
+          {d.neck}
+        </text>
+        <text x={184} y={50} textAnchor="end" fontSize={15.2} fill="var(--c-ink-soft)">
           {d.squeeze}
         </text>
       </Panel>

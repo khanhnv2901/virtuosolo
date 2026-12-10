@@ -1,5 +1,5 @@
 import { t } from '../../../i18n'
-import { DiagramFrame, INNER_STROKE, Leader, Note, NumberBadge, OUTER_STROKE } from './common'
+import { DiagramFrame, INNER_STROKE, Leader, Note, NumberBadge, OUTER_STROKE, SkinShape, smoothPath } from './common'
 
 /**
  * Hình học của khung tay trái (đơn vị viewBox). Thân đàn bên trái, cần đàn kéo sang phải: đầu cần (nut) ở x1.
@@ -67,58 +67,35 @@ export function LeftHandFrameDiagram() {
       {/* dây đàn mảnh phía trên mặt phím */}
       <line x1={G.neck.x0 - 6} y1={G.neck.top - 1} x2={G.neck.x1} y2={G.neck.top - 1} stroke="var(--c-mat-hair)" strokeWidth={INNER_STROKE} />
 
-      {/* cẳng tay → cổ tay thẳng → mu bàn tay liền mạch */}
-      <path
-        d="M 48 250 L 166 174 C 180 162 200 150 222 154 C 236 158 242 172 234 184 C 224 196 202 204 184 206 L 74 276 C 60 284 40 264 48 250 Z"
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
+      {/* cẳng tay → cổ tay thẳng → bàn tay → ngón cái (dưới cần) và ngón 1, 2 (cong vòm, đầu ngón trên mặt phím): một khối liền */}
+      <SkinShape
+        strokes={[
+          { d: smoothPath([[58, 262], [132, 212], [188, 178], [214, 168]]), w: 34 },
+          { d: smoothPath([[192, 178], [212, 168], [230, 162]]), w: 30 },
+          { d: smoothPath([[218, 178], [244, 166], [250, 144], [G.thumb.x, G.thumb.y + 6]]), w: 13 },
+          { d: smoothPath([[196, 170], [204, 142], [210, 118], [G.tips[2].x, G.tips[2].y + 6]]), w: 13 },
+          { d: smoothPath([[222, 164], [236, 140], [244, 118], [G.tips[1].x, G.tips[1].y + 6]]), w: 13 },
+        ]}
       />
-      {/* nét cổ tay thẳng (1 px) + trục thẳng từ khuỷu lên bàn tay */}
-      <path d="M 164 176 Q 174 190 182 204" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-      <line x1={36} y1={278} x2={236} y2={148} stroke="var(--c-ink-soft)" strokeWidth={1.2} strokeDasharray="5 5" />
-      <circle cx={62} cy={262} r={11} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={2} />
-
-      {/* ngón cái: thả lỏng dưới cần, đầu ngón chạm mặt dưới cần đối diện ngón 1 */}
-      <path
-        d={`M 224 184 C 246 182 260 162 252 134 C 249 124 ${G.thumb.x + 6} ${G.thumb.y - 5} ${G.thumb.x - 2} ${G.thumb.y - 3} C ${G.thumb.x - 8} ${G.thumb.y} ${G.thumb.x - 6} ${G.thumb.y + 8} ${G.thumb.x + 2} ${G.thumb.y + 12} C 242 154 234 166 218 172 Z`}
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <path d="M 244 152 Q 248 156 244 162" fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-      {/* ngón 2 (lùi về phía thân đàn): cong vòm, đầu ngón rơi vuông góc xuống mặt phím */}
-      <path
-        d={`M 184 160 C 186 136 194 114 ${G.tips[2].x - 6} ${G.tips[2].y + 2} C ${G.tips[2].x - 2} ${G.tips[2].y - 4} ${G.tips[2].x + 6} ${G.tips[2].y - 2} ${G.tips[2].x + 7} ${G.tips[2].y + 5} C 206 122 200 142 198 164 Z`}
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <line x1={194} y1={134} x2={204} y2={136} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
-
-      {/* ngón 1 (gần lược đàn nhất): cong vòm, đầu ngón chạm mặt phím */}
-      <path
-        d={`M 212 158 C 218 134 226 114 ${G.tips[1].x - 6} ${G.tips[1].y + 2} C ${G.tips[1].x - 2} ${G.tips[1].y - 4} ${G.tips[1].x + 6} ${G.tips[1].y - 2} ${G.tips[1].x + 7} ${G.tips[1].y + 5} C 238 122 232 142 226 164 Z`}
-        fill="var(--c-accent-soft)"
-        stroke="var(--c-ink)"
-        strokeWidth={OUTER_STROKE}
-        strokeLinejoin="round"
-      />
-      <line x1={226} y1={134} x2={236} y2={136} stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round" />
+      {/* nếp cổ tay và đốt ngón (1 px, rất nhẹ) */}
+      <g fill="none" stroke="var(--c-ink-soft)" strokeWidth={INNER_STROKE} strokeLinecap="round">
+        <path d="M 150 186 Q 158 198 168 206" />
+        <path d="M 201 134 Q 207 136 213 134" />
+        <path d="M 234 134 Q 240 137 246 136" />
+      </g>
+      {/* trục thẳng từ khuỷu qua cổ tay lên bàn tay */}
+      <line x1={40} y1={274} x2={226} y2={160} stroke="var(--c-ink-soft)" strokeWidth={1.2} strokeDasharray="5 5" />
+      <circle cx={62} cy={260} r={11} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={2} />
 
       <NumberBadge cx={G.tips[1].x} cy={76} n={1} r={11} />
       <NumberBadge cx={G.tips[2].x} cy={76} n={2} r={11} />
 
       {/* nhãn ở lề, đường nối mảnh tới đúng bộ phận */}
-      <Leader from={[288, 100]} to={[G.tips[1].x + 8, 100]} />
-      <Note x={292} y={96} size={15.2} fill="var(--c-ink)" weight={600}>
+      <Leader from={[282, 100]} to={[G.tips[1].x + 8, 100]} />
+      <Note x={284} y={96} size={15.2} fill="var(--c-ink)" weight={600}>
         {d.fingers1}
       </Note>
-      <Note x={292} y={114} size={15.2} fill="var(--c-ink)" weight={600}>
+      <Note x={284} y={114} size={15.2} fill="var(--c-ink)" weight={600}>
         {d.fingers2}
       </Note>
 
@@ -130,7 +107,7 @@ export function LeftHandFrameDiagram() {
         {d.thumb2}
       </Note>
 
-      <Leader from={[176, 262]} to={[138, 215]} />
+      <Leader from={[176, 262]} to={[160, 198]} />
       <Note x={180} y={266} size={15.2} fill="var(--c-ink)" weight={600}>
         {d.wrist}
       </Note>

@@ -258,10 +258,9 @@ export function toAbc(exercise: Exercise, options: AbcOptions = {}): string {
     if (note.midi === null) {
       token += `z${abcLength(note.beats)}`
     } else {
-      // Nhãn thế tay phía trên nốt; đổi thế thì thêm đường trượt (`!slide!`) dẫn tới nốt đến.
+      // Nhãn thế tay phía trên nốt; đường nối đổi thế do ScoreView vẽ (không dùng `!slide!`: abcjs luôn vẽ nó hướng lên).
       const label = labels[index]
       if (label) token += `"^${label}"`
-      if (positions && note.shift) token += '!slide!'
       if (fingers && note.finger !== undefined) token += `!${note.finger}!`
       if (bows && note.bow) token += note.bow === 'down' ? '!downbow!' : '!upbow!'
       const sp = spell(note.midi, exercise.key, sig)

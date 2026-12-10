@@ -40,7 +40,6 @@ export interface SessionInput {
   startStage?: StageId | null
 }
 
-
 /** Giọng xoay vòng của khối Kỹ thuật từ Chặng 5 (mỗi ngày một giọng). */
 export const STAGE5_KEYS = ['A', 'D', 'G', 'C'] as const
 

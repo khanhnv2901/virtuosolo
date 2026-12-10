@@ -120,7 +120,7 @@ export const stage6Lessons: Lesson[] = [
         title: 'Hai bài tập đổi thế (dây La)',
         items: [
           'Trên ngón 1: Si (B4, thế 1) ↔ Rê (D5, thế 3). Rê vang cùng dây Rê buông.',
-          'Trên ngón 2: Đô♯ (C♯5, thế 1) ↔ Mi (E5, thế 3). Mi phải trùng dây Mi buông: chơi đôi với dây Mi để nghe.',
+          'Trên ngón 2: Đô♯ (C♯5, thế 1) ↔ Mi (E5, thế 3). Mi phải trùng dây Mi buông: chơi Mi bằng ngón 2 rồi dây Mi buông, lần lượt, để so hai âm.',
         ],
       },
       {

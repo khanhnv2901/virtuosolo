@@ -433,7 +433,7 @@ Lấp khoảng trống #2 (không ai nhìn hộ). **Không có AI chấm tư th�
 | `pos3-a-string` | Dây A thế 3: D5 E5 F♯5 G5 lên xuống, nốt trắng | E5 (ngón 2) = dây Mi buông; D5 (ngón 1) vang cùng dây Rê buông |
 | `pos3-d-string` | Dây D thế 3: G4 A4 B4 C5 lên xuống, nốt trắng | A4 (ngón 2) = dây La buông; G4 vang cùng dây Sol buông |
 | `shift-1-a` | Đổi thế trên ngón 1, dây A: B4 (thế 1) ↔ D5 (thế 3), nốt tròn rồi nốt trắng | D5 vang cùng dây Rê buông |
-| `shift-2-a` | Đổi thế trên ngón 2, dây A: C♯5 (thế 1) ↔ E5 (thế 3) | E5 phải trùng dây Mi buông — chơi đôi với dây Mi để nghe |
+| `shift-2-a` | Đổi thế trên ngón 2, dây A: C♯5 (thế 1) ↔ E5 (thế 3) | E5 phải trùng dây Mi buông — chơi Mi bằng ngón 2 rồi dây Mi buông, lần lượt, để so hai âm |
 | `scale-g-major-pos3` | Âm giai Sol trưởng một quãng tám **hoàn toàn ở thế 3**: G4–C5 trên dây D (ngón 1–4), D5–G5 trên dây A (ngón 1–4), lên và xuống | cùng mẫu ngón trên hai dây |
 | `song-ode-g-pos3` | «Ode an die Freude» (dữ liệu nốt **dùng chung** với `song-ode-g`, đã có test đối chiếu) soạn ngón ở thế 3; D4 là dây Rê buông | — |
 

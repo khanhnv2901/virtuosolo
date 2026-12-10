@@ -117,7 +117,7 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
       aria-label={t.fingerboard.cardLabel}
       role="group"
     >
-      <div className="flex min-h-[9.9rem] items-center gap-3 short:min-h-[6.2rem]">
+      <div className="flex min-h-[9.9rem] flex-wrap items-center gap-x-3 gap-y-2 short:min-h-[6.2rem]">
         <div className="w-28 shrink-0">
           <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
         </div>
@@ -293,7 +293,7 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
         <div className="space-y-4 md:col-start-2 md:row-start-1">{controls}</div>
         {narrow ? summaryCompact : <div className="md:col-start-2 md:row-start-2">{summaryCard}</div>}
         <InstrumentFaceplate padding="none" className="md:col-start-1 md:row-span-2 md:row-start-1 sm:p-3 short:row-span-2 short:p-0">{board}</InstrumentFaceplate>

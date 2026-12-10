@@ -121,11 +121,11 @@ describe('thế tay trong bản nhạc (SPEC §11.1)', () => {
     expect(positionLabels(make({ notes: [n('G4', 1, { position: 3 }), n('A4', 1, { position: 3 })] }))).toEqual(['III', null])
     expect(positionLabels(make({ notes: [n('A4'), rest(), n('B4')] }))).toEqual([null, null, null])
   })
-  it('toAbc: có chú thích "III"/"I" phía trên nốt và đường đổi thế (!slide!) trên nốt đến', () => {
+  it('toAbc: có chú thích "III"/"I" phía trên nốt không dùng !slide! (đường nối do ScoreView vẽ)', () => {
     const abc = toAbc(shifty, { bows: false })
     expect(abc).toContain('"^III"')
     expect(abc).toContain('"^I"')
-    expect(abc.match(/!slide!/g)?.length).toBe(2)
+    expect(abc).not.toContain('slide')
   })
   it('toAbc: tắt nhãn thế tay bằng positions:false; bài không có thế tay không có nhãn', () => {
     expect(toAbc(shifty, { positions: false })).not.toMatch(/III|slide/)

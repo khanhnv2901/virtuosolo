@@ -89,7 +89,7 @@ test.describe('Chặng 6 — thế 3 và đổi thế (SPEC §11)', () => {
     await expect(page.getByTestId('today-session')).toContainText(/thế 3/i)
   })
 
-  test('đã xong 6.1: buổi tập hôm nay có bài đổi thế', async ({ page }) => {
+  test('đã xong 6.2: buổi tập hôm nay có bài đổi thế', async ({ page }) => {
     const done = { checks: [], completedAt: '2026-01-01T00:00:00Z' }
     await setProgress(page, { unlockAll: true, settings: { startStage: 6 }, lessons: Object.fromEntries(['5.5', '6.1', '6.2'].map((id) => [id, done])) })
     await page.goto('/')
@@ -127,5 +127,31 @@ test.describe('Chặng 6 — thế 3 và đổi thế (SPEC §11)', () => {
     await page.goto('/hoc')
     await expect(page.getByText('Thế 3 và đổi thế').first()).toBeVisible()
     await expect(page.getByText('Sắp ra mắt').first()).toBeVisible()
+  })
+
+  for (const width of [360, 390]) {
+    test(`tiếng Anh, ${width} px: bài 6.1 không tràn ngang`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 844 } })
+      const page = await context.newPage()
+      await page.addInitScript(() => {
+        localStorage.setItem('virtuosolo.progress', JSON.stringify({ state: { unlockAll: true, settings: { lang: 'en', theme: 'light', a4: 440, tolGood: 10, tolNear: 25, sessionMinutes: 15, exerciseFeedback: 'self', latencyOffsetMs: 0, startStage: null } }, version: 3 }))
+      })
+      await page.goto('/hoc/6.1')
+      await expect(page.getByRole('heading', { level: 1, name: /What a position is/ })).toBeVisible()
+      await expect(page.locator('svg[role="group"]').first()).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+      await context.close()
+    })
+  }
+
+  test('390 px: mỗi lần đổi thế có đúng một đường nối, kể cả chỗ xuống dòng', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    await page.goto('/luyen-tap/shift-2-a')
+    await expect(page.locator('.score-view svg').first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('shift-lines')).toBeAttached()
+    // shift-2-a có 8 nốt đến của lần đổi thế
+    await expect(page.getByTestId('shift-line')).toHaveCount(8)
+    await context.close()
   })
 })

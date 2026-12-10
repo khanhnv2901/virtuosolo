@@ -119,7 +119,7 @@ export function thirdPositionMap(a4: number): FingerPosition[][] {
 
 /**
  * Ngón (0–4) bấm nốt `midi` trên dây `string` ở thế `position`, hoặc `null` nếu nốt không nằm trong tầm tay ở thế đó.
- * Dây buông (ngón 0) luôn dùng được. Thế 1 chấp nhận cả hai mẫu "2 cao" và "2 thấp" (ngón 2 ở 3 hoặc 4 nửa cung);
+ * Dây buông (ngón 0) luôn dùng được. Thế 1 chỉ gồm các vị trí của hai mẫu "2 cao" và "2 thấp" (ngón 1 ở 2 nửa cung, ngón 2 ở 3 hoặc 4, ngón 3 ở 5, ngón 4 ở 7; không có ngón 1 thấp hay ngón 3 cao);
  * thế 3 theo khung "3 sát 4". Hàm thuần — cũng là chỗ test đối chiếu việc soạn ngón.
  */
 export function fingerFor(midi: number, string: ViolinString['id'], position: Position): FingerNumber | null {

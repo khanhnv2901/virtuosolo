@@ -120,7 +120,7 @@ export const stage6LessonsEn: Lesson[] = [
         title: 'Two shifting exercises (A string)',
         items: [
           'On finger 1: B (B4, first position) ↔ D (D5, third position). The D rings with the open D string.',
-          'On finger 2: C♯ (C♯5, first position) ↔ E (E5, third position). The E must match the open E string: play the two together, one after the other, to hear it.',
+          'On finger 2: C♯ (C♯5, first position) ↔ E (E5, third position). The E must match the open E string: play E with finger 2, then the open E string, one after the other, and compare the two sounds.',
         ],
       },
       {

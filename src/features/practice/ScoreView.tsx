@@ -29,7 +29,7 @@ export interface ScoreViewProps {
   ariaLabel: string
   marks?: Record<number, NoteMark>
   /** Chỉ số các nốt ĐẾN của một lần đổi thế: vẽ đường nối từ nốt liền trước (SPEC §11.1). */
-  shifts?: readonly number[]
+  shifts?: readonly { index: number; up: boolean }[]
   /** Chỉ số nốt (theo danh sách nốt của bài, kể cả lặng) cần tô — tô nốt đang chơi */
   handleRef?: Ref<ScoreHandle>
 }
@@ -202,17 +202,23 @@ export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef }: ScoreVie
       />
       {layout && shifts && shifts.length > 0 && (
         <svg aria-hidden="true" data-testid="shift-lines" className="pointer-events-none absolute left-0 top-0 h-full w-full overflow-visible">
-          {shifts.map((index) => {
+          {shifts.map(({ index, up }) => {
             const from = layout.notes[index - 1]
             const to = layout.notes[index]
-            if (!from || !to || from.system !== to.system) return null
+            if (!from || !to) return null
+            const toY = (to.top + to.bottom) / 2
+            // Xuống dòng giữa hai nốt: vẽ đoạn dẫn ngắn vào nốt đến, dốc theo hướng đổi thế (lên khi nốt đến cao hơn).
+            const sameLine = from.system === to.system
+            const x1 = sameLine ? from.right + 1 : to.left - 16
+            const y1 = sameLine ? (from.top + from.bottom) / 2 : toY + (up ? 6 : -6)
             return (
               <line
                 key={index}
-                x1={from.right + 1}
-                y1={(from.top + from.bottom) / 2}
+                data-testid="shift-line"
+                x1={x1}
+                y1={y1}
                 x2={to.left - 1}
-                y2={(to.top + to.bottom) / 2}
+                y2={toY}
                 stroke="var(--c-accent)"
                 strokeWidth="2"
                 strokeLinecap="round"

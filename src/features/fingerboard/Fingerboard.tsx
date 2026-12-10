@@ -3,7 +3,8 @@ import { unlockAudio } from '../../audio/engine'
 import { playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
 import { Button, ControlTray, InstrumentFaceplate, NoteLabel, QUERY_SHORT, Segmented, SpeakerIcon, useMedia } from '../../design'
 import { t, noteName as fmtNote, stringName as fmtString } from '../../i18n'
-import { FINGER_PATTERNS, VIOLIN_STRINGS, firstPositionMap, fretFraction, type FingerPatternId, type FingerPosition } from '../../music/violin'
+import type { Position } from '../../music/exercise'
+import { FINGER_PATTERNS, THIRD_POSITION_OFFSETS, VIOLIN_STRINGS, firstPositionMap, fretFraction, thirdPositionMap, type FingerPatternId, type FingerPosition } from '../../music/violin'
 import { useProgress } from '../../store/progress'
 import { Staff } from './Staff'
 
@@ -22,12 +23,23 @@ const LABEL_ROOM = 26
 
 const QUERY_COMPACT = `(max-width: 767px), ${QUERY_SHORT}`
 
+/**
+ * Thế 3: ngón 1 ở nửa cung thứ 5 trên dây buông. Để các vùng chạm không chồng nhau (cặp ngón 3–4 chỉ cách nửa cung) bản đồ
+ * dùng tỉ lệ lớn hơn và RÚT GỌN đoạn cần đàn giữa đầu cần và ngón 1 (có đường đứt và nhãn).
+ */
+const SCALE3 = 1420
+const Y3_FIRST = 160
+const BREAK_Y = 112
+
 export interface FingerboardProps {
   compact?: boolean
+  /** Thế tay ban đầu (mặc định 1). */
+  initialPosition?: Position
 }
 
-export function Fingerboard({ compact = false }: FingerboardProps) {
+export function Fingerboard({ compact = false, initialPosition = 1 }: FingerboardProps) {
   const a4 = useProgress((s) => s.settings.a4)
+  const [position, setPosition] = useState<Position>(initialPosition)
   const [pattern, setPattern] = useState<FingerPatternId>('high2')
   const [selected, setSelected] = useState<{ s: number; f: number } | null>(null)
   /** Vị trí giữ tab stop (roving tabindex): cả bản đồ chỉ có MỘT điểm dừng tab, mũi tên di chuyển giữa các vị trí. */
@@ -39,7 +51,9 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
 
   useEffect(() => () => tone.current?.stop(), [])
 
-  const map = firstPositionMap(pattern, a4)
+  const third = position === 3
+  const offsets = third ? THIRD_POSITION_OFFSETS : FINGER_PATTERNS[pattern].offsets
+  const map = third ? thirdPositionMap(a4) : firstPositionMap(pattern, a4)
   const picked: FingerPosition | null = selected ? ((map[selected.s]?.[selected.f] as FingerPosition | undefined) ?? null) : null
 
   async function pick(s: number, f: number) {
@@ -75,10 +89,16 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
     refs.current[s * 5 + f]?.focus()
   }
 
-  const y = (semi: number) => NUT_Y + fretFraction(semi) * SCALE
-  const pairHalf = (f: number) => {
-    const o = FINGER_PATTERNS[pattern].offsets
-    return f >= 2 && (o[f] as number) - (o[f - 1] as number) === 1
+  const y = (semi: number) => (third ? Y3_FIRST + (fretFraction(semi) - fretFraction(5)) * SCALE3 : NUT_Y + fretFraction(semi) * SCALE)
+  const pairHalf = (f: number) => f >= 2 && (offsets[f] as number) - (offsets[f - 1] as number) === 1
+  /** Hoành độ của vị trí trên dây (dây nghiêng dần về phía ngựa đàn). */
+  const xAt = (si: number, semi: number, cy: number) =>
+    third ? sx(si) + (si - 1.5) * 8 * ((cy - NUT_Y) / (H - 10 - NUT_Y)) : sx(si) + (si - 1.5) * 8 * fretFraction(semi) * 3.5
+  const changePosition = (p: Position) => {
+    setPosition(p)
+    setSelected(null)
+    setFocusPos({ s: 2, f: 1 })
+    tone.current?.stop()
   }
 
   const positionText = picked
@@ -97,7 +117,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
       aria-label={t.fingerboard.cardLabel}
       role="group"
     >
-      <div className="flex min-h-[9.9rem] items-center gap-3 short:min-h-[6.2rem]">
+      <div className="flex min-h-[9.9rem] flex-wrap items-center gap-x-3 gap-y-2 short:min-h-[6.2rem]">
         <div className="w-28 shrink-0">
           <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
         </div>
@@ -144,7 +164,7 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
     <svg
       viewBox={`0 0 ${W} ${H + LABEL_ROOM}`}
       role="group"
-      aria-label={t.fingerboard.mapAria}
+      aria-label={third ? t.fingerboard.mapAria3 : t.fingerboard.mapAria}
       className="mx-auto w-full max-w-sm"
       // Điện thoại nằm ngang: giữ NGUYÊN tỉ lệ (vùng chạm ≥ 44 px, chữ ≥ 12 px) và cho cột bản đồ cuộn dọc,
       // thay vì co bản đồ cho vừa chiều cao màn hình.
@@ -167,9 +187,15 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
         </g>
       ))}
       {/* vạch nửa cung giữa hai ngón sát nhau + nhãn "½ cung" */}
-      {([2, 3] as const).map((f) => {
+      {third && (
+        <g aria-hidden="true">
+          <rect x="52" y={BREAK_Y - 17} width="236" height="34" rx="8" fill="var(--c-surface-2)" stroke="var(--c-line)" strokeWidth="1" strokeDasharray="5 4" />
+          <text x={W / 2} y={BREAK_Y + 4.5} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--c-ink-soft)">{t.fingerboard.breakLabel}</text>
+        </g>
+      )}
+      {([2, 3, 4] as const).map((f) => {
         if (!pairHalf(f)) return null
-        const midY = y((FINGER_PATTERNS[pattern].offsets[f - 1] as number) + 0.5)
+        const midY = y((offsets[f - 1] as number) + 0.5)
         return (
           <g key={f}>
             <rect x="60" y={midY - 20} width="226" height="40" rx="14" fill="var(--c-rosin-soft)" stroke="var(--c-rosin)" strokeWidth="1" strokeDasharray="4 3" opacity="0.85" />
@@ -182,8 +208,8 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
       {/* các vị trí */}
       {map.map((row, si) =>
         row.map((pos, f) => {
-          const cx = sx(si) + (si - 1.5) * 8 * fretFraction(pos.semitones) * 3.5
           const cy = f === 0 ? NUT_Y - 12 : y(pos.semitones)
+          const cx = xAt(si, pos.semitones, cy)
           const isSel = selected?.s === si && selected?.f === f
           const label = t.fingerboard.position(pos.string.id, f === 0 ? t.fingerboard.openString : t.fingerboard.finger(f), fmtNote(pos.note))
           return (
@@ -238,26 +264,41 @@ export function Fingerboard({ compact = false }: FingerboardProps) {
   const controls = (
     <ControlTray padding="none" className="space-y-3 p-2 sm:p-3">
       <Segmented
-        label={t.fingerboard.patternLabel}
-        value={pattern}
-        onChange={setPattern}
+        label={t.fingerboard.positionLabel}
+        value={position}
+        onChange={changePosition}
         options={[
-          { value: 'high2', label: t.fingerboard.high2 },
-          { value: 'low2', label: t.fingerboard.low2 },
+          { value: 1, label: t.fingerboard.position1 },
+          { value: 3, label: t.fingerboard.position3 },
         ]}
       />
-      <p className="text-ink-soft short:hidden">{t.fingerboard.patterns[pattern].description}</p>
+      {third ? (
+        <p className="text-ink-soft short:hidden">{t.fingerboard.pattern34.description}</p>
+      ) : (
+        <>
+          <Segmented
+            label={t.fingerboard.patternLabel}
+            value={pattern}
+            onChange={setPattern}
+            options={[
+              { value: 'high2', label: t.fingerboard.high2 },
+              { value: 'low2', label: t.fingerboard.low2 },
+            ]}
+          />
+          <p className="text-ink-soft short:hidden">{t.fingerboard.patterns[pattern].description}</p>
+        </>
+      )}
     </ControlTray>
   )
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
         <div className="space-y-4 md:col-start-2 md:row-start-1">{controls}</div>
         {narrow ? summaryCompact : <div className="md:col-start-2 md:row-start-2">{summaryCard}</div>}
         <InstrumentFaceplate padding="none" className="md:col-start-1 md:row-span-2 md:row-start-1 sm:p-3 short:row-span-2 short:p-0">{board}</InstrumentFaceplate>
       </div>
-      {!compact && <p className="text-sm text-ink-soft short:hidden">{t.fingerboard.legend}</p>}
+      {!compact && <p className="text-sm text-ink-soft short:hidden">{third ? t.fingerboard.legend3 : t.fingerboard.legend}</p>}
     </div>
   )
 }

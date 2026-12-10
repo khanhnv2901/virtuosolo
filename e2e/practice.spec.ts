@@ -197,7 +197,7 @@ test.describe('dữ liệu V1 và cài đặt mới', () => {
     await expect(page.getByRole('radio', { name: 'Tự nghe' })).toHaveAttribute('aria-checked', 'true')
     await page.getByRole('radio', { name: '20 phút' }).click()
     await page.goto('/tien-do')
-    await expect(page.getByText('1/28')).toBeVisible()
+    await expect(page.getByText('1/32')).toBeVisible()
     await expect(page.getByText(/25\s*(ph|phút)/).first()).toBeVisible()
     const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('virtuosolo.progress'))) ?? '{}') as { version: number; state: { version: number; settings: { sessionMinutes: number; a4: number }; exercises: unknown; log: unknown[] } }
     expect(stored.version).toBe(3)
@@ -263,7 +263,7 @@ test.describe('giáo trình và thư viện', () => {
   test('thư viện bài tập liệt kê theo chặng', async ({ page }) => {
     await page.goto('/luyen-tap')
     await expect(page.getByRole('heading', { level: 1, name: 'Thư viện bài tập' })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Ode an die Freude/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Ode an die Freude — chủ đề \(Sol trưởng\) / })).toBeVisible()
     await expect(page.getByRole('link', { name: /Frère Jacques/ })).toBeVisible()
     await page.goto('/luyen-tap/khong-co')
     await expect(page.getByRole('heading', { name: 'Không có bài tập này' })).toBeVisible()

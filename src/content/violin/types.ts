@@ -5,7 +5,7 @@ import type { StageId } from '../../music/exercise'
 export type { StageId }
 
 export interface Stage {
-  id: StageId | 6
+  id: StageId | 7
   title: string
   summary: string
   /** true → chưa có bài, hiện "sắp ra mắt" */
@@ -42,7 +42,7 @@ export type Block =
       tool: ToolId
       caption: string
       /** Gợi ý cấu hình ban đầu của công cụ nhúng */
-      preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string; guide?: 'front' | 'side' | 'bow' | 'free' }
+      preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string; guide?: 'front' | 'side' | 'bow' | 'free'; position?: 1 | 3 }
     }
   /** Bài tập có bản nhạc + chấm cao độ (trình chơi `/luyen-tap`), nhúng trong bài học */
   | { type: 'exercise'; exerciseId: string; caption: string }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button, Card, CheckIcon, ChevronRightIcon, ClockIcon, InfoIcon, Notice, PlayIcon } from '../../design'
-import { getStages } from '../../content/violin'
+import { getStages, type StageId } from '../../content/violin'
 import { t } from '../../i18n'
 import { localDateKey, minutesByDate, NOTE_MAX, useProgress, type LogItem } from '../../store/progress'
 import { buildSession, type SessionStep } from '../../store/session'
@@ -85,7 +85,7 @@ export function TodaySession() {
             .filter((s) => !s.comingSoon)
             .map((s) => (
               <li key={s.id}>
-                <Button variant="secondary" className="w-full justify-start text-left" onClick={() => updateSettings({ startStage: s.id as 0 | 1 | 2 | 3 | 4 | 5 })} data-testid={`stage-choice-${s.id}`}>
+                <Button variant="secondary" className="w-full justify-start text-left" onClick={() => updateSettings({ startStage: s.id as StageId })} data-testid={`stage-choice-${s.id}`}>
                   {s.id === 0 ? `${t.today.stageQuestionBeginner} — ${t.today.stageQuestionOption(s.id, s.title)}` : t.today.stageQuestionOption(s.id, s.title)}
                 </Button>
               </li>

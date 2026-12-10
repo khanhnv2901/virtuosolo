@@ -4,10 +4,12 @@
  */
 import { parseNote } from './notes'
 
-export type StageId = 0 | 1 | 2 | 3 | 4 | 5
+export type StageId = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 export type StringId = 'G' | 'D' | 'A' | 'E'
 export type FingerNumber = 0 | 1 | 2 | 3 | 4
+/** Thế tay: 1 (mặc định) hoặc 3 (từ Chặng 6). */
+export type Position = 1 | 3
 
 export interface ExerciseNote {
   /** null = dấu lặng */
@@ -16,6 +18,10 @@ export interface ExerciseNote {
   beats: number
   string?: StringId
   finger?: FingerNumber
+  /** Thế tay của nốt (mặc định 1). Dây buông không đổi thế nhưng bài ở thế 3 vẫn ghi 3 để giữ nhãn "III" liền mạch. */
+  position?: Position
+  /** true = nốt ĐẾN của một lần đổi thế (bản nhạc vẽ đường trượt từ nốt trước). */
+  shift?: true
   bow?: 'down' | 'up'
   slur?: 'start' | 'end'
 }
@@ -163,6 +169,8 @@ export interface AbcOptions {
   fingers?: boolean
   /** In ký hiệu vĩ ⊓ / V. Mặc định true. */
   bows?: boolean
+  /** In nhãn thế tay ("III" / "I") và đường đổi thế. Mặc định true. */
+  positions?: boolean
   /** Dòng tiêu đề T: (mặc định không in — tiêu đề nằm ngoài bản nhạc). */
   title?: boolean
 }
@@ -227,7 +235,8 @@ const NL = String.fromCharCode(10)
  * dấu luyến `( )`, dấu hoá theo khoá nhạc và theo từng ô nhịp, nhóm móc theo phách.
  */
 export function toAbc(exercise: Exercise, options: AbcOptions = {}): string {
-  const { fingers = true, bows = true, title = false } = options
+  const { fingers = true, bows = true, positions = true, title = false } = options
+  const labels = positions ? positionLabels(exercise) : []
   const sig = keySignature(exercise.key)
   const per = beatsPerBar(exercise)
   const head = ['X:1']
@@ -242,13 +251,16 @@ export function toAbc(exercise: Exercise, options: AbcOptions = {}): string {
   let prevBeat = -1
   let atBarStart = true
 
-  for (const note of exercise.notes) {
+  for (const [index, note] of exercise.notes.entries()) {
     const beat = Math.floor(pos + 1e-9)
     let token = ''
     if (note.slur === 'start') token += '('
     if (note.midi === null) {
       token += `z${abcLength(note.beats)}`
     } else {
+      // Nhãn thế tay phía trên nốt; đường nối đổi thế do ScoreView vẽ (không dùng `!slide!`: abcjs luôn vẽ nó hướng lên).
+      const label = labels[index]
+      if (label) token += `"^${label}"`
       if (fingers && note.finger !== undefined) token += `!${note.finger}!`
       if (bows && note.bow) token += note.bow === 'down' ? '!downbow!' : '!upbow!'
       const sp = spell(note.midi, exercise.key, sig)
@@ -278,6 +290,19 @@ export function toAbc(exercise: Exercise, options: AbcOptions = {}): string {
     }
   }
   return [...head, out.trim(), ''].join(NL)
+}
+
+/**
+ * Nhãn thế tay trên từng nốt: "III" ở nốt đầu tiên của đoạn ở thế 3 và "I" khi trở về thế 1; không nhãn ở nốt giữ nguyên thế.
+ * Bài không ghi thế nào (mọi bài trước Chặng 6) không có nhãn. Dây buông và dấu lặng không đổi thế hiện hành.
+ */
+export function positionLabels(exercise: Pick<Exercise, 'notes'>): (string | null)[] {
+  let current: Position = 1
+  return exercise.notes.map((n) => {
+    if (n.midi === null || n.position === undefined || n.position === current) return null
+    current = n.position
+    return n.position === 3 ? 'III' : 'I'
+  })
 }
 
 // ---------- Dòng thời gian ----------

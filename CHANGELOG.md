@@ -4,6 +4,19 @@
 
 ## [Chưa phát hành]
 
+Chặng 6 "Thế 3 và đổi thế" (thiết kế ở `docs/SPEC.md` §11).
+
+### Thêm
+- **Chặng 6 — Thế 3 và đổi thế**, bốn bài học (6.1 thế tay là gì và tìm thế 3; 6.2 đổi thế trên một ngón; 6.3 âm giai Sol trưởng ở thế 3; 6.4 giai điệu ở thế 3), tiếng Việt và tiếng Anh, mỗi bài có checklist tự kiểm và điều kiện đạt. Chặng "sắp ra mắt" nay là Chặng 7 (rung ngón, thêm giọng). Rung ngón vẫn chưa được dạy.
+- Sáu bài tập: `pos3-a-string`, `pos3-d-string`, `shift-1-a`, `shift-2-a`, `scale-g-major-pos3`, `song-ode-g-pos3`. Bài hát dùng chung dữ liệu nốt với `song-ode-g` (đã có test đối chiếu); không thêm giai điệu mới.
+- **Mô hình dữ liệu**: `ExerciseNote.position` (1 | 3) và `shift`; hàm thuần `fingerFor(midi, string, position)` cùng bảng cao độ thế 3 trong `src/music/violin.ts`. Test đối chiếu mọi nốt của mọi bài tập với `fingerFor`.
+- **Bản nhạc** hiện nhãn "III" ở nốt đầu tiên ở thế 3, "I" khi trở về thế 1, và đường nối ở nốt đến của mỗi lần đổi thế; chấm cao độ không đổi.
+- **Bản đồ cần đàn**: chọn thế `Thế 1 | Thế 3` (nút có nhãn chữ); ở thế 3 hiện bốn dây với các nốt của bảng thế 3, vùng chạm ≥ 44 px. Bài 6.1 và 6.2 nhúng sẵn ở thế 3.
+- **Buổi tập hằng ngày** từ Chặng 6: khối Kỹ thuật gồm một bài đổi thế (luân phiên theo ngày) và `scale-g-major-pos3`, khối Bài là `song-ode-g-pos3` khi đã mở bài 6.4. Chỉ dùng bài tập đã được giới thiệu. Câu hỏi "Bạn đang ở chặng nào?" và Cài đặt có thêm Chặng 6 (`startStage` nhận 0–6; dữ liệu cũ vẫn hợp lệ).
+
+### Lưu ý
+- Nội dung sư phạm của Chặng 6 chưa được một người dạy violin đọc lại; cần làm trước khi phát hành.
+
 ## [0.4.1] - 2026-12-10
 
 Hình bàn tay và tư thế dùng bản khắc cũ thuộc phạm vi công cộng.

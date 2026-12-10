@@ -2,7 +2,7 @@ import { createContext, type ComponentType } from 'react'
 import type { ToolId } from '../content/violin'
 
 export interface ToolEmbedProps {
-  preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string; guide?: 'front' | 'side' | 'bow' | 'free' }
+  preset?: { bpm?: number; feedback?: 'look' | 'listen' | 'self'; note?: string; guide?: 'front' | 'side' | 'bow' | 'free'; position?: 1 | 3 }
   /** Bài học đang chứa công cụ (để gương lấy đúng checklist) */
   lessonId?: string
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import ABCJS from 'abcjs'
 import { barCount, beatsPerBar, isKnownKey, toAbc, totalBeats, type ExerciseNote } from '../../../music/exercise'
 import { parseNote } from '../../../music/notes'
-import { FINGER_PATTERNS, VIOLIN_STRINGS } from '../../../music/violin'
+import { VIOLIN_STRINGS, fingerFor } from '../../../music/violin'
 import { METERS } from '../../../audio/metronome/scheduler'
 import { notes } from './dsl'
 import { exerciseData as exercises } from './index'
@@ -68,7 +68,7 @@ describe('bài tập', () => {
         expect(ex.bpm).toBeLessThanOrEqual(72)
         expect(ex.bpmMin).toBeGreaterThanOrEqual(30)
       })
-      it('mọi nốt nằm trong tầm thế tay 1 (G3–B5), dây/ngón khớp cao độ', () => {
+      it('mọi nốt nằm trong tầm đàn (G3–B5); dây/ngón/thế khớp cao độ theo fingerFor', () => {
         for (const n of ex.notes) {
           expect(n.beats).toBeGreaterThan(0)
           if (n.midi === null) {
@@ -81,8 +81,8 @@ describe('bài tập', () => {
           expect(n.finger).toBeDefined()
           const s = VIOLIN_STRINGS.find((x) => x.id === n.string)
           expect(s).toBeDefined()
-          const ok = Object.values(FINGER_PATTERNS).some((p) => (s?.midi ?? 0) + p.offsets[n.finger as 0 | 1 | 2 | 3 | 4] === n.midi)
-          expect(ok, `nốt ${n.midi} không khớp dây ${n.string} ngón ${n.finger}`).toBe(true)
+          const pos = n.position ?? 1
+          expect(fingerFor(n.midi, n.string as 'G' | 'D' | 'A' | 'E', pos), `nốt ${n.midi} không khớp dây ${n.string} ngón ${n.finger} thế ${pos}`).toBe(n.finger)
         }
       })
       it('dấu luyến mở/đóng cân đối, không trùm dấu lặng', () => {
@@ -140,6 +140,8 @@ describe('chép giai điệu đúng nốt (so với bản gốc ở Đô trưở
     'song-frere-jacques-d':
       'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2',
     'song-mary-d': 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+    'song-ode-g-pos3':
+      'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2',
     'song-ode-g':
       'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2',
   }

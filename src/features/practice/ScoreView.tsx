@@ -28,6 +28,8 @@ export interface ScoreViewProps {
   abc: string
   ariaLabel: string
   marks?: Record<number, NoteMark>
+  /** Chỉ số các nốt ĐẾN của một lần đổi thế: vẽ đường nối từ nốt liền trước (SPEC §11.1). */
+  shifts?: readonly { index: number; up: boolean }[]
   /** Chỉ số nốt (theo danh sách nốt của bài, kể cả lặng) cần tô — tô nốt đang chơi */
   handleRef?: Ref<ScoreHandle>
 }
@@ -38,7 +40,7 @@ type LoadState = 'loading' | 'ready' | 'error'
  * Vẽ bản nhạc bằng abcjs (tải lười — chunk riêng), kèm con trỏ chạy và lớp ký hiệu kết quả.
  * Chỉ vẽ: thời gian do bộ chạy bài tập quyết định, không dùng callback thời gian của abcjs.
  */
-export function ScoreView({ abc, ariaLabel, marks, handleRef }: ScoreViewProps) {
+export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef }: ScoreViewProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
@@ -198,6 +200,33 @@ export function ScoreView({ abc, ariaLabel, marks, handleRef }: ScoreViewProps) 
         aria-hidden="true"
         className="pointer-events-none absolute left-0 top-0 hidden w-[3px] rounded-full bg-accent shadow-[0_0_0_1px_var(--c-surface)]"
       />
+      {layout && shifts && shifts.length > 0 && (
+        <svg aria-hidden="true" data-testid="shift-lines" className="pointer-events-none absolute left-0 top-0 h-full w-full overflow-visible">
+          {shifts.map(({ index, up }) => {
+            const from = layout.notes[index - 1]
+            const to = layout.notes[index]
+            if (!from || !to) return null
+            const toY = (to.top + to.bottom) / 2
+            // Xuống dòng giữa hai nốt: vẽ đoạn dẫn ngắn vào nốt đến, dốc theo hướng đổi thế (lên khi nốt đến cao hơn).
+            const sameLine = from.system === to.system
+            const x1 = sameLine ? from.right + 1 : to.left - 16
+            const y1 = sameLine ? (from.top + from.bottom) / 2 : toY + (up ? 6 : -6)
+            return (
+              <line
+                key={index}
+                data-testid="shift-line"
+                x1={x1}
+                y1={y1}
+                x2={to.left - 1}
+                y2={toY}
+                stroke="var(--c-accent)"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            )
+          })}
+        </svg>
+      )}
       {layout &&
         marks &&
         Object.entries(marks).map(([k, m]) => {

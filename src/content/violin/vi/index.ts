@@ -7,6 +7,7 @@ import { stage2Lessons } from './stage2'
 import { stage3Lessons } from './stage3'
 import { stage4Lessons } from './stage4'
 import { stage5Lessons } from './stage5'
+import { stage6Lessons } from './stage6'
 
 export const stagesVi: readonly Stage[] = [
   { id: 0, title: 'Làm quen với cây đàn', summary: 'Gọi tên các bộ phận, chuẩn bị đàn và vĩ, lên dây an toàn.' },
@@ -29,12 +30,17 @@ export const stagesVi: readonly Stage[] = [
   },
   {
     id: 6,
+    title: 'Thế 3 và đổi thế',
+    summary: 'Thế tay thứ ba trên dây La và dây Rê, đổi thế trên một ngón, âm giai và giai điệu ở thế 3.',
+  },
+  {
+    id: 7,
     title: 'Sắp ra mắt',
-    summary: 'Thêm giọng, đổi thế tay và rung ngón đang được chuẩn bị.',
+    summary: 'Rung ngón và thêm giọng đang được chuẩn bị.',
     comingSoon: true,
   },
 ]
 
-export const lessonsVi: readonly Lesson[] = [...stage0Lessons, ...stage1Lessons, ...stage2Lessons, ...stage3Lessons, ...stage4Lessons, ...stage5Lessons]
+export const lessonsVi: readonly Lesson[] = [...stage0Lessons, ...stage1Lessons, ...stage2Lessons, ...stage3Lessons, ...stage4Lessons, ...stage5Lessons, ...stage6Lessons]
 
 export { exerciseTextVi }

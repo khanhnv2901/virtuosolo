@@ -31,4 +31,10 @@ export const exerciseTextVi: Record<string, ExerciseText> = {
   'arp-d-major': { title: 'Hợp âm rải Rê trưởng (một quãng tám)' },
   'arp-g-major-2oct': { title: 'Hợp âm rải Sol trưởng (hai quãng tám)' },
   'arp-c-major': { title: 'Hợp âm rải Đô trưởng (một quãng tám)' },
+  'pos3-a-string': { title: 'Dây La ở thế 3: Rê – Mi – Fa♯ – Sol' },
+  'pos3-d-string': { title: 'Dây Rê ở thế 3: Sol – La – Si – Đô' },
+  'shift-1-a': { title: 'Đổi thế trên ngón 1 (dây La): Si ↔ Rê' },
+  'shift-2-a': { title: 'Đổi thế trên ngón 2 (dây La): Đô♯ ↔ Mi' },
+  'scale-g-major-pos3': { title: 'Âm giai Sol trưởng ở thế 3, một quãng tám' },
+  'song-ode-g-pos3': { title: 'Ode an die Freude — chủ đề (Sol trưởng, thế 3)', origin: 'Beethoven, Giao hưởng số 9, 1824' },
 }

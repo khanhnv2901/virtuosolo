@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
-import { getStages } from '../../content/violin'
+import { getStages, type StageId } from '../../content/violin'
 import { t } from '../../i18n'
 import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type Lang, type SessionMinutes, type Theme, LATENCY_MAX, LATENCY_MIN } from '../../store/progress'
 
@@ -222,7 +222,7 @@ export default function SettingsPage() {
             <Segmented<string>
               label={t.today.stageQuestionTitle}
               value={settings.startStage === null ? '' : String(settings.startStage)}
-              onChange={(v) => update({ startStage: Number(v) as 0 | 1 | 2 | 3 | 4 | 5 })}
+              onChange={(v) => update({ startStage: Number(v) as StageId })}
               options={getStages().filter((s) => !s.comingSoon).map((s) => ({ value: String(s.id), label: `${s.id} · ${s.title}` }))}
             />
           </div>

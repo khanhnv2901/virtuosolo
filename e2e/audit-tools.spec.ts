@@ -7,6 +7,8 @@ test.describe('bản đồ cần đàn', () => {
 
   test('dây buông được chọn có nền đặc (chữ đọc được); nhãn "Ngựa đàn" nằm dưới cần', async ({ page }) => {
     await page.goto('/cong-cu/can-dan')
+    // thanh chọn thế đẩy cần đàn xuống thấp hơn: cuộn dòng dây buông lên giữa màn hình để không bị thanh điều hướng dưới che
+    await page.locator('.fb-pos').first().evaluate((e) => e.scrollIntoView({ block: 'center' }))
     await page.locator('.fb-pos').first().click({ force: true })
     const fill = await page.locator('.fb-pos').first().locator('circle').nth(2).getAttribute('fill')
     expect(fill).toBe('var(--c-accent)')

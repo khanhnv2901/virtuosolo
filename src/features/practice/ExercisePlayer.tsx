@@ -95,6 +95,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const tonic = tonicMidi(exercise.key)
   const tonicName = noteName(tonic)
   const abc = useMemo(() => toAbc(exercise, { fingers: showFingers, bows: showBows }), [exercise, showFingers, showBows])
+  const shifts = useMemo(() => exercise.notes.flatMap((n, i) => (n.shift ? [{ index: i, up: (n.midi ?? 0) > (exercise.notes[i - 1]?.midi ?? 0) }] : [])), [exercise])
   const hasBows = exercise.notes.some((n) => n.bow)
   const total = barCount(exercise)
 
@@ -317,7 +318,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
       {/* Bản nhạc + con trỏ */}
       <InstrumentFaceplate padding="none" className="relative p-2.5 sm:p-5">
-        <ScoreView abc={abc} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
+        <ScoreView abc={abc} shifts={shifts} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
         {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
             <div className="text-center">

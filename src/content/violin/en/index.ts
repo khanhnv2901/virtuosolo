@@ -6,6 +6,7 @@ import { stage2LessonsEn } from './stage2'
 import { stage3LessonsEn } from './stage3'
 import { stage4LessonsEn } from './stage4'
 import { stage5LessonsEn } from './stage5'
+import { stage6LessonsEn } from './stage6'
 
 export { exerciseTextEn } from './exercises'
 
@@ -30,8 +31,13 @@ export const stagesEn: readonly Stage[] = [
   },
   {
     id: 6,
+    title: 'Third position and shifting',
+    summary: 'The third position on the A and D strings, shifting on one finger, and a scale and a melody in third position.',
+  },
+  {
+    id: 7,
     title: 'Coming soon',
-    summary: 'More keys, shifting and vibrato are on the way.',
+    summary: 'Vibrato and more keys are on the way.',
     comingSoon: true,
   },
 ]
@@ -43,4 +49,5 @@ export const lessonsEn: readonly Lesson[] = [
   ...stage3LessonsEn,
   ...stage4LessonsEn,
   ...stage5LessonsEn,
+  ...stage6LessonsEn,
 ]

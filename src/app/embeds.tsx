@@ -63,8 +63,8 @@ function MetronomeEmbed({ preset }: ToolEmbedProps) {
 function DroneEmbed({ preset }: ToolEmbedProps) {
   return <SoundingGuard stopLabel={t.embed.stopDrone} render={(onSounding) => <LazyDrone compact onSounding={onSounding} initialNote={preset?.note ?? 'A4'} />} />
 }
-function FingerboardEmbed() {
-  return <LazyFingerboard compact />
+function FingerboardEmbed({ preset }: ToolEmbedProps) {
+  return <LazyFingerboard compact initialPosition={preset?.position === 3 ? 3 : 1} />
 }
 
 function MirrorEmbed({ preset, lessonId }: ToolEmbedProps) {

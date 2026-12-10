@@ -36,8 +36,13 @@ export const stagesEn: readonly Stage[] = [
   },
   {
     id: 7,
-    title: 'Coming soon',
-    summary: 'Vibrato and more keys are on the way.',
+    title: 'Vibrato',
+    summary: 'Vibrato from the wrist: the motion without the violin, on the violin in third position, a steady pulse with the metronome, then continuous vibrato and vibrato in a melody. Includes the Vibrato Meter.',
+  },
+  {
+    id: 8,
+    title: 'More keys and melodies',
+    summary: 'More keys and new melodies are on the way.',
     comingSoon: true,
   },
 ]

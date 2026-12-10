@@ -35,8 +35,13 @@ export const stagesVi: readonly Stage[] = [
   },
   {
     id: 7,
-    title: 'Sắp ra mắt',
-    summary: 'Rung ngón và thêm giọng đang được chuẩn bị.',
+    title: 'Rung ngón',
+    summary: 'Rung từ cổ tay: động tác không đàn, trên đàn ở thế 3, nhịp rung đều theo metronome, rồi rung liên tục và trong giai điệu. Có Máy đo rung ngón.',
+  },
+  {
+    id: 8,
+    title: 'Thêm giọng và giai điệu',
+    summary: 'Thêm giọng và giai điệu mới đang được chuẩn bị.',
     comingSoon: true,
   },
 ]

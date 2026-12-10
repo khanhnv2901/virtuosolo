@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { unlockAudio } from '../../audio/engine'
 import { playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
 import { Button, ControlTray, InstrumentFaceplate, NoteLabel, QUERY_SHORT, Segmented, SpeakerIcon, useMedia } from '../../design'
@@ -22,6 +22,8 @@ const H = 480
 const LABEL_ROOM = 26
 
 const QUERY_COMPACT = `(max-width: 767px), ${QUERY_SHORT}`
+/** Bề rộng (px) của khung chứa từ đó bản đồ và cột điều khiển mới xếp cạnh nhau (khớp `@xl` của Tailwind = 36rem). */
+const SIDE_BY_SIDE_MIN = 576
 
 /**
  * Thế 3: ngón 1 ở nửa cung thứ 5 trên dây buông. Để các vùng chạm không chồng nhau (cặp ngón 3–4 chỉ cách nửa cung) bản đồ
@@ -46,10 +48,23 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
   const [focusPos, setFocusPos] = useState<{ s: number; f: number }>({ s: 2, f: 1 })
   const tone = useRef<ToneHandle | null>(null)
   const refs = useRef<(SVGGElement | null)[]>([])
-  const narrow = useMedia(QUERY_COMPACT)
+  const narrowViewport = useMedia(QUERY_COMPACT)
+  const root = useRef<HTMLDivElement | null>(null)
+  /** Bề rộng khung chứa: nhúng trong cột bài học (hẹp) thì xếp chồng dù màn hình rộng. */
+  const [boxWidth, setBoxWidth] = useState<number | null>(null)
+  const narrow = narrowViewport || (boxWidth !== null && boxWidth < SIDE_BY_SIDE_MIN)
   const short = useMedia(QUERY_SHORT)
 
   useEffect(() => () => tone.current?.stop(), [])
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el) return
+    setBoxWidth(el.clientWidth)
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setBoxWidth(el.clientWidth))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const third = position === 3
   const offsets = third ? THIRD_POSITION_OFFSETS : FINGER_PATTERNS[pattern].offsets
@@ -112,7 +127,7 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
 
   const summaryCompact = (
     <div
-      className={['sticky z-20 self-start md:col-start-2 md:row-start-2 rounded-[var(--radius-lg)] border border-line bg-surface p-2 shadow-sm', short ? 'top-0' : 'top-[3.75rem]'].join(' ')}
+      className={['sticky z-20 self-start @xl:col-start-2 @xl:row-start-2 rounded-[var(--radius-lg)] border border-line bg-surface p-2 shadow-sm', short ? 'top-0' : 'top-[3.75rem]'].join(' ')}
       aria-live="polite"
       aria-label={t.fingerboard.cardLabel}
       role="group"
@@ -292,11 +307,11 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
   )
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
-        <div className="space-y-4 md:col-start-2 md:row-start-1">{controls}</div>
-        {narrow ? summaryCompact : <div className="md:col-start-2 md:row-start-2">{summaryCard}</div>}
-        <InstrumentFaceplate padding="none" className="md:col-start-1 md:row-span-2 md:row-start-1 sm:p-3 short:row-span-2 short:p-0">{board}</InstrumentFaceplate>
+    <div ref={root} className="@container space-y-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @xl:grid-cols-[minmax(0,22rem)_1fr] @xl:gap-x-6 short:grid-cols-[minmax(0,22rem)_1fr] short:gap-x-4">
+        <div className="space-y-4 @xl:col-start-2 @xl:row-start-1">{controls}</div>
+        {narrow ? summaryCompact : <div className="@xl:col-start-2 @xl:row-start-2">{summaryCard}</div>}
+        <InstrumentFaceplate padding="none" className="@xl:col-start-1 @xl:row-span-2 @xl:row-start-1 sm:p-3 short:row-span-2 short:p-0">{board}</InstrumentFaceplate>
       </div>
       {!compact && <p className="text-sm text-ink-soft short:hidden">{third ? t.fingerboard.legend3 : t.fingerboard.legend}</p>}
     </div>

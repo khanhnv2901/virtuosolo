@@ -216,7 +216,7 @@ export default function ProgressPage() {
       <PageHeader title={t.progress.title}>{t.progress.intro}</PageHeader>
 
       <Card className="grid gap-6 sm:grid-cols-3">
-        <Stat value={streak} unit={t.common.days} label={t.progress.streak} icon={<FlameIcon />} />
+        <Stat value={streak} unit={t.common.daysUnit(streak)} label={t.progress.streak} icon={<FlameIcon />} />
         <Stat value={tot.value} unit={tot.unit} label={t.progress.totalTime} icon={<ClockIcon />} />
         <Stat value={`${done}/${lessons.length}`} label={t.progress.lessonsDone} icon={<CheckIcon />} />
       </Card>

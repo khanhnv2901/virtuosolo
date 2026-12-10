@@ -31,7 +31,7 @@ export const en: Dictionary = {
     back: 'Back',
     minutes: 'min',
     minutesShort: 'min',
-    days: 'days',
+    daysUnit: (n: number) => plural(n, 'day', 'days'),
     cents: 'cents',
     bpm: 'BPM',
     hz: 'Hz',

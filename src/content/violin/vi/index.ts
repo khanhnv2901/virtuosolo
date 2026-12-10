@@ -8,6 +8,7 @@ import { stage3Lessons } from './stage3'
 import { stage4Lessons } from './stage4'
 import { stage5Lessons } from './stage5'
 import { stage6Lessons } from './stage6'
+import { stage7Lessons } from './stage7'
 
 export const stagesVi: readonly Stage[] = [
   { id: 0, title: 'Làm quen với cây đàn', summary: 'Gọi tên các bộ phận, chuẩn bị đàn và vĩ, lên dây an toàn.' },
@@ -46,6 +47,6 @@ export const stagesVi: readonly Stage[] = [
   },
 ]
 
-export const lessonsVi: readonly Lesson[] = [...stage0Lessons, ...stage1Lessons, ...stage2Lessons, ...stage3Lessons, ...stage4Lessons, ...stage5Lessons, ...stage6Lessons]
+export const lessonsVi: readonly Lesson[] = [...stage0Lessons, ...stage1Lessons, ...stage2Lessons, ...stage3Lessons, ...stage4Lessons, ...stage5Lessons, ...stage6Lessons, ...stage7Lessons]
 
 export { exerciseTextVi }

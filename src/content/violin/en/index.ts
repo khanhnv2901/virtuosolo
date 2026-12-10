@@ -7,6 +7,7 @@ import { stage3LessonsEn } from './stage3'
 import { stage4LessonsEn } from './stage4'
 import { stage5LessonsEn } from './stage5'
 import { stage6LessonsEn } from './stage6'
+import { stage7LessonsEn } from './stage7'
 
 export { exerciseTextEn } from './exercises'
 
@@ -55,4 +56,5 @@ export const lessonsEn: readonly Lesson[] = [
   ...stage4LessonsEn,
   ...stage5LessonsEn,
   ...stage6LessonsEn,
+  ...stage7LessonsEn,
 ]

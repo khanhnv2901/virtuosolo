@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [0.5.2] - 2026-12-10
+
 ### Thay đổi
 - **Sáu sơ đồ dùng hình minh hoạ nét mực** thay cho hình vẽ bằng code: các bộ phận của cây violin, các bộ phận của cây vĩ (kèm đường nét đứt cho thấy thân vĩ cong), điểm tiếp xúc của lông vĩ (nhìn từ trên: cuối mặt phím, ngựa đàn, vĩ song song với ngựa đàn), độ cao khuỷu tay phải, cổ tay trái thẳng và gập, và góc đặt đàn nhìn từ trên. Nhãn, đường dẫn, vòng, mũi tên và đường tham chiếu vẫn vẽ bằng code và theo giao diện sáng/tối. Mô tả cho trình đọc màn hình được viết lại cho khớp hình, cả hai ngôn ngữ.
 - **Độ cao khuỷu tay phải** còn hai hình, dây Sol (khuỷu nâng cao, ngang vai) và dây Mi (khuỷu hạ thấp), chung một thang và một đường vai nét đứt; dây Rê và dây La nằm giữa hai mức, ghi trong chữ. Hình "Cổ tay trái" xếp hai ô trên dưới để hình đủ lớn cho nhãn.

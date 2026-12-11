@@ -439,6 +439,15 @@ export function applyExerciseRun(prev: ExerciseProgress | undefined, run: Exerci
   }
 }
 
+/**
+ * Hàm thuần: vòng lặp một đoạn (SPEC §14.2) CHỈ góp độ lệch vào `tendencyAvg`; không đổi `runs`, `best`, `last`, `history`,
+ * `tendency` hay lịch ôn. Bài chưa từng chơi cả lượt thì không có bản ghi để góp vào → giữ nguyên.
+ */
+export function applyLoopRun(prev: ExerciseProgress | undefined, tendency: Record<string, number>): ExerciseProgress | undefined {
+  if (!prev) return prev
+  return { ...prev, tendencyAvg: updateTendencyAvg(prev.tendencyAvg, tendency) }
+}
+
 // ---------- Store ----------
 
 interface Actions {
@@ -450,6 +459,8 @@ interface Actions {
   updateSettings: (patch: Partial<Settings>) => void
   setUnlockAll: (value: boolean) => void
   recordExerciseRun: (exerciseId: string, run: ExerciseRunInput, today?: Date) => void
+  /** Vòng lặp một đoạn: chỉ góp `tendencyAvg` (không đổi kỷ lục, lịch sử, lịch ôn) */
+  recordLoopRun: (exerciseId: string, tendency: Record<string, number>) => void
   addLogEntry: (entry: LogEntry) => void
   importData: (raw: unknown) => boolean
   resetAll: () => void
@@ -501,6 +512,11 @@ export const useProgress = create<ProgressStore>()(
       setUnlockAll: (value) => set({ unlockAll: value }),
       recordExerciseRun: (exerciseId, run, today = new Date()) =>
         set((s) => ({ exercises: { ...s.exercises, [exerciseId]: applyExerciseRun(s.exercises[exerciseId], run, localDateKey(today)) } })),
+      recordLoopRun: (exerciseId, tendency) =>
+        set((s) => {
+          const next = applyLoopRun(s.exercises[exerciseId], tendency)
+          return next && next !== s.exercises[exerciseId] ? { exercises: { ...s.exercises, [exerciseId]: next } } : {}
+        }),
       addLogEntry: (entry) =>
         set((s) => {
           const clean: LogEntry = { ...entry, minutes: Math.max(0, Math.round(entry.minutes)) }

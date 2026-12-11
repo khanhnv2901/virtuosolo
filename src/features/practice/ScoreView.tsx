@@ -32,6 +32,8 @@ export interface ScoreViewProps {
   shifts?: readonly { index: number; up: boolean }[]
   /** Chỉ số nốt (theo danh sách nốt của bài, kể cả lặng) cần tô — tô nốt đang chơi */
   handleRef?: Ref<ScoreHandle>
+  /** Lặp một đoạn (SPEC §14.2): chỉ số nốt đầu và cuối của đoạn; nốt ngoài đoạn mờ đi */
+  dimOutside?: { from: number; to: number } | null
 }
 
 type LoadState = 'loading' | 'ready' | 'error'
@@ -40,7 +42,7 @@ type LoadState = 'loading' | 'ready' | 'error'
  * Vẽ bản nhạc bằng abcjs (tải lười — chunk riêng), kèm con trỏ chạy và lớp ký hiệu kết quả.
  * Chỉ vẽ: thời gian do bộ chạy bài tập quyết định, không dùng callback thời gian của abcjs.
  */
-export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef }: ScoreViewProps) {
+export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef, dimOutside }: ScoreViewProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
@@ -142,6 +144,14 @@ export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef }: ScoreVie
     })
     return () => window.cancelAnimationFrame(id)
   }, [load, marks, measure])
+
+  // Phần ngoài đoạn đang lặp mờ đi (vẽ lại bản nhạc thì áp lại).
+  useEffect(() => {
+    if (load !== 'ready') return
+    notesRef.current.forEach((el, i) => {
+      ;(el as SVGElement).style.opacity = dimOutside && (i < dimOutside.from || i > dimOutside.to) ? '0.3' : ''
+    })
+  }, [dimOutside, load, layout])
 
   const applyCursor = useCallback((index: number, frac: number, smooth: boolean) => {
     lastCursor.current = { index, frac, smooth }

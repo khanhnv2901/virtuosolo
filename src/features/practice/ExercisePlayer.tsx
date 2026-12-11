@@ -9,15 +9,24 @@ import { useMicPitch } from '../../audio/useMicPitch'
 import { useWakeLock } from '../../audio/useWakeLock'
 import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, ControlTray, InfoIcon, InstrumentFaceplate, Notice, PlayIcon, Segmented, Slider, StopIcon, TendencyList, Toggle } from '../../design'
 import { t } from '../../i18n'
-import { barCount, toAbc, tonicMidi, type Exercise } from '../../music/exercise'
+import { barCount, sliceBars, toAbc, tonicMidi, type BarSlice, type Exercise } from '../../music/exercise'
 import { midiToHz } from '../../music/notes'
 import { START_DELAY_OPTIONS, useProgress, type ExerciseFeedback, type StartDelay } from '../../store/progress'
 import { describeTendency, topTendencies } from '../../store/tendency'
-import { buildReport, markFor, noteName, type Report } from './report'
+import { buildReport, markFor, noteName, type PracticeBar, type Report } from './report'
 import { ScoreView, type ScoreHandle } from './ScoreView'
 
 type Phase = 'ready' | 'delay' | 'countin' | 'playing' | 'selfcheck' | 'report'
 type StopReason = 'user' | 'hidden' | 'finished-listen' | null
+/** full = cả bài (ghi vào tiến độ); loop = lặp một đoạn (SPEC §14.2) */
+type RunKind = 'full' | 'loop'
+
+interface LoopConfig {
+  slice: BarSlice
+  bpm: number
+  from: number
+  to: number
+}
 
 interface Live {
   heard: string | null
@@ -50,6 +59,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const settings = useProgress((s) => s.settings)
   const { a4, tolGood, tolNear } = settings
   const recordRun = useProgress((s) => s.recordExerciseRun)
+  const recordLoop = useProgress((s) => s.recordLoopRun)
   const updateSettings = useProgress((s) => s.updateSettings)
   const avgTendency = useProgress((s) => s.exercises[exercise.id]?.tendencyAvg)
   const best = useProgress((s) => s.exercises[exercise.id]?.best)
@@ -71,6 +81,13 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const [guessShown, setGuessShown] = useState<{ picked: number; hit: number; off: number } | null>(null)
   const [announce, setAnnounce] = useState('')
   const [delayLeft, setDelayLeft] = useState(0)
+  const [loopFrom, setLoopFrom] = useState(1)
+  const [loopTo, setLoopTo] = useState(() => barCount(exercise))
+  const [loopBpmPick, setLoopBpmPick] = useState<number | null>(null)
+  const [runKind, setRunKind] = useState<RunKind>('full')
+  const [loopRound, setLoopRound] = useState(0)
+  const [loopReport, setLoopReport] = useState<{ round: number; range: string; pct: number; trend?: string } | null>(null)
+  const [practiceDrone, setPracticeDrone] = useState(false)
 
   const runnerRef = useRef<ExerciseRunner | null>(null)
   const scoreRef = useRef<ScoreHandle>(null)
@@ -83,7 +100,11 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const loopRef = useRef<() => void>(() => {})
   const startingRef = useRef(false)
   const delayCancelRef = useRef<(() => void) | null>(null)
-  const beginRef = useRef<() => Promise<void>>(async () => {})
+  const beginRef = useRef<(kind?: RunKind) => Promise<void>>(async () => {})
+  const loopCfgRef = useRef<LoopConfig | null>(null)
+  const lastKindRef = useRef<RunKind>('full')
+  const roundRef = useRef(1)
+  const finishRoundRef = useRef<() => void>(() => {})
   const stopRef = useRef<() => void>(() => {})
   const startDelay: StartDelay = settings.startDelaySec ?? 0
   const reportHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -119,6 +140,15 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const shifts = useMemo(() => exercise.notes.flatMap((n, i) => (n.shift ? [{ index: i, up: (n.midi ?? 0) > (exercise.notes[i - 1]?.midi ?? 0) }] : [])), [exercise])
   const hasBows = exercise.notes.some((n) => n.bow)
   const total = barCount(exercise)
+  // Tempo lặp riêng: mặc định 80 % tempo hiện tại (làm tròn, không dưới bpmMin) cho đến khi người học tự chọn.
+  const loopBpm = loopBpmPick ?? Math.min(exercise.bpmMax, Math.max(exercise.bpmMin, Math.round(bpm * 0.8)))
+  const slice = useMemo(() => {
+    try {
+      return sliceBars(exercise, loopFrom, loopTo)
+    } catch {
+      return null
+    }
+  }, [exercise, loopFrom, loopTo])
 
   // ---------- dừng / dọn dẹp ----------
   const cleanupRun = useCallback(() => {
@@ -221,12 +251,15 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
         setCountBeat(0)
         setAnnounce(modeRef.current === 'listen' ? t.practice.playingListen : modeRef.current === 'look' ? t.practice.playingLook : t.practice.playingSelf)
       }
-      if (snap.noteIndex >= 0) {
-        scoreRef.current?.setCursor(snap.noteIndex, snap.progress, !reduce)
-        setCurrentIndex((i) => (i === snap.noteIndex ? i : snap.noteIndex))
+      // Khi lặp một đoạn, chỉ số nốt của bộ chạy tính từ đầu đoạn: cộng độ lệch để về chỉ số trong bài gốc.
+      const offset = loopCfgRef.current?.slice.offset ?? 0
+      const noteIndex = snap.noteIndex >= 0 ? snap.noteIndex + offset : -1
+      if (noteIndex >= 0) {
+        scoreRef.current?.setCursor(noteIndex, snap.progress, !reduce)
+        setCurrentIndex((i) => (i === noteIndex ? i : noteIndex))
       }
       if (modeRef.current === 'look') {
-        const note = exercise.notes[snap.noteIndex]
+        const note = exercise.notes[noteIndex]
         const lastHz = latestHz.current
         const fresh = lastHz.hz !== null && performance.now() - lastHz.at < 250
         if (note?.midi != null) {
@@ -246,7 +279,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
             setLive((l) => (l.tone === 'idle' && l.target === target ? l : { ...idleLive(), target }))
           }
         }
-        const done = runner.finishedResults()
+        const done = runner.finishedResults().map((r) => (offset === 0 ? r : { ...r, index: r.index + offset }))
         setLiveResults((prev) => (prev.length === done.length ? prev : done))
       }
     }
@@ -285,46 +318,113 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     [],
   )
 
-  const begin = useCallback(async () => {
-    // Một lần bắt đầu tại một thời điểm (nhấn Enter lặp, bấm nhanh): lần sau bị bỏ qua.
-    if (startingRef.current || runnerRef.current) return
-    startingRef.current = true
-    try {
-    setStopReason(null)
-    setFinal(null)
-    setLiveResults([])
-    setGuessShown(null)
-    const needsMic = modeRef.current !== 'listen'
-    if (needsMic && mic.state !== 'listening') {
-      const ok = await mic.start()
-      if (!ok) return
-    } else {
-      await unlockAudio()
-    }
-    if (startDelay > 0) {
-      // Chờ trước khi vào nhịp: người học kịp đặt đàn lên vai (SPEC §14.1). Micro đã mở từ cử chỉ bấm nút.
-      const ok = await waitDelay(startDelay)
-      if (!ok) return
-    }
+  /** Tạo và chạy một bộ chạy (cả bài hoặc một vòng của đoạn lặp). Micro đã mở sẵn. */
+  const launchRunner = useCallback(async (): Promise<boolean> => {
+    const cfg = loopCfgRef.current
     const runner = new ExerciseRunner(
-      { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear, vibrato: exercise.vibrato }, latencyOffsetMs: settings.latencyOffsetMs },
-      () => finishRun(),
+      {
+        exercise: cfg ? cfg.slice.exercise : exercise,
+        bpm: cfg ? cfg.bpm : bpm,
+        mode: modeRef.current,
+        metronome,
+        score: { a4, tolGood, tolNear, vibrato: exercise.vibrato },
+        latencyOffsetMs: settings.latencyOffsetMs,
+      },
+      () => (cfg ? finishRoundRef.current() : finishRun()),
     )
     runnerRef.current = runner
     await runner.start()
     // Người học bấm Dừng (hoặc rời trang) trong lúc đang khởi động → huỷ.
     if (runnerRef.current !== runner) {
       runner.stop()
-      return
+      return false
     }
+    setLiveResults([])
+    setCurrentIndex(-1)
     setPhase('countin')
-    setAnnounce(t.practice.countIn)
+    setAnnounce(cfg ? t.practice.loopCountIn(roundRef.current) : t.practice.countIn)
     window.cancelAnimationFrame(rafRef.current)
     rafRef.current = window.requestAnimationFrame(() => loopRef.current())
-    } finally {
-      startingRef.current = false
+    return true
+  }, [a4, bpm, exercise, finishRun, metronome, tolGood, tolNear, settings.latencyOffsetMs])
+
+  // Hết một vòng lặp: chấm vòng đó (góp vào "nốt hay lệch", KHÔNG ghi kỷ lục/lịch sử/lịch ôn), rồi sang vòng kế mà không đóng micro.
+  const finishRound = useCallback(() => {
+    const runner = runnerRef.current
+    const cfg = loopCfgRef.current
+    window.cancelAnimationFrame(rafRef.current)
+    scoreRef.current?.hideCursor()
+    setCountBeat(0)
+    setLive(idleLive())
+    setCurrentIndex(-1)
+    if (!runner || !cfg) return
+    const listen = modeRef.current === 'listen'
+    const results = listen ? [] : runner.results()
+    runnerRef.current = null
+    const round = roundRef.current
+    if (!listen) {
+      const summary = summarize(results, { tolGood })
+      if (summary.scored > 0 && summary.counts.missed < summary.scored) {
+        recordLoop(exercise.id, summary.meanByKey)
+        const rep = buildReport(cfg.slice.exercise, cfg.bpm, results, summary)
+        const range = t.practice.loopRange(cfg.from, cfg.to)
+        setLoopReport({ round, range, pct: rep.accuracyPct, trend: rep.trends[0] })
+        setAnnounce(t.practice.loopReportLine(round, range, rep.accuracyPct))
+      }
     }
-  }, [a4, bpm, exercise, finishRun, metronome, mic, tolGood, tolNear, settings.latencyOffsetMs, startDelay, waitDelay])
+    roundRef.current = round + 1
+    setLoopRound(round + 1)
+    void launchRunner()
+  }, [exercise.id, launchRunner, recordLoop, tolGood])
+  useEffect(() => {
+    finishRoundRef.current = finishRound
+  })
+
+  const begin = useCallback(
+    async (kind: RunKind = 'full', override?: { from: number; to: number; bpm: number }) => {
+      // Một lần bắt đầu tại một thời điểm (nhấn Enter lặp, bấm nhanh): lần sau bị bỏ qua.
+      if (startingRef.current || runnerRef.current) return
+      let cfg: LoopConfig | null = null
+      if (kind === 'loop') {
+        const from = override?.from ?? loopFrom
+        const to = override?.to ?? loopTo
+        try {
+          cfg = { slice: sliceBars(exercise, from, to), bpm: override?.bpm ?? loopBpm, from, to }
+        } catch {
+          return
+        }
+      }
+      startingRef.current = true
+      try {
+        loopCfgRef.current = cfg
+        lastKindRef.current = kind
+        roundRef.current = 1
+        setRunKind(kind)
+        setLoopRound(1)
+        if (kind === 'full') setLoopReport(null)
+        setStopReason(null)
+        setFinal(null)
+        setLiveResults([])
+        setGuessShown(null)
+        const needsMic = modeRef.current !== 'listen'
+        if (needsMic && mic.state !== 'listening') {
+          const ok = await mic.start()
+          if (!ok) return
+        } else {
+          await unlockAudio()
+        }
+        if (startDelay > 0) {
+          // Chờ trước khi vào nhịp: người học kịp đặt đàn lên vai (SPEC §14.1). Micro đã mở từ cử chỉ bấm nút.
+          const ok = await waitDelay(startDelay)
+          if (!ok) return
+        }
+        await launchRunner()
+      } finally {
+        startingRef.current = false
+      }
+    },
+    [exercise, launchRunner, loopBpm, loopFrom, loopTo, mic, startDelay, waitDelay],
+  )
   useEffect(() => {
     beginRef.current = begin
     stopRef.current = () => stopRun('user')
@@ -343,7 +443,8 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       const start = k === 'PageDown' || k === 'ArrowRight' || k === 'Enter' || (k === ' ' && !active)
       const stop = k === 'PageUp' || k === 'ArrowLeft' || (k === ' ' && active)
       e.preventDefault()
-      if (start && !active && !startingRef.current) void beginRef.current()
+      // Bắt đầu lại đúng kiểu lượt vừa rồi (cả bài hoặc lặp đoạn).
+      if (start && !active && !startingRef.current) void beginRef.current(lastKindRef.current)
       else if (stop && active) stopRef.current()
     }
     window.addEventListener('keydown', onKey)
@@ -386,6 +487,18 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const needsMic = mode !== 'listen'
   const canStart = phase === 'ready' || phase === 'report' || phase === 'selfcheck'
   const keyName = t.practice.keyNames[exercise.key] ?? exercise.key
+  // Đang lặp một đoạn: phần ngoài đoạn mờ đi.
+  const dim = useMemo(() => (running && runKind === 'loop' && slice ? { from: slice.offset, to: slice.offset + slice.exercise.notes.length - 1 } : null), [running, runKind, slice])
+  const loopRange = t.practice.loopRange(loopFrom, loopTo)
+
+  /** "Luyện ô này" từ báo cáo: đoạn = đúng ô đó, tempo chậm hơn như gợi ý, âm nền chủ âm nếu người học chọn (SPEC §14.2). */
+  function practiceBar(p: PracticeBar) {
+    setLoopFrom(p.bar)
+    setLoopTo(p.bar)
+    setLoopBpmPick(p.bpm)
+    if (practiceDrone && !droneOn) void toggleDrone(true)
+    void begin('loop', { from: p.bar, to: p.bar, bpm: p.bpm })
+  }
 
   return (
     <div className={compact ? 'space-y-3' : 'space-y-4'}>
@@ -398,7 +511,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
       {/* Bản nhạc + con trỏ */}
       <InstrumentFaceplate padding="none" className="relative p-2.5 sm:p-5">
-        <ScoreView abc={abc} shifts={shifts} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
+        <ScoreView abc={abc} shifts={shifts} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} dimOutside={dim} />
         {phase === 'delay' && (
           <div aria-hidden="true" data-testid="start-delay-overlay" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
             <div className="text-center">
@@ -430,6 +543,56 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
           )}
         </div>
         {phase === 'report' && <p className="mt-1 text-sm text-ink-soft">{t.practice.legend}</p>}
+        {total >= 2 && (
+          <fieldset disabled={running} data-testid="loop-panel" className="mt-3 space-y-2 border-0 border-t border-line p-0 pt-3">
+            <legend className="float-left mb-2 w-full font-semibold">{t.practice.loopTitle}</legend>
+            <div className="clear-both flex flex-wrap items-end gap-x-4 gap-y-3">
+              <label className="flex items-center gap-2">
+                <span>{t.practice.loopFrom}</span>
+                <select
+                  data-testid="loop-from"
+                  value={loopFrom}
+                  onChange={(e) => {
+                    const v = Number(e.target.value)
+                    setLoopFrom(v)
+                    if (loopTo < v) setLoopTo(v)
+                  }}
+                  className="min-h-11 rounded-[var(--radius-md)] border border-line bg-surface px-3 font-num"
+                >
+                  {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      {t.practice.loopBarOption(n)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                <span>{t.practice.loopTo}</span>
+                <select
+                  data-testid="loop-to"
+                  value={loopTo}
+                  onChange={(e) => {
+                    const v = Number(e.target.value)
+                    setLoopTo(v)
+                    if (loopFrom > v) setLoopFrom(v)
+                  }}
+                  className="min-h-11 rounded-[var(--radius-md)] border border-line bg-surface px-3 font-num"
+                >
+                  {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      {t.practice.loopBarOption(n)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Button variant="secondary" data-testid="loop-start" disabled={!slice || (needsMic && micErrors)} onClick={() => void begin('loop')}>
+                {t.practice.loopStart}
+              </Button>
+            </div>
+            <Slider label={t.practice.loopTempo} value={loopBpm} min={exercise.bpmMin} max={exercise.bpmMax} onChange={setLoopBpmPick} format={t.practice.tempoValue} />
+            <p className="text-sm text-ink-soft">{t.practice.loopHint}</p>
+          </fieldset>
+        )}
       </InstrumentFaceplate>
 
       {/* Nút chạy/dừng luôn nằm trong tầm với: dính phía trên thanh điều hướng dưới */}
@@ -440,9 +603,14 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
               {t.practice.stop}
             </Button>
           ) : (
-            <Button size="lg" disabled={!canStart || (needsMic && micErrors)} onClick={() => void begin()} icon={<PlayIcon />}>
+            <Button size="lg" disabled={!canStart || (needsMic && micErrors)} onClick={() => void begin('full')} icon={<PlayIcon />}>
               {phase === 'report' || phase === 'selfcheck' || stopReason ? t.practice.again : mode === 'listen' ? t.practice.startListen : t.practice.start}
             </Button>
+          )}
+          {running && runKind === 'loop' && (
+            <p className="font-semibold" data-testid="loop-status">
+              {t.practice.loopStatus(loopRound, loopRange, loopBpm)}
+            </p>
           )}
           {running && mode === 'self' && <p className="text-ink-soft">{t.practice.playingSelf}</p>}
           {running && mode === 'listen' && phase === 'playing' && <p className="text-ink-soft">{t.practice.playingListen}</p>}
@@ -463,6 +631,15 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
         {stopReason === 'user' && <p className="text-ink-soft">{t.practice.stoppedByUser}</p>}
         {stopReason === 'finished-listen' && <p className="text-ink-soft">{t.practice.finishedListen}</p>}
       </ControlTray>
+
+      {loopReport && (
+        <Card className="space-y-1" data-testid="loop-report" aria-labelledby="loop-report-title">
+          <h2 id="loop-report-title">{t.practice.loopReportTitle}</h2>
+          <p className="font-display text-xl">{t.practice.loopReportLine(loopReport.round, loopReport.range, loopReport.pct)}</p>
+          <p>{loopReport.trend ?? t.practice.noTrends}</p>
+          <p className="text-sm text-ink-soft">{t.practice.loopNote}</p>
+        </Card>
+      )}
 
       {/* Trạng thái nghe thay đổi → đọc bằng aria-live (lịch sự) */}
       <div role="status" aria-live="polite" className="sr-only">
@@ -583,6 +760,18 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
           <Notice tone="info" title={t.practice.adviceTitle}>
             {final.report.advice}
           </Notice>
+          {final.report.practice && total >= 2 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="practice-bar">
+              <Button variant="secondary" disabled={needsMic && micErrors} onClick={() => final.report.practice && practiceBar(final.report.practice)}>
+                {t.practice.practiceBar}
+              </Button>
+              <span className="text-sm text-ink-soft">{t.practice.practiceBarWhere(final.report.practice.bar, final.report.practice.bpm)}</span>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={practiceDrone} onChange={(e) => setPracticeDrone(e.target.checked)} className="h-5 w-5 accent-[var(--c-accent)]" />
+                <span>{t.practice.practiceBarDrone(tonicName)}</span>
+              </label>
+            </div>
+          )}
           <details>
             <summary className="min-h-11 cursor-pointer py-2 font-semibold">{t.practice.reportDetails}</summary>
             <ol className="mt-2 grid gap-1 sm:grid-cols-2">
@@ -638,7 +827,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
         {needsMic && micErrors && (
           <div className="space-y-3">
-            <MicGate state={mic.state} onStart={() => void begin()}>
+            <MicGate state={mic.state} onStart={() => void begin(lastKindRef.current)}>
               {null}
             </MicGate>
             <Button variant="secondary" onClick={() => changeMode('listen')}>

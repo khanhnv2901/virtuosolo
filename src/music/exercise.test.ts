@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import ABCJS from 'abcjs'
-import { abcLength, barCount, barIndexOfNotes, positionLabels, timeline, toAbc, tonicMidi, type Exercise, type ExerciseNote } from './exercise'
+import { abcLength, barCount, barIndexOfNotes, sliceBars, positionLabels, timeline, toAbc, tonicMidi, type Exercise, type ExerciseNote } from './exercise'
 import { parseNote } from './notes'
 
 const n = (name: string, beats = 1, extra: Partial<ExerciseNote> = {}): ExerciseNote => ({ midi: parseNote(name), beats, ...extra })
@@ -156,5 +156,51 @@ describe('ký hiệu rung ngón "vib." (SPEC §12.1)', () => {
   it('abcjs đọc được chuỗi có chú thích', () => {
     const tune = ABCJS.parseOnly(toAbc(make({ vibrato: true, notes }), PLAIN))[0]
     expect(tune).toBeDefined()
+  })
+})
+
+describe('sliceBars (SPEC §14.2)', () => {
+  const ex = make({ meter: [4, 4], notes: [n('A4'), n('B4'), n('C#5'), n('D5'), n('E5', 2), rest(2), n('A4', 3), rest(1)] })
+  it('cắt đúng các nốt của khoảng ô và nhớ vị trí đầu', () => {
+    const s = sliceBars(ex, 2, 2)
+    expect(s.offset).toBe(4)
+    expect(s.exercise.notes.map((x) => x.midi)).toEqual([parseNote('E5'), null])
+    expect(s.exercise.meter).toEqual([4, 4])
+    expect(barCount(s.exercise)).toBe(1)
+  })
+  it('hai ô liền nhau, cả bài, và không đổi bài gốc', () => {
+    expect(sliceBars(ex, 1, 3).exercise.notes).toHaveLength(ex.notes.length)
+    expect(sliceBars(ex, 1, 1).exercise.notes).toHaveLength(4)
+    expect(sliceBars(ex, 3, 3).offset).toBe(6)
+    expect(ex.notes).toHaveLength(8)
+  })
+  it('nốt nối qua vạch nhịp thuộc ô bắt đầu', () => {
+    const tied = make({ meter: [4, 4], notes: [n('A4', 3), n('B4', 2), n('C#5', 3)] })
+    // B4 bắt đầu ở phách 3 (ô 1) nhưng kéo sang ô 2.
+    expect(barIndexOfNotes(tied)).toEqual([0, 0, 1])
+    expect(sliceBars(tied, 1, 1).exercise.notes.map((x) => x.midi)).toEqual([parseNote('A4'), parseNote('B4')])
+    expect(sliceBars(tied, 2, 2).exercise.notes.map((x) => x.midi)).toEqual([parseNote('C#5')])
+  })
+  it('dấu lặng được giữ trong đoạn', () => {
+    expect(sliceBars(ex, 2, 3).exercise.notes.some((x) => x.midi === null)).toBe(true)
+  })
+  it('ô ngoài khoảng, đảo ngược hoặc không nguyên → RangeError rõ ràng', () => {
+    expect(() => sliceBars(ex, 0, 1)).toThrow(RangeError)
+    expect(() => sliceBars(ex, 1, 4)).toThrow(/3 bars/)
+    expect(() => sliceBars(ex, 3, 2)).toThrow(RangeError)
+    expect(() => sliceBars(ex, 1.5, 2)).toThrow(RangeError)
+  })
+  it('ô không có nốt nào bắt đầu → RangeError', () => {
+    const long = make({ meter: [4, 4], notes: [n('A4', 4), n('B4', 8), n('C#5', 4)] })
+    expect(barCount(long)).toBe(4)
+    expect(() => sliceBars(long, 3, 3)).toThrow(/No note starts/)
+  })
+  it('dấu luyến bị cắt ở biên đoạn thì bỏ, luyến trọn vẹn thì giữ', () => {
+    const slurred = make({ meter: [4, 4], notes: [n('A4', 1, { slur: 'start' }), n('B4', 1), n('C#5', 1), n('D5', 1, { slur: 'end' }), n('E5', 1, { slur: 'start' }), n('F#5', 1, { slur: 'end' }), n('E5', 2)] })
+    expect(sliceBars(slurred, 1, 1).exercise.notes.map((x) => x.slur)).toEqual(['start', undefined, undefined, 'end'])
+    // Cắt giữa luyến (chỉ ô 2): "end" mồ côi bị bỏ, không để lại "start" treo.
+    const cut = make({ meter: [2, 4], notes: [n('A4', 1, { slur: 'start' }), n('B4', 1), n('C#5', 1), n('D5', 1, { slur: 'end' })] })
+    expect(sliceBars(cut, 2, 2).exercise.notes.map((x) => x.slur)).toEqual([undefined, undefined])
+    expect(sliceBars(cut, 1, 1).exercise.notes.map((x) => x.slur)).toEqual([undefined, undefined])
   })
 })

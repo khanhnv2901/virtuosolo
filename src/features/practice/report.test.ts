@@ -78,6 +78,14 @@ describe('buildReport', () => {
     const report = buildReport(ex, 60, results, summarize(results, opts))
     expect(report.advice).toBe('Tập riêng ô 2 với drone La ở 50 BPM, rồi mới ghép lại cả bài.')
   })
+  it('lời khuyên nhắc ô nhịp → báo cáo có practice (ô, tempo chậm hơn); không nhắc ô thì không có', () => {
+    const wrong = [res(0, A4, 'good', 0), res(1, B4, 'good', 0), res(2, A4, 'good', 0), res(3, A4, 'good', 0), res(4, A4, 'good', 0), res(5, A4, 'wrong', 200, B4)]
+    expect(buildReport(ex, 60, wrong, summarize(wrong, opts)).practice).toEqual({ bar: 2, bpm: 50 })
+    const weak = [res(0, A4, 'good', 0), res(1, B4, 'off', 31), res(2, A4, 'good', 0), res(3, A4, 'good', 0), res(4, A4, 'off', -33), res(5, A4, 'off', 36)]
+    expect(buildReport(ex, 60, weak, summarize(weak, opts)).practice).toEqual({ bar: 2, bpm: 50 })
+    const perfect = ex.notes.filter((x) => x.midi !== null).map((x, i) => res(i, x.midi as number, 'good', 1))
+    expect(buildReport(ex, 60, perfect, summarize(perfect, opts)).practice).toBeUndefined()
+  })
   it('tempo chậm hơn không thấp hơn bpmMin', () => {
     const results = [res(0, A4, 'wrong', 200, B4)]
     const report = buildReport(ex, 45, results, summarize(results, opts))

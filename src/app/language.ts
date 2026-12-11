@@ -23,7 +23,8 @@ export async function applyLanguage(lang: Lang): Promise<Lang | null> {
   }
   if (applied && typeof document !== 'undefined') {
     document.documentElement.lang = getLanguage()
-    document.title = t.app.documentTitle
+    // Chỉ đặt tiêu đề chung khi trang chưa có tiêu đề riêng (h1); không ghi đè tiêu đề trang đã dựng xong.
+    if (!document.querySelector('main h1')) document.title = t.app.documentTitle
   }
   return applied
 }

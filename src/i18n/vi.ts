@@ -492,6 +492,7 @@ export const vi = {
     hintHigh: 'Dời ngón một chút về phía cuộn xoắn.',
     hintLow: 'Dời ngón một chút về phía ngựa đàn.',
     hintOpen: 'Nốt dây buông: kiểm tra lên dây.',
+    hintUnknown: 'Đối chiếu nốt này với Âm nền hoặc máy lên dây.',
     notEnough: 'Chơi thêm vài lượt để thấy nốt nào hay lệch.',
     practiceNote: 'Luyện nốt này',
     practiceNoteAria: (where: string) => `Luyện nốt này với âm nền: ${where}`,

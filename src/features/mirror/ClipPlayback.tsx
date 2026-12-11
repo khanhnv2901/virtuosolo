@@ -4,7 +4,7 @@ import { getLesson, getLessons } from '../../content/violin'
 import { t } from '../../i18n'
 import { useProgress } from '../../store/progress'
 import { CompareView } from './Compare'
-import { fileExtension, seekTarget, type Clip } from './clips'
+import { clipNumber, fileExtension, seekTarget, type Clip } from './clips'
 
 const NO_CHECKS: readonly string[] = []
 
@@ -117,6 +117,8 @@ export function ClipReview({
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [picked, setPicked] = useState<string>('')
   const [comparing, setComparing] = useState(false)
+  // Còn < 2 đoạn thì tắt chế độ so sánh hẳn (không tự mở lại khi quay thêm đoạn).
+  if (comparing && clips.length < 2) setComparing(false)
   const compare = comparing && clips.length >= 2
   const clip = clips.find((c) => c.id === selectedId) ?? clips[0]
   const activeLesson = lessonId ?? picked
@@ -131,7 +133,7 @@ export function ClipReview({
         <>
           <ul className="mt-3 flex flex-wrap gap-2">
             {clips.map((c) => {
-              const n = c.id
+              const n = clipNumber(clips, c.id)
               const active = c.id === clip?.id
               return (
                 <li key={c.id} className="flex items-center gap-1 rounded-[var(--radius-md)] border border-line bg-surface-2 p-1">
@@ -183,7 +185,8 @@ export function ClipReview({
             )}
           </div>
           {compare && <CompareView clips={clips} onClose={() => setComparing(false)} />}
-          <div className={['mt-4 grid gap-6 lg:grid-cols-2', compare ? 'hidden' : ''].join(' ')} hidden={compare}>
+          {!compare && (
+          <div className="mt-4 grid gap-6 lg:grid-cols-2">
             <div>
               <h3 className="mb-2">{t.mirror.playbackTitle}</h3>
               {clip && <Player clip={clip} />}
@@ -213,6 +216,7 @@ export function ClipReview({
               {activeLesson ? <LessonChecklist lessonId={activeLesson} /> : <p className="text-ink-soft">{t.mirror.noLesson}</p>}
             </div>
           </div>
+          )}
         </>
       )}
     </Card>

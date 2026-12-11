@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, PauseIcon, PlayIcon, Segmented } from '../../design'
 import { t } from '../../i18n'
-import { clockTime, compareSeek, defaultCompare, pickCompare, type Clip } from './clips'
+import { clipNumber, clockTime, compareSeek, defaultCompare, pickCompare, resumePlan, type Clip } from './clips'
 
-const stampOf = (c: Clip) => t.mirror.compareStamp(c.id, clockTime(c.recordedAt))
 const durationOf = (v: HTMLVideoElement | null, clip: Clip) => (v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : clip.seconds)
 const FALLBACK: Clip = { id: -1, url: '', mime: '', seconds: 0, mirrored: false, recordedAt: 0 }
 /** Sai lệch cho phép giữa hai đoạn trước khi kéo về cùng thời điểm (giây). */
@@ -25,6 +24,7 @@ export function CompareView({ clips, onClose }: { clips: readonly Clip[]; onClos
   const [speed, setSpeed] = useState<'0.5' | '1'>('1')
   const [playing, setPlaying] = useState(false)
   const vids = useRef<(HTMLVideoElement | null)[]>([null, null])
+  const stampOf = (c: Clip) => t.mirror.compareStamp(clipNumber(clips, c.id), clockTime(c.recordedAt))
   const shown = pair.map((id) => clips.find((c) => c.id === id)) as [Clip | undefined, Clip | undefined]
 
   // Video đã gỡ khỏi trang vẫn có thể tiếp tục phát tiếng: dừng cả hai khi đổi đoạn hoặc rời màn hình.
@@ -69,13 +69,14 @@ export function CompareView({ clips, onClose }: { clips: readonly Clip[]; onClos
       b.pause()
       return
     }
-    const d = durations()
-    // Cả hai đã tới cuối → phát lại từ đầu; nếu không thì đưa hai đoạn về cùng thời điểm rồi phát.
-    const t0 = a.ended && b.ended ? 0 : Math.min(a.currentTime, b.currentTime)
-    const [ta, tb] = compareSeek(t0, 0, d)
-    a.currentTime = ta
-    b.currentTime = tb
-    for (const v of [a, b]) void v.play().catch(() => setPlaying(false))
+    // Phát tiếp từ thời điểm chung (đoạn đi xa nhất), kẹp theo từng đoạn; đoạn đã hết giữ ở cuối, không phát.
+    const ended = a.ended && b.ended
+    const plan = resumePlan(ended ? [Infinity, Infinity] : [a.currentTime, b.currentTime], durations())
+    a.currentTime = plan.start[0]
+    b.currentTime = plan.start[1]
+    ;([a, b] as const).forEach((v, i) => {
+      if (plan.play[i]) void v.play().catch(() => setPlaying(false))
+    })
   }
   const seek = (delta: number) => {
     const [ta, tb] = compareSeek(currentTime(), delta, durations())

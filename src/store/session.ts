@@ -6,7 +6,7 @@ import type { Exercise } from '../music/exercise'
 import { getExercises, getLesson, getLessons, lessonIds, lessonIndex, previousLesson, type StageId } from '../content/violin'
 import { t } from '../i18n'
 import { currentLessonId, localDateKey, type ExerciseProgress, type LessonProgress } from './progress'
-import { daysBetween } from './review'
+import { daysBetween, effectiveReview } from './review'
 
 export type SessionBlock = 'warmup' | 'technique' | 'piece' | 'review'
 export type SessionStepKind = 'tool' | 'lesson' | 'exercise' | 'review'
@@ -51,6 +51,10 @@ export const VIBRATO_BLOCK_MAX_MINUTES = 5
 const VIBRATO_PULSE = 'vib-pulse-e5'
 const VIBRATO_LONG = ['vib-long-a-pos3', 'vib-long-a-pos1'] as const
 
+/** Các bài cùng một giai điệu (chung nốt): không ôn bài này rồi chơi bài kia ở khối Bài cùng ngày. */
+const MELODY_FAMILIES: readonly (readonly string[])[] = [['song-ode-g', 'song-ode-g-pos3', 'song-ode-g-pos3-vib']]
+export const melodyFamily = (id: string): readonly string[] => MELODY_FAMILIES.find((f) => f.includes(id)) ?? [id]
+
 /** Bước ôn (SPEC §13.3) chiếm ~15 % buổi, tối thiểu ngần này phút, lấy bớt từ khối Bài. */
 export const REVIEW_STEP_SHARE = 0.15
 export const REVIEW_STEP_MIN_MINUTES = 2
@@ -85,10 +89,11 @@ export function pickReview(progress: SessionInput, date: Date | string, exclude:
   const due: { exercise: Exercise; box: number; due: string }[] = []
   for (const e of getExercises()) {
     const p = progress.exercises[e.id]
-    if (!p?.review || p.review.due > dateKey || e.vibrato || exclude.has(e.id)) continue
+    const review = effectiveReview(p)
+    if (!p || !review || review.due > dateKey || e.vibrato || exclude.has(e.id)) continue
     const idx = introducingLessonIndex(e.id)
     if (idx === -1 || idx >= currentIdx) continue
-    due.push({ exercise: e, box: p.review.box, due: p.review.due })
+    due.push({ exercise: e, box: review.box, due: review.due })
   }
   if (due.length === 0) return null
   const ordinal = dayOrdinal(dateKey)
@@ -237,24 +242,26 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   const vibSong = stage >= 7 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3-vib' && reached(e)) : []
   const pos3Song = vibSong.length === 0 && stage >= 6 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3' && reached(e)) : []
   const songs = vibSong.length > 0 ? vibSong : pos3Song.length > 0 ? pos3Song : allExercises.filter((e) => e.kind === 'song' && reached(e))
-  // Bước ôn (SPEC §13.3): từ Chặng 4, một bài đến hạn của các bài học trước; lấy bớt thời gian khối Bài.
-  const picked = stage >= REVIEW_FROM_STAGE ? pickReview(progress, dateKey, new Set(steps.filter((x) => x.kind === 'exercise').map((x) => x.ref))) : null
-  let pieceMinutes = piece
-  if (picked) {
-    const reviewMinutes = Math.min(Math.max(REVIEW_STEP_MIN_MINUTES, Math.round(minutes * REVIEW_STEP_SHARE)), Math.max(1, piece - 1))
-    steps.push({ ...exerciseStep('review', picked.exercise, reviewMinutes), reviewBox: picked.box })
-    pieceMinutes = piece - reviewMinutes
-  }
   // Bài 7.1, 7.2 là bài động tác chưa có bài tập chấm: khối Bài là chính bài học (≤ 5 phút, vì là phần rung ngón).
   const motionLesson = current !== undefined && (current.id === '7.1' || current.id === '7.2')
+  const useSong = !motionLesson && (!current || vibSong.length > 0 || pos3Song.length > 0 || (ordinal % 3 === 0 && songs.length > 0))
+  const pieceSong = useSong && songs.length > 0 ? rank(songs, progress, ordinal)[0] : undefined
+  const pieceBase = motionLesson ? Math.min(piece, VIBRATO_BLOCK_MAX_MINUTES) : piece
+
+  // Bước ôn (SPEC §13.3): từ Chặng 4, một bài đến hạn của các bài học trước, đặt sau Kỹ thuật, trước Bài. Chọn SAU khi đã chọn
+  // bài của khối Bài: không ôn đúng bài (hay giai điệu cùng họ) sẽ chơi ở khối Bài hôm nay. Phút lấy từ khối Bài; không đủ thì bỏ bước ôn.
+  const taken = new Set<string>()
+  for (const ref of [...steps.filter((x) => x.kind === 'exercise').map((x) => x.ref), ...(pieceSong ? [pieceSong.id] : [])]) for (const id of melodyFamily(ref)) taken.add(id)
+  const picked = stage >= REVIEW_FROM_STAGE ? pickReview(progress, dateKey, taken) : null
+  const reviewMinutes = picked ? Math.min(Math.max(REVIEW_STEP_MIN_MINUTES, Math.round(minutes * REVIEW_STEP_SHARE)), pieceBase - 1) : 0
+  const reviewed = picked && reviewMinutes >= REVIEW_STEP_MIN_MINUTES ? picked : null
+  const pieceMinutes = reviewed ? pieceBase - reviewMinutes : pieceBase
+  if (reviewed) steps.push({ ...exerciseStep('review', reviewed.exercise, reviewMinutes), reviewBox: reviewed.box })
+
   if (motionLesson && current) {
-    steps.push(lessonStep('piece', current.id, current.title, Math.min(pieceMinutes, VIBRATO_BLOCK_MAX_MINUTES)))
-    return { date: dateKey, minutes, phase: 'practice', steps }
-  }
-  const useSong = !current || vibSong.length > 0 || pos3Song.length > 0 || (ordinal % 3 === 0 && songs.length > 0)
-  if (useSong && songs.length > 0) {
-    const song = rank(songs, progress, ordinal)[0]
-    if (song) steps.push(exerciseStep('piece', song, pieceMinutes))
+    steps.push(lessonStep('piece', current.id, current.title, pieceMinutes))
+  } else if (pieceSong) {
+    steps.push(exerciseStep('piece', pieceSong, pieceMinutes))
   } else if (current) {
     steps.push(lessonStep('piece', current.id, current.title, pieceMinutes))
   }

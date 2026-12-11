@@ -197,6 +197,9 @@ test.describe('So sánh hai đoạn tự quay (SPEC §13.5)', () => {
     await expect(page.getByTestId('compare-open')).toBeVisible({ timeout: 10_000 })
     await expect(page.getByTestId('compare-memory-note')).toHaveText('Đoạn quay chỉ nằm trên máy, mất khi rời trang.')
 
+    // đang phát một đoạn ở trình phát đơn → mở so sánh phải dừng/gỡ nó (không có hai nguồn tiếng cùng lúc)
+    await page.getByTestId('clip-play').click()
+    await expect.poll(() => page.getByTestId('clip-video').evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10_000 }).toBeGreaterThan(0)
     await page.getByTestId('compare-open').click()
     await expect(page.getByTestId('compare')).toBeVisible()
     const v0 = page.getByTestId('compare-video-0')
@@ -205,7 +208,7 @@ test.describe('So sánh hai đoạn tự quay (SPEC §13.5)', () => {
     await expect(v1).toBeVisible()
     await expect(page.getByTestId('compare-caption-0')).toHaveText(/^Đoạn \d · \d{2}:\d{2}$/)
     await expect(page.getByTestId('compare-caption-1')).toHaveText(/^Đoạn \d · \d{2}:\d{2}$/)
-    await expect(page.getByTestId('clip-video')).toBeHidden() // trình phát đơn tạm ẩn: không có tiếng thứ ba
+    await expect(page.getByTestId('clip-video')).toHaveCount(0) // trình phát đơn đã gỡ: không có tiếng thứ ba
 
     // bố cục
     for (const [width, side] of [
@@ -283,6 +286,25 @@ test.describe('So sánh hai đoạn tự quay (SPEC §13.5)', () => {
 })
 
 test.describe('Tiêu đề tab theo ngôn ngữ (SPEC §13.6)', () => {
+  test('tải lại trang sâu: tiêu đề tab là tiêu đề của trang, không bị tiêu đề chung ghi đè', async ({ page }) => {
+    for (const [path, title] of [
+      ['/tien-do', 'Tiến độ — Virtuosolo'],
+      ['/cai-dat', 'Cài đặt — Virtuosolo'],
+      ['/luyen-tap', 'Thư viện bài tập — Virtuosolo'],
+    ] as const) {
+      for (let i = 0; i < 3; i++) {
+        await page.goto(path)
+        await expect(page.locator('main h1')).toBeVisible()
+        await page.waitForTimeout(600) // đủ lâu để lượt nạp ngôn ngữ (nếu có) kịp ghi đè
+        await expect(page).toHaveTitle(title)
+      }
+    }
+    await page.addInitScript(() => localStorage.setItem('virtuosolo.progress', JSON.stringify({ state: { version: 3, lessons: {}, sessions: [], settings: { lang: 'en' }, exercises: {}, log: [] }, version: 3 })))
+    await page.goto('/tien-do')
+    await page.waitForTimeout(600)
+    await expect(page).toHaveTitle('Progress — Virtuosolo')
+  })
+
   test('đổi ngôn ngữ → tiêu đề tab đổi ngay, không cần chuyển trang', async ({ page }) => {
     await page.goto('/cai-dat')
     await expect(page).toHaveTitle('Cài đặt — Virtuosolo')

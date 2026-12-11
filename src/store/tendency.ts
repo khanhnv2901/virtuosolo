@@ -82,6 +82,7 @@ export function describeTendency(tn: NoteTendency): TendencyView {
   const where = t.tendency.where(name, tn.string ? stringName(tn.string) : undefined, tn.finger)
   // Cùng quy ước với tuner: thấp → ↑ (nâng lên), cao → ↓ (hạ xuống).
   const verdict = tn.high ? t.tendency.high(cents) : t.tendency.low(cents)
-  const hint = tn.finger === 0 ? t.tendency.hintOpen : tn.high ? t.tendency.hintHigh : t.tendency.hintLow
+  // Khoá kiểu cũ (chỉ có cao độ) không cho biết ngón nào: gợi ý trung tính thay vì bảo dời ngón.
+  const hint = tn.finger === undefined ? t.tendency.hintUnknown : tn.finger === 0 ? t.tendency.hintOpen : tn.high ? t.tendency.hintHigh : t.tendency.hintLow
   return { key: tn.key, midi: tn.midi, high: tn.high, where, verdict, hint }
 }

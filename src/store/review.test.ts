@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyExerciseRun, migrateProgress, validateImport, type ExerciseProgress } from './progress'
-import { addDays, daysBetween, isReviewDue, nextReview, REVIEW_INTERVAL_DAYS } from './review'
+import { addDays, daysBetween, derivedReview, effectiveReview, isReviewDue, nextReview, REVIEW_INTERVAL_DAYS } from './review'
 
 const run = (accuracy: number, tendency: Record<string, number> = {}) => ({ accuracy, bpm: 60, tendency })
 const play = (prev: ExerciseProgress | undefined, acc: number, date: string, tendency: Record<string, number> = {}) => applyExerciseRun(prev, run(acc, tendency), date)
@@ -38,10 +38,17 @@ describe('lịch ôn giãn cách (SPEC §13.2)', () => {
     // lượt thứ hai trong ngày kém cũng không đẩy về hộp 1
     expect(play(p, 0.1, '2026-03-02').review).toEqual(p.review)
   })
-  it('dữ liệu cũ (không có review) → chơi lại thì được xếp lịch', () => {
+  it('dữ liệu cũ (không có review): suy từ lượt gần nhất (≥ 0,85 → hộp 2, ngược lại hộp 1); chơi lại thì tiếp từ hộp đó', () => {
     const old = play(undefined, 0.9, '2026-03-01')
     delete old.review
-    expect(nextReview(old, 0.9, '2026-03-05')).toEqual({ box: 2, due: '2026-03-07' })
+    expect(derivedReview(old)).toEqual({ box: 2, due: '2026-03-03' })
+    expect(effectiveReview(old)).toEqual({ box: 2, due: '2026-03-03' })
+    expect(nextReview(old, 0.9, '2026-03-05')).toEqual({ box: 3, due: '2026-03-09' })
+    const weak = play(undefined, 0.5, '2026-03-01')
+    delete weak.review
+    expect(derivedReview(weak)).toEqual({ box: 1, due: '2026-03-02' })
+    expect(isReviewDue(weak, '2026-03-02')).toBe(true) // nhãn "Đến hạn ôn" cũng dùng lịch suy ra
+    expect(effectiveReview(undefined)).toBeUndefined()
   })
   it('isReviewDue: due ≤ hôm nay', () => {
     const p = play(undefined, 0.5, '2026-03-01')
@@ -88,6 +95,23 @@ describe('nhập dữ liệu: review và tendencyAvg (SPEC §13.1)', () => {
   })
   it.each([[null], ['x'], [[1]], [{ a: 1 }], [{ '76:A:4': { mean: 'x', n: 2 } }], [{ '76:A:4': { mean: NaN, n: 2 } }]])('tendencyAvg hỏng %j → bỏ', (tendencyAvg) => {
     expect(migrateProgress(base({ tendencyAvg }))?.exercises.x?.tendencyAvg).toBeUndefined()
+  })
+  it('review.due quá xa trong tương lai bị kéo về tối đa hôm nay + 32 ngày; ngày hợp lý giữ nguyên', () => {
+    const out = migrateProgress(base({ review: { box: 5, due: '2999-01-01' } }))
+    const limit = addDays(new Date().toISOString().slice(0, 10), 33)
+    expect(out?.exercises.x?.review?.due && out.exercises.x.review.due <= limit).toBe(true)
+    expect(out?.exercises.x?.review?.due).not.toBe('2999-01-01')
+    expect(migrateProgress(base({ review: { box: 5, due: '2026-02-01' } }))?.exercises.x?.review?.due).toBe('2026-02-01')
+  })
+  it('khoá độ lệch chỉ nhận cao độ trong tầm đàn 55–100 (cả tendency lẫn tendencyAvg)', () => {
+    const out = migrateProgress(
+      base({
+        tendency: { '54': 1, '55': 2, '100': 3, '101': 4, '999:A:1': 5, '76:A:4': 6 },
+        tendencyAvg: { '20:A:1': { mean: 1, n: 1 }, '76:A:4': { mean: 1, n: 1 }, '101': { mean: 1, n: 1 } },
+      }),
+    )
+    expect(Object.keys(out?.exercises.x?.tendency ?? {}).sort()).toEqual(['100', '55', '76:A:4'])
+    expect(Object.keys(out?.exercises.x?.tendencyAvg ?? {})).toEqual(['76:A:4'])
   })
   it('V2 không có hai trường vẫn nhập được; lượt chơi mới thêm cả hai', () => {
     const out = migrateProgress({ ...base({}), version: 2 })

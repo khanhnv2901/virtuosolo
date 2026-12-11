@@ -99,3 +99,22 @@ export function defaultCompare(ids: readonly number[]): [number, number] | null 
   const [newest, older] = ids
   return newest === undefined || older === undefined ? null : [older, newest]
 }
+
+/** Số hiển thị của đoạn: 1…n theo thứ tự quay (cũ nhất = 1), không phải bộ đếm tăng mãi. Danh sách có mới nhất trước. */
+export function clipNumber(list: readonly { id: number }[], id: number): number {
+  const i = list.findIndex((c) => c.id === id)
+  return i === -1 ? 0 : list.length - i
+}
+
+/**
+ * Phát lại hai đoạn từ thời điểm chung (SPEC §13.5): lấy thời điểm của đoạn đi xa nhất, kẹp theo độ dài từng đoạn; đoạn đã tới
+ * cuối thì giữ nguyên ở cuối (không phát — phát đoạn đã hết sẽ quay về đầu). Cả hai đã hết thì phát lại từ đầu.
+ */
+export function resumePlan(times: readonly [number, number], durations: readonly [number, number]): { start: [number, number]; play: [boolean, boolean] } {
+  const shared = Math.max(times[0], times[1])
+  if (shared >= durations[0] && shared >= durations[1]) return { start: [0, 0], play: [true, true] }
+  return {
+    start: [Math.min(shared, durations[0]), Math.min(shared, durations[1])],
+    play: [shared < durations[0], shared < durations[1]],
+  }
+}

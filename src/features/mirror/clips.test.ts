@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addClip, clockTime, compareSeek, defaultCompare, fileExtension, MAX_CLIPS, MIME_CANDIDATES, pickCompare, pickMimeType, removeClip, secondsLeft, seekTarget } from './clips'
+import { addClip, clipNumber, clockTime, compareSeek, defaultCompare, fileExtension, MAX_CLIPS, MIME_CANDIDATES, pickCompare, pickMimeType, resumePlan, removeClip, secondsLeft, seekTarget } from './clips'
 
 describe('pickMimeType', () => {
   it('ưu tiên webm/vp9 khi có', () => {
@@ -89,5 +89,22 @@ describe('so sánh hai đoạn (SPEC §13.5)', () => {
     expect(defaultCompare([3, 2, 1])).toEqual([2, 3])
     expect(defaultCompare([1])).toBeNull()
     expect(defaultCompare([])).toBeNull()
+  })
+})
+
+describe('số đoạn và phát lại chung', () => {
+  it('clipNumber: 1…n theo thứ tự quay, không phải id tăng mãi', () => {
+    const list = [{ id: 9 }, { id: 8 }, { id: 7 }] // mới nhất trước
+    expect([9, 8, 7].map((id) => clipNumber(list, id))).toEqual([3, 2, 1])
+    expect(clipNumber([{ id: 12 }], 12)).toBe(1)
+  })
+  it('resumePlan: một đoạn đã hết, dừng đoạn dài giữa chừng → phát tiếp từ thời điểm chung, không kéo đoạn dài về lại', () => {
+    const p = resumePlan([4, 6.5], [4, 10])
+    expect(p.start).toEqual([4, 6.5])
+    expect(p.play).toEqual([false, true])
+  })
+  it('resumePlan: cả hai đã hết → phát lại từ đầu; còn dở → cùng thời điểm', () => {
+    expect(resumePlan([4, 10], [4, 10])).toEqual({ start: [0, 0], play: [true, true] })
+    expect(resumePlan([2, 3], [4, 10])).toEqual({ start: [3, 3], play: [true, true] })
   })
 })

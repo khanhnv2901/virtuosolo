@@ -571,18 +571,19 @@ review?: { box: 1 | 2 | 3 | 4 | 5; due: string /* YYYY-MM-DD */ };
 tendencyAvg?: Record<string, { mean: number /* cent, có dấu */; n: number /* số lượt góp vào, tối đa 99 */ }>;
 ```
 
-- Nhập dữ liệu: chuẩn hoá như các trường khác (box ngoài 1–5 → bỏ `review`; `due` sai định dạng → bỏ; `mean` kẹp ±100, `n` kẹp 1–99; khoá lạ bỏ). Xuất/nhập/xoá như cũ. Test cho dữ liệu cũ (không có hai trường) và dữ liệu hỏng.
+- Nhập dữ liệu: chuẩn hoá như các trường khác (box ngoài 1–5 → bỏ `review`; `due` sai định dạng → bỏ; `mean` kẹp ±100, `n` kẹp 1–99; khoá lạ bỏ, cao độ trong khoá chỉ nhận 55–100 (G3…E7) — áp dụng cho cả `tendency`; `review.due` quá hôm nay + 32 ngày thì kéo về hôm nay + 32 ngày). Xuất/nhập/xoá như cũ. Test cho dữ liệu cũ (không có hai trường) và dữ liệu hỏng.
 - `recordRun` cập nhật cả hai trường (hàm thuần trong `src/store/`, có test).
 
 ### 13.2 Lịch ôn giãn cách (hàm thuần, có test)
 
 - Sau mỗi lượt chơi một bài tập (`recordRun`), với `accuracy` của lượt đó: ≥ 0,85 → `box` + 1 (tối đa 5); < 0,6 → `box` = 1; còn lại giữ nguyên. Lượt đầu tiên: `box` = 1 nếu < 0,85, ngược lại 2. `due` = ngày chơi + khoảng cách theo hộp: 1, 2, 4, 8, 16 ngày (hộp 1…5).
 - Chơi lại nhiều lần trong cùng một ngày: chỉ lượt **đầu tiên trong ngày** làm đổi hộp (tránh "cày" lên hộp 5 trong một buổi); các lượt sau vẫn ghi lịch sử như cũ.
-- `pickReview(progress, date)`: trong các bài tập **đã chơi ít nhất một lần** và thuộc bài học **trước bài đang học** (không lấy bài của bài đang học), chọn bài có `due` ≤ hôm nay, ưu tiên quá hạn lâu nhất, rồi `box` thấp, rồi tất định theo ngày. Không có bài đến hạn → không có bước ôn.
+- `pickReview(progress, date)`: trong các bài tập **đã chơi ít nhất một lần** và thuộc bài học **trước bài đang học** (không lấy bài của bài đang học), chọn bài có `due` ≤ hôm nay, không phải bài rung ngón, ưu tiên quá hạn lâu nhất, rồi `box` thấp, rồi tất định theo ngày. Không có bài đến hạn → không có bước ôn.
+- **Dữ liệu cũ chưa có `review`**: suy ra lúc đọc (không phải di trú phá dữ liệu) từ lượt gần nhất — `last.accuracy` ≥ 0,85 → hộp 2, ngược lại hộp 1; `due` = `last.date` + khoảng cách của hộp đó. Thư viện ("Đến hạn ôn") và `pickReview` đều dùng lịch suy ra này; lượt chơi kế tiếp tính hộp mới từ nó và ghi `review` vào dữ liệu.
 
 ### 13.3 Bước ôn trong buổi tập hằng ngày
 
-- Chỉ từ khi đang học Chặng 4 trở đi (có bài tập cũ để ôn). `buildSession` thêm **một** bước `review` (kiểu bài tập) do `pickReview` chọn, thời lượng ~15 % buổi (tối thiểu 2 phút), lấy bớt từ khối Bài; đặt **sau Kỹ thuật, trước Bài**. Không có bài đến hạn → buổi tập như cũ.
+- Chỉ từ khi đang học Chặng 4 trở đi (có bài tập cũ để ôn). `buildSession` thêm **một** bước `review` (kiểu bài tập) do `pickReview` chọn, thời lượng ~15 % buổi (tối thiểu 2 phút), lấy bớt từ khối Bài; đặt **sau Kỹ thuật, trước Bài**. Bài ôn được chọn **sau** khi đã chọn bài của khối Bài và không trùng bài đó hay giai điệu cùng họ (`song-ode-g`, `song-ode-g-pos3`, `song-ode-g-pos3-vib`), cũng không trùng bài Khởi động/Kỹ thuật. Tổng số phút của buổi không đổi so với buổi không có ôn (kể cả bài 7.1/7.2, khối Bài ≤ 5 phút); không lấy đủ ≥ 2 phút từ khối Bài thì hôm đó bỏ bước ôn. Không có bài đến hạn → buổi tập như cũ.
 - Từ Chặng 7: bước ôn **không bao giờ là bài rung ngón** (khối rung ngón vẫn ≤ 5 phút như §12.7).
 - Thẻ bước ghi "Ôn" và hộp hiện tại dưới dạng chữ (vd "Ôn · lần 3"), không chỉ bằng màu. Test: chặng 3 không có bước ôn; chặng 5 có bài đến hạn → có đúng một bước ôn; không bài nào đến hạn → không có; tổng phút không đổi; tất định theo ngày.
 - Thư viện bài tập hiện nhãn "Đến hạn ôn" cho bài có `due` ≤ hôm nay.
@@ -595,7 +596,7 @@ tendencyAvg?: Record<string, { mean: number /* cent, có dấu */; n: number /* 
 
 ### 13.5 So sánh hai đoạn tự quay (Gương)
 
-- Khi có ≥ 2 đoạn quay trong bộ nhớ, nút "So sánh" cho chọn hai đoạn; phát **song song** (≥ 1024 px: cạnh nhau; nhỏ hơn: trên/dưới), một nút phát/dừng chung, cùng tốc độ (0.5×/1×), cùng tua 5 giây, đồng bộ thời điểm (đoạn ngắn hơn dừng ở cuối). Mỗi khung ghi giờ quay ("Đoạn 1 · 14:32").
+- Khi có ≥ 2 đoạn quay trong bộ nhớ, nút "So sánh" cho chọn hai đoạn; phát **song song** (≥ 1024 px: cạnh nhau; nhỏ hơn: trên/dưới), một nút phát/dừng chung, cùng tốc độ (0.5×/1×), cùng tua 5 giây, đồng bộ thời điểm (đoạn ngắn hơn dừng ở cuối). Mỗi khung ghi giờ quay ("Đoạn 1 · 14:32"); số đoạn đánh 1…n theo thứ tự quay. Mở so sánh thì trình phát đơn được gỡ (không có hai nguồn tiếng); còn < 2 đoạn thì tắt chế độ so sánh; Phát sau khi dừng giữa chừng tiếp tục từ thời điểm chung (đoạn đã hết giữ ở cuối).
 - Âm thanh: chỉ phát tiếng của một đoạn tại một lúc (chọn đoạn nghe), đoạn kia tắt tiếng.
 - Vẫn tuân thủ quy ước: chỉ trong bộ nhớ (Blob URL), mất khi rời trang, thu hồi URL khi xoá/rời trang, tối đa 3 đoạn. Ghi rõ dưới nút: "Đoạn quay chỉ nằm trên máy, mất khi rời trang."
 

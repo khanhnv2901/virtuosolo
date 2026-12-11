@@ -506,6 +506,7 @@ export const en: Dictionary = {
     hintHigh: 'Nudge the finger slightly toward the scroll.',
     hintLow: 'Nudge the finger slightly toward the bridge.',
     hintOpen: 'Open string: check your tuning.',
+    hintUnknown: 'Check this note against the drone or the tuner.',
     notEnough: 'Play a few more runs to see which notes tend to drift.',
     practiceNote: 'Practise this note',
     practiceNoteAria: (where: string) => `Practise this note with a drone: ${where}`,

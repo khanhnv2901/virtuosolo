@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getExercises, getLessons, lessonIndex } from '../content/violin'
 import { lessonsVi as lessons } from '../content/violin/vi'
 import type { ExerciseProgress } from './progress'
-import { buildSession, pickReview, type SessionInput } from './session'
+import { buildSession, melodyFamily, pickReview, type SessionInput } from './session'
 
 const done = (...ids: string[]): SessionInput['lessons'] => Object.fromEntries(ids.map((id) => [id, { checks: [], completedAt: '2026-01-01T00:00:00Z' }]))
 const upTo = (lastId: string): SessionInput['lessons'] => {
@@ -50,11 +50,55 @@ describe('buildSession: bước ôn (SPEC §13.3)', () => {
     expect(reviewSteps(buildSession(none, '2026-06-02', 20))).toHaveLength(0)
     expect(buildSession(none, '2026-06-02', 20)).toEqual(buildSession(base, '2026-06-02', 20))
   })
-  it('đến hạn đúng hôm nay thì ôn; bài chưa có lịch (dữ liệu cũ) thì không', () => {
+  it('đến hạn đúng hôm nay thì ôn', () => {
     expect(reviewSteps(buildSession({ lessons: upTo('5.1'), exercises: { [stage3Ex.id]: progressOf('2026-06-02') } }, '2026-06-02', 20))).toHaveLength(1)
+  })
+  it('dữ liệu cũ (chưa có review) được suy từ lượt gần nhất: 0,8 ngày 05-01 → hộp 1, đến hạn từ 05-02', () => {
     const legacy = { ...progressOf('2026-01-01') }
     delete legacy.review
-    expect(reviewSteps(buildSession({ lessons: upTo('5.1'), exercises: { [stage3Ex.id]: legacy } }, '2026-06-02', 20))).toHaveLength(0)
+    const input: SessionInput = { lessons: upTo('5.1'), exercises: { [stage3Ex.id]: legacy } }
+    expect(reviewSteps(buildSession(input, '2026-06-02', 20))[0]).toMatchObject({ ref: stage3Ex.id, reviewBox: 1 })
+    expect(reviewSteps(buildSession(input, '2026-05-01', 20))).toHaveLength(0) // chưa đến hạn
+    // lượt tốt (0,9) → hộp 2, due +2 ngày
+    const good = { ...legacy, last: { accuracy: 0.9, bpm: 60, date: '2026-05-01' } }
+    const g: SessionInput = { lessons: upTo('5.1'), exercises: { [stage3Ex.id]: good } }
+    expect(reviewSteps(buildSession(g, '2026-05-02', 20))).toHaveLength(0)
+    expect(reviewSteps(buildSession(g, '2026-05-03', 20))[0]).toMatchObject({ reviewBox: 2 })
+  })
+  it('bước ôn không trùng bài của khối Bài (kể cả giai điệu cùng họ) ở mọi ngày', () => {
+    const all = (last: string): SessionInput => ({
+      lessons: upTo(last),
+      exercises: Object.fromEntries(getExercises().map((e) => [e.id, progressOf('2026-01-01', 1)])),
+    })
+    let withBoth = 0
+    for (const last of ['4.1', '4.4', '5.1', '5.4', '6.2', '6.4', '7.3', '7.4', '7.5']) {
+      for (let d = 1; d <= 30; d++) {
+        const plan = buildSession(all(last), `2026-06-${String(d).padStart(2, '0')}`, 20)
+        const review = reviewSteps(plan)[0]
+        const piece = plan.steps.find((s) => s.block === 'piece' && s.kind === 'exercise')
+        if (review && piece) {
+          withBoth++
+          expect(melodyFamily(review.ref), `${last} d${d}`).not.toContain(piece.ref)
+        }
+        const refs = plan.steps.filter((s) => s.kind === 'exercise').map((s) => s.ref)
+        expect(refs.length).toBe(new Set(refs).size)
+      }
+    }
+    expect(withBoth).toBeGreaterThan(0)
+    expect(melodyFamily('song-ode-g-pos3')).toEqual(['song-ode-g', 'song-ode-g-pos3', 'song-ode-g-pos3-vib'])
+    expect(melodyFamily('song-twinkle-a')).toEqual(['song-twinkle-a'])
+  })
+  it('bài 7.1/7.2: bước ôn không làm buổi tập dài thêm (tổng phút bằng buổi không có ôn)', () => {
+    const ex = ofStage(3)[0]!
+    for (const done of [upTo('6.4'), upTo('7.1')]) {
+      for (const m of [10, 15, 20, 30]) {
+        const withR = buildSession({ lessons: done, exercises: { [ex.id]: progressOf('2026-01-01') } }, '2026-06-02', m)
+        const without = buildSession({ lessons: done, exercises: {} }, '2026-06-02', m)
+        const sum = (p: typeof withR) => p.steps.reduce((a, s) => a + s.minutes, 0)
+        expect(sum(withR), `${m}`).toBe(sum(without))
+        for (const s of withR.steps) expect(s.minutes).toBeGreaterThanOrEqual(1)
+      }
+    }
   })
   it('không lấy bài của bài đang học hoặc bài sau', () => {
     // đang học 4.x: bài Chặng 4 được giới thiệu ở bài đang học hoặc sau → không ôn

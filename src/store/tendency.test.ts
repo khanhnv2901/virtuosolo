@@ -52,5 +52,8 @@ describe('describeTendency: chữ và gợi ý cố định', () => {
     expect(describeTendency(high!).hint).toBe('Dời ngón một chút về phía cuộn xoắn.')
     const [open] = topTendencies({ '69:A:0': { mean: 15, n: 4 } })
     expect(describeTendency(open!).hint).toBe('Nốt dây buông: kiểm tra lên dây.')
+    // khoá kiểu cũ (chỉ có cao độ): gợi ý trung tính, không bảo dời ngón
+    const [legacy] = topTendencies({ '71': { mean: 15, n: 4 } })
+    expect(describeTendency(legacy!).hint).toBe('Đối chiếu nốt này với Âm nền hoặc máy lên dây.')
   })
 })

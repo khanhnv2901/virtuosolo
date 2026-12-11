@@ -3,7 +3,8 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { lessonIds as allLessonIds } from '../content/violin'
 import type { StageId } from '../music/exercise'
 import type { Lang } from '../i18n'
-import { nextReview } from './review'
+import { VIOLIN_MIDI_MAX, VIOLIN_MIDI_MIN } from '../music/violin'
+import { addDays, nextReview, REVIEW_MAX_FUTURE_DAYS } from './review'
 import { TENDENCY_MEAN_MAX, TENDENCY_N_MAX, updateTendencyAvg } from './tendency'
 
 export type { Lang }
@@ -254,6 +255,12 @@ const isDate = (v: unknown): v is string => {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
 }
 const TENDENCY_KEY_RE = /^\d{1,3}(:[GDAE]:[0-4])?$/
+/** Khoá độ lệch hợp lệ: đúng dạng và cao độ trong tầm đàn (G3…E7). */
+const isTendencyKey = (k: string): boolean => {
+  if (!TENDENCY_KEY_RE.test(k)) return false
+  const midi = Number(k.split(':')[0])
+  return midi >= VIOLIN_MIDI_MIN && midi <= VIOLIN_MIDI_MAX
+}
 export const LOG_ITEMS_MAX = 40
 export const REF_MAX = 80
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -267,14 +274,17 @@ function parseRunSummary(v: unknown): ExerciseRunSummary | null {
 function parseReview(v: unknown): ReviewState | null {
   if (!isRecord(v) || !isDate(v.due)) return null
   const box = v.box
-  return box === 1 || box === 2 || box === 3 || box === 4 || box === 5 ? { box, due: v.due } : null
+  if (!(box === 1 || box === 2 || box === 3 || box === 4 || box === 5)) return null
+  // Ngày đến hạn quá xa trong tương lai (dữ liệu nhập chỉnh tay/đồng hồ sai) bị kéo về tối đa hôm nay + 32 ngày.
+  const limit = addDays(localDateKey(new Date()), REVIEW_MAX_FUTURE_DAYS)
+  return { box, due: v.due > limit ? limit : v.due }
 }
 
 function parseTendencyAvg(v: unknown): Record<string, TendencyAvg> | null {
   if (!isRecord(v)) return null
   const out: Record<string, TendencyAvg> = {}
   for (const [k, e] of Object.entries(v)) {
-    if (!TENDENCY_KEY_RE.test(k) || !isRecord(e) || !isNum(e.mean) || !isNum(e.n)) continue
+    if (!isTendencyKey(k) || !isRecord(e) || !isNum(e.mean) || !isNum(e.n)) continue
     out[k] = {
       mean: Math.round(Math.min(TENDENCY_MEAN_MAX, Math.max(-TENDENCY_MEAN_MAX, e.mean)) * 10) / 10,
       n: Math.min(TENDENCY_N_MAX, Math.max(1, Math.round(e.n))),
@@ -294,7 +304,7 @@ function parseExercises(raw: unknown): Record<string, ExerciseProgress> {
     const tendency: Record<string, number> = {}
     if (isRecord(v.tendency)) {
       for (const [k, c] of Object.entries(v.tendency)) {
-        if (TENDENCY_KEY_RE.test(k) && isNum(c)) tendency[k] = Math.round(c * 10) / 10
+        if (isTendencyKey(k) && isNum(c)) tendency[k] = Math.round(c * 10) / 10
       }
     }
     const history = Array.isArray(v.history) ? v.history.map(parseRunSummary).filter((r): r is ExerciseRunSummary => r !== null).slice(-HISTORY_MAX) : [last]

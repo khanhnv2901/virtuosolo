@@ -95,8 +95,11 @@ test.describe('v0.8 — Các bước nhanh (SPEC §14.4)', () => {
       expect(rect && Math.abs(rect.y + rect.height - 812) < 2).toBe(true)
       expect(await sheet.locator('li').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(19)
       expect(await axeErrors(page, '[data-testid="quick-steps-sheet"]')).toEqual([])
+      // trang phía sau không cuộn được khi tờ dưới mở; trả lại khi đóng
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden')
       await page.keyboard.press('Escape')
       await expect(sheet).toHaveCount(0)
+      expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
       await expect(fab).toBeFocused()
     })
   }

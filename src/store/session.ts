@@ -88,13 +88,16 @@ export interface ReviewCandidate {
 /**
  * Bộ lọc DÙNG CHUNG của `pickReview` và nhãn "Đến hạn ôn" ở thư viện bài tập (SPEC §13.2, §14.5.6): bài tập đã chơi ≥ 1 lần,
  * thuộc bài học TRƯỚC bài đang học (bài của bài đang dở không được ôn), `due` ≤ ngày, và không phải bài rung ngón.
- * Trả về null nếu bài này không thể được ôn hôm nay.
+ * Cũng null khi đang học dưới Chặng 4 (`REVIEW_FROM_STAGE`). Trả về null nếu bài này không thể được ôn hôm nay.
  */
 export function reviewCandidate(progress: SessionInput, exercise: Exercise, dateKey: string): ReviewCandidate | null {
   const p = progress.exercises[exercise.id]
   const review = effectiveReview(p)
   if (!p || !review || review.due > dateKey || exercise.vibrato) return null
   const currentId = currentLessonId(progress, undefined, progress.startStage ?? null)
+  // Buổi tập chỉ có bước ôn từ khi đang học Chặng 4 (§13.3): dưới đó không có bài nào "có thể được ôn", nhãn cũng không hiện.
+  const currentStage = currentId ? (getLesson(currentId)?.stage ?? 7) : 7
+  if (currentStage < REVIEW_FROM_STAGE) return null
   const currentIdx = currentId ? lessonIndex(currentId) : lessonIds.length
   const idx = introducingLessonIndex(exercise.id)
   if (idx === -1 || idx >= currentIdx) return null

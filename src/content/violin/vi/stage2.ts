@@ -13,7 +13,7 @@ export const stage2Lessons: Lesson[] = [
     ],
     quickSteps: [
       'Thả lỏng bàn tay phải, để các ngón cong tự nhiên.',
-      'Ngón cái cong, đầu ngón tì mềm vào chỗ giữa gốc vĩ và thân vĩ.',
+      'Ngón cái cong, đầu ngón tì mềm vào chỗ tiếp giáp giữa gốc vĩ và thân vĩ.',
       'Ngón giữa và ngón áp út ôm qua thân vĩ, đối diện ngón cái.',
       'Ngón trỏ tựa vào thân vĩ ở đốt giữa của ngón, hơi nghiêng.',
       'Ngón út cong, đứng trên đỉnh thân vĩ, chạm nhẹ vào thân.',
@@ -383,8 +383,8 @@ export const stage2Lessons: Lesson[] = [
       'Kéo các mẫu tiết tấu cơ bản trên dây buông, đúng nhịp metronome.',
     ],
     quickSteps: [
-      'Mẫu 1: bốn nốt đen mỗi nhịp, nửa vĩ, kéo xuống rồi đẩy lên xen kẽ.',
-      'Mẫu 2: hai nốt trắng mỗi nhịp, dùng nhiều vĩ hơn.',
+      'Mẫu 1: bốn nốt đen mỗi nhịp, mỗi nốt một phách, nửa vĩ, xuống rồi lên xen kẽ.',
+      'Mẫu 2: hai nốt trắng mỗi nhịp, mỗi nốt hai phách, dùng nhiều vĩ hơn.',
       'Mẫu 3: một nốt tròn mỗi nhịp, dùng cả vĩ, kéo chậm và đều.',
       'Mẫu 4: nốt trắng rồi hai nốt đen (hai phách, một phách, một phách).',
       'Nếu thoải mái, chuyển sang dây D, G, E.',

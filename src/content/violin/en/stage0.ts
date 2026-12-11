@@ -203,7 +203,7 @@ export const stage0LessonsEn: Lesson[] = [
       'Pluck the open string (pull gently, then let go) or play the Tuner’s reference note.',
       'Watch the Tuner: if flat, tune up; if sharp, go below the note, then tune up again.',
       'Turn the fine tuner a little, pluck again and check, until the needle is centered.',
-      'Use a peg only when far off: turn very gently and push the peg in.',
+      'Use a peg only when far off: turn very gently, push it in (never on E: fine tuner only).',
       'Go in the order A, D, G, E; after the E string, check the A string again.',
     ],
     blocks: [

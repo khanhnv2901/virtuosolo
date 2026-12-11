@@ -383,8 +383,8 @@ export const stage2LessonsEn: Lesson[] = [
       'Play basic rhythm patterns on open strings, in time with the metronome.',
     ],
     quickSteps: [
-      'Pattern 1: four quarter notes per measure, half a bow, alternating down and up.',
-      'Pattern 2: two half notes per measure, using more bow.',
+      'Pattern 1: four quarter notes per measure, one beat each, half a bow, down and up.',
+      'Pattern 2: two half notes per measure, two beats each, using more bow.',
       'Pattern 3: one whole note per measure, whole bow, slow and even.',
       'Pattern 4: a half note then two quarter notes (two beats, one, one).',
       'When you feel comfortable, move on to the D, G and E strings.',

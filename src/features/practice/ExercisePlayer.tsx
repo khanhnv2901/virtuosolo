@@ -7,7 +7,7 @@ import { summarize, type NoteResult, type RunSummary } from '../../audio/pitch/s
 import { Drone } from '../../audio/synth/synth'
 import { useMicPitch } from '../../audio/useMicPitch'
 import { useWakeLock } from '../../audio/useWakeLock'
-import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, ControlTray, InfoIcon, InstrumentFaceplate, Notice, PlayIcon, Segmented, Slider, StopIcon, TendencyList, Toggle } from '../../design'
+import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, ChevronRightIcon, ControlTray, InfoIcon, InstrumentFaceplate, Notice, PlayIcon, Segmented, Slider, StopIcon, TendencyList, Toggle, useMedia } from '../../design'
 import { t } from '../../i18n'
 import { barCount, sliceBars, toAbc, tonicMidi, type BarSlice, type Exercise } from '../../music/exercise'
 import { midiToHz } from '../../music/notes'
@@ -40,7 +40,7 @@ interface Live {
 function shortcutBlocked(target: EventTarget | null, key: string): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
-  const always = 'input,textarea,select,dialog,[contenteditable],[role=slider],[role=radio],[role=radiogroup],[role=tab],[role=tablist],[role=textbox],[role=listbox],[role=menu],[role=dialog],[role=alertdialog]'
+  const always = 'input,textarea,select,dialog,[contenteditable],[role=slider],[role=switch],[role=checkbox],[role=spinbutton],[role=radio],[role=radiogroup],[role=tab],[role=tablist],[role=textbox],[role=listbox],[role=menu],[role=dialog],[role=alertdialog]'
   if (target.closest(always)) return true
   // Space/Enter kích hoạt nút, liên kết, tóm tắt đang có tiêu điểm: để trình duyệt làm việc đó.
   if ((key === ' ' || key === 'Enter') && target.closest('button,a[href],summary,[role=button]')) return true
@@ -86,8 +86,10 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const [loopBpmPick, setLoopBpmPick] = useState<number | null>(null)
   const [runKind, setRunKind] = useState<RunKind>('full')
   const [loopRound, setLoopRound] = useState(0)
-  const [loopReport, setLoopReport] = useState<{ round: number; range: string; pct: number; trend?: string } | null>(null)
+  const [loopReport, setLoopReport] = useState<{ round: number; range: string; pct: number; trend?: string; neutral?: boolean } | null>(null)
   const [practiceDrone, setPracticeDrone] = useState(false)
+  const [loopOpen, setLoopOpen] = useState(false)
+  const narrowScreen = useMedia('(max-width: 767px)')
 
   const runnerRef = useRef<ExerciseRunner | null>(null)
   const scoreRef = useRef<ScoreHandle>(null)
@@ -105,6 +107,9 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const lastKindRef = useRef<RunKind>('full')
   const roundRef = useRef(1)
   const finishRoundRef = useRef<() => void>(() => {})
+  const canStartRef = useRef(false)
+  /** Âm nền do "Luyện ô này" bật: tắt khi vòng lặp dừng */
+  const practiceDroneRef = useRef(false)
   const stopRef = useRef<() => void>(() => {})
   const startDelay: StartDelay = settings.startDelaySec ?? 0
   const reportHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -168,6 +173,11 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     (reason: StopReason) => {
       delayCancelRef.current?.()
       cleanupRun()
+      if (practiceDroneRef.current) {
+        practiceDroneRef.current = false
+        droneRef.current?.stop()
+        setDroneOn(false)
+      }
       setPhase('ready')
       setStopReason(reason)
       setCountBeat(0)
@@ -365,11 +375,17 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     if (!listen) {
       const summary = summarize(results, { tolGood })
       if (summary.scored > 0 && summary.counts.missed < summary.scored) {
+        // Vẫn ghi độ lệch; riêng "Tự nghe" không hiện kết quả từng vòng (người học tự đánh giá trước, như lượt đầy đủ).
         recordLoop(exercise.id, summary.meanByKey)
-        const rep = buildReport(cfg.slice.exercise, cfg.bpm, results, summary)
         const range = t.practice.loopRange(cfg.from, cfg.to)
-        setLoopReport({ round, range, pct: rep.accuracyPct, trend: rep.trends[0] })
-        setAnnounce(t.practice.loopReportLine(round, range, rep.accuracyPct))
+        if (modeRef.current === 'self') {
+          setLoopReport({ round, range, pct: 0, neutral: true })
+          setAnnounce(t.practice.loopRoundDone(round))
+        } else {
+          const rep = buildReport(cfg.slice.exercise, cfg.bpm, results, summary)
+          setLoopReport({ round, range, pct: rep.accuracyPct, trend: rep.trends[0] })
+          setAnnounce(t.practice.loopReportLine(round, range, rep.accuracyPct))
+        }
       }
     }
     roundRef.current = round + 1
@@ -440,18 +456,27 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       if (!(k === ' ' || k === 'Enter' || k === 'PageDown' || k === 'PageUp' || k === 'ArrowRight' || k === 'ArrowLeft')) return
       if (shortcutBlocked(e.target, k)) return
       const active = phaseRef.current === 'delay' || phaseRef.current === 'countin' || phaseRef.current === 'playing'
-      const start = k === 'PageDown' || k === 'ArrowRight' || k === 'Enter' || (k === ' ' && !active)
-      const stop = k === 'PageUp' || k === 'ArrowLeft' || (k === ' ' && active)
-      e.preventDefault()
-      // Bắt đầu lại đúng kiểu lượt vừa rồi (cả bài hoặc lặp đoạn).
-      if (start && !active && !startingRef.current) void beginRef.current(lastKindRef.current)
-      else if (stop && active) stopRef.current()
+      if (active) {
+        // Đang chạy: Space, PageUp, ← dừng. Phím khác (PageDown, →, Enter) không làm gì và KHÔNG bị chặn (trang vẫn cuộn được).
+        if (k === ' ' || k === 'PageUp' || k === 'ArrowLeft') {
+          e.preventDefault()
+          stopRef.current()
+        }
+        return
+      }
+      // Đang nghỉ: Space, PageDown, →, Enter làm đúng việc của nút chính đang hiện (cả bài hoặc lặp đoạn), và theo cùng điều kiện
+      // bật/tắt của nút đó (vd. micro bị chặn thì không xin lại). PageUp/← lúc nghỉ không làm gì và không bị chặn.
+      if ((k === ' ' || k === 'PageDown' || k === 'ArrowRight' || k === 'Enter') && canStartRef.current && !startingRef.current) {
+        e.preventDefault()
+        void beginRef.current(lastKindRef.current)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [compact])
 
   async function toggleDrone(on: boolean) {
+    practiceDroneRef.current = false
     if (!on) {
       stopDrone()
       return
@@ -485,7 +510,10 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
   const micErrors = mic.state === 'denied' || mic.state === 'no-device' || mic.state === 'unsupported' || mic.state === 'error'
   const needsMic = mode !== 'listen'
-  const canStart = phase === 'ready' || phase === 'report' || phase === 'selfcheck'
+  const canStart = (phase === 'ready' || phase === 'report' || phase === 'selfcheck') && !(needsMic && micErrors)
+  useEffect(() => {
+    canStartRef.current = canStart
+  })
   const keyName = t.practice.keyNames[exercise.key] ?? exercise.key
   // Đang lặp một đoạn: phần ngoài đoạn mờ đi.
   const dim = useMemo(() => (running && runKind === 'loop' && slice ? { from: slice.offset, to: slice.offset + slice.exercise.notes.length - 1 } : null), [running, runKind, slice])
@@ -496,7 +524,10 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     setLoopFrom(p.bar)
     setLoopTo(p.bar)
     setLoopBpmPick(p.bpm)
-    if (practiceDrone && !droneOn) void toggleDrone(true)
+    if (practiceDrone && !droneOn) {
+      void toggleDrone(true)
+      practiceDroneRef.current = true
+    }
     void begin('loop', { from: p.bar, to: p.bar, bpm: p.bpm })
   }
 
@@ -545,8 +576,18 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
         {phase === 'report' && <p className="mt-1 text-sm text-ink-soft">{t.practice.legend}</p>}
         {total >= 2 && (
           <fieldset disabled={running} data-testid="loop-panel" className="mt-3 space-y-2 border-0 border-t border-line p-0 pt-3">
-            <legend className="float-left mb-2 w-full font-semibold">{t.practice.loopTitle}</legend>
-            <div className="clear-both flex flex-wrap items-end gap-x-4 gap-y-3">
+            {narrowScreen ? (
+              <legend className="float-left w-full font-semibold">
+                <button type="button" aria-expanded={loopOpen} aria-controls="loop-body" onClick={() => setLoopOpen((o) => !o)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left font-semibold">
+                  {t.practice.loopTitle}
+                  <ChevronRightIcon size={18} className={loopOpen ? 'rotate-90' : ''} />
+                </button>
+              </legend>
+            ) : (
+              <legend className="float-left mb-2 w-full font-semibold">{t.practice.loopTitle}</legend>
+            )}
+            <div id="loop-body" hidden={narrowScreen && !loopOpen} className="clear-both space-y-2">
+            <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
               <label className="flex items-center gap-2">
                 <span>{t.practice.loopFrom}</span>
                 <select
@@ -591,6 +632,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
             </div>
             <Slider label={t.practice.loopTempo} value={loopBpm} min={exercise.bpmMin} max={exercise.bpmMax} onChange={setLoopBpmPick} format={t.practice.tempoValue} />
             <p className="text-sm text-ink-soft">{t.practice.loopHint}</p>
+            </div>
           </fieldset>
         )}
       </InstrumentFaceplate>
@@ -603,9 +645,16 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
               {t.practice.stop}
             </Button>
           ) : (
-            <Button size="lg" disabled={!canStart || (needsMic && micErrors)} onClick={() => void begin('full')} icon={<PlayIcon />}>
-              {phase === 'report' || phase === 'selfcheck' || stopReason ? t.practice.again : mode === 'listen' ? t.practice.startListen : t.practice.start}
-            </Button>
+            <>
+              <Button size="lg" disabled={!canStart} onClick={() => void begin(runKind)} icon={<PlayIcon />} data-testid="primary-start">
+                {runKind === 'loop' ? t.practice.loopAgain : phase === 'report' || phase === 'selfcheck' || stopReason ? t.practice.again : mode === 'listen' ? t.practice.startListen : t.practice.start}
+              </Button>
+              {runKind === 'loop' && (
+                <Button size="lg" variant="secondary" disabled={!canStart} onClick={() => void begin('full')}>
+                  {t.practice.playFull}
+                </Button>
+              )}
+            </>
           )}
           {running && runKind === 'loop' && (
             <p className="font-semibold" data-testid="loop-status">
@@ -635,9 +684,18 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       {loopReport && (
         <Card className="space-y-1" data-testid="loop-report" aria-labelledby="loop-report-title">
           <h2 id="loop-report-title">{t.practice.loopReportTitle}</h2>
-          <p className="font-display text-xl">{t.practice.loopReportLine(loopReport.round, loopReport.range, loopReport.pct)}</p>
-          <p>{loopReport.trend ?? t.practice.noTrends}</p>
-          <p className="text-sm text-ink-soft">{t.practice.loopNote}</p>
+          {loopReport.neutral ? (
+            <>
+              <p className="font-display text-xl">{t.practice.loopRoundDone(loopReport.round)}</p>
+              <p className="text-sm text-ink-soft">{t.practice.loopSelfNote}</p>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-xl">{t.practice.loopReportLine(loopReport.round, loopReport.range, loopReport.pct)}</p>
+              <p>{loopReport.trend ?? t.practice.noTrends}</p>
+              <p className="text-sm text-ink-soft">{t.practice.loopNote}</p>
+            </>
+          )}
         </Card>
       )}
 

@@ -268,9 +268,9 @@ export const stage1LessonsEn: Lesson[] = [
       'Keep your thumb roughly opposite your index finger, with your elbow under the violin.',
     ],
     quickSteps: [
-      'The neck rests lightly by your index finger’s base, with a small gap at the thumb web.',
+      'The neck rests lightly on your index finger’s base and thumb tip; leave a gap at the web.',
       'Keep your wrist straight and in line with your forearm, not bent in.',
-      'Thumb opposite the index finger, soft and slightly curved, not pressing hard.',
+      'Thumb opposite, around the index finger: soft, slightly curved, not pressing hard.',
       'Other fingers curve naturally and hover above the strings, not pressing.',
       'Bring your left elbow in under the violin, not sticking out to the side.',
     ],

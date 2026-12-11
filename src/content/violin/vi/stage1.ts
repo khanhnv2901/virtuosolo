@@ -268,9 +268,9 @@ export const stage1Lessons: Lesson[] = [
       'Giữ ngón cái đối diện khoảng ngón trỏ, khuỷu tay ở dưới thân đàn.',
     ],
     quickSteps: [
-      'Cần đàn tựa nhẹ cạnh gốc ngón trỏ, chừa khoảng trống ở kẽ ngón cái–trỏ.',
+      'Cần đàn tựa nhẹ vào cạnh gốc ngón trỏ và đầu ngón cái; chừa khoảng trống ở kẽ tay.',
       'Cổ tay giữ thẳng với cẳng tay, không gập vào để đỡ cần đàn.',
-      'Ngón cái ở phía đối diện ngón trỏ, mềm và hơi cong, không ấn mạnh.',
+      'Ngón cái ở phía đối diện, khoảng ngón trỏ: mềm, hơi cong, không ấn mạnh.',
       'Các ngón còn lại hơi cong, treo nhẹ phía trên dây, chưa bấm.',
       'Khuỷu tay trái đưa vào dưới thân đàn, không để tay giơ ra ngoài.',
     ],

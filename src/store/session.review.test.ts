@@ -175,6 +175,11 @@ describe('reviewCandidate: bộ lọc chung của bước ôn và nhãn "Đến 
     const input: SessionInput = { lessons: upTo('7.5'), exercises: { [vib.id]: progressOf('2026-01-01') } }
     expect(reviewCandidate(input, vib, date)).toBeNull()
   })
+  it('đang học dưới Chặng 4 → không bài nào đủ điều kiện (cùng điều kiện với việc buổi tập không có bước ôn)', () => {
+    const input: SessionInput = { lessons: upTo('3.5'), exercises: { [stage3Ex.id]: progressOf('2026-01-01') } }
+    expect(reviewCandidate(input, stage3Ex, date)).toBeNull()
+    expect(reviewCandidate({ ...input, lessons: upTo('4.1') }, stage3Ex, date)).not.toBeNull()
+  })
   it('nhất quán: mọi bài mà pickReview chọn đều là reviewCandidate', () => {
     const exercises: Record<string, ExerciseProgress> = {}
     for (const e of getExercises()) exercises[e.id] = progressOf('2026-01-01')

@@ -58,6 +58,9 @@ export function QuickSteps({ steps }: { steps: readonly string[] }) {
   useEffect(() => {
     if (!sheet) return
     closeRef.current?.focus()
+    // Khoá cuộn trang phía sau tờ dưới, trả lại như cũ khi đóng/gỡ.
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -70,7 +73,10 @@ export function QuickSteps({ steps }: { steps: readonly string[] }) {
       }
     }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
   }, [sheet])
 
   return (

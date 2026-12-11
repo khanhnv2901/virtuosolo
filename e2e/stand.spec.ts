@@ -95,7 +95,9 @@ test.describe('v0.8 — lặp một đoạn', () => {
     await expect(page.getByText(/Tập riêng ô 1 với drone La/)).toBeVisible()
     expect(await history(page, 'a-string-a-b')).toBe(1)
 
+    await page.getByRole('checkbox', { name: /Kèm âm nền/ }).check()
     await page.getByRole('button', { name: 'Luyện ô này', exact: true }).click()
+    await expect(page.getByRole('switch', { name: /Drone chủ âm/ })).toBeChecked()
     const status = page.getByTestId('loop-status')
     await expect(status).toContainText('Vòng 1 · ô 1 ·')
     const bpm = Number(/(\d+) BPM/.exec((await status.textContent()) ?? '')?.[1])
@@ -109,8 +111,17 @@ test.describe('v0.8 — lặp một đoạn', () => {
 
     // sang vòng 2 (không đóng micro), báo cáo ngắn của vòng 1
     await expect(status).toContainText('Vòng 2', { timeout: 30_000 })
-    await expect(page.getByTestId('loop-report')).toContainText('Vòng 1 (ô 1)')
+    // "Tự nghe": vòng lặp không lộ kết quả (không phần trăm, không nốt lệch) nhưng độ lệch vẫn được ghi
+    const report = page.getByTestId('loop-report')
+    await expect(report).toContainText('Vòng 1 xong')
+    await expect(report).not.toContainText('%')
+    await expect(report).not.toContainText('Vòng 1 (ô 1)')
     await stopButton(page).click()
+    // âm nền do "Luyện ô này" bật thì tắt khi vòng lặp dừng
+    await expect(page.getByRole('switch', { name: /Drone chủ âm/ })).not.toBeChecked()
+    // nút chính giờ là "Lặp lại đoạn" (Space/PageDown làm đúng việc của nút này); "Chơi cả bài" ở bên cạnh
+    await expect(page.getByTestId('primary-start')).toHaveText('Lặp lại đoạn')
+    await expect(page.getByRole('button', { name: 'Chơi cả bài' })).toBeVisible()
     await expect(stopButton(page)).toHaveCount(0)
 
     expect(await history(page, 'a-string-a-b')).toBe(1)
@@ -133,5 +144,80 @@ test.describe('v0.8 — lặp một đoạn', () => {
     await page.getByTestId('loop-start').click()
     await expect(page.getByTestId('loop-status')).toContainText('ô 2–3', { timeout: 15_000 })
     await stopButton(page).click()
+  })
+})
+
+test.describe('v0.8 — phím tắt: không nuốt phím khi không làm gì; theo nút chính', () => {
+  test('nghỉ: PageUp/← không bị chặn; chạy: PageDown/Enter không bị chặn; Space bắt đầu và dừng bị chặn', async ({ page }) => {
+    await ready(page, 'open-a-quarters')
+    await maxTempo(page)
+    const press = (key: string) =>
+      page.evaluate((k) => {
+        const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })
+        window.dispatchEvent(e)
+        return e.defaultPrevented
+      }, key)
+    expect(await press('PageUp')).toBe(false)
+    expect(await press('ArrowLeft')).toBe(false)
+    expect(await press(' ')).toBe(true) // bắt đầu
+    await expect(stopButton(page)).toBeVisible({ timeout: 15_000 })
+    expect(await press('PageDown')).toBe(false)
+    expect(await press('Enter')).toBe(false)
+    expect(await press('ArrowRight')).toBe(false)
+    expect(await press('PageUp')).toBe(true) // dừng
+    await expect(stopButton(page)).toHaveCount(0)
+  })
+
+  test('nút công tắc: mũi tên không bắt đầu bài (công tắc dùng phím)', async ({ page }) => {
+    await ready(page, 'open-a-quarters')
+    await page.getByRole('switch', { name: /Tiếng metronome/ }).focus()
+    await page.keyboard.press('ArrowRight')
+    await page.waitForTimeout(600)
+    await expect(stopButton(page)).toHaveCount(0)
+  })
+
+  test('sau vòng lặp, Space/PageDown lặp lại đoạn (đúng nút chính); "Chơi cả bài" bắt đầu cả bài', async ({ page }) => {
+    await ready(page, 'a-string-a-b')
+    await maxTempo(page)
+    await page.getByTestId('loop-from').selectOption('2')
+    await page.getByTestId('loop-to').selectOption('2')
+    await page.getByTestId('loop-start').click()
+    await expect(page.getByTestId('loop-status')).toContainText('ô 2', { timeout: 15_000 })
+    await stopButton(page).click()
+    await expect(page.getByTestId('primary-start')).toHaveText('Lặp lại đoạn')
+    await page.locator('body').click({ position: { x: 5, y: 5 } })
+    await page.keyboard.press('PageDown')
+    await expect(page.getByTestId('loop-status')).toContainText('ô 2', { timeout: 15_000 })
+    await stopButton(page).click()
+    await page.getByRole('button', { name: 'Chơi cả bài' }).click()
+    await expect(stopButton(page)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('loop-status')).toHaveCount(0)
+    await stopButton(page).click()
+    await expect(page.getByTestId('primary-start')).not.toHaveText('Lặp lại đoạn')
+  })
+
+  test('"Nhìn": vòng lặp hiện phần trăm của vòng', async ({ page }) => {
+    await ready(page, 'a-string-a-b')
+    await maxTempo(page)
+    await page.getByRole('radio', { name: 'Nhìn', exact: true }).click()
+    await page.getByTestId('loop-start').click()
+    await expect(page.getByTestId('loop-report')).toContainText('Vòng 1 (ô 1–4)', { timeout: 40_000 })
+    await expect(page.getByTestId('loop-report')).toContainText('%')
+    await stopButton(page).click()
+  })
+})
+
+test.describe('v0.8 — bảng lặp đoạn thu gọn trên màn hẹp', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+  test('mặc định thu gọn ở 390 px; mở bằng "Lặp một đoạn"', async ({ page }) => {
+    await ready(page, 'a-string-a-b')
+    const toggle = page.getByRole('button', { name: 'Lặp một đoạn' })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByTestId('loop-start')).toBeHidden()
+    // nút Bắt đầu thấy được ngay, không bị bảng lặp đẩy xuống
+    await expect(page.getByTestId('primary-start')).toBeInViewport({ ratio: 1 })
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByTestId('loop-start')).toBeVisible()
   })
 })

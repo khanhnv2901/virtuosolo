@@ -203,7 +203,7 @@ export const stage0Lessons: Lesson[] = [
       'Gảy dây buông (kéo nhẹ rồi thả) hoặc nghe nốt mẫu của tuner.',
       'Xem tuner: thấp thì vặn lên; cao thì hạ xuống rồi vặn lên lại từ dưới.',
       'Vặn chốt chỉnh tinh một chút, gảy lại, xem lại cho đến khi kim ở giữa.',
-      'Chỉ khi lệch nhiều mới dùng trục: vặn rất nhẹ và ấn trục vào.',
+      'Lệch nhiều mới dùng trục: vặn rất nhẹ, ấn trục vào (dây Mi: chỉ dùng chốt chỉnh tinh).',
       'Theo thứ tự dây A, D, G, E; xong dây E thì kiểm tra lại dây A.',
     ],
     blocks: [

@@ -16,7 +16,7 @@ test.describe('English (SPEC §10.3)', () => {
     // áp dụng ngay
     await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page).toHaveTitle(/teach yourself violin/)
+    await expect(page).toHaveTitle(/Settings — Virtuosolo/)
     const nav = page.getByRole('navigation', { name: 'Main navigation' }).first()
     await expect(nav.getByRole('link', { name: 'Today' })).toBeVisible()
     await expect(nav.getByRole('link', { name: 'Learn' })).toBeVisible()

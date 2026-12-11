@@ -284,7 +284,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             <p className="font-display text-lg text-ink-soft">
               {fmtString(manualString.id)} · {manualString.noteName}
             </p>
-            <Button className="mt-4" size="lg" onClick={() => void toggleDrone()} aria-pressed={droneOn} icon={droneOn ? <StopIcon /> : <PlayIcon />}>
+            <Button className="mt-4" size="lg" onClick={() => void toggleDrone()} icon={droneOn ? <StopIcon /> : <PlayIcon />}>
               {droneOn ? t.tuner.listenStop : t.tuner.listenStart}
             </Button>
             <p role="status" className="mt-3 text-sm text-ink-soft">
@@ -400,13 +400,15 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
             const showRefBtn = feedback !== 'listen'
             const body = (
               <>
-                <span className="font-num text-3xl leading-none sm:text-4xl">{s.id}</span>
+                <span className="font-num text-3xl leading-none sm:text-4xl">{s.id}</span>{' '}
                 <span className="text-xs text-ink-soft">
                   {fmtString(s.id)} · {s.noteName}
                 </span>
               </>
             )
             const chosen = manualSelect && manualId === s.id
+            // Tên truy cập phải chứa đúng chữ đang hiện trên nút (WCAG 2.5.3).
+            const visibleName = `${s.id} ${fmtString(s.id)} · ${s.noteName}`
             const cls = [
               'flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 border-2 px-1 py-2 transition-colors',
               showRefBtn ? 'rounded-t-[var(--radius-md)]' : 'rounded-[var(--radius-md)]',
@@ -423,7 +425,7 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   type="button"
                   className={cls}
                   aria-pressed={manualSelect ? chosen : undefined}
-                  aria-label={manualSelect ? t.tuner.stringButton(fmtString(s.id), s.noteName) : t.tuner.pickString(fmtString(s.id), s.noteName) + (detected ? t.tuner.detectedSuffix : '')}
+                  aria-label={manualSelect ? t.tuner.stringButton(visibleName) : t.tuner.pickString(visibleName) + (detected ? t.tuner.detectedSuffix : '')}
                   onClick={() => selectString(s.id)}
                 >
                   {body}

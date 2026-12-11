@@ -83,7 +83,7 @@ export const vi = {
     stringsLabel: 'Bốn dây buông',
     playReference: 'Nghe âm mẫu',
     stopReference: 'Dừng âm mẫu',
-    referenceFor: (solfege: string, note: string) => `Âm mẫu dây ${solfege} (${note})`,
+    referenceFor: (solfege: string, note: string) => `Nghe âm mẫu dây ${solfege} (${note})`,
     inTune: 'Chuẩn rồi',
     lockedInTune: 'Đã chuẩn ổn định',
     hzValue: (hz: number) => `${hz.toFixed(1)} Hz`,
@@ -116,11 +116,11 @@ export const vi = {
     safetyTitle: 'Lên dây an toàn',
     safetyBody:
       'Ưu tiên chốt chỉnh tinh. Chỉ dùng trục khi lệch nhiều, vặn từng chút và vừa vặn vừa ấn trục vào. Luôn đưa dây lên tới nốt từ phía dưới (nếu lỡ vặn quá thì hạ xuống dưới nốt rồi lên lại), theo thứ tự La → Rê → Sol → Mi, và giữ mặt xa dây Mi.',
-    stringButton: (solfege: string, note: string) => `Dây ${solfege}, ${note}`,
+    stringButton: (visible: string) => visible,
     stringName: (id: string, solfege: string) => `${id} (${solfege})`,
     introListen: 'Chọn một dây rồi bật âm nền; kéo dây buông của bạn cạnh nó và nghe cho hai âm trùng nhau.',
     introSelf: 'Kéo hoặc gảy một dây buông. Kim ẩn khi bạn chơi; dừng một nhịp để xem dây đang thấp hay cao.',
-    pickString: (solfege: string, note: string) => `Chọn dây ${solfege} (${note}) để lên dây`,
+    pickString: (visible: string) => `${visible} — chọn dây để lên dây`,
   },
   metronome: {
     title: 'Metronome',

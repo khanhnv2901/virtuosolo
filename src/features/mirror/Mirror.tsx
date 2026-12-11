@@ -159,8 +159,9 @@ export function Mirror({ initialGuide = 'front', lessonId, compact = false }: Mi
                 </div>
               )}
               {rec === 'countdown' && (
-                <div className="absolute inset-0 grid place-items-center bg-black/45" role="status" aria-live="assertive" aria-label={t.mirror.countdownAria(recorder.countdown)}>
-                  <span className="font-num text-[10rem] font-bold leading-none text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.8)]" data-testid="countdown">
+                <div className="absolute inset-0 grid place-items-center bg-black/45" role="status" aria-live="polite">
+                  <span className="sr-only">{t.mirror.countdownAria(recorder.countdown)}</span>
+                  <span aria-hidden="true" className="font-num text-[10rem] font-bold leading-none text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.8)]" data-testid="countdown">
                     {recorder.countdown}
                   </span>
                 </div>

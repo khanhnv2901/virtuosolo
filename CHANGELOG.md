@@ -4,8 +4,10 @@
 
 ## [Chưa phát hành]
 
+## [0.6.1] - 2026-12-11
+
 ### Trợ năng
-- **Rà soát WCAG 2.2 AA lần đầu**: thêm kiểm thử axe (`@axe-core/playwright`, chỉ ở môi trường phát triển) chạy trên mọi trang và công cụ, tiếng Việt và tiếng Anh, giao diện sáng và tối, ở 375 px và 1280 px; thêm kiểm thử e2e cho đường đi bằng bàn phím và độ tiết lưu của vùng đọc trực tiếp.
+- **Rà soát WCAG 2.2 AA lần đầu**: thêm kiểm thử axe (`@axe-core/playwright`, chỉ ở môi trường phát triển) chạy trên mọi trang và công cụ ở tiếng Việt, giao diện sáng, và trên một bộ trang đại diện ở tiếng Anh và giao diện tối, ở 375 px và 1280 px; thêm kiểm thử e2e cho đường đi bằng bàn phím và độ tiết lưu của vùng đọc trực tiếp.
 - Mỗi trang có tiêu đề tab riêng (`<title>` theo h1); khi đổi trang bằng điều hướng trong app, tiêu điểm chuyển về tiêu đề trang để trình đọc màn hình đọc trang mới.
 - Nút chọn dây của tuner, vị trí trên cần đàn và nút "Nghe" âm mẫu có tên truy cập chứa đúng chữ đang hiện trên nút (WCAG 2.5.3). Chữ trong hình của cần đàn không còn bị đọc đôi.
 - Nút bắt đầu/dừng (metronome, drone, tuner, máy đo rung ngón) bỏ `aria-pressed` thừa, vì tên nút đã đổi theo trạng thái.

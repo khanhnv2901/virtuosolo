@@ -3,6 +3,8 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { lessonIds as allLessonIds } from '../content/violin'
 import type { StageId } from '../music/exercise'
 import type { Lang } from '../i18n'
+import { nextReview } from './review'
+import { TENDENCY_MEAN_MAX, TENDENCY_N_MAX, updateTendencyAvg } from './tendency'
 
 export type { Lang }
 
@@ -57,6 +59,18 @@ export interface ExerciseRunSummary {
   date: string
 }
 
+/** Lịch ôn giãn cách (SPEC §13.2): hộp 1–5 và ngày đến hạn YYYY-MM-DD */
+export interface ReviewState {
+  box: 1 | 2 | 3 | 4 | 5
+  due: string
+}
+
+/** Độ lệch gộp qua nhiều lượt (SPEC §13.4): trung bình trượt mũ (cent, có dấu) và số lượt góp vào (≤ 99) */
+export interface TendencyAvg {
+  mean: number
+  n: number
+}
+
 export interface ExerciseProgress {
   runs: number
   best: ExerciseRunSummary
@@ -65,6 +79,10 @@ export interface ExerciseProgress {
   tendency: Record<string, number>
   /** Tóm tắt các lượt gần nhất (cũ → mới), tối đa HISTORY_MAX — dùng vẽ đường xu hướng. Không lưu khung cao độ. */
   history: ExerciseRunSummary[]
+  /** Tuỳ chọn (dữ liệu cũ không có): lịch ôn giãn cách */
+  review?: ReviewState
+  /** Tuỳ chọn (dữ liệu cũ không có): độ lệch gộp qua nhiều lượt theo khoá "midi:dây:ngón" */
+  tendencyAvg?: Record<string, TendencyAvg>
 }
 
 export interface LogItem {
@@ -246,6 +264,25 @@ function parseRunSummary(v: unknown): ExerciseRunSummary | null {
   return { accuracy: clamp01(v.accuracy), bpm: Math.round(v.bpm), date: v.date }
 }
 
+function parseReview(v: unknown): ReviewState | null {
+  if (!isRecord(v) || !isDate(v.due)) return null
+  const box = v.box
+  return box === 1 || box === 2 || box === 3 || box === 4 || box === 5 ? { box, due: v.due } : null
+}
+
+function parseTendencyAvg(v: unknown): Record<string, TendencyAvg> | null {
+  if (!isRecord(v)) return null
+  const out: Record<string, TendencyAvg> = {}
+  for (const [k, e] of Object.entries(v)) {
+    if (!TENDENCY_KEY_RE.test(k) || !isRecord(e) || !isNum(e.mean) || !isNum(e.n)) continue
+    out[k] = {
+      mean: Math.round(Math.min(TENDENCY_MEAN_MAX, Math.max(-TENDENCY_MEAN_MAX, e.mean)) * 10) / 10,
+      n: Math.min(TENDENCY_N_MAX, Math.max(1, Math.round(e.n))),
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null
+}
+
 function parseExercises(raw: unknown): Record<string, ExerciseProgress> {
   const out: Record<string, ExerciseProgress> = {}
   if (!isRecord(raw)) return out
@@ -261,7 +298,12 @@ function parseExercises(raw: unknown): Record<string, ExerciseProgress> {
       }
     }
     const history = Array.isArray(v.history) ? v.history.map(parseRunSummary).filter((r): r is ExerciseRunSummary => r !== null).slice(-HISTORY_MAX) : [last]
-    out[id] = { runs: Math.round(v.runs), best, last, tendency, history: history.length > 0 ? history : [last] }
+    const entry: ExerciseProgress = { runs: Math.round(v.runs), best, last, tendency, history: history.length > 0 ? history : [last] }
+    const review = parseReview(v.review)
+    if (review) entry.review = review
+    const avg = parseTendencyAvg(v.tendencyAvg)
+    if (avg) entry.tendencyAvg = avg
+    out[id] = entry
   }
   return out
 }
@@ -363,7 +405,9 @@ export interface ExerciseRunInput {
 /** Hàm thuần: cập nhật bản ghi của một bài tập với một lượt vừa chơi. */
 export function applyExerciseRun(prev: ExerciseProgress | undefined, run: ExerciseRunInput, date: string): ExerciseProgress {
   const summary: ExerciseRunSummary = { accuracy: clamp01(run.accuracy), bpm: Math.round(run.bpm), date }
-  if (!prev) return { runs: 1, best: summary, last: summary, tendency: { ...run.tendency }, history: [summary] }
+  const review = nextReview(prev, summary.accuracy, date)
+  const tendencyAvg = updateTendencyAvg(prev?.tendencyAvg, run.tendency)
+  if (!prev) return { runs: 1, best: summary, last: summary, tendency: { ...run.tendency }, history: [summary], review, tendencyAvg }
   const better = summary.accuracy > prev.best.accuracy || (summary.accuracy === prev.best.accuracy && summary.bpm > prev.best.bpm)
   return {
     runs: prev.runs + 1,
@@ -371,6 +415,8 @@ export function applyExerciseRun(prev: ExerciseProgress | undefined, run: Exerci
     last: summary,
     tendency: { ...run.tendency },
     history: [...prev.history, summary].slice(-HISTORY_MAX),
+    review,
+    tendencyAvg,
   }
 }
 

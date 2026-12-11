@@ -173,6 +173,7 @@ export const vi = {
     nowPlaying: 'Đang phát',
     tip: 'Mẹo: kéo dây buông cùng tên với drone và lắng nghe — hai âm trùng nhau thì nghe tròn và "đặc" lại.',
     noAudio: 'Trình duyệt không hỗ trợ phát âm thanh (Web Audio).',
+    practiceTip: 'Luyện một nốt: chơi nốt này thật dài cùng âm nền cho đến khi hết "đập" (tiếng rung phách).',
   },
   fingerboard: {
     title: 'Bản đồ cần đàn',
@@ -371,6 +372,7 @@ export const vi = {
   practice: {
     title: 'Luyện tập',
     libraryTitle: 'Thư viện bài tập',
+    dueForReview: 'Đến hạn ôn',
     libraryIntro: 'Chơi cùng bản nhạc: con trỏ chạy theo nhịp, máy nghe cao độ của bạn và cho xem báo cáo sau mỗi lượt. Bắt đầu thật chậm.',
     kinds: { open: 'Dây buông', pattern: 'Mẫu ngón', scale: 'Âm giai', arpeggio: 'Hợp âm rải', song: 'Giai điệu' },
     kindFilterLabel: 'Lọc theo loại',
@@ -481,6 +483,19 @@ export const vi = {
     bestSoFar: (pct: number) => `Kỷ lục của bạn: ${pct}%`,
     toLibrary: 'Thư viện bài tập',
   },
+  tendency: {
+    title: 'Nốt hay lệch qua nhiều lượt',
+    where: (note: string, str: string | undefined, finger: number | undefined) =>
+      [note, str ? `dây ${str}` : '', finger === undefined ? '' : finger === 0 ? 'dây buông' : `ngón ${finger}`].filter(Boolean).join(' · '),
+    high: (c: number) => `↓ thường cao ${c} cent`,
+    low: (c: number) => `↑ thường thấp ${c} cent`,
+    hintHigh: 'Dời ngón một chút về phía cuộn xoắn.',
+    hintLow: 'Dời ngón một chút về phía ngựa đàn.',
+    hintOpen: 'Nốt dây buông: kiểm tra lên dây.',
+    notEnough: 'Chơi thêm vài lượt để thấy nốt nào hay lệch.',
+    practiceNote: 'Luyện nốt này',
+    practiceNoteAria: (where: string) => `Luyện nốt này với âm nền: ${where}`,
+  },
   today: {
     sessionTitle: 'Buổi tập hôm nay',
     sessionIntro: (minutes: number) => `Khoảng ${minutes} phút, dựng sẵn theo tiến độ của bạn. Bỏ qua bước nào hay kết thúc sớm đều được.`,
@@ -492,6 +507,7 @@ export const vi = {
     skip: 'Bỏ qua',
     stepMinutes: (n: number) => `${n} phút`,
     blocks: { warmup: 'Khởi động', technique: 'Kỹ thuật', piece: 'Bài', review: 'Ôn lại' },
+    reviewLabel: (box: number) => `Ôn · lần ${box}`,
     reviewTitle: (lesson: string) => `Ôn lại checklist bài ${lesson}`,
     relaxTitle: 'Thả lỏng 30 giây',
     relax: [

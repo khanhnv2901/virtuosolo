@@ -177,6 +177,7 @@ export const en: Dictionary = {
     nowPlaying: 'Now playing',
     tip: 'Tip: play the open string with the same name as the drone and listen — when the two sounds match, they sound round and “full”.',
     noAudio: 'This browser doesn’t support audio playback (Web Audio).',
+    practiceTip: 'Single-note practice: hold this note long against the drone until the beating (the wobble between the two sounds) disappears.',
   },
   fingerboard: {
     title: 'Fingerboard map',
@@ -379,6 +380,7 @@ export const en: Dictionary = {
   },
   practice: {
     title: 'Practice',
+    dueForReview: 'Due for review',
     libraryTitle: 'Exercise library',
     libraryIntro:
       'Play along with the score: a cursor follows the beat, the app listens to your pitch and shows a report after each run. Start really slow.',
@@ -495,6 +497,19 @@ export const en: Dictionary = {
     bestSoFar: (pct: number) => `Your best: ${pct}%`,
     toLibrary: 'Exercise library',
   },
+  tendency: {
+    title: 'Notes that tend to drift across runs',
+    where: (note: string, str: string | undefined, finger: number | undefined) =>
+      [note, str ? `${str} string` : '', finger === undefined ? '' : finger === 0 ? 'open string' : `finger ${finger}`].filter(Boolean).join(' · '),
+    high: (c: number) => `↓ usually sharp by ${c} ${plural(c, 'cent', 'cents')}`,
+    low: (c: number) => `↑ usually flat by ${c} ${plural(c, 'cent', 'cents')}`,
+    hintHigh: 'Nudge the finger slightly toward the scroll.',
+    hintLow: 'Nudge the finger slightly toward the bridge.',
+    hintOpen: 'Open string: check your tuning.',
+    notEnough: 'Play a few more runs to see which notes tend to drift.',
+    practiceNote: 'Practise this note',
+    practiceNoteAria: (where: string) => `Practise this note with a drone: ${where}`,
+  },
   today: {
     sessionTitle: 'Today’s practice session',
     sessionIntro: (minutes: number) =>
@@ -507,6 +522,7 @@ export const en: Dictionary = {
     skip: 'Skip',
     stepMinutes: (n: number) => `${n} min`,
     blocks: { warmup: 'Warm-up', technique: 'Technique', piece: 'Piece', review: 'Review' },
+    reviewLabel: (box: number) => `Review · round ${box}`,
     reviewTitle: (lesson: string) => `Review the self-check checklist for lesson ${lesson}`,
     relaxTitle: '30-second relax',
     relax: [

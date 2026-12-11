@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [0.8.0] - 2026-12-11
+
 "Tập ở giá nhạc" — v0.8.0 (thiết kế ở `docs/SPEC.md` §14). Không thêm kỹ thuật dạy mới.
 
 ### Tính năng mới

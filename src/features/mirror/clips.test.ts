@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addClip, fileExtension, MAX_CLIPS, MIME_CANDIDATES, pickMimeType, removeClip, secondsLeft, seekTarget } from './clips'
+import { addClip, clipNumber, clockTime, compareSeek, defaultCompare, fileExtension, MAX_CLIPS, MIME_CANDIDATES, pickCompare, pickMimeType, resumePlan, removeClip, secondsLeft, seekTarget } from './clips'
 
 describe('pickMimeType', () => {
   it('ưu tiên webm/vp9 khi có', () => {
@@ -67,5 +67,44 @@ describe('hẹn giờ và tua', () => {
     expect(seekTarget(58, 5, 60)).toBe(60)
     expect(seekTarget(10, 5, Infinity)).toBe(15)
     expect(seekTarget(10, 5, NaN)).toBe(15)
+  })
+})
+
+describe('so sánh hai đoạn (SPEC §13.5)', () => {
+  it('clockTime: HH:MM có số 0 đầu', () => {
+    expect(clockTime(new Date(2026, 5, 1, 9, 5).getTime())).toBe('09:05')
+    expect(clockTime(new Date(2026, 5, 1, 14, 32).getTime())).toBe('14:32')
+  })
+  it('compareSeek: đoạn ngắn hơn dừng ở cuối, không âm', () => {
+    expect(compareSeek(8, 5, [10, 30])).toEqual([10, 13])
+    expect(compareSeek(2, -5, [10, 30])).toEqual([0, 0])
+    expect(compareSeek(12, 0, [10, 30])).toEqual([10, 12])
+  })
+  it('pickCompare: trùng ô kia thì hoán đổi', () => {
+    expect(pickCompare([1, 2], 0, 3)).toEqual([3, 2])
+    expect(pickCompare([1, 2], 0, 2)).toEqual([2, 1])
+    expect(pickCompare([1, 2], 1, 1)).toEqual([2, 1])
+  })
+  it('defaultCompare: hai đoạn mới nhất, cũ trước; <2 đoạn → null', () => {
+    expect(defaultCompare([3, 2, 1])).toEqual([2, 3])
+    expect(defaultCompare([1])).toBeNull()
+    expect(defaultCompare([])).toBeNull()
+  })
+})
+
+describe('số đoạn và phát lại chung', () => {
+  it('clipNumber: 1…n theo thứ tự quay, không phải id tăng mãi', () => {
+    const list = [{ id: 9 }, { id: 8 }, { id: 7 }] // mới nhất trước
+    expect([9, 8, 7].map((id) => clipNumber(list, id))).toEqual([3, 2, 1])
+    expect(clipNumber([{ id: 12 }], 12)).toBe(1)
+  })
+  it('resumePlan: một đoạn đã hết, dừng đoạn dài giữa chừng → phát tiếp từ thời điểm chung, không kéo đoạn dài về lại', () => {
+    const p = resumePlan([4, 6.5], [4, 10])
+    expect(p.start).toEqual([4, 6.5])
+    expect(p.play).toEqual([false, true])
+  })
+  it('resumePlan: cả hai đã hết → phát lại từ đầu; còn dở → cùng thời điểm', () => {
+    expect(resumePlan([4, 10], [4, 10])).toEqual({ start: [0, 0], play: [true, true] })
+    expect(resumePlan([2, 3], [4, 10])).toEqual({ start: [3, 3], play: [true, true] })
   })
 })

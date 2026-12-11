@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getExercise, getLesson, getLessons, getStages, lessonsOfStage } from '../../content/violin'
-import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat } from '../../design'
+import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat, TendencyList } from '../../design'
 import { t } from '../../i18n'
+import { describeTendency, topTendencies } from '../../store/tendency'
 import { STREAK_MIN_MINUTES, computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress, type ExerciseProgress, type LogEntry } from '../../store/progress'
 
 function lastDays(n: number): Date[] {
@@ -194,6 +195,10 @@ function AccuracyTrends({ results }: { results: Record<string, ExerciseProgress>
           <TrendChart title={ex.title} runs={r.history} />
           <p className="text-sm text-ink-soft">{t.progress.trendSummary(r.runs, Math.round(r.best.accuracy * 100), Math.round(r.last.accuracy * 100))}</p>
           {r.history.length < 2 && <p className="text-sm text-ink-soft">{t.progress.trendOne}</p>}
+          <div data-testid="tendency-section">
+            <h3>{t.tendency.title}</h3>
+            <TendencyList className="mt-2" items={topTendencies(r.tendencyAvg).map(describeTendency)} />
+          </div>
         </div>
       )}
     </Card>

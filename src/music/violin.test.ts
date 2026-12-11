@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseNote } from './notes'
-import { FINGER_PATTERNS, VIOLIN_STRINGS, fingerFor, fingerPosition, firstPositionMap, fretFraction, nearestString, thirdPositionMap } from './violin'
+import { FINGER_PATTERNS, VIOLIN_STRINGS, fingerFor, fingerPosition, firstPositionMap, fretFraction, nearestString, parseNoteParam, thirdPositionMap } from './violin'
 
 describe('violin', () => {
   it('bốn dây G D A E', () => {
@@ -103,5 +103,16 @@ describe('thế 3 và fingerFor (SPEC §11.1)', () => {
     ])
     expect(map[2]?.[2]?.hz).toBeCloseTo(659.255, 2)
     expect(map[2]?.[2]?.hz).toBeCloseTo(firstPositionMap('high2', 440)[3]?.[0]?.hz ?? 0, 6)
+  })
+})
+
+describe('parseNoteParam (Âm nền ?not=)', () => {
+  it('nhận midi nguyên trong tầm đàn G3…E7', () => {
+    expect(parseNoteParam('76')).toBe(76)
+    expect(parseNoteParam('55')).toBe(55)
+    expect(parseNoteParam('100')).toBe(100)
+  })
+  it.each([[null], [undefined], [''], ['54'], ['101'], ['76.5'], ['-70'], ['abc'], ['7e1'], ['076x'], [' 76']])('bỏ qua giá trị sai %j', (v) => {
+    expect(parseNoteParam(v as string | null | undefined)).toBeNull()
   })
 })

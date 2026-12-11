@@ -88,7 +88,7 @@ export function useRecorder(stream: MediaStream | null, mirrored: boolean) {
         setPhase('idle')
         if (chunks.length === 0) return
         const blob = new Blob(chunks, { type: mime })
-        const clip: Clip = { id: nextId.current++, url: URL.createObjectURL(blob), mime, seconds, mirrored: mirroredRef.current }
+        const clip: Clip = { id: nextId.current++, url: URL.createObjectURL(blob), mime, seconds, mirrored: mirroredRef.current, recordedAt: Date.now() }
         const { list, dropped } = addClip(clipsRef.current, clip)
         for (const d of dropped) URL.revokeObjectURL(d.url)
         clipsRef.current = list

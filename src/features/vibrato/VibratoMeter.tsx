@@ -263,7 +263,7 @@ export function VibratoMeter({ initialBpm, initialPulses = 2, compact = false, o
                   {t.vibrato.targetValue(target)}
                 </strong>
               </p>
-              <Button variant="secondary" onClick={() => void toggleClick()} aria-pressed={clickOn} icon={clickOn ? <StopIcon size={18} /> : <PlayIcon size={18} />}>
+              <Button variant="secondary" onClick={() => void toggleClick()} icon={clickOn ? <StopIcon size={18} /> : <PlayIcon size={18} />}>
                 {clickOn ? t.vibrato.metronomeStop : t.vibrato.metronomeStart}
               </Button>
             </div>

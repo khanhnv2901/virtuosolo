@@ -246,7 +246,6 @@ export function Metronome({ initialBpm = 60, compact = false, onSounding }: Metr
           className="w-full"
           onClick={() => void toggle()}
           icon={running ? <StopIcon /> : <PlayIcon />}
-          aria-pressed={running}
         >
           {running ? t.metronome.stop : t.metronome.start}
         </Button>

@@ -86,7 +86,7 @@ export const en: Dictionary = {
     stringsLabel: 'The four open strings',
     playReference: 'Play reference tone',
     stopReference: 'Stop reference tone',
-    referenceFor: (solfege: string) => `Reference tone for the ${solfege} string`,
+    referenceFor: (solfege: string) => `Listen: reference tone for the ${solfege} string`,
     inTune: 'In tune',
     lockedInTune: 'Steady in tune',
     hzValue: (hz: number) => `${hz.toFixed(1)} Hz`,
@@ -120,11 +120,11 @@ export const en: Dictionary = {
     safetyTitle: 'Tuning safely',
     safetyBody:
       'Prefer the fine tuners. Only use the pegs when you’re far off, turn a little at a time, and push the peg in as you turn. Always bring a string up to its note from below (if you overshoot, go back under the note and come up again), tune in the order A → D → G → E, and keep your face away from the E string.',
-    stringButton: (solfege: string) => `${solfege} string`,
+    stringButton: (visible: string) => visible,
     stringName: (id: string) => id,
     introListen: 'Pick a string and start the reference tone; play your open string alongside it and listen until the two sounds match.',
     introSelf: 'Play an open string. The needle is hidden while you play; pause for a moment to see whether the string is low or high.',
-    pickString: (solfege: string) => `Pick the ${solfege} string to tune`,
+    pickString: (visible: string) => `${visible} — pick this string to tune`,
   },
   metronome: {
     title: 'Metronome',

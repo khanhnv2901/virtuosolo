@@ -121,7 +121,7 @@ export function Drone({ initialNote = 'A4', compact = false, onSounding }: Drone
             {playing ? t.drone.playing(noteName.name) : '\u00a0'}
           </p>
         </div>
-        <Button size="lg" className="w-full" onClick={() => void toggle()} icon={playing ? <StopIcon /> : <PlayIcon />} aria-pressed={playing}>
+        <Button size="lg" className="w-full" onClick={() => void toggle()} icon={playing ? <StopIcon /> : <PlayIcon />}>
           {playing ? t.drone.stop : t.drone.start}
         </Button>
         {!compact && <p className="text-sm text-ink-soft short:hidden">{t.drone.tip}</p>}

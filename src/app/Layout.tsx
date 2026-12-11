@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { BookIcon, ChartIcon, HomeIcon, Logo, SettingsIcon, ToolsIcon } from '../design'
 import { t } from '../i18n'
@@ -47,9 +47,38 @@ function Brand() {
   )
 }
 
+/**
+ * Mỗi trang có tiêu đề riêng (`<title>` = h1 — tên app); khi đổi trang bằng điều hướng trong app thì đưa tiêu điểm
+ * về h1 để trình đọc màn hình đọc trang mới (WCAG 2.4.2, 2.4.3). Trang lazy có thể chưa dựng xong nên chờ h1 xuất hiện.
+ */
+function useRouteAnnounce(pathname: string) {
+  const first = useRef(true)
+  useEffect(() => {
+    const isFirst = first.current
+    first.current = false
+    let frame = 0
+    let tries = 0
+    const attempt = () => {
+      const h1 = document.querySelector<HTMLElement>('main h1')
+      if (!h1) {
+        if (tries++ < 120) frame = requestAnimationFrame(attempt)
+        return
+      }
+      document.title = `${h1.textContent ?? ''} — ${t.app.name}`
+      if (!isFirst) {
+        h1.tabIndex = -1
+        h1.focus({ preventScroll: true })
+      }
+    }
+    attempt()
+    return () => cancelAnimationFrame(frame)
+  }, [pathname])
+}
+
 export function Layout() {
   useTheme()
   const { pathname } = useLocation()
+  useRouteAnnounce(pathname)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])

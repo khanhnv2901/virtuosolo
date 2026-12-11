@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { unlockAudio } from '../../audio/engine'
 import { playReferenceTone, type ToneHandle } from '../../audio/synth/synth'
 import { Button, ControlTray, InstrumentFaceplate, NoteLabel, QUERY_SHORT, Segmented, SpeakerIcon, useMedia } from '../../design'
@@ -228,8 +228,8 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
           const isSel = selected?.s === si && selected?.f === f
           const label = t.fingerboard.position(pos.string.id, f === 0 ? t.fingerboard.openString : t.fingerboard.finger(f), fmtNote(pos.note))
           return (
+            <Fragment key={`${si}-${f}`}>
             <g
-              key={`${si}-${f}`}
               ref={(el) => {
                 refs.current[si * 5 + f] = el
               }}
@@ -253,15 +253,19 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
                 stroke={isSel ? 'var(--c-ink)' : 'var(--c-accent)'}
                 strokeWidth={isSel ? 3 : 2}
               />
-              {f > 0 && (
-                <text x={cx} y={cy - 5} textAnchor="middle" fontSize="12" fontWeight="600" fill={isSel ? 'var(--c-accent-ink)' : 'var(--c-ink-soft)'}>
-                  {f}
-                </text>
-              )}
-              <text x={cx} y={f === 0 ? cy + 4.5 : cy + 10} textAnchor="middle" fontSize={f === 0 ? 13 : 14} fontWeight="700" fill={isSel ? 'var(--c-accent-ink)' : 'var(--c-accent)'}>
-                {pos.note.letter}
-              </text>
             </g>
+            {/* Chữ nằm ngoài nút để tên truy cập (aria-label) không phải khớp với chữ trong hình (WCAG 2.5.3) */}
+            <g aria-hidden="true" pointerEvents="none">
+                {f > 0 && (
+                  <text x={cx} y={cy - 5} textAnchor="middle" fontSize="12" fontWeight="600" fill={isSel ? 'var(--c-accent-ink)' : 'var(--c-ink-soft)'}>
+                    {f}
+                  </text>
+                )}
+                <text x={cx} y={f === 0 ? cy + 4.5 : cy + 10} textAnchor="middle" fontSize={f === 0 ? 13 : 14} fontWeight="700" fill={isSel ? 'var(--c-accent-ink)' : 'var(--c-accent)'}>
+                  {pos.note.letter}
+                </text>
+            </g>
+          </Fragment>
           )
         }),
       )}

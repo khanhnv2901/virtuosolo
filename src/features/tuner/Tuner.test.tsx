@@ -26,7 +26,7 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
   it('Nhìn: chip dây sáng lên, hiện nốt, cent, Hz và dải ổn định 3s', () => {
     setReading(440)
     render(<Tuner initialFeedback="look" />)
-    expect(screen.getByRole('button', { name: /dây La \(A4\) để lên dây — đang nhận/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /La · A4 — chọn dây để lên dây — đang nhận/ })).toBeInTheDocument()
     expect(screen.getByText(/Chuẩn rồi/)).toBeInTheDocument()
     expect(screen.getByText(/cent/)).toBeInTheDocument()
     expect(screen.getByTestId('tuner-hz')).toHaveTextContent('440.0 Hz')
@@ -103,6 +103,6 @@ describe('Tuner — chế độ "Tự nghe" không lộ đáp án khi đang có 
     render(<Tuner initialFeedback="listen" />)
     expect(screen.getByRole('button', { name: 'Bật âm nền' })).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /Đồng hồ|cent/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Âm mẫu dây/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /âm mẫu dây/ })).toBeNull()
   })
 })

@@ -96,15 +96,15 @@ test.describe('tuner', () => {
   test('chế độ Nghe ẩn nút âm mẫu 3 giây; chế độ Nhìn chỉ phát một âm mẫu tại một thời điểm', async ({ page }) => {
     await page.goto('/cong-cu/len-day')
     // Ở chế độ Nhìn: bật âm mẫu dây Rê rồi dây La thì chỉ một âm mẫu đang dừng được
-    await page.getByRole('button', { name: /Âm mẫu dây Rê/ }).click()
+    await page.getByRole('button', { name: /âm mẫu dây Rê/ }).click()
     await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(1)
     // Chuyển sang Nghe: dừng âm mẫu 3 giây và ẩn các nút âm mẫu 3 giây
     await page.getByRole('radio', { name: 'Nghe', exact: true }).click()
-    await expect(page.getByRole('button', { name: /Âm mẫu dây/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /âm mẫu dây/ })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Dừng âm mẫu' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Bật âm nền' }).click()
     await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
-    await page.getByRole('button', { name: /Dây Rê/ }).click()
+    await page.getByRole('button', { name: /^D Rê · D4$/ }).click()
     await expect(page.getByRole('button', { name: 'Tắt âm nền' })).toBeVisible()
   })
 
@@ -121,9 +121,9 @@ test.describe('tuner', () => {
   test('tự nhận dây: chạm thẻ dây chuyển sang chọn tay với dây đó', async ({ page }) => {
     await page.goto('/cong-cu/len-day')
     await expect(page.getByRole('radio', { name: 'Tự nhận dây' })).toHaveAttribute('aria-checked', 'true')
-    await page.getByRole('button', { name: /Chọn dây Sol/ }).click()
+    await page.getByRole('button', { name: /Sol · G3 — chọn dây/ }).click()
     await expect(page.getByRole('radio', { name: 'Chọn dây', exact: true })).toHaveAttribute('aria-checked', 'true')
-    await expect(page.getByRole('button', { name: /Dây Sol, G3/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: /^G Sol · G3$/ })).toHaveAttribute('aria-pressed', 'true')
   })
 })
 
@@ -188,7 +188,7 @@ test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome,
       }
       expect(min).toBeGreaterThanOrEqual(44)
       // chữ số ngón: cỡ chữ thật (px) = fontSize viewBox × tỉ lệ
-      const digit = await page.locator('.fb-pos text').first().evaluate((e) => {
+      const digit = await page.locator('.fb-pos + g text').first().evaluate((e) => {
         const svg = (e as SVGTextElement).ownerSVGElement as SVGSVGElement
         const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width
         return Number(e.getAttribute('font-size')) * scale

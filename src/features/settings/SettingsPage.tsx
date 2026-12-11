@@ -6,8 +6,15 @@ import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, D
 
 
 /** Hộp xác nhận: tự cuộn vào giữa màn hình và nhận focus khi vừa hiện (người dùng bàn phím/đọc màn hình không bị bỏ lại). */
-function FocusOnMount({ children }: { children: ReactNode }) {
+function FocusOnMount({ children, onEscape, returnFocusId }: { children: ReactNode; onEscape: () => void; returnFocusId: string }) {
   const ref = useRef<HTMLDivElement>(null)
+  // Đóng hộp (Esc, Huỷ, xác nhận) thì trả tiêu điểm về nút đã mở nó, không để rơi về đầu trang.
+  useEffect(
+    () => () => {
+      window.setTimeout(() => document.getElementById(returnFocusId)?.focus({ preventScroll: true }), 0)
+    },
+    [returnFocusId],
+  )
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -16,7 +23,16 @@ function FocusOnMount({ children }: { children: ReactNode }) {
     el.focus({ preventScroll: true })
   }, [])
   return (
-    <div ref={ref} tabIndex={-1} data-testid="confirm-box" className="rounded-[var(--radius-md)] outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--c-focus)]">
+    <div
+      ref={ref}
+      tabIndex={-1}
+      data-testid="confirm-box"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          onEscape()
+        }
+      }} className="rounded-[var(--radius-md)] outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--c-focus)]">
       {children}
     </div>
   )
@@ -236,7 +252,7 @@ export default function SettingsPage() {
           <Button variant="secondary" onClick={doExport}>
             {t.settings.export}
           </Button>
-          <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+          <Button id="settings-import-btn" variant="secondary" onClick={() => fileRef.current?.click()}>
             {t.settings.import}
           </Button>
           <input
@@ -251,7 +267,7 @@ export default function SettingsPage() {
           />
         </div>
         {pendingImport !== null && (
-          <FocusOnMount>
+          <FocusOnMount onEscape={() => setPendingImport(null)} returnFocusId="settings-import-btn">
           <Notice
             tone="warn"
             role="alert"
@@ -275,7 +291,7 @@ export default function SettingsPage() {
           </Notice>
         )}
         {confirmReset ? (
-          <FocusOnMount>
+          <FocusOnMount onEscape={() => setConfirmReset(false)} returnFocusId="settings-reset-btn">
           <Notice
             tone="danger"
             role="alert"
@@ -302,7 +318,7 @@ export default function SettingsPage() {
           </Notice>
           </FocusOnMount>
         ) : (
-          <Button variant="ghost" className="!text-bad" onClick={() => setConfirmReset(true)}>
+          <Button id="settings-reset-btn" variant="ghost" className="!text-bad" onClick={() => setConfirmReset(true)}>
             {t.settings.resetAll}
           </Button>
         )}

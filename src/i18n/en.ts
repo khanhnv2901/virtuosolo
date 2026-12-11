@@ -26,6 +26,7 @@ export const en: Dictionary = {
     errorRetry: 'Try again',
     storageBlockedTitle: 'Progress cannot be saved in this browser',
     storageBlockedBody: 'The browser is blocking or has filled this site’s storage (private mode can cause this). You can keep practising, but progress will be lost when you close the page. Export your data to keep it.',
+    audioStuck: 'The browser could not start audio. Check your speakers or headphones, turn off silent mode and try again. The rest of the app still works.',
     storageBlockedAction: 'Export data in Settings',
   },
   nav: {

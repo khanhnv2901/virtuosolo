@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { BookIcon, ChartIcon, HomeIcon, Logo, SettingsIcon, ToolsIcon } from '../design'
 import { getLanguage, t } from '../i18n'
 import { useProgress } from '../store/progress'
+import { AudioNotice } from './AudioNotice'
 import { RouteErrorBoundary } from './RouteErrorBoundary'
 import { SessionBar } from './SessionBar'
 import { StorageBanner } from './StorageBanner'
@@ -156,6 +157,7 @@ export function Layout() {
         >
           <StorageBanner />
           <UpdateNotice />
+          <AudioNotice />
           <SessionBar />
           <RouteErrorBoundary key={pathname}>
             <Suspense fallback={<p className="py-6 text-ink-soft">{t.app.loading}</p>}>

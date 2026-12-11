@@ -23,6 +23,7 @@ export const vi = {
     errorRetry: 'Thử lại',
     storageBlockedTitle: 'Không lưu được tiến độ trên trình duyệt này',
     storageBlockedBody: 'Trình duyệt đang chặn hoặc đã đầy bộ nhớ của trang (chế độ riêng tư cũng gây ra điều này). Bạn vẫn tập bình thường, nhưng tiến độ sẽ mất khi đóng trang. Hãy xuất dữ liệu để giữ lại.',
+    audioStuck: 'Trình duyệt chưa bật được âm thanh. Kiểm tra loa hoặc tai nghe, tắt chế độ im lặng rồi bấm lại. Giao diện vẫn dùng được.',
     storageBlockedAction: 'Xuất dữ liệu ở Cài đặt',
   },
   nav: {

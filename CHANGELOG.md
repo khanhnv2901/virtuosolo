@@ -14,6 +14,8 @@
 - `navigator.storage.persist()` được xin một lần, sau khi hoàn thành bài học đầu tiên (không hỏi ngay lần đầu mở).
 - **Trang lỗi**: lỗi nạp chunk (mất mạng giữa chừng) hiện thông báo có nút **Thử lại** thay vì trang trắng (error boundary quanh các route lười); trang 404 có e2e cho cả hai ngôn ngữ.
 
+- **Âm thanh không khởi động được** (không có thiết bị âm thanh, bị chặn): `AudioContext.resume()` chỉ chờ tối đa 1,5 s; sau đó giao diện vẫn chạy và hiện thông báo `role="status"` rõ ràng thay vì treo.
+
 ### Hiệu năng
 - Chunk của trang đang mở được nạp song song với từ điển ngay lúc khởi động (không đợi dựng cây React): Lighthouse mobile (CPU chậm 4×) bài học LCP 3,2 s → 1,6 s.
 

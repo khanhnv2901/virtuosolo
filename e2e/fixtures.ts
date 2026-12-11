@@ -54,7 +54,7 @@ const RULES: readonly Rule[] = [
 const REASONS: Record<Need, string> = {
   mic: 'cần micro giả phát đúng nốt từ tệp WAV (chỉ Chromium có cờ --use-file-for-fake-audio-capture)',
   camera: 'cần camera giả (WebKit của Playwright không có thiết bị giả)',
-  audio: 'trình duyệt này không có Web Audio (bản WebKit của Playwright trên Windows)',
+  audio: 'Web Audio không chạy được ở môi trường này (không có thiết bị âm thanh hoặc bản trình duyệt không hỗ trợ)',
   'tab-links': 'Safari/WebKit mặc định không đưa liên kết vào thứ tự Tab (cần Option+Tab) — cài đặt của trình duyệt; kiểm ở Chromium và Firefox',
 }
 
@@ -63,11 +63,27 @@ export const test = base.extend<{ deviceGuard: void }, { hasWebAudio: boolean }>
     async ({ browser }, use) => {
       const page = await browser.newPage({ baseURL: 'http://localhost:4173' })
       await page.goto('/cai-dat')
-      // Giống `isAudioSupported()` của app (src/audio/engine.ts).
-      const has = await page.evaluate(() => {
-        const w = window as unknown as { AudioContext?: unknown; webkitAudioContext?: unknown }
-        return (w.AudioContext ?? w.webkitAudioContext ?? null) !== null
+      // Thử thật như người dùng: bấm chuột rồi resume AudioContext (có thể không có thiết bị âm thanh, vd. CI Linux).
+      await page.evaluate(() => {
+        const b = document.createElement('button')
+        b.id = '__probe'
+        b.textContent = 'probe'
+        b.style.cssText = 'position:fixed;top:0;left:0;width:80px;height:40px;z-index:99999'
+        b.addEventListener('click', () => {
+          const w = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext; __audioOk?: Promise<boolean> }
+          const Ctor = w.AudioContext ?? w.webkitAudioContext
+          w.__audioOk = !Ctor
+            ? Promise.resolve(false)
+            : (async () => {
+                const ctx = new Ctor()
+                await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 2000))])
+                return ctx.state === 'running'
+              })()
+        })
+        document.body.append(b)
       })
+      await page.click('#__probe')
+      const has = await page.evaluate(() => (window as unknown as { __audioOk: Promise<boolean> }).__audioOk)
       await page.close()
       await use(has)
     },

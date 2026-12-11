@@ -133,3 +133,14 @@ export function fingerFor(midi: number, string: ViolinString['id'], position: Po
   const byOffset: Record<number, FingerNumber> = { 0: 0, 2: 1, 3: 2, 4: 2, 5: 3, 7: 4 }
   return byOffset[offset] ?? null
 }
+
+/** Tầm nốt của đàn (G3…E7) — dùng để kiểm tra tham số `?not=<midi>` của Âm nền (SPEC §13.4). */
+export const VIOLIN_MIDI_MIN = 55
+export const VIOLIN_MIDI_MAX = 100
+
+/** Đọc tham số `not`: số nguyên midi trong tầm đàn, sai thì null (bỏ qua). */
+export function parseNoteParam(value: string | null | undefined): number | null {
+  if (value === null || value === undefined || !/^\d{2,3}$/.test(value)) return null
+  const midi = Number(value)
+  return midi >= VIOLIN_MIDI_MIN && midi <= VIOLIN_MIDI_MAX ? midi : null
+}

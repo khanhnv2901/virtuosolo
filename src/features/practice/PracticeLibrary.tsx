@@ -4,13 +4,15 @@ import { exercisesOfStage, getExercises, getStages } from '../../content/violin'
 import { Card, ChevronRightIcon, PageHeader, Segmented } from '../../design'
 import type { ExerciseKind } from '../../music/exercise'
 import { t } from '../../i18n'
-import { useProgress } from '../../store/progress'
+import { localDateKey, useProgress } from '../../store/progress'
+import { isReviewDue } from '../../store/review'
 
 const KIND_ORDER: readonly ExerciseKind[] = ['open', 'pattern', 'scale', 'arpeggio', 'song']
 
 /** `/luyen-tap` — thư viện bài tập theo chặng, kèm kết quả tốt nhất. */
 export default function PracticeLibrary() {
   const results = useProgress((s) => s.exercises)
+  const today = localDateKey(new Date())
   const [kind, setKind] = useState<ExerciseKind | 'all'>('all')
   const kinds = KIND_ORDER.filter((k) => getExercises().some((e) => e.kind === k))
   const groups = getStages()
@@ -46,6 +48,11 @@ export default function PracticeLibrary() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-rosin-ink">{t.practice.kinds[ex.kind]}</span>
                         <span className="block font-semibold leading-snug">{ex.title}</span>
+                        {isReviewDue(r, today) && (
+                          <span className="mt-1 inline-block rounded-full bg-rosin-soft px-2.5 py-0.5 text-sm font-semibold text-rosin-ink" data-testid="due-badge">
+                            {t.practice.dueForReview}
+                          </span>
+                        )}
                         {ex.origin && <span className="block text-sm text-ink-soft">{ex.origin}</span>}
                         <span className="mt-1 block text-sm text-ink-soft">
                           {r ? `${t.practice.bestResult(Math.round(r.best.accuracy * 100), r.best.bpm)} · ${t.practice.runs(r.runs)}` : t.practice.notPlayed}

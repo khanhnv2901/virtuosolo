@@ -2,9 +2,11 @@
  * Buổi tập hằng ngày dựng sẵn (SPEC §9.4). Hàm thuần, TẤT ĐỊNH theo ngày: cùng tiến độ + cùng ngày + cùng thời lượng
  * luôn cho cùng một buổi tập.
  */
+import type { Exercise } from '../music/exercise'
 import { getExercises, getLesson, getLessons, lessonIds, lessonIndex, previousLesson, type StageId } from '../content/violin'
 import { t } from '../i18n'
 import { currentLessonId, localDateKey, type ExerciseProgress, type LessonProgress } from './progress'
+import { daysBetween } from './review'
 
 export type SessionBlock = 'warmup' | 'technique' | 'piece' | 'review'
 export type SessionStepKind = 'tool' | 'lesson' | 'exercise' | 'review'
@@ -20,6 +22,8 @@ export interface SessionStep {
   minutes: number
   /** Đường dẫn trong app */
   href: string
+  /** Chỉ với bước ôn bài tập (SPEC §13.3): hộp ôn hiện tại 1–5, hiện thành chữ "Ôn · lần N" */
+  reviewBox?: number
 }
 
 export interface SessionPlan {
@@ -47,6 +51,12 @@ export const VIBRATO_BLOCK_MAX_MINUTES = 5
 const VIBRATO_PULSE = 'vib-pulse-e5'
 const VIBRATO_LONG = ['vib-long-a-pos3', 'vib-long-a-pos1'] as const
 
+/** Bước ôn (SPEC §13.3) chiếm ~15 % buổi, tối thiểu ngần này phút, lấy bớt từ khối Bài. */
+export const REVIEW_STEP_SHARE = 0.15
+export const REVIEW_STEP_MIN_MINUTES = 2
+/** Bước ôn chỉ có từ khi đang học chặng này trở đi. */
+export const REVIEW_FROM_STAGE = 4
+
 /** Giọng xoay vòng của khối Kỹ thuật từ Chặng 5 (mỗi ngày một giọng). */
 export const STAGE5_KEYS = ['A', 'D', 'G', 'C'] as const
 
@@ -62,6 +72,32 @@ function introducingLessonIndex(exerciseId: string): number {
     if (l.blocks.some((b) => b.type === 'exercise' && b.exerciseId === exerciseId)) return lessonIndex(l.id)
   }
   return -1
+}
+
+/**
+ * Bài tập nên ôn hôm nay (SPEC §13.2): đã chơi ≥ 1 lần, thuộc bài học TRƯỚC bài đang học, đến hạn (`due` ≤ ngày), không phải
+ * bài rung ngón. Ưu tiên quá hạn lâu nhất → hộp thấp → xoay tất định theo ngày. `exclude`: bài đã có trong buổi tập.
+ */
+export function pickReview(progress: SessionInput, date: Date | string, exclude: ReadonlySet<string> = new Set()): { exercise: Exercise; box: number } | null {
+  const dateKey = typeof date === 'string' ? date : localDateKey(date)
+  const currentId = currentLessonId(progress, undefined, progress.startStage ?? null)
+  const currentIdx = currentId ? lessonIndex(currentId) : lessonIds.length
+  const due: { exercise: Exercise; box: number; due: string }[] = []
+  for (const e of getExercises()) {
+    const p = progress.exercises[e.id]
+    if (!p?.review || p.review.due > dateKey || e.vibrato || exclude.has(e.id)) continue
+    const idx = introducingLessonIndex(e.id)
+    if (idx === -1 || idx >= currentIdx) continue
+    due.push({ exercise: e, box: p.review.box, due: p.review.due })
+  }
+  if (due.length === 0) return null
+  const ordinal = dayOrdinal(dateKey)
+  const n = due.length
+  const ranked = due
+    .map((d, i) => ({ d, i }))
+    .sort((a, b) => daysBetween(b.d.due, dateKey) - daysBetween(a.d.due, dateKey) || a.d.box - b.d.box || ((a.i + ordinal) % n) - ((b.i + ordinal) % n))
+  const top = ranked[0]?.d
+  return top ? { exercise: top.exercise, box: top.box } : null
 }
 
 const tunerStep = (block: SessionBlock, minutes: number): SessionStep => ({
@@ -201,18 +237,26 @@ export function buildSession(progress: SessionInput, date: Date | string, minute
   const vibSong = stage >= 7 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3-vib' && reached(e)) : []
   const pos3Song = vibSong.length === 0 && stage >= 6 ? allExercises.filter((e) => e.id === 'song-ode-g-pos3' && reached(e)) : []
   const songs = vibSong.length > 0 ? vibSong : pos3Song.length > 0 ? pos3Song : allExercises.filter((e) => e.kind === 'song' && reached(e))
+  // Bước ôn (SPEC §13.3): từ Chặng 4, một bài đến hạn của các bài học trước; lấy bớt thời gian khối Bài.
+  const picked = stage >= REVIEW_FROM_STAGE ? pickReview(progress, dateKey, new Set(steps.filter((x) => x.kind === 'exercise').map((x) => x.ref))) : null
+  let pieceMinutes = piece
+  if (picked) {
+    const reviewMinutes = Math.min(Math.max(REVIEW_STEP_MIN_MINUTES, Math.round(minutes * REVIEW_STEP_SHARE)), Math.max(1, piece - 1))
+    steps.push({ ...exerciseStep('review', picked.exercise, reviewMinutes), reviewBox: picked.box })
+    pieceMinutes = piece - reviewMinutes
+  }
   // Bài 7.1, 7.2 là bài động tác chưa có bài tập chấm: khối Bài là chính bài học (≤ 5 phút, vì là phần rung ngón).
   const motionLesson = current !== undefined && (current.id === '7.1' || current.id === '7.2')
   if (motionLesson && current) {
-    steps.push(lessonStep('piece', current.id, current.title, Math.min(piece, VIBRATO_BLOCK_MAX_MINUTES)))
+    steps.push(lessonStep('piece', current.id, current.title, Math.min(pieceMinutes, VIBRATO_BLOCK_MAX_MINUTES)))
     return { date: dateKey, minutes, phase: 'practice', steps }
   }
   const useSong = !current || vibSong.length > 0 || pos3Song.length > 0 || (ordinal % 3 === 0 && songs.length > 0)
   if (useSong && songs.length > 0) {
     const song = rank(songs, progress, ordinal)[0]
-    if (song) steps.push(exerciseStep('piece', song, piece))
+    if (song) steps.push(exerciseStep('piece', song, pieceMinutes))
   } else if (current) {
-    steps.push(lessonStep('piece', current.id, current.title, piece))
+    steps.push(lessonStep('piece', current.id, current.title, pieceMinutes))
   }
   return { date: dateKey, minutes, phase: 'practice', steps }
 }

@@ -7,11 +7,12 @@ import { summarize, type NoteResult, type RunSummary } from '../../audio/pitch/s
 import { Drone } from '../../audio/synth/synth'
 import { useMicPitch } from '../../audio/useMicPitch'
 import { useWakeLock } from '../../audio/useWakeLock'
-import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, ControlTray, InfoIcon, InstrumentFaceplate, Notice, PlayIcon, Segmented, Slider, StopIcon, Toggle } from '../../design'
+import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, ControlTray, InfoIcon, InstrumentFaceplate, Notice, PlayIcon, Segmented, Slider, StopIcon, TendencyList, Toggle } from '../../design'
 import { t } from '../../i18n'
 import { barCount, toAbc, tonicMidi, type Exercise } from '../../music/exercise'
 import { midiToHz } from '../../music/notes'
 import { useProgress, type ExerciseFeedback } from '../../store/progress'
+import { describeTendency, topTendencies } from '../../store/tendency'
 import { buildReport, markFor, noteName, type Report } from './report'
 import { ScoreView, type ScoreHandle } from './ScoreView'
 
@@ -38,6 +39,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const settings = useProgress((s) => s.settings)
   const { a4, tolGood, tolNear } = settings
   const recordRun = useProgress((s) => s.recordExerciseRun)
+  const avgTendency = useProgress((s) => s.exercises[exercise.id]?.tendencyAvg)
   const best = useProgress((s) => s.exercises[exercise.id]?.best)
 
   const [mode, setMode] = useState<ExerciseFeedback>(settings.exerciseFeedback)
@@ -475,6 +477,10 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
             ) : (
               <p className="text-ink-soft">{t.practice.noTrends}</p>
             )}
+          </div>
+          <div data-testid="report-tendency">
+            <h3>{t.tendency.title}</h3>
+            <TendencyList className="mt-2" items={topTendencies(avgTendency).map(describeTendency)} />
           </div>
           <Notice tone="info" title={t.practice.adviceTitle}>
             {final.report.advice}

@@ -150,6 +150,11 @@ export function TodaySession() {
                   {isDone ? <CheckIcon size={20} /> : i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
+                  {step.reviewBox !== undefined && (
+                    <span className="mb-1 inline-block rounded-full bg-rosin-soft px-2.5 py-0.5 text-sm font-semibold text-rosin-ink" data-testid="review-badge">
+                      {t.today.reviewLabel(step.reviewBox)}
+                    </span>
+                  )}
                   <span className={['block font-semibold leading-snug', isSkipped ? 'text-ink-soft line-through' : ''].join(' ')}>{step.title}</span>
                   <span className="block text-sm text-ink-soft">
                     {t.today.stepMinutes(step.minutes)}

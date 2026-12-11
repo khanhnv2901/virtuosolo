@@ -9,7 +9,7 @@ import { NOTE_LETTERS, midiToHz, midiToNote, parseNote } from '../../music/notes
 import { VIOLIN_STRINGS } from '../../music/violin'
 import { useProgress } from '../../store/progress'
 
-const OCTAVES = [2, 3, 4, 5] as const
+const OCTAVES = [2, 3, 4, 5, 6, 7] as const
 
 /** Vị trí mỗi nốt trên lưới 14 cột kiểu phím đàn 2 tầng (5 nốt thăng hàng trên, 7 nốt tự nhiên hàng dưới). */
 const PIANO_POS: Record<string, string> = {

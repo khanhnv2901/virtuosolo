@@ -160,7 +160,7 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
   const summaryCard = (
     <InstrumentFaceplate className="flex flex-col items-center justify-start gap-2 self-start text-center" aria-live="polite">
       <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.fingerboard.selectedNote}</p>
-      <div className="flex min-h-[9.5rem] w-full items-center justify-center gap-4">
+      <div className="flex min-h-[9.5rem] w-full flex-wrap items-center justify-center gap-x-4 gap-y-2">
         <div className="flex w-[10.5rem] shrink-0 flex-col items-center justify-center gap-1">
           {picked ? (
             <>
@@ -289,7 +289,6 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
 
   const controls = (
     <ControlTray padding="none" className="space-y-3 p-2 sm:p-3">
-      <div className="flex flex-wrap gap-x-3 gap-y-2">
       <Segmented
         label={t.fingerboard.positionLabel}
         value={position}
@@ -299,19 +298,22 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
           { value: 3, label: t.fingerboard.position3 },
         ]}
       />
-      {!third && (
-        <Segmented
-          label={t.fingerboard.patternLabel}
-          value={pattern}
-          onChange={setPattern}
-          options={[
-            { value: 'high2', label: t.fingerboard.high2 },
-            { value: 'low2', label: t.fingerboard.low2 },
-          ]}
-        />
+      {third ? (
+        <p className="text-ink-soft short:hidden">{t.fingerboard.pattern34.description}</p>
+      ) : (
+        <>
+          <Segmented
+            label={t.fingerboard.patternLabel}
+            value={pattern}
+            onChange={setPattern}
+            options={[
+              { value: 'high2', label: t.fingerboard.high2 },
+              { value: 'low2', label: t.fingerboard.low2 },
+            ]}
+          />
+          <p className="text-ink-soft short:hidden">{t.fingerboard.patterns[pattern].description}</p>
+        </>
       )}
-      </div>
-      <p className="text-ink-soft short:hidden">{third ? t.fingerboard.pattern34.description : t.fingerboard.patterns[pattern].description}</p>
     </ControlTray>
   )
 

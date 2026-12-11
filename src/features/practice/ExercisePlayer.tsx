@@ -513,7 +513,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       <InstrumentFaceplate padding="none" className="relative p-2.5 sm:p-5">
         <ScoreView abc={abc} shifts={shifts} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} dimOutside={dim} />
         {phase === 'delay' && (
-          <div aria-hidden="true" data-testid="start-delay-overlay" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
+          <div aria-hidden="true" data-testid="start-delay-overlay" className="pointer-events-none absolute inset-0 grid place-items-start justify-center rounded-[inherit] bg-surface/80 pt-6">
             <div className="text-center">
               <p data-testid="start-delay-count" className="font-num text-[8rem] leading-none text-accent">
                 {delayLeft}
@@ -523,7 +523,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
           </div>
         )}
         {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-start justify-center rounded-[inherit] bg-surface/80 pt-6">
             <div className="text-center">
               <p className="font-num text-[6rem] leading-none text-accent">{countBeat || 1}</p>
               <p className="font-semibold text-ink-soft">{t.practice.countIn}</p>
@@ -557,7 +557,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
                     setLoopFrom(v)
                     if (loopTo < v) setLoopTo(v)
                   }}
-                  className="min-h-11 rounded-[var(--radius-md)] border border-line bg-surface px-3 font-num"
+                  className="min-h-11 rounded-[var(--radius-md)] border border-line bg-surface px-3"
                 >
                   {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>
@@ -576,7 +576,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
                     setLoopTo(v)
                     if (loopFrom > v) setLoopFrom(v)
                   }}
-                  className="min-h-11 rounded-[var(--radius-md)] border border-line bg-surface px-3 font-num"
+                  className="min-h-11 rounded-[var(--radius-md)] border border-line bg-surface px-3"
                 >
                   {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>

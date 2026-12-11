@@ -346,9 +346,6 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   {far && match && (
                     <p className={['mx-auto mt-1.5 max-w-sm text-sm font-semibold', match.string.id === 'E' && match.cents > 0 ? 'text-bad' : 'text-ink'].join(' ')}>{farHint}</p>
                   )}
-                  <p className="mx-auto mt-1.5 max-w-sm text-sm text-ink-soft" data-testid="cent-explain">
-                    {t.cent.explain}
-                  </p>
                   <StabilityRibbon samples={stability.state.samples} nowMs={stability.nowMs} tolGood={tolGood} locked={locked} />
                 </div>
               </div>
@@ -456,6 +453,12 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
           </p>
         )}
       </section>
+      {!compact && looking && (
+        // Dưới cả mục bốn dây (ngoài thẻ đồng hồ và ngoài mục dây) để bốn dây không nhích khi đổi Nhìn ↔ Tự nghe.
+        <p className="mt-1 text-sm text-ink-soft short:hidden" data-testid="cent-explain">
+          {t.cent.explain}
+        </p>
+      )}
 
       {!compact && (
         <div className="short:hidden">

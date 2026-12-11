@@ -99,7 +99,7 @@ export function QuickSteps({ steps }: { steps: readonly string[] }) {
       </button>
 
       {sheet && (
-        <div className="fixed inset-0 z-50 md:hidden" data-testid="quick-steps-sheet-root">
+        <div className="fixed left-0 top-0 z-50 h-dvh w-full md:hidden" data-testid="quick-steps-sheet-root">
           <div className="absolute inset-0 bg-ink/50" aria-hidden="true" onClick={closeSheet} />
           <div
             role="dialog"

@@ -146,7 +146,7 @@ export function TodaySession() {
                   </p>
                 </div>
               )}
-              {(!prev || newBlock) && <p className="mb-1 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{step.kind === 'lesson' && step.block === 'piece' ? t.today.blocks.lesson : t.today.blocks[step.block]}</p>}
+              {(!prev || newBlock) && <p className="mb-1 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{plan.phase === 'foundation' && step.kind === 'lesson' ? t.today.blocks.lesson : t.today.blocks[step.block]}</p>}
               <div className={['flex min-h-16 items-center gap-3 rounded-[var(--radius-md)] border p-3', isDone ? 'border-good bg-good-soft/40' : 'border-line bg-surface'].join(' ')}>
                 <span
                   aria-hidden="true"

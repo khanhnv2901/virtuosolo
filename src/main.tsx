@@ -1,13 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
 import { App } from './app/App'
 import { applyLanguage } from './app/language'
+import { watchPersistentStorage } from './app/persistStorage'
+import { registerServiceWorker } from './app/pwa'
 import { LOAD_ERROR } from './i18n/fallback'
 import { useProgress } from './store/progress'
 import './index.css'
 
-registerSW({ immediate: true })
+void registerServiceWorker()
+watchPersistentStorage()
 
 const root = document.getElementById('root')
 if (root) {

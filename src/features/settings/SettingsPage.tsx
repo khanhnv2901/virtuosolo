@@ -338,7 +338,7 @@ export default function SettingsPage() {
       </Card>
 
       <p className="text-sm text-ink-faint">
-        {t.settings.about} · {t.settings.aboutBody} {__APP_VERSION__}
+        {t.settings.about} · {t.settings.aboutBody} {__APP_VERSION__} · {t.settings.buildDate} {__BUILD_DATE__}
       </p>
     </div>
   )

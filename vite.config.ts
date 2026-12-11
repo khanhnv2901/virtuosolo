@@ -10,12 +10,17 @@ const base = process.env.VITE_BASE ?? '/'
 
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // Ngày build (YYYY-MM-DD, UTC) hiện ở Cài đặt; `VITE_BUILD_ID` chỉ dùng để e2e dựng hai bản khác nhau.
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_DATE__: JSON.stringify(process.env.VITE_BUILD_ID ?? new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // `prompt`: bản mới chờ người học bấm "Tải lại" (SPEC §15.2), không tự tải lại giữa buổi tập.
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
         name: 'Virtuosolo — tự học violin',

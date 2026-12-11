@@ -3,7 +3,10 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { BookIcon, ChartIcon, HomeIcon, Logo, SettingsIcon, ToolsIcon } from '../design'
 import { getLanguage, t } from '../i18n'
 import { useProgress } from '../store/progress'
+import { RouteErrorBoundary } from './RouteErrorBoundary'
 import { SessionBar } from './SessionBar'
+import { StorageBanner } from './StorageBanner'
+import { UpdateNotice } from './UpdateNotice'
 
 const navItems = () => [
   { to: '/', label: t.nav.home, icon: HomeIcon, end: true },
@@ -151,10 +154,14 @@ export function Layout() {
           tabIndex={-1}
           className="mx-auto w-full max-w-4xl px-4 pb-28 pt-6 sm:px-8 sm:pt-10 md:pb-12 lg:pb-16 short:max-w-none short:pb-4 short:pl-24 short:pr-4 short:pt-3"
         >
+          <StorageBanner />
+          <UpdateNotice />
           <SessionBar />
-          <Suspense fallback={<p className="py-6 text-ink-soft">{t.app.loading}</p>}>
-            <Outlet />
-          </Suspense>
+          <RouteErrorBoundary key={pathname}>
+            <Suspense fallback={<p className="py-6 text-ink-soft">{t.app.loading}</p>}>
+              <Outlet />
+            </Suspense>
+          </RouteErrorBoundary>
         </main>
       </div>
 

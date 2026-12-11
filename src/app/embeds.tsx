@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import type { OnSounding } from '../audio/useReportSounding'
 import { Button, StopIcon } from '../design'
@@ -6,6 +6,7 @@ import { t } from '../i18n'
 import { getExercise, type ToolId } from '../content/violin'
 import type { ToolEmbedProps } from './embedContext'
 
+import { lazyPage as lazy } from './lazyPage'
 const LazyTuner = lazy(() => import('../features/tuner').then((m) => ({ default: m.Tuner })))
 const LazyMetronome = lazy(() => import('../features/metronome').then((m) => ({ default: m.Metronome })))
 const LazyDrone = lazy(() => import('../features/drone').then((m) => ({ default: m.Drone })))

@@ -76,6 +76,12 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - So sánh hai đoạn tự quay trong cùng lần mở Gương (phát song song, đồng bộ), vẫn chỉ trong bộ nhớ.
 - Không thêm nội dung dạy mới. Thiết kế chi tiết: §13. Phát hành 2026-12-11.
 
+### v0.8.0 — "Tập ở giá nhạc"
+- Trình chơi bài tập: chờ 3/5/10 giây trước khi bắt đầu, phím tắt (Space, Enter, PageDown/PageUp và mũi tên — dùng được với bàn đạp lật trang), lặp một đoạn ô nhịp ở tempo chậm hơn, nút "Luyện ô này" từ báo cáo.
+- Giải thích "cent" ở bài 0.3, Tuner, Cài đặt; "Các bước nhanh" khi đang cầm đàn cho các bài Chặng 0–2 (chỉ tóm tắt nội dung đã có).
+- Sửa giao diện nhỏ: bản đồ cần đàn (điện thoại và desktop), phụ đề buổi tập giai đoạn nền tảng, bản nhạc ngắn, biểu đồ 14 ngày, nhãn "Đến hạn ôn".
+- Không thêm kỹ thuật dạy mới. Thiết kế chi tiết: §14.
+
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
 ## 3. Kiến trúc
@@ -608,3 +614,49 @@ tendencyAvg?: Record<string, { mean: number /* cent, có dấu */; n: number /* 
 
 - Unit: lịch hộp (§13.2, cả quy tắc "lượt đầu trong ngày"), `pickReview`, `buildSession` có/không bước ôn (§13.3), `tendencyAvg` (EMA, lọc loại chấm, ngưỡng hiển thị), chuẩn hoá nhập cho hai trường mới, tham số `not` của Drone.
 - E2E: dữ liệu giả có một bài Chặng 3 đến hạn khi đang học Chặng 5 → buổi tập hôm nay có bước "Ôn"; báo cáo/thư viện hiện "thường thấp … về phía ngựa đàn" với dữ liệu giả; "Luyện nốt này" mở Âm nền đúng nốt; Gương với hai đoạn quay giả (camera giả) → chế độ so sánh phát cả hai; đổi ngôn ngữ → tiêu đề tab đổi ngay. axe không báo lỗi mới trên các màn đã đổi (vi và en).
+
+## 14. v0.8.0 — thiết kế chi tiết
+
+"Tập ở giá nhạc" — khi đàn đã đặt trên vai và tay phải đang cầm vĩ, mỗi lần chạm màn hình là một lần phá tư thế. Bản này làm cho việc tập với trình chơi bài tập ít phải chạm tay hơn, cho tập riêng đoạn khó, và gỡ vài rào cản cho người mới. **Không thêm kỹ thuật dạy mới**; phần "Các bước nhanh" chỉ tóm tắt đúng những gì bài đã viết.
+
+### 14.1 Chờ trước khi bắt đầu và phím tắt (trình chơi bài tập)
+
+- Cài đặt `settings.startDelaySec: 0 | 3 | 5 | 10` (mặc định 0, ProgressV3 thêm trường tuỳ chọn, chuẩn hoá khi nhập). Khi > 0: bấm Bắt đầu → đếm ngược lớn (đọc được từ 2 m, như Gương) → rồi mới đếm vào và chơi. Có thể đổi nhanh ngay trên trình chơi (Segmented 0/3/5/10 s), lưu vào cài đặt.
+- Phím tắt khi trình chơi đang trên màn hình và tiêu điểm không nằm trong ô nhập chữ: **Space** = bắt đầu/dừng; **Enter** = chơi lại lượt vừa rồi; **PageDown / ArrowRight** = bắt đầu (đa số bàn đạp lật trang gửi các phím này); **PageUp / ArrowLeft** = dừng. Mỗi phím có ghi chú trong một dòng "Phím tắt" gọn dưới nút; không chặn phím khi người dùng đang ở ô nhập hay hộp thoại. Không thêm phím tắt mới cho các công cụ khác ngoài những gì đã có (metronome đã có Space).
+- Trạng thái đếm ngược đọc qua vùng `polite` (như v0.6.1), không ngắt lời.
+
+### 14.2 Lặp một đoạn (trình chơi bài tập)
+
+- Chọn đoạn: dưới bản nhạc có thanh chọn "Từ ô … đến ô …" (hai bộ chọn số, mặc định cả bài) và nút "Lặp đoạn này". Khi lặp: chỉ chơi các nốt trong các ô đã chọn, đếm vào một ô trước mỗi vòng, lặp đến khi bấm dừng (hoặc Space). Con trỏ bản nhạc chỉ chạy trong đoạn; phần ngoài đoạn mờ đi.
+- Tempo riêng cho chế độ lặp (mặc định 80 % tempo hiện tại, làm tròn, không dưới `bpmMin`).
+- Chấm điểm vẫn chạy cho từng vòng; báo cáo sau mỗi vòng ngắn gọn (độ chính xác của đoạn, nốt hay lệch trong đoạn). **Vòng lặp không ghi vào `exercises[id]` như một lượt đầy đủ** (không đổi `best`, `history`, lịch ôn §13.2), nhưng vẫn góp vào `tendencyAvg` của các nốt trong đoạn và vào thời gian tập.
+- Báo cáo sau lượt đầy đủ: câu gợi ý ô nhịp yếu nhất (đã có, `report.ts`) thêm nút **"Luyện ô này"**: đặt đoạn = ô đó (± không thêm), tempo chậm hơn như gợi ý, bật âm nền ở nốt chủ âm của bài (dùng `tonicMidi`) nếu người dùng chọn, và bắt đầu lặp (theo `startDelaySec`).
+- Hàm thuần: cắt `ExerciseNote[]` theo khoảng ô nhịp (dựa trên `barIndexOfNotes`), có test (nốt nối qua vạch nhịp thuộc ô bắt đầu; dấu lặng; ô ngoài khoảng → lỗi rõ ràng).
+
+### 14.3 "Cent" là gì
+
+- Một câu giải thích ngắn, cùng nội dung ở ba chỗ: bài 0.3 (khối `tip`), Tuner (dòng phụ cạnh số cent, chỉ hiện khi chưa tắt) và Cài đặt (cạnh ngưỡng "chuẩn/gần"): "Cent là đơn vị đo độ lệch cao độ: 100 cent = nửa cung (khoảng cách giữa hai phím đàn piano liền nhau). Lệch dưới 10 cent khó nghe ra." (vi + en).
+
+### 14.4 Các bước nhanh khi đang cầm đàn (Chặng 0–2)
+
+- `Lesson.quickSteps?: string[]` (3–5 bước, mỗi bước ≤ 90 ký tự). Thêm cho các bài có thao tác cầm đàn/vĩ ở Chặng 0–2 (0.2, 0.3, 1.2, 1.3, 1.4, 2.1–2.x). Mỗi bước **chỉ tóm tắt một bước đã có trong bài**, không thêm kỹ thuật mới; vi và en cùng số bước.
+- Hiển thị: một hộp "Các bước nhanh" chữ lớn ở đầu bài (sau mục tiêu), có thể thu gọn; trên điện thoại có nút nổi "Các bước nhanh" mở hộp ở dạng tờ dưới (bottom sheet) để xem khi đã đặt đàn lên vai mà không cần cuộn. Thu gọn/mở được nhớ theo người dùng (localStorage).
+- Test nội dung: bài có `quickSteps` thì 3–5 bước, độ dài ≤ 90, vi/en cùng số bước.
+
+### 14.5 Sửa giao diện nhỏ (từ một lượt duyệt trang đang chạy)
+
+1. **Bản đồ cần đàn trên điện thoại (390 px)**: khi chưa chọn vị trí, thẻ tóm tắt xếp khuông nhạc, câu "Chọn một vị trí trên cần đàn." và nút "Nghe lại" trên một hàng, câu chữ bị ép thành ~5 dòng. Ẩn nút "Nghe lại" (và khuông trống) khi chưa chọn nốt; khi đã chọn thì cho thẻ xuống hàng gọn ở bề rộng hẹp.
+2. **Trang chủ, giai đoạn nền tảng (Chặng 0–2)**: phụ đề buổi tập luôn nói "lên dây, bài đang học và ôn lại bài trước" kể cả khi chỉ có một bước; bài học trong khối chính bị gắn nhãn "Bài"/"PIECE" (vốn dành cho giai điệu). Phụ đề phải khớp các bước thật có trong buổi (theo `steps`); nhãn khối của bước bài học ở giai đoạn nền tảng là "Bài học"/"LESSON". Số phút của bước (theo buổi tập) và số phút ước tính của bài (thẻ "Tiếp tục học") ghi rõ khác nhau: "15 phút trong buổi hôm nay" và "bài dài khoảng 10 phút".
+3. **Bản đồ cần đàn trên desktop 1280×800**: sau khi chọn nốt, khuông nhạc và nút "Nghe lại" nằm dưới mép màn hình. Thu gọn khoảng cách dọc của thẻ tóm tắt để tên nốt + khuông + nút cùng hiện trong 800 px; nhãn "½ cung" cách viền phải của mặt đàn thêm vài px.
+4. **Bản nhạc bài ngắn trên desktop**: bài 2 ô nhịp chỉ chiếm ~55 % bên trái thẻ bản nhạc; căn giữa SVG bản nhạc khi nó hẹp hơn thẻ (không kéo giãn nốt).
+5. **Biểu đồ 14 ngày ở Tiến độ**: khi cửa sổ vắt qua hai tháng, hai nhãn tháng sát nhau; bỏ nhãn tháng đầu khi tháng đó chỉ có ít hơn 3 ngày trong cửa sổ, và cho biểu đồ dùng hết bề rộng thẻ trên desktop.
+
+6. **Nhãn "Đến hạn ôn" ở thư viện bài tập** (từ đánh giá v0.7.0): từ khi suy lịch ôn cho dữ liệu cũ, nhãn hiện cho mọi bài đã chơi lâu ngày, kể cả bài của bài học đang dở và bài rung ngón, những bài buổi tập không bao giờ xếp vào bước ôn. Dùng chung đúng bộ lọc với `pickReview` (§13.2–13.3) để nhãn chỉ hiện ở bài có thể được ôn. Unit test.
+
+E2E cho các mục 1–3 (bề rộng 390 và 1280×800, vi/en); ảnh chụp trước/sau trong PR.
+
+### 14.6 Kiểm thử v0.8
+
+- Unit: cắt nốt theo ô nhịp; chuẩn hoá `startDelaySec`; vòng lặp không đổi `best/history/review` nhưng đổi `tendencyAvg`; kiểm tra `quickSteps`.
+- E2E (micro giả): đặt chờ 3 s → đếm ngược hiện rồi mới đếm vào; Space bắt đầu và dừng; PageDown bắt đầu; Space không kích hoạt khi tiêu điểm ở ô nhập; "Luyện ô này" từ báo cáo → chế độ lặp đúng ô và tempo; lặp hai vòng rồi dừng → `history` không tăng; câu "cent" hiện ở 0.3/Tuner/Cài đặt; bài 1.2 có "Các bước nhanh" và tờ dưới mở được trên 375 px; axe không báo lỗi mới (vi/en).
+- Âm thanh mẫu tiếng vĩ tốt/xấu (đề xuất từ một bản đánh giá) **không làm** trong bản này: cần bản ghi violin thật do dự án tự ghi; tổng hợp âm thanh không mô phỏng được.

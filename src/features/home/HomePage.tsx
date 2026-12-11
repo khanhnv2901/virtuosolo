@@ -64,7 +64,7 @@ export default function HomePage() {
                   {current.id} · {current.title}
                 </h2>
                 <p className="mt-1 text-sm text-ink-soft">
-                  {t.learn.stage(current.stage)} · {t.learn.minutesLong(current.minutes)}
+                  {t.learn.stage(current.stage)} · {t.home.lessonLength(current.minutes)}
                 </p>
               </>
             ) : (

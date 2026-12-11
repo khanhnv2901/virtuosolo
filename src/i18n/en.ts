@@ -363,6 +363,7 @@ export const en: Dictionary = {
     title: 'Today',
     greeting: 'Hi there, let’s practice a little today.',
     continueTitle: 'Keep learning',
+    lessonLength: (n: number) => `lesson takes about ${n} min`,
     start: 'Start the first lesson',
     resume: 'Continue learning',
     allDone:
@@ -560,8 +561,8 @@ export const en: Dictionary = {
     done: 'Done',
     skipped: 'Skipped',
     skip: 'Skip',
-    stepMinutes: (n: number) => `${n} min`,
-    blocks: { warmup: 'Warm-up', technique: 'Technique', piece: 'Piece', review: 'Review' },
+    stepMinutes: (n: number) => `${n} min in today’s session`,
+    blocks: { warmup: 'Warm-up', technique: 'Technique', piece: 'Piece', lesson: 'Lesson', review: 'Review' },
     reviewLabel: (box: number) => `Review · round ${box}`,
     reviewTitle: (lesson: string) => `Review the self-check checklist for lesson ${lesson}`,
     relaxTitle: '30-second relax',
@@ -591,7 +592,8 @@ export const en: Dictionary = {
     inSession: 'In today’s practice session',
     stepDone: 'Step done, back to session',
     backToSession: 'Back to session',
-    phaseFoundation: 'Foundation session: tuning, the lesson you’re on, and a review of the previous lesson.',
+    foundationParts: { tune: 'tuning', lesson: 'the lesson you’re on', review: 'a review of the previous lesson' },
+    phaseFoundation: (parts: readonly string[]) => `Foundation session: ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? 'the lesson you’re on')}.`,
     phasePractice: 'Warm-up, technique, then a piece — built from how your recent sessions went.',
   },
   embed: {

@@ -39,6 +39,29 @@ export interface ScoreViewProps {
 type LoadState = 'loading' | 'ready' | 'error'
 
 /**
+ * Bài ngắn (vd. 2 ô nhịp) chỉ chiếm một phần bề rộng khuông vì abcjs không giãn dòng cuối: căn giữa bản nhạc trong thẻ
+ * bằng cách dịch SVG, không kéo giãn nốt (SPEC §14.5.4). Bài dài hoặc nhiều dòng đã đầy bề rộng thì không dịch.
+ */
+export function centerScore(root: HTMLElement): void {
+  const svg = root.querySelector('svg')
+  if (!svg) return
+  svg.style.transform = ''
+  try {
+    const box = svg.getBBox()
+    const vb = svg.viewBox.baseVal
+    const rect = svg.getBoundingClientRect()
+    if (vb.width === 0 || rect.width === 0) return
+    const scale = rect.width / vb.width
+    const left = box.x * scale
+    const right = rect.width - (box.x + box.width) * scale
+    const shift = (right - left) / 2
+    if (shift > 4) svg.style.transform = `translateX(${Math.round(shift)}px)`
+  } catch {
+    /* không đo được (môi trường không có bố cục): để nguyên */
+  }
+}
+
+/**
  * Vẽ bản nhạc bằng abcjs (tải lười — chunk riêng), kèm con trỏ chạy và lớp ký hiệu kết quả.
  * Chỉ vẽ: thời gian do bộ chạy bài tập quyết định, không dùng callback thời gian của abcjs.
  */
@@ -119,6 +142,7 @@ export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef, dimOutside
           paddingtop: 6,
           wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: width < 520 ? 2 : 4 },
         })
+        centerScore(rootRef.current)
         notesRef.current = Array.from(rootRef.current.querySelectorAll('.abcjs-note, .abcjs-rest'))
         currentRef.current = null
         const l = measure()

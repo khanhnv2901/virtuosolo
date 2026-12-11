@@ -78,22 +78,40 @@ function introducingLessonIndex(exerciseId: string): number {
   return -1
 }
 
+/** Bài tập này có thể được ôn lúc này: đã đến hạn theo lịch (đã chơi, kể cả suy từ dữ liệu cũ), không phải bài rung ngón. */
+export interface ReviewCandidate {
+  exercise: Exercise
+  box: number
+  due: string
+}
+
 /**
- * Bài tập nên ôn hôm nay (SPEC §13.2): đã chơi ≥ 1 lần, thuộc bài học TRƯỚC bài đang học, đến hạn (`due` ≤ ngày), không phải
- * bài rung ngón. Ưu tiên quá hạn lâu nhất → hộp thấp → xoay tất định theo ngày. `exclude`: bài đã có trong buổi tập.
+ * Bộ lọc DÙNG CHUNG của `pickReview` và nhãn "Đến hạn ôn" ở thư viện bài tập (SPEC §13.2, §14.5.6): bài tập đã chơi ≥ 1 lần,
+ * thuộc bài học TRƯỚC bài đang học (bài của bài đang dở không được ôn), `due` ≤ ngày, và không phải bài rung ngón.
+ * Trả về null nếu bài này không thể được ôn hôm nay.
+ */
+export function reviewCandidate(progress: SessionInput, exercise: Exercise, dateKey: string): ReviewCandidate | null {
+  const p = progress.exercises[exercise.id]
+  const review = effectiveReview(p)
+  if (!p || !review || review.due > dateKey || exercise.vibrato) return null
+  const currentId = currentLessonId(progress, undefined, progress.startStage ?? null)
+  const currentIdx = currentId ? lessonIndex(currentId) : lessonIds.length
+  const idx = introducingLessonIndex(exercise.id)
+  if (idx === -1 || idx >= currentIdx) return null
+  return { exercise, box: review.box, due: review.due }
+}
+
+/**
+ * Bài tập nên ôn hôm nay (SPEC §13.2): các bài qua `reviewCandidate`. Ưu tiên quá hạn lâu nhất → hộp thấp → xoay tất định
+ * theo ngày. `exclude`: bài đã có trong buổi tập.
  */
 export function pickReview(progress: SessionInput, date: Date | string, exclude: ReadonlySet<string> = new Set()): { exercise: Exercise; box: number } | null {
   const dateKey = typeof date === 'string' ? date : localDateKey(date)
-  const currentId = currentLessonId(progress, undefined, progress.startStage ?? null)
-  const currentIdx = currentId ? lessonIndex(currentId) : lessonIds.length
-  const due: { exercise: Exercise; box: number; due: string }[] = []
+  const due: ReviewCandidate[] = []
   for (const e of getExercises()) {
-    const p = progress.exercises[e.id]
-    const review = effectiveReview(p)
-    if (!p || !review || review.due > dateKey || e.vibrato || exclude.has(e.id)) continue
-    const idx = introducingLessonIndex(e.id)
-    if (idx === -1 || idx >= currentIdx) continue
-    due.push({ exercise: e, box: review.box, due: review.due })
+    if (exclude.has(e.id)) continue
+    const c = reviewCandidate(progress, e, dateKey)
+    if (c) due.push(c)
   }
   if (due.length === 0) return null
   const ordinal = dayOrdinal(dateKey)

@@ -13,6 +13,13 @@
 - **"Cent" là gì**: một câu giải thích cùng nội dung ở bài 0.3, Tuner (chế độ Nhìn) và Cài đặt (cạnh ngưỡng "chuẩn/gần"), cả hai ngôn ngữ.
 - **Các bước nhanh khi đang cầm đàn** ở các bài Chặng 0–2 có thao tác cầm đàn/vĩ (0.2, 0.3, 1.2–1.4, 2.1–2.5): hộp chữ lớn, thu gọn được (nhớ lựa chọn), và trên điện thoại một nút nổi mở dạng tờ dưới. Mỗi bước chỉ tóm tắt một bước đã có trong bài; không thêm kỹ thuật mới.
 
+### Sửa lỗi giao diện
+- **Bản đồ cần đàn**: trên điện thoại, khi chưa chọn nốt chỉ còn câu nhắc (không còn khuông trống và nút "Nghe lại" ép chữ thành 5 dòng); khi đã chọn, nút "Nghe lại" xuống hàng gọn. Trên desktop 1280×800 thẻ "Nốt đã chọn" xếp tên nốt cạnh khuông nên tên nốt, khuông và nút cùng hiện; nhãn "½ cung" cách mép mặt đàn thêm vài điểm ảnh.
+- **Trang chủ, giai đoạn nền tảng**: phụ đề buổi tập khớp các bước thật có; bước bài học ghi nhãn "Bài học" (không phải "Bài"); số phút của bước ghi "… phút trong buổi hôm nay", số phút của bài ghi "bài dài khoảng … phút".
+- **Bản nhạc bài ngắn** được căn giữa thẻ trên desktop (không kéo giãn nốt).
+- **Biểu đồ 14 ngày**: bỏ nhãn tháng đầu khi tháng đó chỉ có dưới 3 ngày trong cửa sổ; trên màn rộng biểu đồ dùng hết bề rộng thẻ; nhãn "5 phút" không còn bị cột che.
+- **Nhãn "Đến hạn ôn"** ở thư viện bài tập dùng chung bộ lọc với bước ôn của buổi tập: không còn hiện ở bài của bài học đang dở và bài rung ngón.
+
 ### Dữ liệu
 - `settings.startDelaySec` (tuỳ chọn, chuẩn hoá khi nhập; thiếu hoặc sai → 0).
 

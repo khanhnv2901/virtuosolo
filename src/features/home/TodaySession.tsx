@@ -13,6 +13,11 @@ function logKind(step: SessionStep): LogItem['kind'] {
   return step.kind === 'tool' ? 'tool' : step.kind === 'exercise' ? 'exercise' : 'lesson'
 }
 
+/** Phụ đề buổi tập nền tảng khớp các bước thật có trong buổi (SPEC §14.5.2). */
+function foundationParts(steps: readonly SessionStep[]): ('tune' | 'lesson' | 'review')[] {
+  return steps.map((s) => (s.kind === 'tool' ? 'tune' : s.kind === 'review' ? 'review' : 'lesson'))
+}
+
 /** Màn "Hôm nay": buổi tập dựng sẵn → các bước → thả lỏng giữa các khối → cảm nhận + ghi chú → nhật ký. */
 export function TodaySession() {
   const navigate = useNavigate()
@@ -67,7 +72,7 @@ export function TodaySession() {
       <div>
         <h2>{t.today.sessionTitle}</h2>
         <p className="text-ink-soft">{t.today.sessionIntro(plan.minutes)}</p>
-        <p className="text-sm text-ink-soft">{plan.phase === 'foundation' ? t.today.phaseFoundation : t.today.phasePractice}</p>
+        <p className="text-sm text-ink-soft">{plan.phase === 'foundation' ? t.today.phaseFoundation(foundationParts(plan.steps).map((p) => t.today.foundationParts[p])) : t.today.phasePractice}</p>
       </div>
     </div>
   )
@@ -141,7 +146,7 @@ export function TodaySession() {
                   </p>
                 </div>
               )}
-              {(!prev || newBlock) && <p className="mb-1 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{t.today.blocks[step.block]}</p>}
+              {(!prev || newBlock) && <p className="mb-1 text-sm font-semibold uppercase tracking-[0.12em] text-rosin-ink">{step.kind === 'lesson' && step.block === 'piece' ? t.today.blocks.lesson : t.today.blocks[step.block]}</p>}
               <div className={['flex min-h-16 items-center gap-3 rounded-[var(--radius-md)] border p-3', isDone ? 'border-good bg-good-soft/40' : 'border-line bg-surface'].join(' ')}>
                 <span
                   aria-hidden="true"

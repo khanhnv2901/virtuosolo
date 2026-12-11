@@ -73,3 +73,24 @@ describe('câu hỏi "Bạn đang ở chặng nào?" khi mở khoá hết (SPEC 
     expect(screen.queryByText(/0.1 · /)).not.toBeInTheDocument()
   })
 })
+
+describe('phụ đề và nhãn khối ở giai đoạn nền tảng (SPEC §14.5.2)', () => {
+  const done = (...ids: string[]) => ids.forEach((id) => useProgress.getState().completeLesson(id))
+  it('chỉ một bước (bài đang học): phụ đề chỉ nói "bài đang học"; nhãn khối là "Bài học", không phải "Bài"', () => {
+    setup()
+    expect(screen.getByText('Buổi tập nền tảng: bài đang học.')).toBeInTheDocument()
+    expect(screen.getByText('Bài học')).toBeInTheDocument()
+    expect(screen.queryByText('Bài')).not.toBeInTheDocument()
+    expect(screen.getByText(/phút trong buổi hôm nay/)).toBeInTheDocument()
+  })
+  it('có bài trước nhưng chưa học 0.3: bài đang học và ôn lại, không nhắc lên dây', () => {
+    done('0.1')
+    setup()
+    expect(screen.getByText('Buổi tập nền tảng: bài đang học và ôn lại bài trước.')).toBeInTheDocument()
+  })
+  it('đủ ba bước: lên dây, bài đang học và ôn lại bài trước', () => {
+    done('0.1', '0.2', '0.3', '1.1')
+    setup()
+    expect(screen.getByText('Buổi tập nền tảng: lên dây, bài đang học và ôn lại bài trước.')).toBeInTheDocument()
+  })
+})

@@ -80,7 +80,7 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Trình chơi bài tập: chờ 3/5/10 giây trước khi bắt đầu, phím tắt (Space, Enter, PageDown/PageUp và mũi tên — dùng được với bàn đạp lật trang), lặp một đoạn ô nhịp ở tempo chậm hơn, nút "Luyện ô này" từ báo cáo.
 - Giải thích "cent" ở bài 0.3, Tuner, Cài đặt; "Các bước nhanh" khi đang cầm đàn cho các bài Chặng 0–2 (chỉ tóm tắt nội dung đã có).
 - Sửa giao diện nhỏ: bản đồ cần đàn (điện thoại và desktop), phụ đề buổi tập giai đoạn nền tảng, bản nhạc ngắn, biểu đồ 14 ngày, nhãn "Đến hạn ôn".
-- Không thêm kỹ thuật dạy mới. Thiết kế chi tiết: §14.
+- Không thêm kỹ thuật dạy mới. Thiết kế chi tiết: §14. Phát hành 2026-12-11.
 
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 

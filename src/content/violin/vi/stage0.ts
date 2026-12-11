@@ -215,6 +215,7 @@ export const stage0Lessons: Lesson[] = [
         caption:
           'Tuner của Virtuosolo ở chế độ nhìn. Gảy hoặc kéo một dây buông, kim sẽ chỉ nốt và độ lệch. Mũi tên và chữ cho biết cần vặn lên hay vặn xuống. Âm thanh từ micro chỉ được xử lý ngay trên máy của bạn, không gửi đi đâu.',
       },
+      { type: 'tip', title: 'Cent là gì?', text: 'Cent là đơn vị đo độ lệch cao độ: 100 cent = nửa cung (khoảng cách giữa hai phím đàn piano liền nhau). Lệch dưới 10 cent khó nghe ra.' },
       { type: 'heading', text: 'Ba nguyên tắc' },
       {
         type: 'list',

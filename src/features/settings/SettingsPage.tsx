@@ -192,6 +192,9 @@ export default function SettingsPage() {
           )
         })()}
         <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>
+        <p className="text-sm text-ink-soft" data-testid="cent-explain">
+          {t.cent.explain}
+        </p>
         <div>
           <Slider label={t.settings.latency} value={settings.latencyOffsetMs} min={LATENCY_MIN} max={LATENCY_MAX} step={5} format={t.settings.latencyValue} onChange={(latencyOffsetMs) => update({ latencyOffsetMs })} />
           <p className="text-sm text-ink-soft">{t.settings.latencyRange(LATENCY_MIN, LATENCY_MAX)}</p>

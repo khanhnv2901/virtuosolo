@@ -514,6 +514,10 @@ export const vi = {
       { keys: 'PageUp hoặc ←', action: 'dừng' },
     ] as { keys: string; action: string }[],
   },
+  cent: {
+    title: 'Cent là gì?',
+    explain: 'Cent là đơn vị đo độ lệch cao độ: 100 cent = nửa cung (khoảng cách giữa hai phím đàn piano liền nhau). Lệch dưới 10 cent khó nghe ra.',
+  },
   tendency: {
     title: 'Nốt hay lệch qua nhiều lượt',
     where: (note: string, str: string | undefined, finger: number | undefined) =>

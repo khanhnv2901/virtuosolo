@@ -215,6 +215,7 @@ export const stage0LessonsEn: Lesson[] = [
         caption:
           'The Virtuosolo Tuner in Look mode. Pluck or bow an open string and the needle shows the note and how far off it is. The arrow and text tell you whether to tune up or down. The microphone sound is processed only on your own device and is never sent anywhere.',
       },
+      { type: 'tip', title: 'What is a cent?', text: 'A cent measures how far a note is from the right pitch: 100 cents = a semitone (the gap between two neighboring piano keys). Under 10 cents is hard to hear.' },
       { type: 'heading', text: 'Three principles' },
       {
         type: 'list',

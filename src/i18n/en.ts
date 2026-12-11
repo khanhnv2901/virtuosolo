@@ -511,7 +511,7 @@ export const en: Dictionary = {
     loopReportTitle: 'Last loop round',
     loopReportLine: (round: number, range: string, pct: number) => `Round ${round} (${range}): ${pct}% of notes in tune or close`,
     loopNote: 'Pitch drift of the notes in the passage still counts towards "notes that drift".',
-    practiceBar: 'Practise this bar',
+    practiceBar: 'Practice this bar',
     practiceBarWhere: (bar: number, bpm: number) => `Bar ${bar}, ${bpm} BPM`,
     practiceBarDrone: (note: string) => `With a ${note} drone`,
     startDelayLabel: 'Wait before starting',
@@ -527,6 +527,10 @@ export const en: Dictionary = {
       { keys: 'PageDown or →', action: 'start' },
       { keys: 'PageUp or ←', action: 'stop' },
     ] as { keys: string; action: string }[],
+  },
+  cent: {
+    title: 'What is a cent?',
+    explain: 'A cent measures how far a note is from the right pitch: 100 cents = a semitone (the gap between two neighboring piano keys). Under 10 cents is hard to hear.',
   },
   tendency: {
     title: 'Notes that tend to drift across runs',

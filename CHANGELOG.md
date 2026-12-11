@@ -10,6 +10,7 @@
 - **Chờ trước khi bắt đầu** ở trình chơi bài tập: chọn 0/3/5/10 giây (cũng đổi được ngay trong trình chơi và ở Cài đặt); đếm ngược lớn, đọc qua vùng lịch sự, rồi mới đếm vào.
 - **Phím tắt** trên trang Luyện tập (dùng được với bàn đạp lật trang): Space bắt đầu/dừng, Enter chơi lại, PageDown/→ bắt đầu, PageUp/← dừng; không bắt phím khi đang gõ chữ, ở hộp thoại hay nhóm chọn.
 - **Lặp một đoạn** ở trình chơi bài tập: chọn "từ ô … đến ô …", tempo riêng (mặc định 80 % tempo hiện tại), đếm vào một ô trước mỗi vòng, phần ngoài đoạn mờ đi, báo cáo ngắn sau mỗi vòng. Vòng lặp không đổi kỷ lục, lịch sử hay lịch ôn nhưng vẫn góp vào "nốt hay lệch" và thời gian tập. Báo cáo có nút **Luyện ô này** (ô nhịp yếu nhất, tempo chậm hơn như gợi ý, tuỳ chọn kèm âm nền chủ âm).
+- **"Cent" là gì**: một câu giải thích cùng nội dung ở bài 0.3, Tuner (chế độ Nhìn) và Cài đặt (cạnh ngưỡng "chuẩn/gần"), cả hai ngôn ngữ.
 
 ### Dữ liệu
 - `settings.startDelaySec` (tuỳ chọn, chuẩn hoá khi nhập; thiếu hoặc sai → 0).

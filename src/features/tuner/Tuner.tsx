@@ -346,6 +346,9 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
                   {far && match && (
                     <p className={['mx-auto mt-1.5 max-w-sm text-sm font-semibold', match.string.id === 'E' && match.cents > 0 ? 'text-bad' : 'text-ink'].join(' ')}>{farHint}</p>
                   )}
+                  <p className="mx-auto mt-1.5 max-w-sm text-sm text-ink-soft" data-testid="cent-explain">
+                    {t.cent.explain}
+                  </p>
                   <StabilityRibbon samples={stability.state.samples} nowMs={stability.nowMs} tolGood={tolGood} locked={locked} />
                 </div>
               </div>

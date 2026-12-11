@@ -4,6 +4,15 @@
 
 ## [Chưa phát hành]
 
+"Tập ở giá nhạc" — v0.8.0 (thiết kế ở `docs/SPEC.md` §14). Không thêm kỹ thuật dạy mới.
+
+### Tính năng mới
+- **Chờ trước khi bắt đầu** ở trình chơi bài tập: chọn 0/3/5/10 giây (cũng đổi được ngay trong trình chơi và ở Cài đặt); đếm ngược lớn, đọc qua vùng lịch sự, rồi mới đếm vào.
+- **Phím tắt** trên trang Luyện tập (dùng được với bàn đạp lật trang): Space bắt đầu/dừng, Enter chơi lại, PageDown/→ bắt đầu, PageUp/← dừng; không bắt phím khi đang gõ chữ, ở hộp thoại hay nhóm chọn.
+
+### Dữ liệu
+- `settings.startDelaySec` (tuỳ chọn, chuẩn hoá khi nhập; thiếu hoặc sai → 0).
+
 ## [0.7.0] - 2026-12-11
 
 "Ôn tập" — v0.7.0 (thiết kế ở `docs/SPEC.md` §13). Không thêm nội dung dạy mới.

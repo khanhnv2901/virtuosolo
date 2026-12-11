@@ -327,6 +327,8 @@ export const en: Dictionary = {
     languageHint: 'Changes right away for the interface and the whole curriculum. Your progress is not affected.',
     langVi: 'Tiếng Việt',
     langEn: 'English',
+    startDelay: 'Wait before an exercise starts',
+    startDelayHint: 'A large countdown before the count-in, so you have time to get the violin up. You can also change it right in the exercise player.',
     latency: 'Microphone latency offset',
     latencyValue: (ms: number) => `${ms > 0 ? '+' : ''}${ms} ms`,
     latencyHint:
@@ -496,6 +498,19 @@ export const en: Dictionary = {
     saved: 'Your result has been saved to your progress.',
     bestSoFar: (pct: number) => `Your best: ${pct}%`,
     toLibrary: 'Exercise library',
+    startDelayLabel: 'Wait before starting',
+    startDelayHint: 'Time to put the violin on your shoulder and pick up the bow before the count-in.',
+    startDelayOption: (n: number) => (n === 0 ? 'No wait' : `${n} s`),
+    delayCaption: 'Get ready',
+    delayAnnounce: (n: number) => `Starting in ${n} ${n === 1 ? 'second' : 'seconds'}`,
+    shortcutsTitle: 'Keyboard shortcuts',
+    shortcutsHint: 'Works with page-turner pedals. Off while you are typing.',
+    shortcuts: [
+      { keys: 'Space', action: 'start / stop' },
+      { keys: 'Enter', action: 'play the last run again' },
+      { keys: 'PageDown or →', action: 'start' },
+      { keys: 'PageUp or ←', action: 'stop' },
+    ] as { keys: string; action: string }[],
   },
   tendency: {
     title: 'Notes that tend to drift across runs',

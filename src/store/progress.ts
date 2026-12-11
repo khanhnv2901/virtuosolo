@@ -34,7 +34,11 @@ export interface Settings extends Omit<SettingsV2, 'lang'> {
   latencyOffsetMs: number
   /** Chặng người dùng tự chọn khi bật `unlockAll` mà chưa hoàn thành bài nào (SPEC §10.7); null = chưa hỏi */
   startStage: StageId | null
+  /** Chờ trước khi bắt đầu một lượt bài tập (giây), SPEC §14.1. Trường tuỳ chọn: dữ liệu cũ thiếu thì coi là 0. */
+  startDelaySec?: StartDelay
 }
+
+export type StartDelay = 0 | 3 | 5 | 10
 
 export interface LessonProgress {
   checks: string[]
@@ -129,6 +133,8 @@ export const HISTORY_MAX = 30
 export const NOTE_MAX = 280
 export const SESSION_MINUTES_OPTIONS: readonly SessionMinutes[] = [10, 15, 20, 30]
 
+export const START_DELAY_OPTIONS: readonly StartDelay[] = [0, 3, 5, 10]
+
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   a4: 440,
@@ -139,6 +145,7 @@ export const DEFAULT_SETTINGS: Settings = {
   exerciseFeedback: 'self',
   latencyOffsetMs: 0,
   startStage: null,
+  startDelaySec: 0,
 }
 
 /** Ngôn ngữ mặc định lần đầu mở: `vi` nếu ngôn ngữ trình duyệt bắt đầu bằng `vi`, ngược lại `en` (SPEC §10.3). */
@@ -237,7 +244,8 @@ export function normalizeSettings(s: Settings): Settings {
   const lang: Lang = s.lang === 'en' ? 'en' : 'vi'
   const latencyOffsetMs = Number.isFinite(s.latencyOffsetMs) ? Math.min(LATENCY_MAX, Math.max(LATENCY_MIN, Math.round(s.latencyOffsetMs))) : 0
   const startStage = s.startStage === 0 || s.startStage === 1 || s.startStage === 2 || s.startStage === 3 || s.startStage === 4 || s.startStage === 5 || s.startStage === 6 || s.startStage === 7 ? s.startStage : null
-  return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback, lang, latencyOffsetMs, startStage }
+  const startDelaySec = START_DELAY_OPTIONS.find((n) => n === s.startDelaySec) ?? 0
+  return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback, lang, latencyOffsetMs, startStage, startDelaySec }
 }
 
 // ---------- Migrate / kiểm tra dữ liệu nhập ----------
@@ -376,6 +384,7 @@ export function migrateProgress(raw: unknown): ProgressV3 | null {
       if (s.lang === 'vi' || s.lang === 'en') merged.lang = s.lang
       if (typeof s.latencyOffsetMs === 'number') merged.latencyOffsetMs = s.latencyOffsetMs
       if (typeof s.startStage === 'number') merged.startStage = s.startStage as StageId
+      if (typeof s.startDelaySec === 'number') merged.startDelaySec = s.startDelaySec as StartDelay
     }
     if (s.exerciseFeedback === 'listen' || s.exerciseFeedback === 'look' || s.exerciseFeedback === 'self') merged.exerciseFeedback = s.exerciseFeedback
     base.settings = normalizeSettings(merged)

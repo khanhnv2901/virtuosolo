@@ -11,12 +11,12 @@ import { ArrowDownIcon, ArrowUpIcon, Button, Card, CheckIcon, ControlTray, InfoI
 import { t } from '../../i18n'
 import { barCount, toAbc, tonicMidi, type Exercise } from '../../music/exercise'
 import { midiToHz } from '../../music/notes'
-import { useProgress, type ExerciseFeedback } from '../../store/progress'
+import { START_DELAY_OPTIONS, useProgress, type ExerciseFeedback, type StartDelay } from '../../store/progress'
 import { describeTendency, topTendencies } from '../../store/tendency'
 import { buildReport, markFor, noteName, type Report } from './report'
 import { ScoreView, type ScoreHandle } from './ScoreView'
 
-type Phase = 'ready' | 'countin' | 'playing' | 'selfcheck' | 'report'
+type Phase = 'ready' | 'delay' | 'countin' | 'playing' | 'selfcheck' | 'report'
 type StopReason = 'user' | 'hidden' | 'finished-listen' | null
 
 interface Live {
@@ -25,6 +25,17 @@ interface Live {
   tone: 'good' | 'near' | 'bad' | 'idle'
   text: string
   target: string
+}
+
+/** Phím đang gõ vào ô nhập, hộp thoại, thanh trượt, nhóm chọn… hoặc nút/liên kết tự xử lý phím này: không bắt phím tắt. */
+function shortcutBlocked(target: EventTarget | null, key: string): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  const always = 'input,textarea,select,dialog,[contenteditable],[role=slider],[role=radio],[role=radiogroup],[role=tab],[role=tablist],[role=textbox],[role=listbox],[role=menu],[role=dialog],[role=alertdialog]'
+  if (target.closest(always)) return true
+  // Space/Enter kích hoạt nút, liên kết, tóm tắt đang có tiêu điểm: để trình duyệt làm việc đó.
+  if ((key === ' ' || key === 'Enter') && target.closest('button,a[href],summary,[role=button]')) return true
+  return false
 }
 
 const idleLive = (): Live => ({ heard: null, cents: null, tone: 'idle', text: t.practice.liveIdle, target: '' })
@@ -39,6 +50,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const settings = useProgress((s) => s.settings)
   const { a4, tolGood, tolNear } = settings
   const recordRun = useProgress((s) => s.recordExerciseRun)
+  const updateSettings = useProgress((s) => s.updateSettings)
   const avgTendency = useProgress((s) => s.exercises[exercise.id]?.tendencyAvg)
   const best = useProgress((s) => s.exercises[exercise.id]?.best)
 
@@ -58,6 +70,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const [guess, setGuess] = useState<Set<number>>(() => new Set())
   const [guessShown, setGuessShown] = useState<{ picked: number; hit: number; off: number } | null>(null)
   const [announce, setAnnounce] = useState('')
+  const [delayLeft, setDelayLeft] = useState(0)
 
   const runnerRef = useRef<ExerciseRunner | null>(null)
   const scoreRef = useRef<ScoreHandle>(null)
@@ -69,6 +82,10 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   const bpmRef = useRef(bpm)
   const loopRef = useRef<() => void>(() => {})
   const startingRef = useRef(false)
+  const delayCancelRef = useRef<(() => void) | null>(null)
+  const beginRef = useRef<() => Promise<void>>(async () => {})
+  const stopRef = useRef<() => void>(() => {})
+  const startDelay: StartDelay = settings.startDelaySec ?? 0
   const reportHeadingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     modeRef.current = mode
@@ -93,7 +110,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   })
   const micStop = mic.stop
 
-  const running = phase === 'countin' || phase === 'playing'
+  const running = phase === 'delay' || phase === 'countin' || phase === 'playing'
   useWakeLock(running)
 
   const tonic = tonicMidi(exercise.key)
@@ -119,6 +136,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
 
   const stopRun = useCallback(
     (reason: StopReason) => {
+      delayCancelRef.current?.()
       cleanupRun()
       setPhase('ready')
       setStopReason(reason)
@@ -133,6 +151,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   useEffect(
     () => () => {
       window.cancelAnimationFrame(rafRef.current)
+      delayCancelRef.current?.()
       runnerRef.current?.stop()
       droneRef.current?.stop()
     },
@@ -144,7 +163,7 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       if (!document.hidden) return
       droneRef.current?.stop()
       setDroneOn(false)
-      if (phaseRef.current === 'countin' || phaseRef.current === 'playing') stopRun('hidden')
+      if (phaseRef.current === 'delay' || phaseRef.current === 'countin' || phaseRef.current === 'playing') stopRun('hidden')
     }
     document.addEventListener('visibilitychange', onHide)
     return () => document.removeEventListener('visibilitychange', onHide)
@@ -238,6 +257,34 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
   }, [loop])
 
   // ---------- bắt đầu ----------
+  /** Đếm ngược `sec` giây (hiện số lớn, đọc qua vùng lịch sự). Trả về false nếu bị dừng giữa chừng. */
+  const waitDelay = useCallback(
+    (sec: number) =>
+      new Promise<boolean>((resolve) => {
+        let left = sec
+        setPhase('delay')
+        setDelayLeft(left)
+        setAnnounce(t.practice.delayAnnounce(left))
+        const id = window.setInterval(() => {
+          left -= 1
+          if (left <= 0) {
+            window.clearInterval(id)
+            delayCancelRef.current = null
+            resolve(true)
+            return
+          }
+          setDelayLeft(left)
+          if (left <= 3) setAnnounce(t.practice.delayAnnounce(left))
+        }, 1000)
+        delayCancelRef.current = () => {
+          window.clearInterval(id)
+          delayCancelRef.current = null
+          resolve(false)
+        }
+      }),
+    [],
+  )
+
   const begin = useCallback(async () => {
     // Một lần bắt đầu tại một thời điểm (nhấn Enter lặp, bấm nhanh): lần sau bị bỏ qua.
     if (startingRef.current || runnerRef.current) return
@@ -253,6 +300,11 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       if (!ok) return
     } else {
       await unlockAudio()
+    }
+    if (startDelay > 0) {
+      // Chờ trước khi vào nhịp: người học kịp đặt đàn lên vai (SPEC §14.1). Micro đã mở từ cử chỉ bấm nút.
+      const ok = await waitDelay(startDelay)
+      if (!ok) return
     }
     const runner = new ExerciseRunner(
       { exercise, bpm, mode: modeRef.current, metronome, score: { a4, tolGood, tolNear, vibrato: exercise.vibrato }, latencyOffsetMs: settings.latencyOffsetMs },
@@ -272,7 +324,31 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
     } finally {
       startingRef.current = false
     }
-  }, [a4, bpm, exercise, finishRun, metronome, mic, tolGood, tolNear, settings.latencyOffsetMs])
+  }, [a4, bpm, exercise, finishRun, metronome, mic, tolGood, tolNear, settings.latencyOffsetMs, startDelay, waitDelay])
+  useEffect(() => {
+    beginRef.current = begin
+    stopRef.current = () => stopRun('user')
+  })
+
+  // ---------- phím tắt (bàn đạp lật trang thường gửi PageDown/PageUp hoặc mũi tên) ----------
+  useEffect(() => {
+    // Chỉ trình chơi của trang Luyện tập bắt phím: bài học có thể nhúng nhiều trình chơi cùng lúc.
+    if (compact) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      const k = e.key === 'Spacebar' ? ' ' : e.key
+      if (!(k === ' ' || k === 'Enter' || k === 'PageDown' || k === 'PageUp' || k === 'ArrowRight' || k === 'ArrowLeft')) return
+      if (shortcutBlocked(e.target, k)) return
+      const active = phaseRef.current === 'delay' || phaseRef.current === 'countin' || phaseRef.current === 'playing'
+      const start = k === 'PageDown' || k === 'ArrowRight' || k === 'Enter' || (k === ' ' && !active)
+      const stop = k === 'PageUp' || k === 'ArrowLeft' || (k === ' ' && active)
+      e.preventDefault()
+      if (start && !active && !startingRef.current) void beginRef.current()
+      else if (stop && active) stopRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [compact])
 
   async function toggleDrone(on: boolean) {
     if (!on) {
@@ -323,6 +399,16 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
       {/* Bản nhạc + con trỏ */}
       <InstrumentFaceplate padding="none" className="relative p-2.5 sm:p-5">
         <ScoreView abc={abc} shifts={shifts} ariaLabel={`${phase === 'report' ? t.practice.reportScoreAria : t.practice.scoreLabel}: ${exercise.title}`} marks={marks} handleRef={scoreRef} />
+        {phase === 'delay' && (
+          <div aria-hidden="true" data-testid="start-delay-overlay" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
+            <div className="text-center">
+              <p data-testid="start-delay-count" className="font-num text-[8rem] leading-none text-accent">
+                {delayLeft}
+              </p>
+              <p className="font-semibold text-ink-soft">{t.practice.delayCaption}</p>
+            </div>
+          </div>
+        )}
         {(phase === 'countin' || (phase === 'playing' && countBeat > 0)) && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit] bg-surface/80">
             <div className="text-center">
@@ -361,6 +447,18 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
           {running && mode === 'self' && <p className="text-ink-soft">{t.practice.playingSelf}</p>}
           {running && mode === 'listen' && phase === 'playing' && <p className="text-ink-soft">{t.practice.playingListen}</p>}
         </div>
+        {!compact && (
+          <p className="text-sm text-ink-soft max-md:sr-only" data-testid="shortcuts">
+            <span className="font-semibold">{t.practice.shortcutsTitle}: </span>
+            {t.practice.shortcuts.map((x, i) => (
+              <span key={x.keys}>
+                {i > 0 && ' · '}
+                <kbd className="rounded border border-line bg-surface-2 px-1 font-num text-[0.85em]">{x.keys}</kbd> {x.action}
+              </span>
+            ))}
+            <span className="sr-only"> — {t.practice.shortcutsHint}</span>
+          </p>
+        )}
         {stopReason === 'hidden' && <p className="text-ink-soft">{t.practice.stoppedHidden}</p>}
         {stopReason === 'user' && <p className="text-ink-soft">{t.practice.stoppedByUser}</p>}
         {stopReason === 'finished-listen' && <p className="text-ink-soft">{t.practice.finishedListen}</p>}
@@ -520,6 +618,16 @@ export function ExercisePlayer({ exercise, compact = false }: ExercisePlayerProp
         <fieldset disabled={running} className="space-y-3 border-0 p-0">
           <Slider label={t.practice.tempo} value={bpm} min={exercise.bpmMin} max={exercise.bpmMax} onChange={setBpm} format={t.practice.tempoValue} />
           <Toggle checked={metronome} onChange={setMetronome} label={t.practice.metronome} hint={t.practice.metronomeHint} />
+          <div>
+            <p className="mb-1.5 font-medium">{t.practice.startDelayLabel}</p>
+            <Segmented<StartDelay>
+              label={t.practice.startDelayLabel}
+              value={startDelay}
+              onChange={(startDelaySec) => updateSettings({ startDelaySec })}
+              options={START_DELAY_OPTIONS.map((n) => ({ value: n, label: t.practice.startDelayOption(n) }))}
+            />
+            <p className="mt-1 text-sm text-ink-soft">{t.practice.startDelayHint}</p>
+          </div>
         </fieldset>
         <Toggle checked={droneOn} onChange={(v) => void toggleDrone(v)} label={t.practice.drone} hint={t.practice.droneHint(tonicName)} />
         {droneOn && needsMic && (

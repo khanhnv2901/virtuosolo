@@ -321,6 +321,8 @@ export const vi = {
     languageHint: 'Đổi ngay, áp dụng cho giao diện và toàn bộ giáo trình. Tiến độ của bạn không thay đổi.',
     langVi: 'Tiếng Việt',
     langEn: 'English',
+    startDelay: 'Chờ trước khi bắt đầu bài tập',
+    startDelayHint: 'Đếm ngược lớn trước khi vào nhịp, để bạn kịp đặt đàn lên vai. Đổi nhanh được ngay trong trình chơi bài tập.',
     latency: 'Bù trễ micro',
     latencyValue: (ms: number) => `${ms > 0 ? '+' : ''}${ms} ms`,
     latencyHint:
@@ -482,6 +484,19 @@ export const vi = {
     saved: 'Kết quả đã được lưu vào tiến độ.',
     bestSoFar: (pct: number) => `Kỷ lục của bạn: ${pct}%`,
     toLibrary: 'Thư viện bài tập',
+    startDelayLabel: 'Chờ trước khi bắt đầu',
+    startDelayHint: 'Có thời gian đặt đàn lên vai và cầm vĩ trước khi đếm vào.',
+    startDelayOption: (n: number) => (n === 0 ? 'Không chờ' : `${n} giây`),
+    delayCaption: 'Chuẩn bị',
+    delayAnnounce: (n: number) => `Bắt đầu sau ${n} giây`,
+    shortcutsTitle: 'Phím tắt',
+    shortcutsHint: 'Dùng được với bàn đạp lật trang. Không hoạt động khi bạn đang gõ chữ.',
+    shortcuts: [
+      { keys: 'Space', action: 'bắt đầu / dừng' },
+      { keys: 'Enter', action: 'chơi lại lượt vừa rồi' },
+      { keys: 'PageDown hoặc →', action: 'bắt đầu' },
+      { keys: 'PageUp hoặc ←', action: 'dừng' },
+    ] as { keys: string; action: string }[],
   },
   tendency: {
     title: 'Nốt hay lệch qua nhiều lượt',

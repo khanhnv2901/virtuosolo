@@ -82,6 +82,10 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Sửa giao diện nhỏ: bản đồ cần đàn (điện thoại và desktop), phụ đề buổi tập giai đoạn nền tảng, bản nhạc ngắn, biểu đồ 14 ngày, nhãn "Đến hạn ôn".
 - Không thêm kỹ thuật dạy mới. Thiết kế chi tiết: §14. Phát hành 2026-12-11.
 
+### v0.9.0 — "Sẵn sàng 1.0"
+- Chạy và được kiểm thử trên WebKit và Firefox ngoài Chromium; dùng offline đầy đủ; thông báo khi có phiên bản mới thay vì cập nhật im lặng; nhập được dữ liệu của mọi phiên bản cũ; báo rõ khi không lưu được; xong phần trợ năng còn lại (phóng to, khoảng cách chữ); trang lỗi và lỗi nạp chunk.
+- Không thêm tính năng hay nội dung dạy mới. Thiết kế chi tiết: §15.
+
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
 ## 3. Kiến trúc
@@ -660,3 +664,41 @@ E2E cho các mục 1–3 (bề rộng 390 và 1280×800, vi/en); ảnh chụp tr
 - Unit: cắt nốt theo ô nhịp; chuẩn hoá `startDelaySec`; vòng lặp không đổi `best/history/review` nhưng đổi `tendencyAvg`; kiểm tra `quickSteps`.
 - E2E (micro giả): đặt chờ 3 s → đếm ngược hiện rồi mới đếm vào; Space bắt đầu và dừng; PageDown bắt đầu; Space không kích hoạt khi tiêu điểm ở ô nhập; "Luyện ô này" từ báo cáo → chế độ lặp đúng ô và tempo; lặp hai vòng rồi dừng → `history` không tăng; câu "cent" hiện ở 0.3/Tuner/Cài đặt; bài 1.2 có "Các bước nhanh" và tờ dưới mở được trên 375 px; axe không báo lỗi mới (vi/en).
 - Âm thanh mẫu tiếng vĩ tốt/xấu (đề xuất từ một bản đánh giá) **không làm** trong bản này: cần bản ghi violin thật do dự án tự ghi; tổng hợp âm thanh không mô phỏng được.
+
+## 15. v0.9.0 — thiết kế chi tiết
+
+"Sẵn sàng 1.0" — không thêm tính năng hay nội dung dạy mới. Mục tiêu: chạy được ngoài Chromium, dùng offline và cập nhật an toàn, không mất dữ liệu, xong phần trợ năng còn lại. Sau bản này, v1.0 chỉ còn chờ kiểm tra bằng đàn thật trên điện thoại (và nếu được, một giáo viên đọc giáo trình).
+
+### 15.1 Nhiều trình duyệt
+
+- Playwright thêm project `webkit` (gần Safari/iOS nhất có thể chạy tự động) và `firefox`. CI chạy cả ba; các test cần micro/camera giả chỉ chạy ở trình duyệt hỗ trợ cờ giả (đánh dấu rõ `test.skip` kèm lý do, không bỏ im lặng). Mọi test không cần thiết bị phải xanh ở cả ba.
+- Sửa các khác biệt tìm được. Chỗ dễ lỗi: `MediaRecorder` (WebKit chỉ có `video/mp4`), `AudioContext` phải được mở bằng thao tác người dùng (resume trong handler), `getUserMedia` khi tab ẩn, `ResizeObserver`/container queries, phông chữ biến thiên, `structuredClone`, cú pháp CSS mới.
+- Thời gian CI không quá ~15 phút: có thể chia shard hoặc chạy WebKit/Firefox trên bộ test đại diện nếu cả bộ quá chậm — ghi rõ bộ nào chạy ở đâu.
+
+### 15.2 Offline và cập nhật
+
+- **Offline**: sau lần mở đầu, toàn bộ bài học (cả hai ngôn ngữ đã từng mở), công cụ, hình minh hoạ (chunk lazy), phông chữ và trang tiến độ chạy khi không có mạng. E2E: mở app, chờ service worker sẵn sàng, chuyển `context.setOffline(true)`, đi qua trang chủ → bài 2.2 (có hình) → tuner → tiến độ → tải lại trang: tất cả hiển thị. Precache phải gồm các chunk nạp lười (bài học, hình khắc, tiếng Anh); kiểm tra kích thước precache, ghi con số vào PR.
+- **Cập nhật**: bỏ `registerType: 'autoUpdate'` im lặng; dùng `prompt`: khi có bản mới, hiện thông báo nhỏ không chặn "Đã có phiên bản mới — Tải lại" (vi + en, `role="status"`, nút có tên, đóng được). Không tự tải lại khi người học đang ở trình chơi bài tập, Gương, máy đo rung ngón hay đang có micro/camera mở; chỉ hiện nút. E2E giả lập một bản build mới (hai lần build khác nội dung) → thông báo hiện → bấm → chạy bản mới, dữ liệu tiến độ còn nguyên.
+- Trang Cài đặt hiện số phiên bản (đã có) và ngày build.
+
+### 15.3 Dữ liệu
+
+- **Nhập dữ liệu từ mọi phiên bản cũ**: thêm vào test các tệp xuất mẫu (fixture) đại diện cho dữ liệu của v0.1, v0.2, v0.3–v0.5 (ProgressV3), v0.6, v0.7, v0.8; mỗi tệp nhập vào → không lỗi, không mất bài đã hoàn thành, chuỗi ngày, lịch sử bài tập; xuất lại rồi nhập lại cho kết quả giống hệt.
+- **Lưu trữ bị chặn hoặc đầy**: khi `localStorage` ném lỗi (chế độ riêng tư, bị chặn, hết dung lượng), app vẫn chạy và hiện một dải thông báo bền "Không lưu được tiến độ trên trình duyệt này" kèm gợi ý xuất dữ liệu; không vòng lặp lỗi. Test bằng cách giả `setItem` ném `QuotaExceededError`.
+- `navigator.storage.persist()`: xin lưu bền khi người học đã hoàn thành ít nhất một bài (không hỏi ngay lần đầu); kết quả không chặn gì.
+
+### 15.4 Trợ năng còn lại
+
+- WCAG 1.4.10/1.4.4: mọi trang dùng được ở 320 px CSS và khi phóng to 200 % (không tràn ngang, không mất chức năng). WCAG 1.4.12: áp CSS khoảng cách chữ chuẩn (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, paragraph-spacing 2em) không làm mất nội dung hay chồng chữ. E2E chèn CSS đó và kiểm tra không có phần tử bị cắt/tràn ở các trang chính.
+- Tiêu đề tab và `lang` đúng sau khi khởi động offline.
+
+### 15.5 Việc tồn
+
+- Vòng lặp chơi trước bất kỳ lượt đầy đủ nào vẫn góp vào `tendencyAvg` (nit từ v0.8.0).
+- Trang 404 và lỗi chung: có tiêu đề, nút về trang chủ, đọc được bằng trình đọc màn hình, cả hai ngôn ngữ; lỗi khi nạp chunk (mất mạng giữa chừng) hiện thông báo thử lại thay vì trang trắng (error boundary quanh các route lazy).
+- Hiệu năng trên máy yếu: Lighthouse (mobile, CPU chậm 4×) cho trang chủ, một bài học và tuner; ghi điểm vào PR; sửa nếu LCP > 2,5 s hoặc tổng JS ban đầu vượt ngân sách hiện có.
+
+### 15.6 Kiểm thử v0.9
+
+- Unit: nhập các fixture §15.3; xử lý lỗi lưu trữ; `tendencyAvg` từ vòng lặp đầu.
+- E2E: ba trình duyệt (§15.1); offline (§15.2); thông báo cập nhật; lưu trữ bị chặn; khoảng cách chữ và 320 px (§15.4); lỗi nạp chunk.

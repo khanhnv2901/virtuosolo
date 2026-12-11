@@ -74,7 +74,7 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Ôn bài cũ theo lịch giãn cách: buổi tập hằng ngày có thêm một bước ôn một bài tập của các chặng trước, chọn theo lịch (hộp 1–5, đến hạn mới ôn).
 - Nốt hay lệch: gộp độ lệch cao độ qua nhiều lượt cho từng nốt (theo dây và ngón), hiện các nốt thường cao/thấp kèm gợi ý dời ngón, và nút luyện riêng nốt đó với âm nền.
 - So sánh hai đoạn tự quay trong cùng lần mở Gương (phát song song, đồng bộ), vẫn chỉ trong bộ nhớ.
-- Không thêm nội dung dạy mới. Thiết kế chi tiết: §13.
+- Không thêm nội dung dạy mới. Thiết kế chi tiết: §13. Phát hành 2026-12-11.
 
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 

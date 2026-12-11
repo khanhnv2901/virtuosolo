@@ -280,8 +280,10 @@ test.describe('So sánh hai đoạn tự quay (SPEC §13.5)', () => {
     await expect(page.getByTestId('compare')).toBeVisible()
     await page.getByRole('link', { name: /Cài đặt/ }).first().click()
     await expect(page).toHaveURL(/\/cai-dat$/)
-    const live = await page.evaluate(() => (window as unknown as { __streams: MediaStream[] }).__streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState === 'live').length)
-    expect(live).toBe(0)
+    // Dừng track diễn ra trong bước dọn dẹp khi rời trang (bất đồng bộ), nên chờ như các test Gương khác.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __streams: MediaStream[] }).__streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState === 'live').length), { timeout: 5_000 })
+      .toBe(0)
   })
 })
 

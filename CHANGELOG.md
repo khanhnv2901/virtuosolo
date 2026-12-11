@@ -4,6 +4,19 @@
 
 ## [Chưa phát hành]
 
+"Ôn tập" — v0.7.0 (thiết kế ở `docs/SPEC.md` §13). Không thêm nội dung dạy mới.
+
+### Tính năng mới
+- **Ôn bài cũ theo lịch giãn cách**: mỗi bài tập có hộp ôn 1–5 (khoảng cách 1, 2, 4, 8, 16 ngày); độ chính xác ≥ 85 % lên hộp, < 60 % về hộp 1, chỉ lượt đầu tiên trong ngày làm đổi hộp. Từ Chặng 4, buổi tập hằng ngày thêm một bước **Ôn** (đặt sau Kỹ thuật, trước Bài, ~15 % buổi) chọn một bài tập đến hạn của các bài học trước — không bao giờ là bài rung ngón. Thẻ bước ghi "Ôn · lần N" bằng chữ; thư viện bài tập hiện nhãn "Đến hạn ôn".
+- **Nốt hay lệch qua nhiều lượt**: độ lệch từng nốt (theo dây và ngón) được gộp bằng trung bình trượt mũ; trang Tiến độ và cuối báo cáo sau lượt chơi hiện tối đa 3 nốt thường cao/thấp (mũi tên và chữ) kèm gợi ý dời ngón về phía cuộn xoắn hoặc ngựa đàn, hoặc nhắc kiểm tra lên dây với dây buông. Nút **Luyện nốt này** mở Âm nền đúng nốt (`/cong-cu/drone?not=<midi>`); Âm nền thêm các quãng tám 6–7.
+- **So sánh hai đoạn tự quay** trong Gương: phát song song đồng bộ (cạnh nhau ≥ 1024 px, trên/dưới ở màn nhỏ), một nút phát/dừng chung, cùng tốc độ và tua 5 giây, chỉ nghe tiếng của một đoạn; mỗi khung ghi giờ quay. Đoạn quay vẫn chỉ nằm trong bộ nhớ.
+
+### Dữ liệu
+- `exercises[id]` có thêm `review` và `tendencyAvg` (tuỳ chọn, không đổi `version`); dữ liệu cũ và dữ liệu hỏng vẫn nhập được.
+
+### Sửa lỗi
+- Tiêu đề tab đổi theo ngôn ngữ ngay khi đổi ngôn ngữ.
+
 ## [0.6.1] - 2026-12-11
 
 ### Trợ năng

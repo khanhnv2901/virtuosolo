@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { BookIcon, ChartIcon, HomeIcon, Logo, SettingsIcon, ToolsIcon } from '../design'
-import { t } from '../i18n'
+import { getLanguage, t } from '../i18n'
 import { useProgress } from '../store/progress'
 import { SessionBar } from './SessionBar'
 
@@ -52,10 +52,13 @@ function Brand() {
  * về h1 để trình đọc màn hình đọc trang mới (WCAG 2.4.2, 2.4.3). Trang lazy có thể chưa dựng xong nên chờ h1 xuất hiện.
  */
 function useRouteAnnounce(pathname: string) {
-  const first = useRef(true)
+  // Đổi ngôn ngữ cũng dựng lại tiêu đề tab ngay (SPEC §13.6), không đợi lần chuyển trang sau.
+  const lang = getLanguage()
+  const lastPath = useRef<string | null>(null)
   useEffect(() => {
-    const isFirst = first.current
-    first.current = false
+    // Chỉ chuyển tiêu điểm khi đổi trang; đổi ngôn ngữ thì chỉ cập nhật tiêu đề tab.
+    const isFirst = lastPath.current === null || lastPath.current === pathname
+    lastPath.current = pathname
     let frame = 0
     let tries = 0
     const attempt = () => {
@@ -72,7 +75,7 @@ function useRouteAnnounce(pathname: string) {
     }
     attempt()
     return () => cancelAnimationFrame(frame)
-  }, [pathname])
+  }, [pathname, lang])
 }
 
 export function Layout() {

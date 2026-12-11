@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
+import { micPermissions } from './support'
 
 const unlockAll = () => localStorage.setItem('virtuosolo.progress', JSON.stringify({ state: { unlockAll: true }, version: 0 }))
 
@@ -265,9 +266,9 @@ test.describe('vòng rà soát cuối: bản đồ cần đàn ngang, metronome,
       ['844×390', { width: 844, height: 390 }],
       ['390×844', { width: 390, height: 844 }],
     ] as const) {
-      test(`tuner ${name} (${lang}) sau khi bật micro: bốn dây ổn định khi đổi Nhìn ↔ Tự nghe${name === '390×844' ? '' : ', nằm trọn trong màn hình'}`, async ({ browser }) => {
+      test(`tuner ${name} (${lang}) sau khi bật micro: bốn dây ổn định khi đổi Nhìn ↔ Tự nghe${name === '390×844' ? '' : ', nằm trọn trong màn hình'}`, async ({ browser, browserName }) => {
         const L = TUNER_LIVE[lang]
-        const context = await browser.newContext({ viewport, locale: lang === 'vi' ? 'vi-VN' : 'en-US', permissions: ['microphone'] })
+        const context = await browser.newContext({ viewport, locale: lang === 'vi' ? 'vi-VN' : 'en-US', permissions: micPermissions(browserName) })
         const page = await context.newPage()
         await page.goto('/cong-cu/len-day')
         await page.getByRole('button', { name: L.on }).click()

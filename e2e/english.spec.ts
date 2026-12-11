@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 /** Chỉ đặt lần đầu (không ghi đè khi tải lại trang), để kiểm tra được dữ liệu được giữ qua các lần tải. */
 const unlockAll = () => {

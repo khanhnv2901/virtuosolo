@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 /** Mọi dòng chữ trong các sơ đồ tay/tư thế phải nằm trọn trong viewBox (chữ tràn sẽ bị cắt ở mọi bề rộng màn hình). */
 const LESSONS = ['0.1', '1.2', '1.4', '2.1', '2.2', '2.4', '3.1', '7.1']

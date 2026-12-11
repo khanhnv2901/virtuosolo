@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test.describe('bàn phím và tiêu điểm', () => {
   test('liên kết "Bỏ qua" là điểm dừng Tab đầu tiên và chuyển tiêu điểm vào nội dung chính', async ({ page }) => {

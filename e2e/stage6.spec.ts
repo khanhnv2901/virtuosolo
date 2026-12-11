@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 /** Chỉ đặt lần đầu (không ghi đè khi tải lại trang). */
 const seed = (state: Record<string, unknown>) => (value: Record<string, unknown>) => {

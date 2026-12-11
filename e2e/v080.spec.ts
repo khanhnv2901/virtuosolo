@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 /** v0.8.0 "Tập ở giá nhạc" (SPEC §14): giải thích "cent", Các bước nhanh, sửa giao diện nhỏ, axe cho các màn đã đổi. */
 

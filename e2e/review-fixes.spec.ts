@@ -1,12 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
+import { micPermissions } from './support'
 
 test.describe('trình chơi: nút chạy/dừng luôn trong tầm với', () => {
   for (const [name, viewport] of [
     ['390×844', { width: 390, height: 844 }],
     ['844×390', { width: 844, height: 390 }],
   ] as const) {
-    test(`bài dài (${name}): nút Bắt đầu thấy được không cần cuộn`, async ({ browser }) => {
-      const context = await browser.newContext({ viewport, permissions: ['microphone'] })
+    test(`bài dài (${name}): nút Bắt đầu thấy được không cần cuộn`, async ({ browser, browserName }) => {
+      const context = await browser.newContext({ viewport, permissions: micPermissions(browserName) })
       const page = await context.newPage()
       await page.goto('/luyen-tap/song-ode-g')
       await expect(page.locator('.score-view svg')).toBeVisible({ timeout: 15_000 })

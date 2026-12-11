@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 import { resolve } from 'node:path'
 
 /** Theo dõi mọi stream do getUserMedia trả về để kiểm tra track đã dừng chưa. */

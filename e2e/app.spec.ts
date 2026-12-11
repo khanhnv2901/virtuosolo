@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 test.describe('điều hướng và deep link', () => {
   test('các màn chính mở được qua thanh điều hướng', async ({ page }) => {
     await page.goto('/')

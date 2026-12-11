@@ -93,6 +93,13 @@ export const stage0LessonsEn: Lesson[] = [
       'Tighten the bow just enough, and know how to loosen it after playing.',
       'Apply the right amount of rosin and wipe down the violin after practice.',
     ],
+    quickSteps: [
+      'Lay the violin face down on a soft cloth and clip the shoulder rest to the lower edges.',
+      'Hold the bow by the stick, hair facing up; turn the screw a little at a time to tighten.',
+      'Stop when the hair–stick gap is about a pencil’s width and the stick still curves.',
+      'Place the hair on the rosin and draw it evenly from frog to tip, not just in one spot.',
+      'After playing: loosen the bow screw, wipe off rosin dust, put everything in the case.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -191,6 +198,13 @@ export const stage0LessonsEn: Lesson[] = [
       'Tune each string in the order A, D, G, E using the Tuner.',
       'Know when to use the fine tuners and when to use the pegs.',
       'Know the safety rules for tuning, especially for the E string.',
+    ],
+    quickSteps: [
+      'Pluck the open string (pull gently, then let go) or play the Tuner’s reference note.',
+      'Watch the Tuner: if flat, tune up; if sharp, go below the note, then tune up again.',
+      'Turn the fine tuner a little, pluck again and check, until the needle is centered.',
+      'Use a peg only when far off: turn very gently and push the peg in.',
+      'Go in the order A, D, G, E; after the E string, check the A string again.',
     ],
     blocks: [
       {

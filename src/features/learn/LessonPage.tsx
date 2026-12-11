@@ -8,6 +8,7 @@ import { AlertIcon, ArrowLeftIcon, Button, Card, CheckIcon, ChecklistItems, Chev
 import { t } from '../../i18n'
 import { isLessonUnlocked, useProgress } from '../../store/progress'
 import { usePracticeTimer } from '../../store/usePracticeTimer'
+import { QuickSteps } from './QuickSteps'
 
 function BlockView({ block, lessonId, headingId }: { block: Block; lessonId: string; headingId?: string }) {
   const embeds = useContext(ToolEmbedContext)
@@ -383,6 +384,8 @@ export default function LessonPage() {
             ))}
           </ul>
         </Card>
+
+        {lesson.quickSteps && lesson.quickSteps.length > 0 && <QuickSteps steps={lesson.quickSteps} />}
 
         <div className="space-y-5">
           {lesson.blocks.map((b, i) => (

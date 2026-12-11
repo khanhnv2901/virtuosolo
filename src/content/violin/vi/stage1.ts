@@ -77,6 +77,13 @@ export const stage1Lessons: Lesson[] = [
       'Giữ đàn ở góc đúng, cuộn xoắn ngang tầm mũi hoặc cằm.',
       'Giữ được đàn vài giây mà không dùng tay trái, không nhún vai, không kẹp cổ.',
     ],
+    quickSteps: [
+      'Đứng hoặc ngồi đúng tư thế như Bài 1.1, hít thở, thả vai.',
+      'Đưa đàn lên vai trái, đặt trên xương đòn; đệm vai làm chỗ đỡ.',
+      'Quay đầu nhẹ sang trái, hạ hàm xuống tựa vào đệm cằm.',
+      'Đàn chếch sang trái khoảng 45 độ so với phía trước người bạn.',
+      'Cuộn xoắn ngang tầm mũi hoặc cằm, mặt đàn hơi nghiêng về phía bạn.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -162,6 +169,12 @@ export const stage1Lessons: Lesson[] = [
       'Gảy từng dây buông bằng ngón trỏ phải với tay đặt đúng chỗ.',
       'Gọi đúng tên từng dây khi nghe tiếng.',
       'Gảy đều theo metronome 60 BPM.',
+    ],
+    quickSteps: [
+      'Đặt đàn như Bài 1.2, hoặc tạm giữ đàn nằm ngang trước ngực.',
+      'Ngón cái phải tì vào cạnh mặt phím làm điểm tựa cho bàn tay.',
+      'Gảy bằng phần thịt đầu ngón trỏ phải: kéo nhẹ ngang dây rồi thả.',
+      'Nghe tiếng ngân của dây rồi mới gảy dây tiếp theo.',
     ],
     blocks: [
       {
@@ -253,6 +266,13 @@ export const stage1Lessons: Lesson[] = [
     goals: [
       'Đặt tay trái quanh cần đàn với cổ tay thẳng, không bóp cần.',
       'Giữ ngón cái đối diện khoảng ngón trỏ, khuỷu tay ở dưới thân đàn.',
+    ],
+    quickSteps: [
+      'Cần đàn tựa nhẹ cạnh gốc ngón trỏ, chừa khoảng trống ở kẽ ngón cái–trỏ.',
+      'Cổ tay giữ thẳng với cẳng tay, không gập vào để đỡ cần đàn.',
+      'Ngón cái ở phía đối diện ngón trỏ, mềm và hơi cong, không ấn mạnh.',
+      'Các ngón còn lại hơi cong, treo nhẹ phía trên dây, chưa bấm.',
+      'Khuỷu tay trái đưa vào dưới thân đàn, không để tay giơ ra ngoài.',
     ],
     blocks: [
       {

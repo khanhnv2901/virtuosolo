@@ -93,6 +93,13 @@ export const stage0Lessons: Lesson[] = [
       'Căng vĩ vừa đủ và biết cách nới vĩ sau khi tập.',
       'Xát nhựa thông đúng lượng và lau đàn sau buổi tập.',
     ],
+    quickSteps: [
+      'Úp đàn lên khăn mềm, gắn hai chân đệm vai vào mép dưới thân đàn.',
+      'Cầm vĩ ở thân gỗ, lông hướng lên; xoay ốc vĩ từng chút cho lông căng dần.',
+      'Dừng khi khe giữa lông và thân vĩ bằng một cây bút chì; thân vĩ vẫn cong nhẹ.',
+      'Đặt lông vĩ lên nhựa thông, xát đều từ gốc đến đầu vĩ, không chỉ một chỗ.',
+      'Xong buổi tập: nới ốc vĩ, lau bụi nhựa thông, cất đàn vào hộp.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -191,6 +198,13 @@ export const stage0Lessons: Lesson[] = [
       'Lên dây từng dây theo đúng thứ tự A, D, G, E bằng tuner.',
       'Biết khi nào dùng chốt chỉnh tinh, khi nào mới dùng trục lên dây.',
       'Biết các quy tắc an toàn khi lên dây, đặc biệt với dây E.',
+    ],
+    quickSteps: [
+      'Gảy dây buông (kéo nhẹ rồi thả) hoặc nghe nốt mẫu của tuner.',
+      'Xem tuner: thấp thì vặn lên; cao thì hạ xuống rồi vặn lên lại từ dưới.',
+      'Vặn chốt chỉnh tinh một chút, gảy lại, xem lại cho đến khi kim ở giữa.',
+      'Chỉ khi lệch nhiều mới dùng trục: vặn rất nhẹ và ấn trục vào.',
+      'Theo thứ tự dây A, D, G, E; xong dây E thì kiểm tra lại dây A.',
     ],
     blocks: [
       {

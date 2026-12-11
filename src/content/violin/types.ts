@@ -71,6 +71,11 @@ export interface Lesson {
   title: string
   minutes: number
   goals: string[]
+  /**
+   * Các bước nhanh khi đang cầm đàn/vĩ (Chặng 0–2, SPEC §14.4): 3–5 bước, mỗi bước ≤ `QUICK_STEP_MAX` ký tự,
+   * CHỈ tóm tắt một bước đã có trong bài, không thêm kỹ thuật mới. Cùng số bước ở vi và en.
+   */
+  quickSteps?: string[]
   blocks: Block[]
   /** Checklist tự kiểm (khoảng trống #2) — không rỗng */
   selfCheck: SelfCheckItem[]
@@ -78,3 +83,6 @@ export interface Lesson {
   /** Điều kiện tự xác nhận để mở bài sau — không rỗng */
   passCriteria: string[]
 }
+
+/** Độ dài tối đa (ký tự) của một "bước nhanh". */
+export const QUICK_STEP_MAX = 90

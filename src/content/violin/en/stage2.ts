@@ -11,6 +11,13 @@ export const stage2LessonsEn: Lesson[] = [
       'Place each finger where it belongs on the bow: thumb bent, pinky curved, and the other fingers wrapped around the stick.',
       'Spot the most common bow-hold mistakes and fix them.',
     ],
+    quickSteps: [
+      'Relax your right hand and let the fingers curve naturally.',
+      'Thumb bent, its tip resting softly where the frog meets the stick.',
+      'Middle and ring fingers wrap over the stick, opposite the thumb.',
+      'Index finger rests on the stick at its middle joint, tilted slightly.',
+      'Pinky curved, standing on top of the stick, touching it lightly.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -97,6 +104,13 @@ export const stage2LessonsEn: Lesson[] = [
       'Place the bow correctly on the string and make a sound with a down-bow and an up-bow.',
       'Understand the three things that shape your sound: bow speed, arm weight, and contact point.',
       'Recognize a squeaky or wispy sound and know how to fix it.',
+    ],
+    quickSteps: [
+      'Set the violin on your shoulder as in Lesson 1.2.',
+      'Hold the bow as in Lesson 2.1.',
+      'Place the hair on the A string (or D), around the middle of the bow.',
+      'The contact point is between the bridge and the end of the fingerboard.',
+      'Let the hair lie flat and grip the string, then draw the bow slowly.',
     ],
     blocks: [
       {
@@ -188,6 +202,13 @@ export const stage2LessonsEn: Lesson[] = [
       'Use your elbow in the upper half of the bow, and your wrist and shoulder near the frog.',
       'Check your bow path with the mirror.',
     ],
+    quickSteps: [
+      'Place your device so the camera sees the bow and the bridge; open the Mirror.',
+      'Put the bow on the A string in the middle and drag the guide line onto the bridge.',
+      'Bow down very slowly, watching the bow: it should stay parallel to the guide line.',
+      'Play a slow up-bow, still checking the bow path.',
+      'If the bow drifts, stop, bring it back to position and try again slowly.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -265,6 +286,13 @@ export const stage2LessonsEn: Lesson[] = [
       'Know that each string needs a different height of the right elbow.',
       'Change strings smoothly, without jerking.',
       'Play the open strings with the metronome at 60 BPM using whole notes, half notes, and quarter notes.',
+    ],
+    quickSteps: [
+      'Place the bow on the A string and relax: this is the middle level.',
+      'Move to the D string: raise your elbow slightly so the bow touches only D.',
+      'Move to the G string: raise your elbow a little more.',
+      'Back to the A string, then the E string: lower your elbow a little.',
+      'Only your arm changes level; your shoulder and neck stay relaxed.',
     ],
     blocks: [
       {
@@ -353,6 +381,13 @@ export const stage2LessonsEn: Lesson[] = [
     goals: [
       'Know how to divide the bow: whole bow for long notes, half bow for short notes.',
       'Play basic rhythm patterns on open strings, in time with the metronome.',
+    ],
+    quickSteps: [
+      'Pattern 1: four quarter notes per measure, half a bow, alternating down and up.',
+      'Pattern 2: two half notes per measure, using more bow.',
+      'Pattern 3: one whole note per measure, whole bow, slow and even.',
+      'Pattern 4: a half note then two quarter notes (two beats, one, one).',
+      'When you feel comfortable, move on to the D, G and E strings.',
     ],
     blocks: [
       {

@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [0.7.0] - 2026-12-11
+
 "Ôn tập" — v0.7.0 (thiết kế ở `docs/SPEC.md` §13). Không thêm nội dung dạy mới.
 
 ### Tính năng mới

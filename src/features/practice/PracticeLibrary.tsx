@@ -5,14 +5,19 @@ import { Card, ChevronRightIcon, PageHeader, Segmented } from '../../design'
 import type { ExerciseKind } from '../../music/exercise'
 import { t } from '../../i18n'
 import { localDateKey, useProgress } from '../../store/progress'
-import { isReviewDue } from '../../store/review'
+import { reviewCandidate } from '../../store/session'
 
 const KIND_ORDER: readonly ExerciseKind[] = ['open', 'pattern', 'scale', 'arpeggio', 'song']
 
 /** `/luyen-tap` — thư viện bài tập theo chặng, kèm kết quả tốt nhất. */
 export default function PracticeLibrary() {
   const results = useProgress((s) => s.exercises)
+  const lessons = useProgress((s) => s.lessons)
+  const unlockAll = useProgress((s) => s.unlockAll)
+  const startStage = useProgress((s) => s.settings.startStage)
   const today = localDateKey(new Date())
+  // Cùng đầu vào và cùng bộ lọc với bước ôn của buổi tập (`pickReview`): nhãn chỉ hiện ở bài có thể được ôn.
+  const reviewInput = { lessons, exercises: results, startStage: unlockAll ? startStage : null }
   const [kind, setKind] = useState<ExerciseKind | 'all'>('all')
   const kinds = KIND_ORDER.filter((k) => getExercises().some((e) => e.kind === k))
   const groups = getStages()
@@ -48,7 +53,7 @@ export default function PracticeLibrary() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-rosin-ink">{t.practice.kinds[ex.kind]}</span>
                         <span className="block font-semibold leading-snug">{ex.title}</span>
-                        {isReviewDue(r, today) && (
+                        {reviewCandidate(reviewInput, ex, today) && (
                           <span className="mt-1 inline-block rounded-full bg-rosin-soft px-2.5 py-0.5 text-sm font-semibold text-rosin-ink" data-testid="due-badge">
                             {t.practice.dueForReview}
                           </span>

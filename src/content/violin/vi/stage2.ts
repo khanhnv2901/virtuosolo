@@ -11,6 +11,13 @@ export const stage2Lessons: Lesson[] = [
       'Đặt từng ngón vào đúng chỗ trên vĩ: ngón cái cong, ngón út cong, các ngón còn lại ôm thân vĩ.',
       'Nhận ra và sửa các lỗi cầm vĩ thường gặp.',
     ],
+    quickSteps: [
+      'Thả lỏng bàn tay phải, để các ngón cong tự nhiên.',
+      'Ngón cái cong, đầu ngón tì mềm vào chỗ tiếp giáp giữa gốc vĩ và thân vĩ.',
+      'Ngón giữa và ngón áp út ôm qua thân vĩ, đối diện ngón cái.',
+      'Ngón trỏ tựa vào thân vĩ ở đốt giữa của ngón, hơi nghiêng.',
+      'Ngón út cong, đứng trên đỉnh thân vĩ, chạm nhẹ vào thân.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -97,6 +104,13 @@ export const stage2Lessons: Lesson[] = [
       'Đặt vĩ đúng chỗ trên dây và kéo xuống (down-bow), đẩy lên (up-bow) thành tiếng.',
       'Hiểu ba biến số tạo tiếng: tốc độ vĩ, sức nặng tay và điểm tiếp xúc.',
       'Nhận ra tiếng rít và tiếng thều thào, biết sửa.',
+    ],
+    quickSteps: [
+      'Đặt đàn lên vai như Bài 1.2.',
+      'Cầm vĩ đúng thế như Bài 2.1.',
+      'Đặt lông vĩ lên dây A (hoặc D), khoảng nửa giữa của vĩ.',
+      'Điểm tiếp xúc nằm giữa ngựa đàn và cuối mặt phím.',
+      'Để lông vĩ nằm phẳng bám vào dây rồi kéo từ từ.',
     ],
     blocks: [
       {
@@ -188,6 +202,13 @@ export const stage2Lessons: Lesson[] = [
       'Biết dùng khuỷu tay ở nửa trên của vĩ, cổ tay và vai ở gần gốc vĩ.',
       'Tự kiểm tra đường vĩ bằng gương.',
     ],
+    quickSteps: [
+      'Đặt máy sao cho camera thấy cả vĩ và ngựa đàn; mở Gương.',
+      'Đặt vĩ lên dây A ở nửa giữa, kéo đường gióng cho trùng ngựa đàn.',
+      'Kéo xuống thật chậm, mắt nhìn vĩ: vĩ phải song song với đường gióng.',
+      'Đẩy lên chậm, vẫn kiểm tra đường vĩ.',
+      'Nếu vĩ lệch, dừng lại, đưa vĩ về vị trí và thử lại từ từ.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -265,6 +286,13 @@ export const stage2Lessons: Lesson[] = [
       'Biết mỗi dây ứng với một độ cao khuỷu tay phải khác nhau.',
       'Chuyển dây êm, không giật.',
       'Kéo dây buông theo metronome 60 BPM với nốt tròn, nốt trắng, nốt đen.',
+    ],
+    quickSteps: [
+      'Đặt vĩ lên dây A, thả lỏng: đây là mức giữa.',
+      'Sang dây D: nâng nhẹ khuỷu tay để vĩ chạm dây D mà không chạm dây bên.',
+      'Sang dây G: nâng khuỷu tay thêm một chút.',
+      'Về dây A rồi sang dây E: hạ khuỷu tay xuống một chút.',
+      'Chỉ cánh tay đổi mức; vai và cổ vẫn thả lỏng.',
     ],
     blocks: [
       {
@@ -353,6 +381,13 @@ export const stage2Lessons: Lesson[] = [
     goals: [
       'Biết chia vĩ: cả vĩ cho nốt dài, nửa vĩ cho nốt ngắn.',
       'Kéo các mẫu tiết tấu cơ bản trên dây buông, đúng nhịp metronome.',
+    ],
+    quickSteps: [
+      'Mẫu 1: bốn nốt đen mỗi nhịp, mỗi nốt một phách, nửa vĩ, xuống rồi lên xen kẽ.',
+      'Mẫu 2: hai nốt trắng mỗi nhịp, mỗi nốt hai phách, dùng nhiều vĩ hơn.',
+      'Mẫu 3: một nốt tròn mỗi nhịp, dùng cả vĩ, kéo chậm và đều.',
+      'Mẫu 4: nốt trắng rồi hai nốt đen (hai phách, một phách, một phách).',
+      'Nếu thoải mái, chuyển sang dây D, G, E.',
     ],
     blocks: [
       {

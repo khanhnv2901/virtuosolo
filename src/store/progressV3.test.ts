@@ -47,6 +47,12 @@ describe('ProgressV3: migrate V1/V2 → V3 (SPEC §10.6)', () => {
     expect(migrateProgress({ ...v2, version: 3, settings: { ...v2.settings, startStage: 8 } })?.settings.startStage).toBeNull()
     expect(migrateProgress({ ...v2, version: 3, settings: { ...v2.settings, startStage: -1 } })?.settings.startStage).toBeNull()
   })
+  it('V3: startDelaySec chỉ nhận 0/3/5/10; thiếu hoặc sai → 0', () => {
+    for (const n of [0, 3, 5, 10]) expect(migrateProgress({ ...v2, version: 3, settings: { ...v2.settings, startDelaySec: n } })?.settings.startDelaySec).toBe(n)
+    for (const bad of [4, -3, 99, '5', null, 3.5]) expect(migrateProgress({ ...v2, version: 3, settings: { ...v2.settings, startDelaySec: bad } })?.settings.startDelaySec).toBe(0)
+    expect(migrateProgress({ ...v2, version: 3 })?.settings.startDelaySec).toBe(0)
+    expect(migrateProgress({ ...v2, settings: { ...v2.settings, startDelaySec: 5 } })?.settings.startDelaySec).toBe(0)
+  })
   it('V1/V2 không thể tự "đặt" lang en hay bù trễ (trường V3 bị bỏ qua)', () => {
     expect(migrateProgress({ ...v1, settings: { ...v1.settings, lang: 'en', latencyOffsetMs: 50 } })?.settings).toMatchObject({ lang: 'vi', latencyOffsetMs: 0 })
   })

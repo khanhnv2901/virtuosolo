@@ -32,15 +32,40 @@ export interface ScoreViewProps {
   shifts?: readonly { index: number; up: boolean }[]
   /** Chỉ số nốt (theo danh sách nốt của bài, kể cả lặng) cần tô — tô nốt đang chơi */
   handleRef?: Ref<ScoreHandle>
+  /** Lặp một đoạn (SPEC §14.2): chỉ số nốt đầu và cuối của đoạn; nốt ngoài đoạn mờ đi */
+  dimOutside?: { from: number; to: number } | null
 }
 
 type LoadState = 'loading' | 'ready' | 'error'
 
 /**
+ * Bài ngắn (vd. 2 ô nhịp) chỉ chiếm một phần bề rộng khuông vì abcjs không giãn dòng cuối: căn giữa bản nhạc trong thẻ
+ * bằng cách dịch SVG, không kéo giãn nốt (SPEC §14.5.4). Bài dài hoặc nhiều dòng đã đầy bề rộng thì không dịch.
+ */
+export function centerScore(root: HTMLElement): void {
+  const svg = root.querySelector('svg')
+  if (!svg) return
+  svg.style.transform = ''
+  try {
+    const box = svg.getBBox()
+    const vb = svg.viewBox.baseVal
+    const rect = svg.getBoundingClientRect()
+    if (vb.width === 0 || rect.width === 0) return
+    const scale = rect.width / vb.width
+    const left = box.x * scale
+    const right = rect.width - (box.x + box.width) * scale
+    const shift = (right - left) / 2
+    if (shift > 4) svg.style.transform = `translateX(${Math.round(shift)}px)`
+  } catch {
+    /* không đo được (môi trường không có bố cục): để nguyên */
+  }
+}
+
+/**
  * Vẽ bản nhạc bằng abcjs (tải lười — chunk riêng), kèm con trỏ chạy và lớp ký hiệu kết quả.
  * Chỉ vẽ: thời gian do bộ chạy bài tập quyết định, không dùng callback thời gian của abcjs.
  */
-export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef }: ScoreViewProps) {
+export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef, dimOutside }: ScoreViewProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
@@ -117,6 +142,7 @@ export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef }: ScoreVie
           paddingtop: 6,
           wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: width < 520 ? 2 : 4 },
         })
+        centerScore(rootRef.current)
         notesRef.current = Array.from(rootRef.current.querySelectorAll('.abcjs-note, .abcjs-rest'))
         currentRef.current = null
         const l = measure()
@@ -142,6 +168,14 @@ export function ScoreView({ abc, ariaLabel, marks, shifts, handleRef }: ScoreVie
     })
     return () => window.cancelAnimationFrame(id)
   }, [load, marks, measure])
+
+  // Phần ngoài đoạn đang lặp mờ đi (vẽ lại bản nhạc thì áp lại).
+  useEffect(() => {
+    if (load !== 'ready') return
+    notesRef.current.forEach((el, i) => {
+      ;(el as SVGElement).style.opacity = dimOutside && (i < dimOutside.from || i > dimOutside.to) ? '0.3' : ''
+    })
+  }, [dimOutside, load, layout])
 
   const applyCursor = useCallback((index: number, frac: number, smooth: boolean) => {
     lastCursor.current = { index, frac, smooth }

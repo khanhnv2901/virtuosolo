@@ -34,7 +34,11 @@ export interface Settings extends Omit<SettingsV2, 'lang'> {
   latencyOffsetMs: number
   /** Chặng người dùng tự chọn khi bật `unlockAll` mà chưa hoàn thành bài nào (SPEC §10.7); null = chưa hỏi */
   startStage: StageId | null
+  /** Chờ trước khi bắt đầu một lượt bài tập (giây), SPEC §14.1. Trường tuỳ chọn: dữ liệu cũ thiếu thì coi là 0. */
+  startDelaySec?: StartDelay
 }
+
+export type StartDelay = 0 | 3 | 5 | 10
 
 export interface LessonProgress {
   checks: string[]
@@ -129,6 +133,8 @@ export const HISTORY_MAX = 30
 export const NOTE_MAX = 280
 export const SESSION_MINUTES_OPTIONS: readonly SessionMinutes[] = [10, 15, 20, 30]
 
+export const START_DELAY_OPTIONS: readonly StartDelay[] = [0, 3, 5, 10]
+
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   a4: 440,
@@ -139,6 +145,7 @@ export const DEFAULT_SETTINGS: Settings = {
   exerciseFeedback: 'self',
   latencyOffsetMs: 0,
   startStage: null,
+  startDelaySec: 0,
 }
 
 /** Ngôn ngữ mặc định lần đầu mở: `vi` nếu ngôn ngữ trình duyệt bắt đầu bằng `vi`, ngược lại `en` (SPEC §10.3). */
@@ -237,7 +244,8 @@ export function normalizeSettings(s: Settings): Settings {
   const lang: Lang = s.lang === 'en' ? 'en' : 'vi'
   const latencyOffsetMs = Number.isFinite(s.latencyOffsetMs) ? Math.min(LATENCY_MAX, Math.max(LATENCY_MIN, Math.round(s.latencyOffsetMs))) : 0
   const startStage = s.startStage === 0 || s.startStage === 1 || s.startStage === 2 || s.startStage === 3 || s.startStage === 4 || s.startStage === 5 || s.startStage === 6 || s.startStage === 7 ? s.startStage : null
-  return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback, lang, latencyOffsetMs, startStage }
+  const startDelaySec = START_DELAY_OPTIONS.find((n) => n === s.startDelaySec) ?? 0
+  return { ...s, a4, tolGood, tolNear, sessionMinutes, exerciseFeedback, lang, latencyOffsetMs, startStage, startDelaySec }
 }
 
 // ---------- Migrate / kiểm tra dữ liệu nhập ----------
@@ -376,6 +384,7 @@ export function migrateProgress(raw: unknown): ProgressV3 | null {
       if (s.lang === 'vi' || s.lang === 'en') merged.lang = s.lang
       if (typeof s.latencyOffsetMs === 'number') merged.latencyOffsetMs = s.latencyOffsetMs
       if (typeof s.startStage === 'number') merged.startStage = s.startStage as StageId
+      if (typeof s.startDelaySec === 'number') merged.startDelaySec = s.startDelaySec as StartDelay
     }
     if (s.exerciseFeedback === 'listen' || s.exerciseFeedback === 'look' || s.exerciseFeedback === 'self') merged.exerciseFeedback = s.exerciseFeedback
     base.settings = normalizeSettings(merged)
@@ -430,6 +439,15 @@ export function applyExerciseRun(prev: ExerciseProgress | undefined, run: Exerci
   }
 }
 
+/**
+ * Hàm thuần: vòng lặp một đoạn (SPEC §14.2) CHỈ góp độ lệch vào `tendencyAvg`; không đổi `runs`, `best`, `last`, `history`,
+ * `tendency` hay lịch ôn. Bài chưa từng chơi cả lượt thì không có bản ghi để góp vào → giữ nguyên.
+ */
+export function applyLoopRun(prev: ExerciseProgress | undefined, tendency: Record<string, number>): ExerciseProgress | undefined {
+  if (!prev) return prev
+  return { ...prev, tendencyAvg: updateTendencyAvg(prev.tendencyAvg, tendency) }
+}
+
 // ---------- Store ----------
 
 interface Actions {
@@ -441,6 +459,8 @@ interface Actions {
   updateSettings: (patch: Partial<Settings>) => void
   setUnlockAll: (value: boolean) => void
   recordExerciseRun: (exerciseId: string, run: ExerciseRunInput, today?: Date) => void
+  /** Vòng lặp một đoạn: chỉ góp `tendencyAvg` (không đổi kỷ lục, lịch sử, lịch ôn) */
+  recordLoopRun: (exerciseId: string, tendency: Record<string, number>) => void
   addLogEntry: (entry: LogEntry) => void
   importData: (raw: unknown) => boolean
   resetAll: () => void
@@ -492,6 +512,11 @@ export const useProgress = create<ProgressStore>()(
       setUnlockAll: (value) => set({ unlockAll: value }),
       recordExerciseRun: (exerciseId, run, today = new Date()) =>
         set((s) => ({ exercises: { ...s.exercises, [exerciseId]: applyExerciseRun(s.exercises[exerciseId], run, localDateKey(today)) } })),
+      recordLoopRun: (exerciseId, tendency) =>
+        set((s) => {
+          const next = applyLoopRun(s.exercises[exerciseId], tendency)
+          return next && next !== s.exercises[exerciseId] ? { exercises: { ...s.exercises, [exerciseId]: next } } : {}
+        }),
       addLogEntry: (entry) =>
         set((s) => {
           const clean: LogEntry = { ...entry, minutes: Math.max(0, Math.round(entry.minutes)) }

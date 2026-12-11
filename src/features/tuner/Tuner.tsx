@@ -453,6 +453,12 @@ export function Tuner({ initialFeedback = 'look', compact = false, pageHeader = 
           </p>
         )}
       </section>
+      {!compact && looking && (
+        // Dưới cả mục bốn dây (ngoài thẻ đồng hồ và ngoài mục dây) để bốn dây không nhích khi đổi Nhìn ↔ Tự nghe.
+        <p className="mt-1 text-sm text-ink-soft short:hidden" data-testid="cent-explain">
+          {t.cent.explain}
+        </p>
+      )}
 
       {!compact && (
         <div className="short:hidden">

@@ -132,45 +132,52 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
       aria-label={t.fingerboard.cardLabel}
       role="group"
     >
-      <div className="flex min-h-[9.9rem] flex-wrap items-center gap-x-3 gap-y-2 short:min-h-[6.2rem]">
-        <div className="w-28 shrink-0">
-          <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
-        </div>
-        <div className="min-w-0 flex-1">
-          {picked ? (
-            <>
+      {/* Chiều cao giữ nguyên giữa "chưa chọn" và "đã chọn" để bản đồ bên dưới không nhảy khi chạm. */}
+      {picked ? (
+        <div className="flex min-h-[9.9rem] flex-wrap items-center gap-x-3 gap-y-2 short:min-h-[6.2rem]">
+          <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-3">
+            <div className="w-28 shrink-0">
+              <Staff midi={picked.midi} preferFlat={picked.note.letter.includes('♭')} />
+            </div>
+            <div className="min-w-0 flex-1">
               <p className="font-num text-4xl leading-none">
                 <NoteLabel letter={picked.note.letter} octave={picked.note.octave} />
               </p>
               <p className="font-display text-base">{fmtNote(picked.note).replace(/(\d+)$/, ' $1')}</p>
+              <p className="text-sm text-ink-soft">{positionText}</p>
+            </div>
+          </div>
+          {replay}
+        </div>
+      ) : (
+        <div className="grid min-h-[9.9rem] place-items-center p-2 text-center short:min-h-[6.2rem]">
+          <p className="max-w-xs text-lg text-ink-soft">{t.fingerboard.pickPrompt}</p>
+        </div>
+      )}
+    </div>
+  )
+
+  const summaryCard = (
+    <InstrumentFaceplate className="flex flex-col items-center justify-start gap-2 self-start text-center" aria-live="polite">
+      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.fingerboard.selectedNote}</p>
+      <div className="flex min-h-[9.5rem] w-full flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <div className="flex w-[10.5rem] shrink-0 flex-col items-center justify-center gap-1">
+          {picked ? (
+            <>
+              <p className="font-num text-6xl leading-none">
+                <NoteLabel letter={picked.note.letter} octave={picked.note.octave} />
+              </p>
+              <p className="font-display text-xl">{fmtNote(picked.note).replace(/(\d+)$/, ' $1')}</p>
               <p className="text-sm text-ink-soft">{positionText}</p>
             </>
           ) : (
             <p className="text-ink-soft">{t.fingerboard.pickPrompt}</p>
           )}
         </div>
-        {replay}
+        <div className="w-48 shrink-0">
+          <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
+        </div>
       </div>
-    </div>
-  )
-
-  const summaryCard = (
-    <InstrumentFaceplate className="flex min-h-[27rem] flex-col items-center justify-start gap-3 self-start text-center" aria-live="polite">
-      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.fingerboard.selectedNote}</p>
-      <div className="flex h-[12.5rem] flex-col items-center justify-center gap-2">
-        {picked ? (
-          <>
-            <p className="font-num text-7xl leading-none">
-              <NoteLabel letter={picked.note.letter} octave={picked.note.octave} />
-            </p>
-            <p className="font-display text-xl">{fmtNote(picked.note).replace(/(\d+)$/, ' $1')}</p>
-            <p className="text-ink-soft">{positionText}</p>
-          </>
-        ) : (
-          <p className="text-ink-soft">{t.fingerboard.pickPrompt}</p>
-        )}
-      </div>
-      <Staff midi={picked ? picked.midi : null} preferFlat={!!picked && picked.note.letter.includes('♭')} />
       {replay}
     </InstrumentFaceplate>
   )
@@ -214,7 +221,7 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
         return (
           <g key={f}>
             <rect x="60" y={midY - 20} width="226" height="40" rx="14" fill="var(--c-rosin-soft)" stroke="var(--c-rosin)" strokeWidth="1" strokeDasharray="4 3" opacity="0.85" />
-            <text x="309" y={midY + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--c-rosin-ink)" data-testid="half-step-label">
+            <text x="315" y={midY + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--c-rosin-ink)" data-testid="half-step-label">
               {t.fingerboard.halfStepShort}
             </text>
           </g>

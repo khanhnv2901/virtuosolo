@@ -77,6 +77,13 @@ export const stage1LessonsEn: Lesson[] = [
       'Hold the violin at the right angle, with the scroll level with your nose or chin.',
       'Hold the violin for a few seconds without your left hand, without shrugging and without clamping with your neck.',
     ],
+    quickSteps: [
+      'Stand or sit with good posture as in Lesson 1.1; breathe and drop your shoulders.',
+      'Bring the violin to your left collarbone, the shoulder rest supporting it.',
+      'Turn your head gently left and lower your jaw onto the chinrest.',
+      'Angle the violin out to your left, about 45 degrees from the front of your body.',
+      'Scroll at the height of your nose or chin, the top slightly tilted toward you.',
+    ],
     blocks: [
       {
         type: 'p',
@@ -162,6 +169,12 @@ export const stage1LessonsEn: Lesson[] = [
       'Pluck each open string with your right index finger, with your hand in the right place.',
       'Name each string correctly when you hear it.',
       'Pluck steadily with the Metronome at 60 BPM.',
+    ],
+    quickSteps: [
+      'Set the violin as in Lesson 1.2, or hold it across your chest for now.',
+      'Rest your right thumb against the edge of the fingerboard as an anchor.',
+      'Pluck with the pad of your right index finger: pull gently across the string and let go.',
+      'Listen to the string ring, then pluck the next one.',
     ],
     blocks: [
       {
@@ -253,6 +266,13 @@ export const stage1LessonsEn: Lesson[] = [
     goals: [
       'Place your left hand around the neck with a straight wrist, without squeezing the neck.',
       'Keep your thumb roughly opposite your index finger, with your elbow under the violin.',
+    ],
+    quickSteps: [
+      'The neck rests lightly on your index finger’s base and thumb tip; leave a gap at the web.',
+      'Keep your wrist straight and in line with your forearm, not bent in.',
+      'Thumb opposite, around the index finger: soft, slightly curved, not pressing hard.',
+      'Other fingers curve naturally and hover above the strings, not pressing.',
+      'Bring your left elbow in under the violin, not sticking out to the side.',
     ],
     blocks: [
       {

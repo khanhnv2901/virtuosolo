@@ -75,6 +75,47 @@ export function barIndexOfNotes(exercise: Pick<Exercise, 'notes' | 'meter'>): nu
   return out
 }
 
+export interface BarSlice {
+  /** Bài tập con chỉ gồm các nốt của khoảng ô đã chọn (cùng nhịp, giọng, tempo) */
+  exercise: Exercise
+  /** Chỉ số, trong bài gốc, của nốt đầu tiên của đoạn */
+  offset: number
+}
+
+/**
+ * Cắt bài tập theo khoảng ô nhịp (đánh số từ 1, gồm cả hai đầu). Nốt thuộc ô nơi nó BẮT ĐẦU, nên nốt nối qua vạch nhịp
+ * nằm trọn trong ô bắt đầu; dấu lặng được giữ. Dấu luyến bị cắt đứt ở biên đoạn thì bỏ. Hàm thuần.
+ * Khoảng không hợp lệ (ngoài bài, đảo ngược, không nguyên) hoặc không có nốt nào bắt đầu trong khoảng → `RangeError`.
+ */
+export function sliceBars(exercise: Exercise, fromBar: number, toBar: number): BarSlice {
+  const total = barCount(exercise)
+  if (!Number.isInteger(fromBar) || !Number.isInteger(toBar) || fromBar < 1 || toBar < fromBar || toBar > total) {
+    throw new RangeError(`Invalid bar range ${fromBar}-${toBar}: the exercise has ${total} bars`)
+  }
+  const bars = barIndexOfNotes(exercise)
+  const picked: ExerciseNote[] = []
+  let offset = -1
+  exercise.notes.forEach((note, i) => {
+    const bar = bars[i] ?? 0
+    if (bar >= fromBar - 1 && bar <= toBar - 1) {
+      if (offset < 0) offset = i
+      picked.push({ ...note })
+    }
+  })
+  if (picked.length === 0) throw new RangeError(`No note starts in bars ${fromBar}-${toBar}`)
+  // Luyến: giữ cặp start…end trọn vẹn trong đoạn, bỏ đầu/cuối mồ côi.
+  let open: ExerciseNote | null = null
+  for (const note of picked) {
+    if (note.slur === 'start') open = note
+    else if (note.slur === 'end') {
+      if (open) open = null
+      else delete note.slur
+    }
+  }
+  if (open) delete (open as ExerciseNote).slur
+  return { exercise: { ...exercise, notes: picked }, offset }
+}
+
 // ---------- Biến thể luyến ----------
 
 /**

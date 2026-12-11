@@ -4,6 +4,25 @@
 
 ## [Chưa phát hành]
 
+"Tập ở giá nhạc" — v0.8.0 (thiết kế ở `docs/SPEC.md` §14). Không thêm kỹ thuật dạy mới.
+
+### Tính năng mới
+- **Chờ trước khi bắt đầu** ở trình chơi bài tập: chọn 0/3/5/10 giây (cũng đổi được ngay trong trình chơi và ở Cài đặt); đếm ngược lớn, đọc qua vùng lịch sự, rồi mới đếm vào.
+- **Phím tắt** trên trang Luyện tập (dùng được với bàn đạp lật trang): Space bắt đầu/dừng, Enter chơi lại, PageDown/→ bắt đầu, PageUp/← dừng; không bắt phím khi đang gõ chữ, ở hộp thoại hay nhóm chọn.
+- **Lặp một đoạn** ở trình chơi bài tập: chọn "từ ô … đến ô …", tempo riêng (mặc định 80 % tempo hiện tại), đếm vào một ô trước mỗi vòng, phần ngoài đoạn mờ đi, báo cáo ngắn sau mỗi vòng. Vòng lặp không đổi kỷ lục, lịch sử hay lịch ôn nhưng vẫn góp vào "nốt hay lệch" và thời gian tập. Báo cáo có nút **Luyện ô này** (ô nhịp yếu nhất, tempo chậm hơn như gợi ý, tuỳ chọn kèm âm nền chủ âm).
+- **"Cent" là gì**: một câu giải thích cùng nội dung ở bài 0.3, Tuner (chế độ Nhìn) và Cài đặt (cạnh ngưỡng "chuẩn/gần"), cả hai ngôn ngữ.
+- **Các bước nhanh khi đang cầm đàn** ở các bài Chặng 0–2 có thao tác cầm đàn/vĩ (0.2, 0.3, 1.2–1.4, 2.1–2.5): hộp chữ lớn, thu gọn được (nhớ lựa chọn), và trên điện thoại một nút nổi mở dạng tờ dưới. Mỗi bước chỉ tóm tắt một bước đã có trong bài; không thêm kỹ thuật mới.
+
+### Sửa lỗi giao diện
+- **Bản đồ cần đàn**: trên điện thoại, khi chưa chọn nốt chỉ còn câu nhắc (không còn khuông trống và nút "Nghe lại" ép chữ thành 5 dòng); khi đã chọn, nút "Nghe lại" xuống hàng gọn. Trên desktop 1280×800 thẻ "Nốt đã chọn" xếp tên nốt cạnh khuông nên tên nốt, khuông và nút cùng hiện; nhãn "½ cung" cách mép mặt đàn thêm vài điểm ảnh.
+- **Trang chủ, giai đoạn nền tảng**: phụ đề buổi tập khớp các bước thật có; bước bài học ghi nhãn "Bài học" (không phải "Bài"); số phút của bước ghi "… phút trong buổi hôm nay", số phút của bài ghi "bài dài khoảng … phút".
+- **Bản nhạc bài ngắn** được căn giữa thẻ trên desktop (không kéo giãn nốt).
+- **Biểu đồ 14 ngày**: bỏ nhãn tháng đầu khi tháng đó chỉ có dưới 3 ngày trong cửa sổ; trên màn rộng biểu đồ dùng hết bề rộng thẻ; nhãn "5 phút" không còn bị cột che.
+- **Nhãn "Đến hạn ôn"** ở thư viện bài tập dùng chung bộ lọc với bước ôn của buổi tập: không còn hiện ở bài của bài học đang dở và bài rung ngón.
+
+### Dữ liệu
+- `settings.startDelaySec` (tuỳ chọn, chuẩn hoá khi nhập; thiếu hoặc sai → 0).
+
 ## [0.7.0] - 2026-12-11
 
 "Ôn tập" — v0.7.0 (thiết kế ở `docs/SPEC.md` §13). Không thêm nội dung dạy mới.

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getExercise, getLesson, getLessons, getStages, lessonsOfStage } from '../../content/violin'
-import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat, TendencyList } from '../../design'
+import { Card, CheckIcon, ClockIcon, FlameIcon, PageHeader, ProgressBar, Stat, TendencyList, useMedia } from '../../design'
+import { monthLabelIndexes } from './chart'
 import { t } from '../../i18n'
 import { describeTendency, topTendencies } from '../../store/tendency'
 import { STREAK_MIN_MINUTES, computeStreak, localDateKey, minutesByDate, totalMinutes, useProgress, type ExerciseProgress, type LogEntry } from '../../store/progress'
@@ -25,23 +26,23 @@ function WeekChart({ sessions }: { sessions: { date: string; minutes: number }[]
   const days = lastDays(14)
   const values = days.map((d) => byDate.get(localDateKey(d)) ?? 0)
   const max = Math.max(10, ...values)
-  const W = 336
+  // Trên màn rộng biểu đồ dùng hết bề rộng thẻ: vẽ rộng hơn thay vì phóng to chữ.
+  const wide = useMedia('(min-width: 768px)')
+  const W = wide ? 640 : 336
+  const monthLabels = new Set(monthLabelIndexes(days))
   const H = 104
   const bw = W / days.length
   const yOf = (v: number) => H - (v / max) * (H - 16)
   return (
-    <svg viewBox={`0 0 ${W} ${H + 34}`} role="img" aria-label={t.progress.chartAria} className="mx-auto w-full max-w-xl">
+    <svg viewBox={`0 0 ${W} ${H + 34}`} role="img" aria-label={t.progress.chartAria} className={wide ? 'w-full' : 'mx-auto w-full max-w-xl'}>
       <title>{t.progress.chartAria}</title>
       <line x1="0" x2={W} y1={H} y2={H} stroke="var(--c-line)" strokeWidth="1.5" />
       <line x1="0" x2={W} y1={yOf(STREAK_MIN_MINUTES)} y2={yOf(STREAK_MIN_MINUTES)} stroke="var(--c-ink-faint)" strokeWidth="1" strokeDasharray="5 4" />
-      <text x={W} y={yOf(STREAK_MIN_MINUTES) - 3} textAnchor="end" fontSize="11" fill="var(--c-ink-soft)">
-        {t.progress.refLine(STREAK_MIN_MINUTES)}
-      </text>
       {days.map((d, i) => {
         const v = values[i] as number
         const h = H - yOf(v)
         const isToday = i === days.length - 1
-        const monthStart = i === 0 || d.getDate() === 1
+        const monthStart = monthLabels.has(i)
         return (
           <g key={i}>
             <title>{t.progress.dayMinutes(`${d.getDate()}/${d.getMonth() + 1}`, v)}</title>
@@ -62,6 +63,10 @@ function WeekChart({ sessions }: { sessions: { date: string; minutes: number }[]
           </g>
         )
       })}
+      {/* Vẽ SAU các cột, kèm viền nền thẻ, để cột "hôm nay" không che nhãn */}
+      <text x={W} y={yOf(STREAK_MIN_MINUTES) - 3} textAnchor="end" fontSize="11" fill="var(--c-ink-soft)" stroke="var(--c-surface)" strokeWidth="3" paintOrder="stroke">
+        {t.progress.refLine(STREAK_MIN_MINUTES)}
+      </text>
     </svg>
   )
 }

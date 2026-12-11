@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getExercises, getLessons, lessonIndex } from '../content/violin'
 import { lessonsVi as lessons } from '../content/violin/vi'
 import type { ExerciseProgress } from './progress'
-import { buildSession, melodyFamily, pickReview, type SessionInput } from './session'
+import { buildSession, melodyFamily, pickReview, reviewCandidate, type SessionInput } from './session'
 
 const done = (...ids: string[]): SessionInput['lessons'] => Object.fromEntries(ids.map((id) => [id, { checks: [], completedAt: '2026-01-01T00:00:00Z' }]))
 const upTo = (lastId: string): SessionInput['lessons'] => {
@@ -146,5 +146,48 @@ describe('buildSession: bước ôn (SPEC §13.3)', () => {
     // chỉ có bài rung ngón đến hạn → không có bước ôn
     const onlyVib = Object.fromEntries(vib.map((e) => [e.id, progressOf('2026-01-01', 1)]))
     expect(reviewSteps(buildSession({ lessons: upTo('7.4'), exercises: onlyVib }, '2026-06-02', 20))).toHaveLength(0)
+  })
+})
+
+describe('reviewCandidate: bộ lọc chung của bước ôn và nhãn "Đến hạn ôn" (SPEC §14.5.6)', () => {
+  const stage3Ex = ofStage(3)[0]!
+  const vib = getExercises().find((e) => e.vibrato)!
+  const date = '2026-06-02'
+
+  it('bài của bài học trước bài đang học, đã chơi và đến hạn → đủ điều kiện (cùng bài với pickReview)', () => {
+    const input: SessionInput = { lessons: upTo('5.1'), exercises: { [stage3Ex.id]: progressOf('2026-06-01', 3) } }
+    expect(reviewCandidate(input, stage3Ex, date)).toMatchObject({ box: 3, due: '2026-06-01' })
+    expect(pickReview(input, date)?.exercise.id).toBe(stage3Ex.id)
+  })
+  it('chưa chơi, hoặc chưa đến hạn → không', () => {
+    expect(reviewCandidate({ lessons: upTo('5.1'), exercises: {} }, stage3Ex, date)).toBeNull()
+    expect(reviewCandidate({ lessons: upTo('5.1'), exercises: { [stage3Ex.id]: progressOf('2026-06-09') } }, stage3Ex, date)).toBeNull()
+  })
+  it('bài của bài học đang dở không được ôn, kể cả khi đã chơi lâu ngày', () => {
+    const idx = introducedBy(stage3Ex.id)
+    // người học đang đứng ở chính bài giới thiệu bài tập này (bài trước đó đã xong)
+    const before = getLessons().slice(0, idx).map((l) => l.id)
+    const input: SessionInput = { lessons: done(...before), exercises: { [stage3Ex.id]: progressOf('2026-01-01') } }
+    expect(reviewCandidate(input, stage3Ex, date)).toBeNull()
+    expect(pickReview(input, date)).toBeNull()
+  })
+  it('bài rung ngón không bao giờ được ôn', () => {
+    const input: SessionInput = { lessons: upTo('7.5'), exercises: { [vib.id]: progressOf('2026-01-01') } }
+    expect(reviewCandidate(input, vib, date)).toBeNull()
+  })
+  it('đang học dưới Chặng 4 → không bài nào đủ điều kiện (cùng điều kiện với việc buổi tập không có bước ôn)', () => {
+    const input: SessionInput = { lessons: upTo('3.5'), exercises: { [stage3Ex.id]: progressOf('2026-01-01') } }
+    expect(reviewCandidate(input, stage3Ex, date)).toBeNull()
+    expect(reviewCandidate({ ...input, lessons: upTo('4.1') }, stage3Ex, date)).not.toBeNull()
+  })
+  it('nhất quán: mọi bài mà pickReview chọn đều là reviewCandidate', () => {
+    const exercises: Record<string, ExerciseProgress> = {}
+    for (const e of getExercises()) exercises[e.id] = progressOf('2026-01-01')
+    const input: SessionInput = { lessons: upTo('5.1'), exercises }
+    const picked = pickReview(input, date)
+    expect(picked).not.toBeNull()
+    expect(reviewCandidate(input, picked!.exercise, date)).not.toBeNull()
+    // và các bài không đủ điều kiện (bài của bài đang học trở đi) không được chọn
+    expect(getExercises().filter((e) => reviewCandidate(input, e, date) === null).some((e) => e.id === picked!.exercise.id)).toBe(false)
   })
 })

@@ -3,7 +3,7 @@ import { getExercises } from '..'
 import { lessonsVi as lessons, stagesVi as stages } from '../vi'
 import { SLUR_BASE_IDS } from '../exercises/stage5'
 import { exerciseTextEn, lessonsEn, stagesEn } from '.'
-import type { Block, Lesson } from '../types'
+import { QUICK_STEP_MAX, type Block, type Lesson } from '../types'
 
 const exercises = getExercises()
 const VI_CHARS = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
@@ -122,4 +122,28 @@ describe('chính tả Mỹ nhất quán trong bản tiếng Anh', () => {
     const all = [...lessonsEn.flatMap(strings), ...Object.values(exerciseTextEn).flatMap((t) => [t.title, t.origin ?? ''])]
     expect(all.filter((s) => uk.test(s))).toEqual([])
   })
+})
+
+describe('Các bước nhanh khi đang cầm đàn (SPEC §14.4)', () => {
+  const WITH = ['0.2', '0.3', '1.2', '1.3', '1.4', '2.1', '2.2', '2.3', '2.4', '2.5']
+  it('có ở các bài cầm đàn/vĩ Chặng 0–2 (và chỉ ở Chặng 0–2)', () => {
+    expect(lessons.filter((l) => l.quickSteps).map((l) => l.id)).toEqual(WITH)
+    expect(lessonsEn.filter((l) => l.quickSteps).map((l) => l.id)).toEqual(WITH)
+  })
+  for (const vi of lessons.filter((l) => l.quickSteps)) {
+    it(`bài ${vi.id}: 3–5 bước, mỗi bước ≤ ${QUICK_STEP_MAX} ký tự, vi và en cùng số bước, en không lẫn tiếng Việt`, () => {
+      const en = lessonsEn.find((l) => l.id === vi.id)
+      for (const q of [vi.quickSteps ?? [], en?.quickSteps ?? []]) {
+        expect(q.length).toBeGreaterThanOrEqual(3)
+        expect(q.length).toBeLessThanOrEqual(5)
+        for (const step of q) {
+          expect(step.length, step).toBeLessThanOrEqual(QUICK_STEP_MAX)
+          expect(step.trim()).toBe(step)
+          expect(step.length).toBeGreaterThan(10)
+        }
+      }
+      expect(en?.quickSteps).toHaveLength(vi.quickSteps?.length ?? -1)
+      for (const step of en?.quickSteps ?? []) expect(isVietnamese(step), step).toBe(false)
+    })
+  }
 })

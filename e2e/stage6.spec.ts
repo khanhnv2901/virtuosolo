@@ -165,6 +165,9 @@ test.describe('Chặng 6 — thế 3 và đổi thế (SPEC §11)', () => {
       const settings = { lang, theme: 'light', a4: 440, tolGood: 10, tolNear: 25, sessionMinutes: 15, exerciseFeedback: 'self', latencyOffsetMs: 0, startStage: null }
       await setProgress(page, { unlockAll: true, settings })
       await page.goto('/hoc/6.2')
+      // Thẻ tóm tắt gọn chỉ có nút nghe lại sau khi đã chọn một vị trí (SPEC §14.5.1).
+      await page.locator('g.fb-pos').first().scrollIntoViewIfNeeded()
+      await page.locator('g.fb-pos').first().click()
       const button = page.getByRole('button', { name: listen }).first()
       await button.scrollIntoViewIfNeeded()
       await expect(button).toBeVisible()

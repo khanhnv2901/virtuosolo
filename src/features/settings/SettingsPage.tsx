@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { getStages, type StageId } from '../../content/violin'
 import { t } from '../../i18n'
-import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type Lang, type SessionMinutes, type Theme, LATENCY_MAX, LATENCY_MIN } from '../../store/progress'
+import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type Lang, START_DELAY_OPTIONS, type StartDelay, type SessionMinutes, type Theme, LATENCY_MAX, LATENCY_MIN } from '../../store/progress'
 
 
 /** Hộp xác nhận: tự cuộn vào giữa màn hình và nhận focus khi vừa hiện (người dùng bàn phím/đọc màn hình không bị bỏ lại). */
@@ -192,6 +192,9 @@ export default function SettingsPage() {
           )
         })()}
         <p className="text-sm text-ink-soft">{t.settings.tolHint}</p>
+        <p className="text-sm text-ink-soft" data-testid="cent-explain">
+          {t.cent.explain}
+        </p>
         <div>
           <Slider label={t.settings.latency} value={settings.latencyOffsetMs} min={LATENCY_MIN} max={LATENCY_MAX} step={5} format={t.settings.latencyValue} onChange={(latencyOffsetMs) => update({ latencyOffsetMs })} />
           <p className="text-sm text-ink-soft">{t.settings.latencyRange(LATENCY_MIN, LATENCY_MAX)}</p>
@@ -226,6 +229,16 @@ export default function SettingsPage() {
             ]}
           />
           <p className="mt-1 text-sm text-ink-soft">{t.settings.exerciseFeedbackHint}</p>
+        </div>
+        <div>
+          <p className="mb-2 font-medium">{t.settings.startDelay}</p>
+          <Segmented<StartDelay>
+            label={t.settings.startDelay}
+            value={settings.startDelaySec ?? 0}
+            onChange={(startDelaySec) => update({ startDelaySec })}
+            options={START_DELAY_OPTIONS.map((n) => ({ value: n, label: t.practice.startDelayOption(n) }))}
+          />
+          <p className="mt-1 text-sm text-ink-soft">{t.settings.startDelayHint}</p>
         </div>
       </Card>
 

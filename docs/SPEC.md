@@ -70,6 +70,12 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Chấm cao độ hiểu rung ngón ở các bài tập Chặng 7 (không phạt nốt có rung đúng).
 - Thêm giọng và giai điệu mới để sang bản sau (Chặng 8 "sắp ra mắt"). Thiết kế chi tiết: §12. Phát hành 2026-12-10; nội dung Chặng 7 và cách chấm theo đỉnh rung chưa được người dạy violin đọc lại; ngưỡng phân tích rung ngón chỉ được kiểm bằng tín hiệu tổng hợp.
 
+### v0.7.0 — "Ôn tập"
+- Ôn bài cũ theo lịch giãn cách: buổi tập hằng ngày có thêm một bước ôn một bài tập của các chặng trước, chọn theo lịch (hộp 1–5, đến hạn mới ôn).
+- Nốt hay lệch: gộp độ lệch cao độ qua nhiều lượt cho từng nốt (theo dây và ngón), hiện các nốt thường cao/thấp kèm gợi ý dời ngón, và nút luyện riêng nốt đó với âm nền.
+- So sánh hai đoạn tự quay trong cùng lần mở Gương (phát song song, đồng bộ), vẫn chỉ trong bộ nhớ.
+- Không thêm nội dung dạy mới. Thiết kế chi tiết: §13.
+
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
 ## 3. Kiến trúc
@@ -550,3 +556,54 @@ Sơ đồ `vibrato-motion` (SVG tự vẽ, dạng giản đồ): trên là đầ
 - Unit: `vibrato.ts` (tín hiệu tổng hợp §12.2); `scoreNote` với `opts.vibrato` (§12.4); mọi bài Chặng 7 khớp `fingerFor`; `song-ode-g-pos3-vib` cùng nốt với `song-ode-g-pos3`; cấu trúc vi/en Chặng 7; `startStage: 7`; `buildSession` từ Chặng 7 (khối rung ngón ≤ 5 phút); nội dung hợp lệ (công cụ `vibrato`, sơ đồ `vibrato-motion` tồn tại).
 - E2E (micro giả): mở `/cong-cu/rung-ngon` với tín hiệu giả là sin có dao động tần số ~5 Hz ±15 cent quanh A4 → hiện tần số trong 4–6 Hz và độ rộng 20–40 cent; tín hiệu đứng yên → "chưa thấy rung"; chế độ theo nhịp hiện tần số mong muốn đúng; rời trang → track micro dừng. Bài 7.3 nhúng máy đo; tiếng Anh đủ; `diagram-text-fit` có bài 7.1.
 - Nội dung sư phạm Chặng 7 chưa được người dạy violin đọc; ghi rõ trong ghi chú phát hành.
+
+## 13. v0.7.0 — thiết kế chi tiết
+
+"Ôn tập" — làm buổi tập hằng ngày tốt hơn cho bảy chặng đã có, **không thêm nội dung dạy mới** (nội dung hiện có còn chờ người dạy violin đọc). Ba phần: ôn theo lịch giãn cách, nốt hay lệch qua nhiều lượt, so sánh hai đoạn tự quay.
+
+### 13.1 Dữ liệu (ProgressV3, thêm trường tuỳ chọn, không đổi `version`)
+
+Mỗi mục `exercises[id]` có thêm (đều tuỳ chọn; dữ liệu cũ thiếu thì coi như chưa có):
+
+```ts
+review?: { box: 1 | 2 | 3 | 4 | 5; due: string /* YYYY-MM-DD */ };
+/** Độ lệch cao độ gộp qua nhiều lượt, theo khoá "midi:dây:ngón" như `tendency` */
+tendencyAvg?: Record<string, { mean: number /* cent, có dấu */; n: number /* số lượt góp vào, tối đa 99 */ }>;
+```
+
+- Nhập dữ liệu: chuẩn hoá như các trường khác (box ngoài 1–5 → bỏ `review`; `due` sai định dạng → bỏ; `mean` kẹp ±100, `n` kẹp 1–99; khoá lạ bỏ). Xuất/nhập/xoá như cũ. Test cho dữ liệu cũ (không có hai trường) và dữ liệu hỏng.
+- `recordRun` cập nhật cả hai trường (hàm thuần trong `src/store/`, có test).
+
+### 13.2 Lịch ôn giãn cách (hàm thuần, có test)
+
+- Sau mỗi lượt chơi một bài tập (`recordRun`), với `accuracy` của lượt đó: ≥ 0,85 → `box` + 1 (tối đa 5); < 0,6 → `box` = 1; còn lại giữ nguyên. Lượt đầu tiên: `box` = 1 nếu < 0,85, ngược lại 2. `due` = ngày chơi + khoảng cách theo hộp: 1, 2, 4, 8, 16 ngày (hộp 1…5).
+- Chơi lại nhiều lần trong cùng một ngày: chỉ lượt **đầu tiên trong ngày** làm đổi hộp (tránh "cày" lên hộp 5 trong một buổi); các lượt sau vẫn ghi lịch sử như cũ.
+- `pickReview(progress, date)`: trong các bài tập **đã chơi ít nhất một lần** và thuộc bài học **trước bài đang học** (không lấy bài của bài đang học), chọn bài có `due` ≤ hôm nay, ưu tiên quá hạn lâu nhất, rồi `box` thấp, rồi tất định theo ngày. Không có bài đến hạn → không có bước ôn.
+
+### 13.3 Bước ôn trong buổi tập hằng ngày
+
+- Chỉ từ khi đang học Chặng 4 trở đi (có bài tập cũ để ôn). `buildSession` thêm **một** bước `review` (kiểu bài tập) do `pickReview` chọn, thời lượng ~15 % buổi (tối thiểu 2 phút), lấy bớt từ khối Bài; đặt **sau Kỹ thuật, trước Bài**. Không có bài đến hạn → buổi tập như cũ.
+- Từ Chặng 7: bước ôn **không bao giờ là bài rung ngón** (khối rung ngón vẫn ≤ 5 phút như §12.7).
+- Thẻ bước ghi "Ôn" và hộp hiện tại dưới dạng chữ (vd "Ôn · lần 3"), không chỉ bằng màu. Test: chặng 3 không có bước ôn; chặng 5 có bài đến hạn → có đúng một bước ôn; không bài nào đến hạn → không có; tổng phút không đổi; tất định theo ngày.
+- Thư viện bài tập hiện nhãn "Đến hạn ôn" cho bài có `due` ≤ hôm nay.
+
+### 13.4 Nốt hay lệch
+
+- `tendencyAvg` cập nhật sau mỗi lượt bằng trung bình trượt mũ (α = 0,3; lượt đầu = giá trị lượt đó), chỉ với các nốt được chấm "chuẩn/gần/lệch" (bỏ "sai nốt" và "bỏ lỡ" như `tendency` hiện có).
+- Hiển thị (thẻ bài tập trong thư viện / trang Tiến độ, và cuối báo cáo sau lượt chơi): tối đa 3 nốt có |mean| ≥ 8 cent và n ≥ 3, xếp theo |mean| giảm dần: tên nốt, dây, ngón, "thường cao x cent" / "thường thấp x cent" (mũi tên **và** chữ), kèm gợi ý cố định: cao → "dời ngón một chút về phía cuộn xoắn"; thấp → "dời ngón một chút về phía ngựa đàn". Nốt dây buông (ngón 0) không gợi ý dời ngón mà gợi ý "kiểm tra lên dây". Chưa đủ dữ liệu → câu "Chơi thêm vài lượt để thấy nốt nào hay lệch".
+- Nút "Luyện nốt này" mở Âm nền (`/cong-cu/drone?not=<midi>`) đã chọn đúng nốt; Drone đọc tham số `not` (midi hợp lệ trong tầm đàn, sai thì bỏ qua). Gợi ý chơi nốt đó dài cùng âm nền cho đến khi hết "đập" (tiếng rung phách).
+
+### 13.5 So sánh hai đoạn tự quay (Gương)
+
+- Khi có ≥ 2 đoạn quay trong bộ nhớ, nút "So sánh" cho chọn hai đoạn; phát **song song** (≥ 1024 px: cạnh nhau; nhỏ hơn: trên/dưới), một nút phát/dừng chung, cùng tốc độ (0.5×/1×), cùng tua 5 giây, đồng bộ thời điểm (đoạn ngắn hơn dừng ở cuối). Mỗi khung ghi giờ quay ("Đoạn 1 · 14:32").
+- Âm thanh: chỉ phát tiếng của một đoạn tại một lúc (chọn đoạn nghe), đoạn kia tắt tiếng.
+- Vẫn tuân thủ quy ước: chỉ trong bộ nhớ (Blob URL), mất khi rời trang, thu hồi URL khi xoá/rời trang, tối đa 3 đoạn. Ghi rõ dưới nút: "Đoạn quay chỉ nằm trên máy, mất khi rời trang."
+
+### 13.6 Việc nhỏ làm kèm
+
+- Tiêu đề tab đổi theo ngôn ngữ ngay khi đổi ngôn ngữ (hiện chỉ đổi ở lần chuyển trang sau).
+
+### 13.7 Kiểm thử v0.7
+
+- Unit: lịch hộp (§13.2, cả quy tắc "lượt đầu trong ngày"), `pickReview`, `buildSession` có/không bước ôn (§13.3), `tendencyAvg` (EMA, lọc loại chấm, ngưỡng hiển thị), chuẩn hoá nhập cho hai trường mới, tham số `not` của Drone.
+- E2E: dữ liệu giả có một bài Chặng 3 đến hạn khi đang học Chặng 5 → buổi tập hôm nay có bước "Ôn"; báo cáo/thư viện hiện "thường thấp … về phía ngựa đàn" với dữ liệu giả; "Luyện nốt này" mở Âm nền đúng nốt; Gương với hai đoạn quay giả (camera giả) → chế độ so sánh phát cả hai; đổi ngôn ngữ → tiêu đề tab đổi ngay. axe không báo lỗi mới trên các màn đã đổi (vi và en).

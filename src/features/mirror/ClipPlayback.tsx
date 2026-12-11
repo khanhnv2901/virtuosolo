@@ -3,6 +3,7 @@ import { Button, ChecklistItems, Card, DownloadIcon, PauseIcon, PlayIcon, Segmen
 import { getLesson, getLessons } from '../../content/violin'
 import { t } from '../../i18n'
 import { useProgress } from '../../store/progress'
+import { CompareView } from './Compare'
 import { fileExtension, seekTarget, type Clip } from './clips'
 
 const NO_CHECKS: readonly string[] = []
@@ -115,6 +116,8 @@ export function ClipReview({
 }) {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [picked, setPicked] = useState<string>('')
+  const [comparing, setComparing] = useState(false)
+  const compare = comparing && clips.length >= 2
   const clip = clips.find((c) => c.id === selectedId) ?? clips[0]
   const activeLesson = lessonId ?? picked
 
@@ -163,7 +166,24 @@ export function ClipReview({
               )
             })}
           </ul>
-          <div className="mt-4 grid gap-6 lg:grid-cols-2">
+          <div className="mt-3">
+            {clips.length >= 2 ? (
+              <>
+                {!compare && (
+                  <Button variant="secondary" onClick={() => setComparing(true)} data-testid="compare-open">
+                    {t.mirror.compareOpen}
+                  </Button>
+                )}
+                <p className="mt-2 text-sm text-ink-soft" data-testid="compare-memory-note">
+                  {t.mirror.compareMemory}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-ink-soft">{t.mirror.compareNeed}</p>
+            )}
+          </div>
+          {compare && <CompareView clips={clips} onClose={() => setComparing(false)} />}
+          <div className={['mt-4 grid gap-6 lg:grid-cols-2', compare ? 'hidden' : ''].join(' ')} hidden={compare}>
             <div>
               <h3 className="mb-2">{t.mirror.playbackTitle}</h3>
               {clip && <Player clip={clip} />}

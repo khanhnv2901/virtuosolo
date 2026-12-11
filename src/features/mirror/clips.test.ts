@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addClip, fileExtension, MAX_CLIPS, MIME_CANDIDATES, pickMimeType, removeClip, secondsLeft, seekTarget } from './clips'
+import { addClip, clockTime, compareSeek, defaultCompare, fileExtension, MAX_CLIPS, MIME_CANDIDATES, pickCompare, pickMimeType, removeClip, secondsLeft, seekTarget } from './clips'
 
 describe('pickMimeType', () => {
   it('ưu tiên webm/vp9 khi có', () => {
@@ -67,5 +67,27 @@ describe('hẹn giờ và tua', () => {
     expect(seekTarget(58, 5, 60)).toBe(60)
     expect(seekTarget(10, 5, Infinity)).toBe(15)
     expect(seekTarget(10, 5, NaN)).toBe(15)
+  })
+})
+
+describe('so sánh hai đoạn (SPEC §13.5)', () => {
+  it('clockTime: HH:MM có số 0 đầu', () => {
+    expect(clockTime(new Date(2026, 5, 1, 9, 5).getTime())).toBe('09:05')
+    expect(clockTime(new Date(2026, 5, 1, 14, 32).getTime())).toBe('14:32')
+  })
+  it('compareSeek: đoạn ngắn hơn dừng ở cuối, không âm', () => {
+    expect(compareSeek(8, 5, [10, 30])).toEqual([10, 13])
+    expect(compareSeek(2, -5, [10, 30])).toEqual([0, 0])
+    expect(compareSeek(12, 0, [10, 30])).toEqual([10, 12])
+  })
+  it('pickCompare: trùng ô kia thì hoán đổi', () => {
+    expect(pickCompare([1, 2], 0, 3)).toEqual([3, 2])
+    expect(pickCompare([1, 2], 0, 2)).toEqual([2, 1])
+    expect(pickCompare([1, 2], 1, 1)).toEqual([2, 1])
+  })
+  it('defaultCompare: hai đoạn mới nhất, cũ trước; <2 đoạn → null', () => {
+    expect(defaultCompare([3, 2, 1])).toEqual([2, 3])
+    expect(defaultCompare([1])).toBeNull()
+    expect(defaultCompare([])).toBeNull()
   })
 })

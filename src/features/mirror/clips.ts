@@ -41,6 +41,8 @@ export interface Clip {
   seconds: number
   /** Lúc quay hình có được lật gương hay không (phát lại lật y như vậy) */
   mirrored: boolean
+  /** Lúc quay xong (ms, đồng hồ máy) — hiện ở khung so sánh */
+  recordedAt: number
 }
 
 /**
@@ -65,4 +67,35 @@ export function secondsLeft(elapsedSeconds: number, max: number = MAX_CLIP_SECON
 export function seekTarget(current: number, delta: number, duration: number): number {
   const d = Number.isFinite(duration) && duration > 0 ? duration : Infinity
   return Math.min(d, Math.max(0, current + delta))
+}
+
+/** Giờ quay dạng "HH:MM" (giờ máy). */
+export function clockTime(ms: number): string {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+/**
+ * So sánh hai đoạn (SPEC §13.5): thời điểm tua chung `current + delta`, mỗi đoạn kẹp trong độ dài của chính nó
+ * (đoạn ngắn hơn dừng ở cuối). Trả về [thời điểm cho đoạn 1, thời điểm cho đoạn 2].
+ */
+export function compareSeek(current: number, delta: number, durations: readonly [number, number]): [number, number] {
+  const t = Math.max(0, current + delta)
+  return [seekTarget(t, 0, durations[0]), seekTarget(t, 0, durations[1])]
+}
+
+/** Chọn đoạn cho một ô so sánh; nếu trùng ô kia thì hoán đổi (luôn là hai đoạn khác nhau). */
+export function pickCompare(pair: readonly [number, number], slot: 0 | 1, id: number): [number, number] {
+  const other = slot === 0 ? pair[1] : pair[0]
+  const kept = pair[slot]
+  const next: [number, number] = [pair[0], pair[1]]
+  next[slot] = id
+  if (id === other) next[slot === 0 ? 1 : 0] = kept
+  return next
+}
+
+/** Hai đoạn mặc định để so sánh: hai đoạn mới nhất (danh sách có mới nhất trước), cũ hơn đứng trước. */
+export function defaultCompare(ids: readonly number[]): [number, number] | null {
+  const [newest, older] = ids
+  return newest === undefined || older === undefined ? null : [older, newest]
 }

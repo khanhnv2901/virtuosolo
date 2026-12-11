@@ -131,19 +131,7 @@ test.describe('tiến độ được lưu', () => {
   })
 })
 
-test.describe('PWA', () => {
-  test('chạy offline sau lần tải đầu', async ({ page, context }) => {
-    await page.goto('/')
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready
-    })
-    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true)
-    await context.setOffline(true)
-    await page.goto('/hoc')
-    await expect(page.getByRole('heading', { level: 1, name: 'Học violin' })).toBeVisible()
-    await context.setOffline(false)
-  })
-})
+// Offline: xem e2e/offline.spec.ts (SPEC §15.2).
 
 test.describe('nhập dữ liệu', () => {
   test('tệp JSON không liên quan bị từ chối, tiến độ giữ nguyên', async ({ page }) => {

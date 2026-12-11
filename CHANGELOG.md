@@ -4,6 +4,28 @@
 
 ## [Chưa phát hành]
 
+"Sẵn sàng 1.0" — v0.9.0 (thiết kế ở `docs/SPEC.md` §15). Không thêm tính năng hay nội dung dạy mới.
+
+### Độ tin cậy
+- **Nhiều trình duyệt**: Playwright có thêm project `webkit` và `firefox` (CI chạy ba trình duyệt song song, mỗi trình duyệt một job). Test cần micro/camera giả bị `test.skip` kèm lý do ở trình duyệt không hỗ trợ.
+- **Offline**: e2e mở app, chờ service worker, tắt mạng rồi đi qua trang chủ → bài 2.2 (có hình) → tuner → tiến độ → tải lại (cả tiếng Việt lẫn tiếng Anh). Precache gồm mọi chunk nạp lười.
+- **Cập nhật an toàn**: service worker chuyển sang chế độ `prompt`. Khi có bản mới hiện thông báo nhỏ không chặn (`role="status"`, đóng được) với nút **Tải lại**; không bao giờ tự tải lại, và ở màn hình đang tập chỉ nhắc đừng tải lại lúc này. Cài đặt hiện thêm **ngày build**.
+- **Lưu trữ bị chặn hoặc đầy** (chế độ riêng tư, `QuotaExceededError`): app vẫn chạy, hiện dải thông báo bền "Không lưu được tiến độ trên trình duyệt này" kèm đường dẫn xuất dữ liệu; không vòng lặp lỗi.
+- `navigator.storage.persist()` được xin một lần, sau khi hoàn thành bài học đầu tiên (không hỏi ngay lần đầu mở).
+- **Trang lỗi**: lỗi nạp chunk (mất mạng giữa chừng) hiện thông báo có nút **Thử lại** thay vì trang trắng (error boundary quanh các route lười); trang 404 có e2e cho cả hai ngôn ngữ.
+
+### Hiệu năng
+- Chunk của trang đang mở được nạp song song với từ điển ngay lúc khởi động (không đợi dựng cây React): Lighthouse mobile (CPU chậm 4×) bài học LCP 3,2 s → 1,6 s.
+
+### Trợ năng
+- E2E cho WCAG 1.4.10 (320 px), 1.4.4 (phóng 200 %) và 1.4.12 (khoảng cách chữ) trên các trang chính, ở cả ba trình duyệt.
+
+### Sửa lỗi
+- Vòng lặp một đoạn chơi trước lượt đầy đủ đầu tiên của bài vẫn góp vào "nốt hay lệch" (độ lệch được giữ chờ rồi gộp vào lượt đầu).
+
+### Kiểm thử
+- Tệp xuất mẫu của v0.1, v0.2, v0.3–v0.5, v0.6, v0.7, v0.8: nhập không mất bài/chuỗi ngày/lịch sử, xuất lại rồi nhập lại cho kết quả giống hệt.
+
 ## [0.8.0] - 2026-12-11
 
 "Tập ở giá nhạc" — v0.8.0 (thiết kế ở `docs/SPEC.md` §14). Không thêm kỹ thuật dạy mới.

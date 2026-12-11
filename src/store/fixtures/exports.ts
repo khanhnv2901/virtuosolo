@@ -34,7 +34,7 @@ const exercises2 = {
   },
 }
 const log2 = [
-  { date: '2026-02-03', minutes: 15, items: [{ kind: 'lesson', ref: '1.2' }, { kind: 'exercise', ref: 'a-string-a-b', accuracy: 0.92 }], feel: 2, note: 'Tay trái mỏi' },
+  { date: '2026-02-03', minutes: 15, items: [{ kind: 'lesson', ref: '1.2' }, { kind: 'exercise', ref: 'a-string-a-b', accuracy: 0.92 }], feel: 2, note: 'left hand tired' },
   { date: '2026-02-04', minutes: 10, items: [{ kind: 'tool', ref: 'tuner' }] },
 ]
 

@@ -12,7 +12,7 @@ export * from '@playwright/test'
  * Mỗi test được liệt kê dưới đây bị `test.skip(…, lý do)` ở trình duyệt không đáp ứng — không bỏ im lặng.
  * Mọi test không nằm trong bảng này đều chạy ở cả ba trình duyệt.
  */
-type Need = 'mic' | 'camera' | 'audio' | 'chromium-only' | 'tab-links'
+type Need = 'mic' | 'camera' | 'audio' | 'tab-links'
 
 interface Rule {
   /** Khớp đường dẫn tệp */
@@ -49,8 +49,6 @@ const RULES: readonly Rule[] = [
   { file: /stand\.spec/, title: /chờ trước khi bắt đầu|phím tắt|lặp một đoạn/, need: 'audio' },
   { file: /v080\.spec/, title: /"cent" là gì/, need: 'audio' },
   { file: /a11y-keyboard/, title: /liên kết "Bỏ qua" là điểm dừng Tab đầu tiên/, need: 'tab-links' },
-  // --- Chromium-only vì lý do kỹ thuật khác ---
-  { file: /app\.spec/, title: /PWA › chạy offline/, need: 'chromium-only' },
 ]
 
 const REASONS: Record<Need, string> = {
@@ -58,7 +56,6 @@ const REASONS: Record<Need, string> = {
   camera: 'cần camera giả (WebKit của Playwright không có thiết bị giả)',
   audio: 'trình duyệt này không có Web Audio (bản WebKit của Playwright trên Windows)',
   'tab-links': 'Safari/WebKit mặc định không đưa liên kết vào thứ tự Tab (cần Option+Tab) — cài đặt của trình duyệt; kiểm ở Chromium và Firefox',
-  'chromium-only': 'setOffline + service worker chỉ đáng tin cậy ở Chromium trong Playwright (đã có e2e/offline.spec.ts)',
 }
 
 export const test = base.extend<{ deviceGuard: void }, { hasWebAudio: boolean }>({
@@ -80,11 +77,10 @@ export const test = base.extend<{ deviceGuard: void }, { hasWebAudio: boolean }>
     async ({ browserName, hasWebAudio }, use, testInfo) => {
       const fileIdx = testInfo.titlePath.findIndex((p) => p !== '' && testInfo.file.endsWith(p))
       const name = testInfo.titlePath.slice(fileIdx + 1).join(' › ')
-      if (process.env.DEBUG_GUARD) console.log('GUARD', browserName, hasWebAudio, JSON.stringify(name), testInfo.file)
       for (const rule of RULES) {
         if (!rule.file.test(testInfo.file) || !rule.title.test(name)) continue
         const unmet =
-          rule.need === 'mic' || rule.need === 'chromium-only'
+          rule.need === 'mic'
             ? browserName !== 'chromium'
             : rule.need === 'tab-links'
               ? browserName === 'webkit'

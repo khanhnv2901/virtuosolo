@@ -155,10 +155,12 @@ export function Layout() {
           tabIndex={-1}
           className="mx-auto w-full max-w-4xl px-4 pb-28 pt-6 sm:px-8 sm:pt-10 md:pb-12 lg:pb-16 short:max-w-none short:pb-4 short:pl-24 short:pr-4 short:pt-3"
         >
-          <StorageBanner />
-          <UpdateNotice />
-          <AudioNotice />
-          <SessionBar />
+          <RouteErrorBoundary chrome>
+            <StorageBanner />
+            <UpdateNotice />
+            <AudioNotice />
+            <SessionBar />
+          </RouteErrorBoundary>
           <RouteErrorBoundary key={pathname}>
             <Suspense fallback={<p className="py-6 text-ink-soft">{t.app.loading}</p>}>
               <Outlet />

@@ -49,7 +49,7 @@ test.describe('cập nhật phiên bản (SPEC §15.2)', () => {
     })
     const notice = page.getByTestId('update-notice')
     await expect(notice).toBeVisible({ timeout: 30_000 })
-    await expect(notice).toHaveAttribute('role', 'status')
+    await expect(page.getByTestId('update-region')).toHaveAttribute('role', 'status')
     await expect(notice.getByRole('button', { name: /Tải lại/ })).toBeVisible()
     // Không tự tải lại: dấu trong trang vẫn còn, và vẫn là bản A.
     await page.waitForTimeout(1500)
@@ -92,5 +92,46 @@ test.describe('cập nhật phiên bản (SPEC §15.2)', () => {
     await expect(page.getByText('Ngày build e2e-B')).toBeVisible({ timeout: 30_000 })
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('virtuosolo.progress') ?? '{}').state.lessons['0.1'].completedAt as string)
     expect(stored).toBe('2026-01-02T08:00:00.000Z')
+  })
+
+  test('hai tab: tab A bấm Tải lại thì tab B (đang tập) KHÔNG tự tải lại, chỉ hiện nhắc', async ({ page, context }) => {
+    const seed = { unlockAll: true, lessons: { '0.1': { checks: ['a'], completedAt: '2026-01-02T08:00:00.000Z' } } }
+    await seedProgress(page, seed)
+    host.setRoot(dirA)
+    const a = page
+    await a.goto(`${ORIGIN}/cai-dat`)
+    await expect(a.getByText('Ngày build e2e-A')).toBeVisible()
+    await a.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+    await a.reload()
+    await expect.poll(() => a.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+    const b = await context.newPage()
+    await seedProgress(b, seed)
+    await b.goto(`${ORIGIN}/luyen-tap/even-bow`)
+    await expect.poll(() => b.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+    await b.evaluate(() => {
+      ;(window as unknown as { __alive: number }).__alive = 1
+    })
+
+    host.setRoot(dirB)
+    await a.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration()
+      await reg?.update()
+    })
+    await expect(a.getByTestId('update-notice')).toBeVisible({ timeout: 30_000 })
+    await expect(b.getByTestId('update-notice')).toBeVisible({ timeout: 30_000 })
+
+    await a.getByTestId('update-notice').getByRole('button', { name: /Tải lại/ }).click()
+    await expect(a.getByText('Ngày build e2e-B')).toBeVisible({ timeout: 30_000 })
+    // Tab B không bị tải lại: dấu còn, thông báo đổi sang "đã chạy ở tab khác".
+    await expect(b.getByTestId('update-notice')).toContainText('đã chạy ở tab khác', { timeout: 15_000 })
+    await b.waitForTimeout(1500)
+    expect(await b.evaluate(() => (window as unknown as { __alive?: number }).__alive)).toBe(1)
+    // Nút Tải lại của tab B chỉ tải lại trang, và chạy bản mới.
+    await b.getByTestId('update-notice').getByRole('button', { name: /Tải lại/ }).click()
+    await expect(b.getByTestId('update-notice')).toHaveCount(0)
+    await b.goto(`${ORIGIN}/cai-dat`)
+    await expect(b.getByText('Ngày build e2e-B')).toBeVisible()
   })
 })

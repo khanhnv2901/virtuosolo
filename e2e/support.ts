@@ -1,12 +1,5 @@
 import type { Page } from '@playwright/test'
 
-/**
- * Chromium là trình duyệt duy nhất có micro/camera giả đọc được tệp WAV (cờ `--use-file-for-fake-audio-capture`).
- * Firefox chỉ có tiếng bíp giả, WebKit của Playwright không có thiết bị giả — test cần nốt/hình thật phải bỏ qua có lý do.
- */
-export const NEEDS_FAKE_MIC = 'cần micro giả phát đúng nốt từ tệp WAV (chỉ Chromium có cờ này)'
-export const NEEDS_FAKE_CAMERA = 'cần camera giả (chỉ Chromium có cờ --use-fake-device-for-media-stream)'
-
 export interface SeedOptions {
   lang?: 'vi' | 'en'
   unlockAll?: boolean

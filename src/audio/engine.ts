@@ -41,8 +41,15 @@ export async function unlockAudio(): Promise<AudioContext> {
   }
   const current = ctx
   if (!isRunning(current)) {
-    const timeout = new Promise<void>((resolve) => setTimeout(resolve, RESUME_TIMEOUT_MS))
-    await Promise.race([current.resume().catch(() => undefined), timeout])
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, RESUME_TIMEOUT_MS)
+    })
+    try {
+      await Promise.race([current.resume().catch(() => undefined), timeout])
+    } finally {
+      clearTimeout(timer)
+    }
     useAudioStatus.setState({ stuck: !isRunning(current) })
   }
   return current

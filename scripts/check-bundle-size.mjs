@@ -35,4 +35,23 @@ for (const lang of ['vi', 'en']) {
   console.log(`${lang}: ${(total / 1000).toFixed(1)} kB gzip (ngân sách ${BUDGET / 1000} kB) ${ok ? 'OK' : 'VƯỢT'}`)
   if (!ok) failed = true
 }
+
+// Precache (SPEC §15.2): mọi tệp js/css/woff2 trong dist/assets phải nằm trong danh sách precache của dist/sw.js,
+// nếu không trang sẽ không chạy được khi mất mạng (chunk lười không có sẵn).
+const sw = readFileSync(new URL('sw.js', dist), 'utf8')
+const precached = new Set([...sw.matchAll(/url:\s*"([^"]+)"/g)].map((m) => m[1]))
+const wanted = assets.filter((f) => /\.(js|css|woff2)$/.test(f)).map((f) => `assets/${f}`)
+const missing = wanted.filter((f) => !precached.has(f))
+const kib = [...precached].reduce((n, f) => {
+  try {
+    return n + readFileSync(new URL(f, dist)).length
+  } catch {
+    return n
+  }
+}, 0)
+console.log(`precache: ${precached.size} mục, ${(kib / 1024).toFixed(0)} KiB; ${wanted.length} tệp assets đều được kiểm`)
+if (missing.length > 0) {
+  console.error(`Thiếu trong precache (mất mạng sẽ hỏng): ${missing.join(', ')}`)
+  failed = true
+}
 process.exit(failed ? 1 : 0)

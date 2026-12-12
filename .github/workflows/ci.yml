@@ -27,8 +27,9 @@ jobs:
       - run: pnpm check:size
 
   # Ba trình duyệt chạy song song (mỗi trình duyệt một job) để mỗi job dưới ~15 phút.
-  # chromium: toàn bộ bộ test (có micro/camera giả). firefox, webkit: bộ đại diện không cần thiết bị
-  # (xem `projects` trong playwright.config.ts); test cần thiết bị giả được `test.skip` kèm lý do.
+  # Cả ba chạy toàn bộ bộ test; test cần thiết bị/tính năng mà trình duyệt đó không có được `test.skip` kèm lý do
+  # (e2e/fixtures.ts). Lưu ý: runner Linux không có thiết bị âm thanh; ở Firefox/WebKit các test dùng Web Audio tự bỏ qua
+  # nếu AudioContext không chạy được, nên phần âm thanh chỉ được kiểm đầy đủ ở Chromium.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 25

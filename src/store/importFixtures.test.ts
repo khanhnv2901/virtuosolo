@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { computeStreak, emptyProgress, totalMinutes, useProgress, validateImport } from './progress'
-import { ALL_EXPORTS, exportV01, exportV02, exportV03, exportV07, exportV08 } from './fixtures/exports'
+import { sanitizeLoopPending, buildExportFile, importFile, computeStreak, emptyProgress, totalMinutes, useProgress, validateImport } from './progress'
+import { ALL_EXPORTS, exportV01, exportV02, exportV03, exportV07, exportV08, exportFileLocked, exportFileUnlocked } from './fixtures/exports'
 
 describe('nhập tệp xuất của mọi phiên bản cũ (SPEC §15.3)', () => {
   beforeEach(() => useProgress.setState({ ...emptyProgress('vi'), unlockAll: false, loopPending: {} }))
@@ -57,5 +57,38 @@ describe('nhập tệp xuất của mọi phiên bản cũ (SPEC §15.3)', () =>
   })
   it('v0.8: giữ thời gian chờ', () => {
     expect(validateImport(exportV08)?.settings.startDelaySec).toBe(5)
+  })
+
+  describe('tệp xuất thật có unlockAll ở cấp cao nhất', () => {
+    it('unlockAll = true được khôi phục, và xuất lại giữ nguyên cờ', () => {
+      expect(importFile(exportFileUnlocked)).toEqual({ ok: true, unlockAll: true })
+      expect(useProgress.getState().unlockAll).toBe(true)
+      const file = JSON.parse(JSON.stringify(buildExportFile())) as typeof exportFileUnlocked
+      expect(file.unlockAll).toBe(true)
+      useProgress.getState().resetAll()
+      expect(importFile(file)).toEqual({ ok: true, unlockAll: true })
+      expect(useProgress.getState().unlockAll).toBe(true)
+      expect(useProgress.getState().exportData()).toEqual(validateImport(exportV08))
+    })
+    it('unlockAll = false: không mở khoá, vẫn nhập đủ dữ liệu', () => {
+      expect(importFile(exportFileLocked)).toEqual({ ok: true, unlockAll: false })
+      expect(useProgress.getState().unlockAll).toBe(false)
+      expect(buildExportFile().unlockAll).toBe(false)
+      expect(useProgress.getState().sessions).toEqual(exportV08.sessions)
+    })
+    it('tệp lỗi: ok=false, không đổi cờ', () => {
+      expect(importFile({ unlockAll: true, nonsense: 1 })).toEqual({ ok: false, unlockAll: false })
+      expect(useProgress.getState().unlockAll).toBe(false)
+    })
+  })
+})
+
+describe('loopPending đọc lại từ localStorage', () => {
+  it('bỏ mục hỏng, giữ mục hợp lệ', () => {
+    expect(sanitizeLoopPending(undefined)).toEqual({})
+    expect(sanitizeLoopPending('x')).toEqual({})
+    const out = sanitizeLoopPending({ ok: { 'a:b': { mean: 5, n: 2 } }, bad: 7, worse: { k: { mean: 'x', n: 1 } } })
+    expect(Object.keys(out)).not.toContain('bad')
+    expect(Object.keys(out)).not.toContain('worse')
   })
 })

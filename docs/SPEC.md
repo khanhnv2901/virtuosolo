@@ -679,13 +679,17 @@ E2E cho các mục 1–3 (bề rộng 390 và 1280×800, vi/en); ảnh chụp tr
 
 - **Offline**: sau lần mở đầu, toàn bộ bài học (cả hai ngôn ngữ đã từng mở), công cụ, hình minh hoạ (chunk lazy), phông chữ và trang tiến độ chạy khi không có mạng. E2E: mở app, chờ service worker sẵn sàng, chuyển `context.setOffline(true)`, đi qua trang chủ → bài 2.2 (có hình) → tuner → tiến độ → tải lại trang: tất cả hiển thị. Precache phải gồm các chunk nạp lười (bài học, hình khắc, tiếng Anh); kiểm tra kích thước precache, ghi con số vào PR.
 - **Cập nhật**: bỏ `registerType: 'autoUpdate'` im lặng; dùng `prompt`: khi có bản mới, hiện thông báo nhỏ không chặn "Đã có phiên bản mới — Tải lại" (vi + en, `role="status"`, nút có tên, đóng được). Không tự tải lại khi người học đang ở trình chơi bài tập, Gương, máy đo rung ngón hay đang có micro/camera mở; chỉ hiện nút. E2E giả lập một bản build mới (hai lần build khác nội dung) → thông báo hiện → bấm → chạy bản mới, dữ liệu tiến độ còn nguyên.
+  - **Nhiều tab**: chế độ `prompt` của plugin mặc định tải lại MỌI tab đã hiện thông báo khi một tab bấm Tải lại. Ta tự xử lý `onNeedReload`: chỉ tab vừa bấm mới tải lại; tab khác (kể cả đang ở trình chơi bài tập) giữ nguyên và đổi thông báo thành "Phiên bản mới đã chạy ở tab khác — tải lại khi tập xong" (kể cả khi trước đó đã đóng thông báo), nút chỉ tải lại trang. E2E hai trang trong một context.
+  - **Di trú một lần từ v0.8 trở xuống** (bản tự cập nhật): service worker v0.9 nạp `sw-migrate.js` (`importScripts`): khi cài đặt mà chưa có cache cờ `vs-prompt-v1` và đã có SW đang chạy thì `skipWaiting()` đúng một lần; khi kích hoạt tạo cờ. Từ đó mọi bản sau chờ người học bấm Tải lại. Kiểm bằng unit test (kịch bản ba trường hợp) và đã chạy thử tay bản dựng thật của thẻ v0.8.0 → v0.9 → bản kế (lần đầu chiếm quyền, lần sau chờ).
+  - Vùng `role="status"` của thông báo cập nhật và thông báo âm thanh luôn có sẵn trong DOM, chỉ nội dung bên trong đổi (để trình đọc màn hình đọc được).
 - Trang Cài đặt hiện số phiên bản (đã có) và ngày build.
 
 ### 15.3 Dữ liệu
 
 - **Nhập dữ liệu từ mọi phiên bản cũ**: thêm vào test các tệp xuất mẫu (fixture) đại diện cho dữ liệu của v0.1, v0.2, v0.3–v0.5 (ProgressV3), v0.6, v0.7, v0.8; mỗi tệp nhập vào → không lỗi, không mất bài đã hoàn thành, chuỗi ngày, lịch sử bài tập; xuất lại rồi nhập lại cho kết quả giống hệt.
 - **Lưu trữ bị chặn hoặc đầy**: khi `localStorage` ném lỗi (chế độ riêng tư, bị chặn, hết dung lượng), app vẫn chạy và hiện một dải thông báo bền "Không lưu được tiến độ trên trình duyệt này" kèm gợi ý xuất dữ liệu; không vòng lặp lỗi. Test bằng cách giả `setItem` ném `QuotaExceededError`.
-- `navigator.storage.persist()`: xin lưu bền khi người học đã hoàn thành ít nhất một bài (không hỏi ngay lần đầu); kết quả không chặn gì.
+- `navigator.storage.persist()`: xin lưu bền đúng MỘT lần — lúc người học bấm hoàn thành bài đầu tiên (đang trong thao tác của người dùng; không hỏi lúc khởi động), cờ `virtuosolo.persistAsked` lưu lại để không hỏi lại ở các lần tải sau; kết quả không chặn gì.
+- **Tệp xuất thật** là `{...dữ liệu, unlockAll}` (cờ ở cấp cao nhất); fixture và test phủ cả `unlockAll` true/false, nhập qua `importFile` (hàm thuần dùng chung với trang Cài đặt).
 
 ### 15.4 Trợ năng còn lại
 
@@ -695,8 +699,9 @@ E2E cho các mục 1–3 (bề rộng 390 và 1280×800, vi/en); ảnh chụp tr
 ### 15.5 Việc tồn
 
 - Vòng lặp chơi trước bất kỳ lượt đầy đủ nào vẫn góp vào `tendencyAvg` (nit từ v0.8.0).
-- Trang 404 và lỗi chung: có tiêu đề, nút về trang chủ, đọc được bằng trình đọc màn hình, cả hai ngôn ngữ; lỗi khi nạp chunk (mất mạng giữa chừng) hiện thông báo thử lại thay vì trang trắng (error boundary quanh các route lazy).
+- Trang 404 và lỗi chung: có tiêu đề, nút về trang chủ, đọc được bằng trình đọc màn hình, cả hai ngôn ngữ; lỗi khi nạp chunk (mất mạng giữa chừng) hiện thông báo thử lại thay vì trang trắng (error boundary quanh các route lazy). "Thử lại" chỉ nạp lại chunk; nếu vẫn lỗi (sau cập nhật chunk cũ đã bị xoá) nút đổi thành "Tải lại trang" (`location.reload()`). Có thêm boundary riêng cho vùng ngoài trang (thanh thông báo, thanh buổi tập).
 - Hiệu năng trên máy yếu: Lighthouse (mobile, CPU chậm 4×) cho trang chủ, một bài học và tuner; ghi điểm vào PR; sửa nếu LCP > 2,5 s hoặc tổng JS ban đầu vượt ngân sách hiện có.
+  - **Kết quả đo (v0.9.0, Lighthouse mặc định = mô phỏng mobile 4G chậm + CPU 4×, đo trên `pnpm preview` localhost HTTP/1.1)**: trang chủ LCP 0,8 s; các trang nạp chunk lười vẫn 3,3–3,9 s (bài 2.2: 3,3 s; tuner 3,6 s; Cài đặt 3,4 s; metronome 3,8 s) dù LCP đo thật trên máy chỉ ~0,5 s. Đã thử: nạp chunk của trang đang mở song song với từ điển (bài học 3,2 → ~1,6 s ở một lần đo, nhưng các lần đo sau dao động quanh 3,3 s), chèn `modulepreload` ngay trong index.html cho chunk trang + từ điển, tắt phông (không đổi) — mô hình mô phỏng cộng dồn tải index.js (≈109 kB gzip) → từ điển (≈55 kB) → chunk trang qua đường truyền 1,6 Mbps nên không có đòn bẩy nhỏ nào hạ xuống < 2,5 s mà không đổi kiến trúc (vd. dựng sẵn từng trang). **Chấp nhận vượt ngưỡng ở số đo mô phỏng cho các trang lazy; để lại cho sau 1.0** (đo thật 0,5 s; JS ban đầu 161 kB ≤ 200 kB).
 
 ### 15.6 Kiểm thử v0.9
 

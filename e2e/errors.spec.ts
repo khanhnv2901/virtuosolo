@@ -37,6 +37,27 @@ test.describe('trang 404 và lỗi nạp chunk (SPEC §15.5)', () => {
     await expect(page.getByTestId('route-error')).toHaveCount(0)
   })
 
+  test('chunk vẫn lỗi sau khi thử lại (bản cũ đã bị xoá): đổi sang "Tải lại trang" và tải lại cả trang', async ({ page }) => {
+    await seedProgress(page, { unlockAll: true })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Hôm nay' })).toBeVisible()
+    await page.evaluate(() => {
+      ;(window as unknown as { __alive: number }).__alive = 1
+    })
+    await page.route('**/assets/ProgressPage-*.js', (route) => route.abort('failed'))
+    await page.getByRole('navigation', { name: 'Điều hướng chính' }).first().getByRole('link', { name: 'Tiến độ' }).click()
+    const alert = page.getByTestId('route-error')
+    await expect(alert).toBeVisible()
+    await alert.getByRole('button', { name: 'Thử lại' }).click()
+    // Vẫn lỗi: nút thử lại biến thành tải lại trang.
+    const reload = alert.getByRole('button', { name: 'Tải lại trang' })
+    await expect(reload).toBeVisible()
+    await page.unroute('**/assets/ProgressPage-*.js')
+    await reload.click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Tiến độ' })).toBeVisible()
+    expect(await page.evaluate(() => (window as unknown as { __alive?: number }).__alive)).toBeUndefined()
+  })
+
   test('chunk lỗi, đổi trang khác thì thông báo lỗi biến mất', async ({ page }) => {
     await page.goto('/')
     await page.route('**/assets/ProgressPage-*.js', (route) => route.abort('failed'))

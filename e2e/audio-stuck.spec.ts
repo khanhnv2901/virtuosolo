@@ -14,7 +14,7 @@ test.describe('âm thanh không khởi động được', () => {
     await expect(page.getByText('Đang giữ nốt A4')).toBeVisible({ timeout: 6_000 })
     const notice = page.getByTestId('audio-notice')
     await expect(notice).toBeVisible()
-    await expect(notice).toHaveAttribute('role', 'status')
+    await expect(page.getByTestId('audio-region')).toHaveAttribute('role', 'status')
     await expect(page.getByRole('button', { name: 'Tắt drone' })).toBeVisible()
     await page.getByRole('button', { name: 'Tắt drone' }).click()
     await expect(page.getByRole('button', { name: 'Bật drone' })).toBeVisible()

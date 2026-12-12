@@ -98,6 +98,10 @@ export const exportV08 = {
   settings: { ...exportV07.settings, startDelaySec: 5 },
 }
 
+/** Tệp xuất thật của v0.8: dữ liệu + cờ `unlockAll` ở cấp cao nhất (đúng dạng SettingsPage ghi ra). */
+export const exportFileUnlocked = { ...exportV08, unlockAll: true }
+export const exportFileLocked = { ...exportV08, unlockAll: false }
+
 export const ALL_EXPORTS = [
   ['v0.1', exportV01],
   ['v0.2', exportV02],

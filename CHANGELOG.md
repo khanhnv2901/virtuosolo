@@ -10,13 +10,17 @@
 - **Nhiều trình duyệt**: Playwright có thêm project `webkit` và `firefox` (CI chạy ba trình duyệt song song, mỗi trình duyệt một job). Test cần micro/camera giả bị `test.skip` kèm lý do ở trình duyệt không hỗ trợ.
 - **Offline**: e2e mở app, chờ service worker, tắt mạng rồi đi qua trang chủ → bài 2.2 (có hình) → tuner → tiến độ → tải lại (cả tiếng Việt lẫn tiếng Anh). Precache gồm mọi chunk nạp lười.
 - **Cập nhật an toàn**: service worker chuyển sang chế độ `prompt`. Khi có bản mới hiện thông báo nhỏ không chặn (`role="status"`, đóng được) với nút **Tải lại**; không bao giờ tự tải lại, và ở màn hình đang tập chỉ nhắc đừng tải lại lúc này. Cài đặt hiện thêm **ngày build**.
+- **Nhiều tab**: bấm Tải lại ở một tab không còn kéo theo tải lại mọi tab khác (đang tập dở); tab kia hiện "Phiên bản mới đã chạy ở tab khác — tải lại khi tập xong".
+- **Từ v0.8 lên v0.9**: một đoạn di trú nhỏ trong service worker (`sw-migrate.js`) cho bản v0.9 chiếm quyền đúng một lần, để người đang mở tab cũ không phải đóng hết tab mới nhận được bản mới. Từ đó chỉ cập nhật khi bấm Tải lại.
 - **Lưu trữ bị chặn hoặc đầy** (chế độ riêng tư, `QuotaExceededError`): app vẫn chạy, hiện dải thông báo bền "Không lưu được tiến độ trên trình duyệt này" kèm đường dẫn xuất dữ liệu; không vòng lặp lỗi.
-- `navigator.storage.persist()` được xin một lần, sau khi hoàn thành bài học đầu tiên (không hỏi ngay lần đầu mở).
-- **Trang lỗi**: lỗi nạp chunk (mất mạng giữa chừng) hiện thông báo có nút **Thử lại** thay vì trang trắng (error boundary quanh các route lười); trang 404 có e2e cho cả hai ngôn ngữ.
+- `navigator.storage.persist()` được xin đúng một lần (ghi nhớ qua các lần tải), lúc bấm hoàn thành bài học đầu tiên; không hỏi lúc khởi động.
+- **Trang lỗi**: lỗi nạp chunk (mất mạng giữa chừng) hiện thông báo có nút **Thử lại** thay vì trang trắng (error boundary quanh các route lười); thử lại mà vẫn lỗi (chunk cũ đã bị xoá sau khi cập nhật) thì nút thành **Tải lại trang**; trang 404 có e2e cho cả hai ngôn ngữ.
 
 - **Âm thanh không khởi động được** (không có thiết bị âm thanh, bị chặn): `AudioContext.resume()` chỉ chờ tối đa 1,5 s; sau đó giao diện vẫn chạy và hiện thông báo `role="status"` rõ ràng thay vì treo.
 
 ### Hiệu năng
+- Mọi tệp js/css/woff2 trong `dist/assets` phải nằm trong precache của service worker (kiểm ở `pnpm check:size`, chạy trên CI); bỏ 5 mục precache bị trùng.
+- Lighthouse mô phỏng (mobile, CPU 4×) cho các trang nạp chunk lười vẫn 3,3–3,9 s LCP (đo thật ~0,5 s); xem `docs/SPEC.md` §15.5.
 - Chunk của trang đang mở được nạp song song với từ điển ngay lúc khởi động (không đợi dựng cây React): Lighthouse mobile (CPU chậm 4×) bài học LCP 3,2 s → 1,6 s.
 
 ### Trợ năng
@@ -26,6 +30,9 @@
 - Vòng lặp một đoạn chơi trước lượt đầy đủ đầu tiên của bài vẫn góp vào "nốt hay lệch" (độ lệch được giữ chờ rồi gộp vào lượt đầu).
 
 ### Kiểm thử
+- Tệp xuất thật `{…, unlockAll}` (true/false) có trong fixture; nhập qua hàm thuần `importFile` dùng chung với trang Cài đặt. `loopPending` đọc lại từ localStorage được làm sạch.
+- Test hai tab (tab kia không bị tải lại) và test `sw-migrate.js`; test bàn phím "Bỏ qua" chờ trang dựng xong (hết chập chờn); test cần micro giả dùng `test.skip` có lý do thay vì bị loại lặng lẽ khỏi Firefox/WebKit.
+- Lưu ý CI: runner Linux không có thiết bị âm thanh, nên ở Firefox/WebKit các test dùng Web Audio tự bỏ qua nếu `AudioContext` không chạy; phần âm thanh chỉ được kiểm đầy đủ ở Chromium.
 - Tệp xuất mẫu của v0.1, v0.2, v0.3–v0.5, v0.6, v0.7, v0.8: nhập không mất bài/chuỗi ngày/lịch sử, xuất lại rồi nhập lại cho kết quả giống hệt.
 
 ## [0.8.0] - 2026-12-11

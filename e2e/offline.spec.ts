@@ -11,7 +11,7 @@ async function readyAndControlled(page: Page): Promise<void> {
 }
 
 test.describe('offline (SPEC §15.2)', () => {
-  test.skip(({ browserName }) => browserName !== 'chromium', 'setOffline + service worker chỉ đáng tin cậy ở Chromium trong Playwright; WebKit/Firefox kiểm bằng kiểm tra precache ở unit/size')
+  test.skip(({ browserName }) => browserName !== 'chromium', 'setOffline + service worker chỉ đáng tin cậy ở Chromium trong Playwright; WebKit/Firefox không được kiểm offline ở e2e; việc mọi tệp assets nằm trong precache được kiểm ở pnpm check:size (CI)')
 
   test('sau lần mở đầu: trang chủ → bài 2.2 (có hình) → tuner → tiến độ → tải lại, đều chạy khi mất mạng', async ({ page, context }) => {
     await seedProgress(page, { unlockAll: true })

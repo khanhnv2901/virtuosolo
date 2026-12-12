@@ -20,6 +20,10 @@ const liveTracks = (page: Page) =>
 
 const num = async (page: Page, testId: string) => parseFloat(((await page.getByTestId(testId).textContent()) ?? '').replace(/[^\d.]/g, ''))
 
+// Cờ khởi chạy riêng của Chromium (tệp WAV làm micro giả): Firefox/WebKit không có cờ này nên bỏ qua có lý do (không để
+// trình duyệt khác khởi chạy với các cờ này).
+test.skip(({ browserName }) => browserName !== 'chromium', 'micro giả đọc tệp WAV chỉ có ở Chromium (--use-file-for-fake-audio-capture)')
+
 test.use({
   launchOptions: {
     args: [

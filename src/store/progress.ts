@@ -479,6 +479,18 @@ export type LoopPending = Record<string, Record<string, TendencyAvg>>
 
 export type ProgressStore = ProgressV3 & { unlockAll: boolean; loopPending: LoopPending } & Actions
 
+/** Dữ liệu `loopPending` đọc từ localStorage có thể hỏng/bị sửa tay: chỉ giữ các mục hợp lệ (cùng quy tắc với `tendencyAvg`). */
+export function sanitizeLoopPending(raw: unknown): LoopPending {
+  const out: LoopPending = {}
+  if (!isRecord(raw)) return out
+  for (const [id, v] of Object.entries(raw)) {
+    if (id === '__proto__' || id.length > REF_MAX) continue
+    const avg = parseTendencyAvg(v)
+    if (avg) out[id] = avg
+  }
+  return out
+}
+
 function snapshot(s: ProgressV3): ProgressV3 {
   return { version: 3, lessons: s.lessons, sessions: s.sessions, settings: s.settings, exercises: s.exercises, log: s.log }
 }
@@ -561,6 +573,11 @@ export const useProgress = create<ProgressStore>()(
       name: STORAGE_KEY,
       version: CURRENT_VERSION,
       storage: createJSONStorage(() => createSafeStorage(() => localStorage)),
+      merge: (persisted, current) => ({
+        ...current,
+        ...(isRecord(persisted) ? (persisted as Partial<ProgressStore>) : {}),
+        loopPending: sanitizeLoopPending(isRecord(persisted) ? persisted.loopPending : undefined),
+      }),
       partialize: (s) => ({
         version: s.version,
         lessons: s.lessons,
@@ -580,3 +597,19 @@ export const useProgress = create<ProgressStore>()(
     },
   ),
 )
+
+/** Tệp xuất thật: dữ liệu tiến độ + cờ `unlockAll` ở cấp cao nhất (SettingsPage ghi/đọc đúng dạng này). */
+export function buildExportFile(): ProgressV3 & { unlockAll: boolean } {
+  const s = useProgress.getState()
+  return { ...s.exportData(), unlockAll: s.unlockAll }
+}
+
+/** Nhập tệp xuất thật: nhập dữ liệu rồi khôi phục `unlockAll` nếu tệp có. Thuần (không DOM). */
+export function importFile(raw: unknown): { ok: boolean; unlockAll: boolean } {
+  const s = useProgress.getState()
+  const ok = s.importData(raw)
+  const flag = typeof raw === 'object' && raw !== null && (raw as { unlockAll?: unknown }).unlockAll
+  const unlockAll = ok && flag === true
+  if (unlockAll) s.setUnlockAll(true)
+  return { ok, unlockAll }
+}

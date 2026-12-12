@@ -84,7 +84,7 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 
 ### v0.9.0 — "Sẵn sàng 1.0"
 - Chạy và được kiểm thử trên WebKit và Firefox ngoài Chromium; dùng offline đầy đủ; thông báo khi có phiên bản mới thay vì cập nhật im lặng; nhập được dữ liệu của mọi phiên bản cũ; báo rõ khi không lưu được; xong phần trợ năng còn lại (phóng to, khoảng cách chữ); trang lỗi và lỗi nạp chunk.
-- Không thêm tính năng hay nội dung dạy mới. Thiết kế chi tiết: §15.
+- Không thêm tính năng hay nội dung dạy mới. Thiết kế chi tiết: §15. Phát hành 2026-12-12.
 
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 

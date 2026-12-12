@@ -5,6 +5,7 @@ import type { StageId } from '../music/exercise'
 import type { Lang } from '../i18n'
 import { VIOLIN_MIDI_MAX, VIOLIN_MIDI_MIN } from '../music/violin'
 import { addDays, nextReview, REVIEW_MAX_FUTURE_DAYS } from './review'
+import { createSafeStorage } from './safeStorage'
 import { TENDENCY_MEAN_MAX, TENDENCY_N_MAX, updateTendencyAvg } from './tendency'
 
 export type { Lang }
@@ -422,10 +423,16 @@ export interface ExerciseRunInput {
 }
 
 /** Hàm thuần: cập nhật bản ghi của một bài tập với một lượt vừa chơi. */
-export function applyExerciseRun(prev: ExerciseProgress | undefined, run: ExerciseRunInput, date: string): ExerciseProgress {
+export function applyExerciseRun(
+  prev: ExerciseProgress | undefined,
+  run: ExerciseRunInput,
+  date: string,
+  /** Độ lệch gộp từ các vòng lặp chơi TRƯỚC lượt đầy đủ đầu tiên (SPEC §15.5) */
+  seedAvg?: Record<string, TendencyAvg>,
+): ExerciseProgress {
   const summary: ExerciseRunSummary = { accuracy: clamp01(run.accuracy), bpm: Math.round(run.bpm), date }
   const review = nextReview(prev, summary.accuracy, date)
-  const tendencyAvg = updateTendencyAvg(prev?.tendencyAvg, run.tendency)
+  const tendencyAvg = updateTendencyAvg(prev?.tendencyAvg ?? seedAvg, run.tendency)
   if (!prev) return { runs: 1, best: summary, last: summary, tendency: { ...run.tendency }, history: [summary], review, tendencyAvg }
   const better = summary.accuracy > prev.best.accuracy || (summary.accuracy === prev.best.accuracy && summary.bpm > prev.best.bpm)
   return {
@@ -467,7 +474,22 @@ interface Actions {
   exportData: () => ProgressV3
 }
 
-export type ProgressStore = ProgressV3 & { unlockAll: boolean } & Actions
+/** Độ lệch gộp từ vòng lặp của bài chưa có lượt đầy đủ nào; nhập vào bản ghi khi có lượt đầu (không nằm trong tệp xuất). */
+export type LoopPending = Record<string, Record<string, TendencyAvg>>
+
+export type ProgressStore = ProgressV3 & { unlockAll: boolean; loopPending: LoopPending } & Actions
+
+/** Dữ liệu `loopPending` đọc từ localStorage có thể hỏng/bị sửa tay: chỉ giữ các mục hợp lệ (cùng quy tắc với `tendencyAvg`). */
+export function sanitizeLoopPending(raw: unknown): LoopPending {
+  const out: LoopPending = {}
+  if (!isRecord(raw)) return out
+  for (const [id, v] of Object.entries(raw)) {
+    if (id === '__proto__' || id.length > REF_MAX) continue
+    const avg = parseTendencyAvg(v)
+    if (avg) out[id] = avg
+  }
+  return out
+}
 
 function snapshot(s: ProgressV3): ProgressV3 {
   return { version: 3, lessons: s.lessons, sessions: s.sessions, settings: s.settings, exercises: s.exercises, log: s.log }
@@ -478,6 +500,7 @@ export const useProgress = create<ProgressStore>()(
     (set, get) => ({
       ...emptyProgress(detectLang()),
       unlockAll: false,
+      loopPending: {},
       toggleCheck: (lessonId, checkId) =>
         set((s) => {
           const cur = s.lessons[lessonId] ?? { checks: [] }
@@ -511,9 +534,19 @@ export const useProgress = create<ProgressStore>()(
       updateSettings: (patch) => set((s) => ({ settings: normalizeSettings({ ...s.settings, ...patch }) })),
       setUnlockAll: (value) => set({ unlockAll: value }),
       recordExerciseRun: (exerciseId, run, today = new Date()) =>
-        set((s) => ({ exercises: { ...s.exercises, [exerciseId]: applyExerciseRun(s.exercises[exerciseId], run, localDateKey(today)) } })),
+        set((s) => {
+          const { [exerciseId]: seed, ...loopPending } = s.loopPending
+          return {
+            exercises: { ...s.exercises, [exerciseId]: applyExerciseRun(s.exercises[exerciseId], run, localDateKey(today), seed) },
+            loopPending: seed ? loopPending : s.loopPending,
+          }
+        }),
       recordLoopRun: (exerciseId, tendency) =>
         set((s) => {
+          if (!s.exercises[exerciseId]) {
+            if (Object.keys(tendency).length === 0) return {}
+            return { loopPending: { ...s.loopPending, [exerciseId]: updateTendencyAvg(s.loopPending[exerciseId], tendency) } }
+          }
           const next = applyLoopRun(s.exercises[exerciseId], tendency)
           return next && next !== s.exercises[exerciseId] ? { exercises: { ...s.exercises, [exerciseId]: next } } : {}
         }),
@@ -530,16 +563,21 @@ export const useProgress = create<ProgressStore>()(
       importData: (raw) => {
         const data = validateImport(raw)
         if (!data) return false
-        set({ ...data })
+        set({ ...data, loopPending: {} })
         return true
       },
-      resetAll: () => set((s) => ({ ...emptyProgress(s.settings.lang), unlockAll: false })),
+      resetAll: () => set((s) => ({ ...emptyProgress(s.settings.lang), unlockAll: false, loopPending: {} })),
       exportData: () => snapshot(get()),
     }),
     {
       name: STORAGE_KEY,
       version: CURRENT_VERSION,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => createSafeStorage(() => localStorage)),
+      merge: (persisted, current) => ({
+        ...current,
+        ...(isRecord(persisted) ? (persisted as Partial<ProgressStore>) : {}),
+        loopPending: sanitizeLoopPending(isRecord(persisted) ? persisted.loopPending : undefined),
+      }),
       partialize: (s) => ({
         version: s.version,
         lessons: s.lessons,
@@ -548,13 +586,30 @@ export const useProgress = create<ProgressStore>()(
         exercises: s.exercises,
         log: s.log,
         unlockAll: s.unlockAll,
+        loopPending: s.loopPending,
       }),
       // Nâng V1/V2 → V3 (và chuẩn hoá V3) không mất dữ liệu; `unlockAll` nằm ngoài ProgressV1/V2 nên giữ riêng.
       migrate: (persisted) => {
         const data = migrateProgress(persisted)
         const unlockAll = isRecord(persisted) && persisted.unlockAll === true
-        return { ...(data ?? emptyProgress(detectLang())), unlockAll } as ProgressStore
+        return { ...(data ?? emptyProgress(detectLang())), unlockAll, loopPending: {} } as ProgressStore
       },
     },
   ),
 )
+
+/** Tệp xuất thật: dữ liệu tiến độ + cờ `unlockAll` ở cấp cao nhất (SettingsPage ghi/đọc đúng dạng này). */
+export function buildExportFile(): ProgressV3 & { unlockAll: boolean } {
+  const s = useProgress.getState()
+  return { ...s.exportData(), unlockAll: s.unlockAll }
+}
+
+/** Nhập tệp xuất thật: nhập dữ liệu rồi khôi phục `unlockAll` nếu tệp có. Thuần (không DOM). */
+export function importFile(raw: unknown): { ok: boolean; unlockAll: boolean } {
+  const s = useProgress.getState()
+  const ok = s.importData(raw)
+  const flag = typeof raw === 'object' && raw !== null && (raw as { unlockAll?: unknown }).unlockAll
+  const unlockAll = ok && flag === true
+  if (unlockAll) s.setUnlockAll(true)
+  return { ok, unlockAll }
+}

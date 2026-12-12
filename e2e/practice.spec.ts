@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 /** Đặt tempo cao nhất của bài để lượt chơi ngắn lại. */
 async function maxTempo(page: Page) {

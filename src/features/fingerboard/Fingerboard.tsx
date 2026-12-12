@@ -221,7 +221,7 @@ export function Fingerboard({ compact = false, initialPosition = 1 }: Fingerboar
         return (
           <g key={f}>
             <rect x="60" y={midY - 20} width="226" height="40" rx="14" fill="var(--c-rosin-soft)" stroke="var(--c-rosin)" strokeWidth="1" strokeDasharray="4 3" opacity="0.85" />
-            <text x="315" y={midY + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--c-rosin-ink)" data-testid="half-step-label">
+            <text x="312" y={midY + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--c-rosin-ink)" data-testid="half-step-label">
               {t.fingerboard.halfStepShort}
             </text>
           </g>

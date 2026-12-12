@@ -3,7 +3,15 @@
  * (chính sách autoplay, nhất là iOS Safari) — gọi `unlockAudio()` từ onClick/onPointerDown.
  */
 
+import { create } from 'zustand'
+
 type AudioContextCtor = typeof AudioContext
+
+/** `stuck` bật khi AudioContext không chạy được sau khi người học đã chạm (không có thiết bị âm thanh, bị chặn…). */
+export const useAudioStatus = create<{ stuck: boolean }>(() => ({ stuck: false }))
+
+/** Chờ tối đa chừng này khi resume; quá hạn thì app vẫn chạy tiếp (UI không treo) và hiện thông báo. */
+export const RESUME_TIMEOUT_MS = 1500
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -23,11 +31,32 @@ export async function unlockAudio(): Promise<AudioContext> {
   const Ctor = resolveCtor()
   if (!Ctor) throw new Error('Web Audio is not supported')
   if (!ctx || ctx.state === 'closed') {
-    ctx = new Ctor({ latencyHint: 'interactive' })
+    const created = new Ctor({ latencyHint: 'interactive' })
+    // Khi trình duyệt cho chạy (dù trễ), tắt thông báo.
+    created.addEventListener('statechange', () => {
+      if (isRunning(created)) useAudioStatus.setState({ stuck: false })
+    })
+    ctx = created
     master = null
   }
-  if (ctx.state === 'suspended') await ctx.resume()
-  return ctx
+  const current = ctx
+  if (!isRunning(current)) {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, RESUME_TIMEOUT_MS)
+    })
+    try {
+      await Promise.race([current.resume().catch(() => undefined), timeout])
+    } finally {
+      clearTimeout(timer)
+    }
+    useAudioStatus.setState({ stuck: !isRunning(current) })
+  }
+  return current
+}
+
+function isRunning(c: AudioContext): boolean {
+  return c.state === 'running'
 }
 
 /** AudioContext hiện có (có thể chưa chạy), hoặc null nếu chưa từng mở. */

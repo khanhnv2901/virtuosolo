@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 /** Chỉ đặt lần đầu (không ghi đè khi tải lại trang), để kiểm tra được dữ liệu được giữ qua các lần tải. */
 const unlockAll = () => {
@@ -66,17 +66,17 @@ test.describe('English (SPEC §10.3)', () => {
     }
   })
 
-  test('lần đầu mở: trình duyệt tiếng Anh → English; tiếng Việt → Tiếng Việt', async ({ browser }) => {
-    const en = await browser.newContext({ locale: 'en-US' })
+  test('lần đầu mở: trình duyệt tiếng Anh → English; tiếng Việt → Tiếng Việt', async ({ browser, baseURL }) => {
+    const en = await browser.newContext({ locale: 'en-US', baseURL })
     const pageEn = await en.newPage()
-    await pageEn.goto('http://localhost:4173/')
+    await pageEn.goto('/')
     await expect(pageEn.locator('html')).toHaveAttribute('lang', 'en')
     await expect(pageEn.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
     await en.close()
 
-    const vi = await browser.newContext({ locale: 'vi-VN' })
+    const vi = await browser.newContext({ locale: 'vi-VN', baseURL })
     const pageVi = await vi.newPage()
-    await pageVi.goto('http://localhost:4173/')
+    await pageVi.goto('/')
     await expect(pageVi.locator('html')).toHaveAttribute('lang', 'vi')
     await expect(pageVi.getByRole('heading', { level: 1, name: 'Hôm nay' })).toBeVisible()
     await vi.close()

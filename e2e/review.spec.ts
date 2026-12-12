@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 /** v0.7.0 "Ôn tập" (SPEC §13): bước ôn trong buổi tập, nốt hay lệch, so sánh hai đoạn quay, tiêu đề tab theo ngôn ngữ. */
 

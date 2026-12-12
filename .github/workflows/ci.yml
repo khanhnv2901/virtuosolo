@@ -25,12 +25,32 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:size
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
+
+  # Ba trình duyệt chạy song song (mỗi trình duyệt một job) để mỗi job dưới ~15 phút.
+  # Cả ba chạy toàn bộ bộ test; test cần thiết bị/tính năng mà trình duyệt đó không có được `test.skip` kèm lý do
+  # (e2e/fixtures.ts). Lưu ý: runner Linux không có thiết bị âm thanh; ở Firefox/WebKit các test dùng Web Audio tự bỏ qua
+  # nếu AudioContext không chạy được, nên phần âm thanh chỉ được kiểm đầy đủ ở Chromium.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm e2e --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             playwright-report
             test-results

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { getStages, type StageId } from '../../content/violin'
 import { t } from '../../i18n'
-import { validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type Lang, START_DELAY_OPTIONS, type StartDelay, type SessionMinutes, type Theme, LATENCY_MAX, LATENCY_MIN } from '../../store/progress'
+import { buildExportFile, importFile, validateImport, hasProgress, SESSION_MINUTES_OPTIONS, A4_MAX, A4_MIN, DEFAULT_SETTINGS, TOL_GAP, TOL_GOOD_MAX, TOL_GOOD_MIN, TOL_NEAR_MAX, useProgress, type ExerciseFeedback, type Lang, START_DELAY_OPTIONS, type StartDelay, type SessionMinutes, type Theme, LATENCY_MAX, LATENCY_MIN } from '../../store/progress'
 
 
 /** Hộp xác nhận: tự cuộn vào giữa màn hình và nhận focus khi vừa hiện (người dùng bàn phím/đọc màn hình không bị bỏ lại). */
@@ -46,8 +46,6 @@ export default function SettingsPage() {
   const unlockAll = useProgress((s) => s.unlockAll)
   const update = useProgress((s) => s.updateSettings)
   const setUnlockAll = useProgress((s) => s.setUnlockAll)
-  const exportData = useProgress((s) => s.exportData)
-  const importData = useProgress((s) => s.importData)
   const resetAll = useProgress((s) => s.resetAll)
   const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ tone: 'good' | 'danger'; text: string } | null>(null)
@@ -62,7 +60,7 @@ export default function SettingsPage() {
   }, [])
 
   function doExport() {
-    const data = { ...exportData(), unlockAll }
+    const data = buildExportFile()
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -73,8 +71,7 @@ export default function SettingsPage() {
   }
 
   function applyImport(raw: unknown) {
-    const ok = importData(raw)
-    if (ok && typeof raw === 'object' && raw !== null && (raw as { unlockAll?: unknown }).unlockAll === true) setUnlockAll(true)
+    const { ok } = importFile(raw)
     setMessage(ok ? { tone: 'good', text: t.settings.importOk } : { tone: 'danger', text: t.settings.importFail })
     setPendingImport(null)
   }
@@ -338,7 +335,7 @@ export default function SettingsPage() {
       </Card>
 
       <p className="text-sm text-ink-faint">
-        {t.settings.about} · {t.settings.aboutBody} {__APP_VERSION__}
+        {t.settings.about} · {t.settings.aboutBody} {__APP_VERSION__} · {t.settings.buildDate} {__BUILD_DATE__}
       </p>
     </div>
   )

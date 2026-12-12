@@ -1,27 +1,29 @@
-import { Fragment, lazy, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { PageHeader } from '../design'
 import { getLanguage, t, type Lang } from '../i18n'
 import { useProgress } from '../store/progress'
 import { applyLanguage } from './language'
 import { Layout } from './Layout'
+import { lazyPage as lazy } from './lazyPage'
+import { loaders } from './routeLoaders'
 import { ExerciseEmbedContext, ToolEmbedContext } from './embedContext'
 import { exerciseEmbeds, toolEmbeds } from './embeds'
 import HomePage from '../features/home/HomePage'
 import ToolsHub from './ToolsHub'
 
-const LearnMap = lazy(() => import('../features/learn/LearnMap'))
-const LessonPage = lazy(() => import('../features/learn/LessonPage'))
-const TunerPage = lazy(() => import('../features/tuner/TunerPage'))
-const MetronomePage = lazy(() => import('../features/metronome/MetronomePage'))
-const DronePage = lazy(() => import('../features/drone/DronePage'))
-const FingerboardPage = lazy(() => import('../features/fingerboard/FingerboardPage'))
-const PracticeLibrary = lazy(() => import('../features/practice/PracticeLibrary'))
-const PracticePage = lazy(() => import('../features/practice/PracticePage'))
-const ProgressPage = lazy(() => import('../features/progress/ProgressPage'))
-const SettingsPage = lazy(() => import('../features/settings/SettingsPage'))
-const VibratoPage = lazy(() => import('../features/vibrato/VibratoPage'))
-const MirrorPage = lazy(() => import('../features/mirror/MirrorPage'))
+const LearnMap = lazy(loaders.learnMap)
+const LessonPage = lazy(loaders.lesson)
+const TunerPage = lazy(loaders.tuner)
+const MetronomePage = lazy(loaders.metronome)
+const DronePage = lazy(loaders.drone)
+const FingerboardPage = lazy(loaders.fingerboard)
+const PracticeLibrary = lazy(loaders.practiceLibrary)
+const PracticePage = lazy(loaders.practice)
+const ProgressPage = lazy(loaders.progress)
+const SettingsPage = lazy(loaders.settings)
+const VibratoPage = lazy(loaders.vibrato)
+const MirrorPage = lazy(loaders.mirror)
 
 function NotFound() {
   return (

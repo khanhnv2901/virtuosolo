@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { SessionPlan } from './session'
+import { createSafeStorage } from './safeStorage'
 
 /**
  * Trạng thái buổi tập đang chạy hôm nay (tạm thời, lưu sessionStorage). Kết quả cuối cùng được ghi vào
@@ -44,7 +45,7 @@ export const useTodaySession = create<TodaySessionState>()(
     {
       name: TODAY_KEY,
       version: 1,
-      storage: createJSONStorage(() => sessionStorage),
+      storage: createJSONStorage(() => createSafeStorage(() => sessionStorage, false)),
       partialize: (s) => ({ date: s.date, plan: s.plan, done: s.done, skipped: s.skipped, baseMinutes: s.baseMinutes, finished: s.finished }),
     },
   ),

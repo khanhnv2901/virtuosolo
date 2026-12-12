@@ -1,8 +1,10 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test.describe('bàn phím và tiêu điểm', () => {
   test('liên kết "Bỏ qua" là điểm dừng Tab đầu tiên và chuyển tiêu điểm vào nội dung chính', async ({ page }) => {
     await page.goto('/cong-cu/metronome')
+    // React dựng sau sự kiện load: chờ trang dựng xong (có h1) rồi mới bấm Tab, nếu không Tab rơi vào khoảng trống.
+    await expect(page.locator('main h1')).toBeVisible()
     await page.keyboard.press('Tab')
     const skip = page.getByRole('link', { name: 'Bỏ qua điều hướng, đến nội dung' })
     await expect(skip).toBeFocused()
@@ -112,8 +114,9 @@ test.describe('vùng đọc trực tiếp có tiết lưu', () => {
     expect(changes).toBeLessThanOrEqual(5)
   })
 
+  // Hai vùng thông báo của app (cập nhật, âm thanh) luôn có sẵn nhưng rỗng; chỉ cần số phách không nằm trong vùng nào khác.
   test('metronome: số phách không nằm trong vùng đọc trực tiếp', async ({ page }) => {
     await page.goto('/cong-cu/metronome')
-    await expect(page.locator('main [aria-live="polite"], main [aria-live="assertive"], main [role="status"]')).toHaveCount(0)
+    await expect(page.locator('main :is([aria-live="polite"], [aria-live="assertive"], [role="status"]):not([data-testid="update-region"], [data-testid="audio-region"])')).toHaveCount(0)
   })
 })

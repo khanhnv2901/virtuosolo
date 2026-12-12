@@ -24,8 +24,26 @@ describe('vòng lặp một đoạn (SPEC §14.2)', () => {
   })
 
   describe('trong store', () => {
-    beforeEach(() => useProgress.setState({ ...emptyProgress('vi'), unlockAll: false }))
-    it('recordLoopRun không thêm lịch sử nhưng cộng tendencyAvg; bài chưa chơi giữ nguyên', () => {
+    beforeEach(() => useProgress.setState({ ...emptyProgress('vi'), unlockAll: false, loopPending: {} }))
+    it('vòng lặp trước lượt đầy đủ đầu tiên vẫn góp vào tendencyAvg (SPEC §15.5)', () => {
+      const s = useProgress.getState()
+      s.recordLoopRun('fresh', { [KEY]: -20 })
+      s.recordLoopRun('fresh', { [KEY]: -20 })
+      expect(useProgress.getState().exercises.fresh).toBeUndefined()
+      expect(useProgress.getState().exportData().exercises.fresh).toBeUndefined()
+      useProgress.getState().recordExerciseRun('fresh', { accuracy: 0.9, bpm: 60, tendency: { [KEY]: -20 } }, new Date(2026, 2, 1))
+      const ex = useProgress.getState().exercises.fresh
+      expect(ex?.runs).toBe(1)
+      expect(ex?.history).toHaveLength(1)
+      expect(ex?.tendencyAvg?.[KEY]).toEqual({ mean: -20, n: 3 })
+      expect(useProgress.getState().loopPending.fresh).toBeUndefined()
+    })
+    it('resetAll xoá độ lệch chờ từ vòng lặp', () => {
+      useProgress.getState().recordLoopRun('fresh', { [KEY]: -20 })
+      useProgress.getState().resetAll()
+      expect(useProgress.getState().loopPending).toEqual({})
+    })
+    it('recordLoopRun không thêm lịch sử nhưng cộng tendencyAvg; bài chưa chơi không có bản ghi', () => {
       useProgress.getState().recordExerciseRun('ex', { accuracy: 0.9, bpm: 60, tendency: { [KEY]: -10 } }, new Date(2026, 2, 1))
       const before = useProgress.getState().exercises.ex
       useProgress.getState().recordLoopRun('ex', { [KEY]: -30 })

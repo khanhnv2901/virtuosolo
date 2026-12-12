@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test.describe('Máy đo rung ngón — nốt đứng yên và chế độ theo nhịp', () => {
   test('nốt đứng yên (A4 440 Hz) → "Chưa thấy rung"', async ({ page }) => {

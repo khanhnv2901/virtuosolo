@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [0.9.0] - 2026-12-12
+
 "Sẵn sàng 1.0" — v0.9.0 (thiết kế ở `docs/SPEC.md` §15). Không thêm tính năng hay nội dung dạy mới.
 
 ### Độ tin cậy
@@ -11,7 +13,7 @@
 - **Offline**: e2e mở app, chờ service worker, tắt mạng rồi đi qua trang chủ → bài 2.2 (có hình) → tuner → tiến độ → tải lại (cả tiếng Việt lẫn tiếng Anh). Precache gồm mọi chunk nạp lười.
 - **Cập nhật an toàn**: service worker chuyển sang chế độ `prompt`. Khi có bản mới hiện thông báo nhỏ không chặn (`role="status"`, đóng được) với nút **Tải lại**; không bao giờ tự tải lại, và ở màn hình đang tập chỉ nhắc đừng tải lại lúc này. Cài đặt hiện thêm **ngày build**.
 - **Nhiều tab**: bấm Tải lại ở một tab không còn kéo theo tải lại mọi tab khác (đang tập dở); tab kia hiện "Phiên bản mới đã chạy ở tab khác — tải lại khi tập xong".
-- **Từ v0.8 lên v0.9**: một đoạn di trú nhỏ trong service worker (`sw-migrate.js`) cho bản v0.9 chiếm quyền đúng một lần, để người đang mở tab cũ không phải đóng hết tab mới nhận được bản mới. Từ đó chỉ cập nhật khi bấm Tải lại.
+- **Từ v0.8 lên v0.9**: một đoạn di trú nhỏ trong service worker (`sw-migrate.js`) cho bản v0.9 chiếm quyền đúng một lần, để người đang mở tab cũ không phải đóng hết tab mới nhận được bản mới. Từ đó chỉ cập nhật khi bấm Tải lại. Tab v0.8 còn mở lúc bản v0.9 đến sẽ tự tải lại một lần (do mã cập nhật của chính v0.8).
 - **Lưu trữ bị chặn hoặc đầy** (chế độ riêng tư, `QuotaExceededError`): app vẫn chạy, hiện dải thông báo bền "Không lưu được tiến độ trên trình duyệt này" kèm đường dẫn xuất dữ liệu; không vòng lặp lỗi.
 - `navigator.storage.persist()` được xin đúng một lần (ghi nhớ qua các lần tải), lúc bấm hoàn thành bài học đầu tiên; không hỏi lúc khởi động.
 - **Trang lỗi**: lỗi nạp chunk (mất mạng giữa chừng) hiện thông báo có nút **Thử lại** thay vì trang trắng (error boundary quanh các route lười); thử lại mà vẫn lỗi (chunk cũ đã bị xoá sau khi cập nhật) thì nút thành **Tải lại trang**; trang 404 có e2e cho cả hai ngôn ngữ.
@@ -19,9 +21,8 @@
 - **Âm thanh không khởi động được** (không có thiết bị âm thanh, bị chặn): `AudioContext.resume()` chỉ chờ tối đa 1,5 s; sau đó giao diện vẫn chạy và hiện thông báo `role="status"` rõ ràng thay vì treo.
 
 ### Hiệu năng
-- Mọi tệp js/css/woff2 trong `dist/assets` phải nằm trong precache của service worker (kiểm ở `pnpm check:size`, chạy trên CI); bỏ 5 mục precache bị trùng.
+- Mọi tệp js/css/woff2 trong `dist/assets` phải nằm trong precache của service worker (kiểm ở `pnpm check:size`, chạy trên CI); bỏ mục favicon bị trùng trong precache.
 - Lighthouse mô phỏng (mobile, CPU 4×) cho các trang nạp chunk lười vẫn 3,3–3,9 s LCP (đo thật ~0,5 s); xem `docs/SPEC.md` §15.5.
-- Chunk của trang đang mở được nạp song song với từ điển ngay lúc khởi động (không đợi dựng cây React): Lighthouse mobile (CPU chậm 4×) bài học LCP 3,2 s → 1,6 s.
 
 ### Trợ năng
 - E2E cho WCAG 1.4.10 (320 px), 1.4.4 (phóng 200 %) và 1.4.12 (khoảng cách chữ) trên các trang chính, ở cả ba trình duyệt.

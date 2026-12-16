@@ -233,7 +233,7 @@ export const stage5LessonsEn: Lesson[] = [
       {
         type: 'tip',
         title: 'Let your ear lead',
-        text: 'If the F sounds too high or too low, compare it with the C drone, or with the open A string (F and A form a major third, which sounds smooth when both are in tune), before you place the finger. A note that is in tune sits comfortably against the drone.',
+        text: 'If the F sounds too high or too low, compare it with the C drone, or with the open A string (F and A form a major third, which sounds smooth when both are in tune). A note that is in tune sits comfortably against the drone.',
       },
     ],
     selfCheck: [

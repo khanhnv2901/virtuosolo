@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 export interface SeedOptions {
   lang?: 'vi' | 'en'
@@ -32,7 +32,14 @@ export async function seedProgress(page: Page, opts: SeedOptions = {}): Promise<
 }
 
 /** Các trang chính dùng cho kiểm tra trợ năng/bố cục. */
-export const MAIN_PAGES = ['/', '/hoc', '/hoc/0.1', '/hoc/2.2', '/cong-cu', '/cong-cu/len-day', '/cong-cu/metronome', '/cong-cu/drone', '/cong-cu/can-dan', '/luyen-tap', '/luyen-tap/even-bow', '/cong-cu/guong', '/cong-cu/rung-ngon', '/tien-do', '/cai-dat', '/gioi-thieu'] as const
+export const MAIN_PAGES = ['/', '/hoc', '/hoc/0.1', '/hoc/2.2', '/cong-cu', '/cong-cu/len-day', '/cong-cu/metronome', '/cong-cu/drone', '/cong-cu/can-dan', '/luyen-tap', '/luyen-tap/open-a-quarters', '/cong-cu/guong', '/cong-cu/rung-ngon', '/tien-do', '/cai-dat', '/gioi-thieu'] as const
+
+/** Trang đã dựng thật (không phải 404 / "không có bài học|bài tập này"), ở cả hai ngôn ngữ. */
+export const NOT_FOUND_TITLE = /Không tìm thấy trang này|Page not found|Không có bài học này|Lesson not found|Không có bài tập này|Exercise not found/
+
+export async function expectRendered(page: Page, path: string): Promise<void> {
+  await expect(page.locator('main h1').first(), path).not.toHaveText(NOT_FOUND_TITLE)
+}
 
 /** CSS khoảng cách chữ theo WCAG 1.4.12. */
 export const TEXT_SPACING_CSS = `

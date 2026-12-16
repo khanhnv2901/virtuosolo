@@ -108,11 +108,6 @@ function adviceCore(exercise: Exercise, bpm: number, results: readonly NoteResul
   return worstBar >= 0 ? { text: a.weakBar(worstBar + 1, slower), practice: { bar: worstBar + 1, bpm: slower } } : { text: a.generic }
 }
 
-/** Một lời khuyên hành động duy nhất. */
-export function adviceFor(exercise: Exercise, bpm: number, results: readonly NoteResult[], summary: RunSummary): string {
-  return adviceCore(exercise, bpm, results, summary).text
-}
-
 export function buildReport(exercise: Exercise, bpm: number, results: readonly NoteResult[], summary: RunSummary): Report {
   const marks: Record<number, NoteMark> = {}
   const details: Report['details'] = []

@@ -1,10 +1,27 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import pkg from './package.json' with { type: 'json' }
+import { THIRD_PARTY_FILE, buildThirdPartyLicenses } from './scripts/thirdPartyLicenses'
+
+/** Phát `THIRD-PARTY-LICENSES.txt` vào dist (trước khi service worker liệt kê precache) và phục vụ nó ở `pnpm dev`. */
+function thirdPartyLicenses(): Plugin {
+  return {
+    name: 'virtuosolo-third-party-licenses',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: THIRD_PARTY_FILE, source: buildThirdPartyLicenses(process.cwd()) })
+    },
+    configureServer(server) {
+      server.middlewares.use(`${base}${THIRD_PARTY_FILE}`, (_req, res) => {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.end(buildThirdPartyLicenses(process.cwd()))
+      })
+    },
+  }
+}
 
 const base = process.env.VITE_BASE ?? '/'
 
@@ -18,6 +35,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    thirdPartyLicenses(),
     VitePWA({
       // `prompt`: bản mới chờ người học bấm "Tải lại" (SPEC §15.2), không tự tải lại giữa buổi tập.
       registerType: 'prompt',
@@ -40,7 +58,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
         // Di trú một lần từ bản tự cập nhật cũ (v0.8-): xem public/sw-migrate.js.
@@ -50,7 +68,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     setupFiles: ['./vitest.setup.ts'],
   },
 })

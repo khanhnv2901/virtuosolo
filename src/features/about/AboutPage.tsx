@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { Card, PageHeader } from '../../design'
 import { t } from '../../i18n'
-import { CC_BY_SA_LEGAL_URL, ISSUES_URL, LIBRARIES, LICENSE_CONTENT_URL, LICENSE_URL, SECTION_IDS, STORAGE_KEYS, type SectionId } from './data'
+import { CC_BY_SA_LEGAL_URL, ISSUES_URL, LIBRARIES, THIRD_PARTY_PATH, LICENSE_CONTENT_URL, LICENSE_URL, SECTION_IDS, STORAGE_KEYS, type SectionId } from './data'
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
@@ -54,6 +54,11 @@ function SectionExtras({ id }: { id: SectionId }) {
             <li>
               <a href={LICENSE_CONTENT_URL} {...ext}>
                 {s.sources.licenseContent}
+              </a>
+            </li>
+            <li>
+              <a href={`${import.meta.env.BASE_URL}${THIRD_PARTY_PATH}`} data-testid="about-third-party" {...ext}>
+                {s.sources.thirdParty}
               </a>
             </li>
             <li>

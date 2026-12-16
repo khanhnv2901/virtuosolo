@@ -1,6 +1,6 @@
 import { useProgress } from '../store/progress'
 
-const ASKED_KEY = 'virtuosolo.persistAsked'
+export const ASKED_KEY = 'virtuosolo.persistAsked'
 
 /** Có ít nhất một bài đã hoàn thành chưa (SPEC §15.3: chỉ xin lưu bền sau bài đầu tiên). */
 export function hasCompletedLesson(lessons: Record<string, { completedAt?: string }>): boolean {

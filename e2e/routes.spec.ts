@@ -2,10 +2,9 @@ import { exerciseData } from '../src/content/violin/exercises'
 import { lessonIds } from '../src/content/violin/lessonIds'
 import { PUBLIC_ROUTE_SAMPLES } from '../src/app/publicRoutes'
 import { expect, test } from './fixtures'
-import { seedProgress } from './support'
+import { NOT_FOUND_TITLE as NOT_FOUND, seedProgress } from './support'
 
 // Hợp đồng công khai (SPEC §16.1.2): mọi route đóng băng mở được, không rơi vào trang 404; deep link từng chặng.
-const NOT_FOUND = /Không tìm thấy trang này|Page not found|Không có bài học này|Lesson not found|Không có bài tập này|Exercise not found/
 
 test.describe('route đóng băng và deep link (SPEC §16.1)', () => {
   test('mọi route công khai mở được và không phải 404', async ({ page }) => {

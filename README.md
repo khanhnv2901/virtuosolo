@@ -21,7 +21,7 @@ Trang web cho người lớn **tự học violin**: lên dây, giữ nhịp, luy
 
 ### Giấy phép
 
-- Mã nguồn: [MIT](LICENSE).
+- Mã nguồn (mọi thứ trừ phần nội dung bên dưới): [MIT](LICENSE).
 - Giáo trình, bài tập và hình minh hoạ của dự án: [CC BY-SA 4.0](LICENSE-CONTENT.md). Giai điệu và bản khắc thuộc phạm vi công cộng, phông chữ (OFL) và thư viện giữ giấy phép riêng — xem tệp đó.
 
 ### Phát triển
@@ -41,6 +41,8 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:size && pnp
 ### Tự host
 
 `pnpm build` tạo `dist/` — một site tĩnh thuần, phục vụ được bằng bất kỳ máy chủ tĩnh nào (cần HTTPS để dùng micro, camera và service worker; `localhost` cũng được). Nếu đặt dưới đường dẫn con, build với `VITE_BASE=/duong-dan/ pnpm build`. Biểu tượng PWA sinh bằng `node scripts/gen-icons.mjs`.
+
+Lưu ý: tệp zip `dist` đính kèm trên trang GitHub Release được dựng sẵn cho đường dẫn con `/virtuosolo/` (`VITE_BASE=/virtuosolo/`). Để đặt ở gốc tên miền, hãy tự dựng lại: `VITE_BASE=/ pnpm build` (hoặc không đặt biến) rồi dùng `dist/`.
 
 ---
 
@@ -63,7 +65,7 @@ Microphone sound and camera video are processed on your device only. Your progre
 
 ### Licences
 
-- Source code: [MIT](LICENSE).
+- Source code (everything except the content below): [MIT](LICENSE).
 - The project’s course, exercises and illustrations: [CC BY-SA 4.0](LICENSE-CONTENT.md). Public-domain melodies and engravings, OFL fonts and libraries keep their own terms — see that file.
 
 ### Development
@@ -83,3 +85,5 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:size && pnp
 ### Self-hosting
 
 `pnpm build` produces `dist/`, a plain static site that any static file server can serve (HTTPS is needed for the microphone, camera and service worker; `localhost` also works). To serve it from a sub-path, build with `VITE_BASE=/path/ pnpm build`. PWA icons are generated with `node scripts/gen-icons.mjs`.
+
+Note: the `dist` zip attached to each GitHub Release is built for the `/virtuosolo/` sub-path (`VITE_BASE=/virtuosolo/`). To serve from a domain root, rebuild it yourself: `VITE_BASE=/ pnpm build` (or leave the variable unset) and use `dist/`.

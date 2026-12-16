@@ -6,8 +6,11 @@ Copyright (c) 2026 The Virtuosolo authors
 
 The following are licensed under the **Creative Commons Attribution-ShareAlike 4.0 International** licence (CC BY-SA 4.0):
 
-- everything in `src/content/**` — the course (lessons in Vietnamese and English), the exercises and the text on diagrams;
-- the illustrations drawn by the project (the diagrams and line drawings under `src/content/violin/diagrams/`, other than the traced public-domain engravings listed below).
+- the course and exercise **text and data**: `src/content/violin/vi/`, `src/content/violin/en/` and `src/content/violin/exercises/` (lessons in Vietnamese and English, exercise notes and names);
+- the text on diagrams: `src/i18n/diagrams.vi.ts` and `src/i18n/diagrams.en.ts`;
+- the illustrations drawn by the project, in `src/content/violin/diagrams/engravings/` — except the traced public-domain engravings listed below.
+
+The code around these files (TypeScript components, tests, loaders and tooling, including the rest of `src/content/**`) is under the MIT licence (see `LICENSE`).
 
 You may share and adapt this material for any purpose, including commercially, if you give appropriate credit, link to the licence, indicate changes, and distribute your contributions under the same licence.
 
@@ -29,8 +32,11 @@ The source code is licensed separately under the MIT licence (see `LICENSE`).
 
 Các thành phần sau theo giấy phép **Creative Commons Ghi công – Chia sẻ tương tự 4.0 Quốc tế** (CC BY-SA 4.0):
 
-- toàn bộ `src/content/**` — giáo trình (tiếng Việt và tiếng Anh), bài tập và chữ trên sơ đồ;
-- các hình minh hoạ do dự án vẽ (sơ đồ và hình nét mực trong `src/content/violin/diagrams/`, trừ các bản khắc phạm vi công cộng nêu dưới đây).
+- **chữ và dữ liệu** của giáo trình và bài tập: `src/content/violin/vi/`, `src/content/violin/en/` và `src/content/violin/exercises/` (bài học tiếng Việt và tiếng Anh, tên và ghi chú bài tập);
+- chữ trên sơ đồ: `src/i18n/diagrams.vi.ts` và `src/i18n/diagrams.en.ts`;
+- các hình minh hoạ do dự án vẽ trong `src/content/violin/diagrams/engravings/` — trừ các bản khắc phạm vi công cộng nêu dưới đây.
+
+Mã nguồn xung quanh các tệp này (thành phần TypeScript, test, bộ nạp và công cụ, kể cả phần còn lại của `src/content/**`) theo giấy phép MIT (xem `LICENSE`).
 
 Bạn được chia sẻ và chuyển thể cho mọi mục đích, kể cả thương mại, nếu ghi công phù hợp, dẫn liên kết tới giấy phép, nêu rõ các thay đổi và phân phối phần đóng góp của mình theo cùng giấy phép.
 

@@ -59,11 +59,6 @@ function isRunning(c: AudioContext): boolean {
   return c.state === 'running'
 }
 
-/** AudioContext hiện có (có thể chưa chạy), hoặc null nếu chưa từng mở. */
-export function peekAudioContext(): AudioContext | null {
-  return ctx
-}
-
 /** Nút gain tổng của app, nối vào loa. */
 export function getMaster(context: AudioContext): GainNode {
   if (!master || master.context !== context) {

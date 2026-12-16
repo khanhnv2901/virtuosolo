@@ -58,9 +58,10 @@ test.describe('cập nhật phiên bản (SPEC §15.2)', () => {
 
     // Ở màn hình đang tập: thông báo vẫn hiện, nhắc đừng tải lại lúc này, và vẫn không tự tải.
     await page.evaluate(() => {
-      history.pushState({}, '', '/luyen-tap/even-bow')
+      history.pushState({}, '', '/luyen-tap/open-a-quarters')
       dispatchEvent(new PopStateEvent('popstate'))
     })
+    await expect(page.getByRole('heading', { level: 1, name: 'Dây La buông, nốt đen' })).toBeVisible()
     await expect(notice).toContainText('chỉ tải lại khi tập xong')
     await page.waitForTimeout(1000)
     expect(await page.evaluate(() => (window as unknown as { __alive?: number }).__alive)).toBe(1)
@@ -108,7 +109,8 @@ test.describe('cập nhật phiên bản (SPEC §15.2)', () => {
     await expect.poll(() => a.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
     const b = await context.newPage()
     await seedProgress(b, seed)
-    await b.goto(`${ORIGIN}/luyen-tap/even-bow`)
+    await b.goto(`${ORIGIN}/luyen-tap/open-a-quarters`)
+    await expect(b.getByRole('heading', { level: 1, name: 'Dây La buông, nốt đen' })).toBeVisible()
     await expect.poll(() => b.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
     await b.evaluate(() => {
       ;(window as unknown as { __alive: number }).__alive = 1

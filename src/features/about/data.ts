@@ -4,6 +4,8 @@ export const REPO_URL = 'https://github.com/khanhnv2901/virtuosolo'
 export const ISSUES_URL = `${REPO_URL}/issues`
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const LICENSE_CONTENT_URL = `${REPO_URL}/blob/main/LICENSE-CONTENT.md`
+/** Văn bản giấy phép đầy đủ của thư viện, sinh lúc build vào gốc `dist/` (precache → dùng được offline). */
+export const THIRD_PARTY_PATH = 'THIRD-PARTY-LICENSES.txt'
 export const CC_BY_SA_LEGAL_URL = 'https://creativecommons.org/licenses/by-sa/4.0/legalcode'
 
 export interface Library {

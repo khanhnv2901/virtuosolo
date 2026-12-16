@@ -1,7 +1,6 @@
 import type { Dictionary } from './vi'
 
 export type Lang = 'vi' | 'en'
-export const LANGS: readonly Lang[] = ['vi', 'en']
 
 /** Từ điển đã nạp. Mỗi ngôn ngữ là một chunk riêng nên không bản nào kéo theo bản kia. */
 const loaded: Partial<Record<Lang, Dictionary>> = {}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { resetEverything } from '../../store/resetAll'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { getStages, type StageId } from '../../content/violin'
 import { t } from '../../i18n'
@@ -47,7 +48,6 @@ export default function SettingsPage() {
   const unlockAll = useProgress((s) => s.unlockAll)
   const update = useProgress((s) => s.updateSettings)
   const setUnlockAll = useProgress((s) => s.setUnlockAll)
-  const resetAll = useProgress((s) => s.resetAll)
   const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ tone: 'good' | 'danger'; text: string } | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -312,7 +312,7 @@ export default function SettingsPage() {
                 <Button
                   variant="danger"
                   onClick={() => {
-                    resetAll()
+                    resetEverything()
                     setConfirmReset(false)
                     setMessage({ tone: 'good', text: t.settings.resetDone })
                   }}

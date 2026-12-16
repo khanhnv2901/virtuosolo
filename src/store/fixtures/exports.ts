@@ -56,7 +56,7 @@ export const exportV03 = {
   settings: { theme: 'system', a4: 441, tolGood: 12, tolNear: 30, lang: 'en', sessionMinutes: 15, exerciseFeedback: 'listen', latencyOffsetMs: 80, startStage: 2 },
   exercises: {
     ...exercises2,
-    'even-bow': {
+    'open-strings-up-down': {
       runs: 1,
       best: run(0.88, 60, '2026-03-01'),
       last: run(0.88, 60, '2026-03-01'),
@@ -88,7 +88,7 @@ export const exportV07 = {
       review: { box: 2, due: '2026-02-06' },
       tendencyAvg: { '71:A:1': { mean: -11.4, n: 4 }, '69:A:0': { mean: 2.5, n: 3 } },
     },
-    'even-bow': { ...exportV06.exercises['even-bow'], review: { box: 1, due: '2026-03-02' } },
+    'open-strings-up-down': { ...exportV06.exercises['open-strings-up-down'], review: { box: 1, due: '2026-03-02' } },
   },
 }
 

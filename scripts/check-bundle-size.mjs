@@ -61,4 +61,24 @@ if (missing.length > 0) {
   console.error(`Thiếu trong precache (mất mạng sẽ hỏng): ${missing.join(', ')}`)
   failed = true
 }
+
+// Giấy phép bên thứ ba (SPEC §16.3): có trong dist, được precache, nhắc tới mọi thư viện runtime.
+const TP = 'THIRD-PARTY-LICENSES.txt'
+const deps = Object.keys(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).dependencies)
+try {
+  const text = readFileSync(new URL(TP, dist), 'utf8')
+  const lacking = deps.filter((d) => !text.includes(`${d} `))
+  if (lacking.length > 0) {
+    console.error(`${TP} thiếu: ${lacking.join(', ')}`)
+    failed = true
+  }
+  if (!precached.has(TP)) {
+    console.error(`${TP} chưa nằm trong precache (không dùng được offline)`)
+    failed = true
+  }
+  console.log(`${TP}: ${deps.length} thư viện, trong precache`)
+} catch {
+  console.error(`Không thấy dist/${TP}`)
+  failed = true
+}
 process.exit(failed ? 1 : 0)

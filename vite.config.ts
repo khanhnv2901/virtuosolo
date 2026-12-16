@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import pkg from './package.json' with { type: 'json' }
-import { THIRD_PARTY_FILE, buildThirdPartyLicenses } from './scripts/thirdPartyLicenses'
+import { THIRD_PARTY_FILE, buildThirdPartyLicenses } from './scripts/thirdPartyLicenses.ts'
 
 /** Phát `THIRD-PARTY-LICENSES.txt` vào dist (trước khi service worker liệt kê precache) và phục vụ nó ở `pnpm dev`. */
 function thirdPartyLicenses(): Plugin {

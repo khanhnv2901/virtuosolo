@@ -4,6 +4,8 @@
 
 ## [Chưa phát hành]
 
+## [1.0.0] - 2026-12-16
+
 "Bản 1.0" — v1.0.0 (thiết kế ở `docs/SPEC.md` §16). Không thêm tính năng tập hay nội dung dạy mới.
 
 ### Hợp đồng công khai (SemVer)

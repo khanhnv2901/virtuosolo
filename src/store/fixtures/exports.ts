@@ -56,7 +56,7 @@ export const exportV03 = {
   settings: { theme: 'system', a4: 441, tolGood: 12, tolNear: 30, lang: 'en', sessionMinutes: 15, exerciseFeedback: 'listen', latencyOffsetMs: 80, startStage: 2 },
   exercises: {
     ...exercises2,
-    'even-bow': {
+    'open-strings-up-down': {
       runs: 1,
       best: run(0.88, 60, '2026-03-01'),
       last: run(0.88, 60, '2026-03-01'),
@@ -88,7 +88,7 @@ export const exportV07 = {
       review: { box: 2, due: '2026-02-06' },
       tendencyAvg: { '71:A:1': { mean: -11.4, n: 4 }, '69:A:0': { mean: 2.5, n: 3 } },
     },
-    'even-bow': { ...exportV06.exercises['even-bow'], review: { box: 1, due: '2026-03-02' } },
+    'open-strings-up-down': { ...exportV06.exercises['open-strings-up-down'], review: { box: 1, due: '2026-03-02' } },
   },
 }
 
@@ -98,9 +98,22 @@ export const exportV08 = {
   settings: { ...exportV07.settings, startDelaySec: 5 },
 }
 
+/**
+ * v0.9 — tệp xuất của bản cuối trước 1.0 (SPEC §16.1.1): cùng hình dạng ProgressV3 như v0.8, dữ liệu mới hơn
+ * (thêm bài 7.2 đã xong, một buổi tập, thời gian chờ khác). Từ 1.0, mọi tệp xuất cũ phải nhập được: fixture này là chốt chặn.
+ */
+export const exportV09 = {
+  ...exportV08,
+  lessons: { ...exportV08.lessons, '7.2': { checks: ['a'], completedAt: '2026-12-10T09:00:00.000Z' } },
+  sessions: [...exportV08.sessions, { date: '2026-12-10', minutes: 30 }],
+  settings: { ...exportV08.settings, startDelaySec: 3, theme: 'light' },
+}
+
 /** Tệp xuất thật của v0.8: dữ liệu + cờ `unlockAll` ở cấp cao nhất (đúng dạng SettingsPage ghi ra). */
 export const exportFileUnlocked = { ...exportV08, unlockAll: true }
 export const exportFileLocked = { ...exportV08, unlockAll: false }
+/** Tệp xuất thật của v0.9 (unlockAll ở cấp cao nhất). */
+export const exportFileV09 = { ...exportV09, unlockAll: true }
 
 export const ALL_EXPORTS = [
   ['v0.1', exportV01],
@@ -109,4 +122,5 @@ export const ALL_EXPORTS = [
   ['v0.6', exportV06],
   ['v0.7', exportV07],
   ['v0.8', exportV08],
+  ['v0.9', exportV09],
 ] as const

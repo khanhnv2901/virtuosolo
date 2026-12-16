@@ -18,7 +18,7 @@ describe('thông báo bản mới (SPEC §15.2)', () => {
     expect(useUpdate.getState().dismissed).toBe(false)
   })
   it('nhận ra màn hình đang tập (trình chơi, Gương, máy đo rung ngón, tuner, bài học)', () => {
-    for (const p of ['/luyen-tap/even-bow', '/cong-cu/guong', '/cong-cu/rung-ngon', '/cong-cu/len-day', '/hoc/2.2']) expect(isBusyPath(p), p).toBe(true)
+    for (const p of ['/luyen-tap/open-a-quarters', '/cong-cu/guong', '/cong-cu/rung-ngon', '/cong-cu/len-day', '/hoc/2.2']) expect(isBusyPath(p), p).toBe(true)
     for (const p of ['/', '/hoc', '/luyen-tap', '/tien-do', '/cai-dat', '/cong-cu']) expect(isBusyPath(p), p).toBe(false)
   })
 })

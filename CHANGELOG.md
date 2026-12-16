@@ -4,6 +4,29 @@
 
 ## [Chưa phát hành]
 
+"Bản 1.0" — v1.0.0 (thiết kế ở `docs/SPEC.md` §16). Không thêm tính năng tập hay nội dung dạy mới.
+
+### Hợp đồng công khai (SemVer)
+- Từ 1.0, **tệp xuất, đường dẫn, id bài học/bài tập và khoá lưu trữ** chỉ được thêm, không đổi hay bỏ trước 2.0. Có test khoá: `src/content/violin/stable-ids.json` (mọi id bài học và bài tập), danh sách route đóng băng `src/app/publicRoutes.ts`, fixture tệp xuất **v0.9**; e2e mở từng route và deep link tới một bài học và một bài tập ở mỗi chặng. Ghi vào SPEC §6 ("Hợp đồng dữ liệu") và §8.
+
+### Thêm
+- Trang **Giới thiệu** (`/gioi-thieu`, vi + en): app là gì và không là gì (nói thẳng giáo trình chưa được giáo viên violin duyệt), an toàn khi tập, quyền riêng tư (liệt kê khoá lưu trữ), nguồn và giấy phép (danh sách thư viện có test khớp `dependencies`), góp ý (trang Issues của repo), phiên bản và ngày build. Mở từ Cài đặt ("Về Virtuosolo") và từ liên kết nhỏ cuối trang chủ; nằm trong precache và chạy offline.
+- **Giấy phép**: `LICENSE` (MIT, mã nguồn), `LICENSE-CONTENT.md` (CC BY-SA 4.0 cho giáo trình, bài tập và hình của dự án; nêu ngoại lệ), `"license": "MIT"` trong `package.json`.
+- README hai ngôn ngữ (Tiếng Việt / English) và `docs/DEVICE-TEST.md` — danh sách kiểm tra trên thiết bị thật có cột kết quả.
+
+- `THIRD-PARTY-LICENSES.txt` sinh lúc build vào `dist/` (toàn văn SIL OFL 1.1 của hai phông chữ và thông báo MIT của mọi thư viện runtime), nằm trong precache, liên kết từ trang Giới thiệu; `check:size` kiểm có đủ mọi thư viện.
+- `pnpm check:contract` (chạy ở CI, `fetch-depth: 0`): so id bài học/bài tập/mục tự kiểm và route với tag `v*` mới nhất; thiếu mục nào = hợp đồng bị phá. `stable-ids.json` có thêm id các mục tự kiểm (`checks`) vì được lưu trong tệp xuất. Test khoá cứng chuỗi của các khoá lưu trữ.
+
+### Sửa
+- "Xoá toàn bộ dữ liệu" nay xoá mọi khoá `virtuosolo.*` (cả sessionStorage) và đặt lại buổi tập hôm nay, trang chủ về trạng thái mới (e2e).
+- Chữ quyền riêng tư nói đúng: đoạn tự quay chỉ nằm trong bộ nhớ trừ khi bạn tự tải về; không gì được tải lên.
+- `LICENSE` là văn bản MIT nguyên bản; phạm vi CC BY-SA của `LICENSE-CONTENT.md` thu hẹp vào chữ/dữ liệu giáo trình, chữ trên sơ đồ và hình của dự án; README nói rõ zip release dựng cho `/virtuosolo/`.
+- Test/fixture dùng id bài tập thật (`open-a-quarters`, `open-strings-up-down`) thay cho `even-bow` (là mục tự kiểm, không phải bài tập) và khẳng định trình chơi thật sự hiện ra.
+- Bản tiếng Anh của bài 5.x khớp tiếng Việt; bỏ 9 export và 16 khoá i18n không dùng.
+- Precache không còn mục trùng (`includeManifestIcons: false`, bỏ `webmanifest` khỏi `globPatterns`); `pnpm check:size` báo lỗi nếu precache có URL trùng.
+- Error boundary của dải thông báo/thanh buổi tập có chữ riêng ("Phần này của giao diện gặp lỗi.") thay vì "Không mở được trang này.".
+- `e2e/fixtures.ts` lấy `baseURL` từ project đang chạy thay vì từ cấu hình chung.
+
 ## [0.9.0] - 2026-12-12
 
 "Sẵn sàng 1.0" — v0.9.0 (thiết kế ở `docs/SPEC.md` §15). Không thêm tính năng hay nội dung dạy mới.

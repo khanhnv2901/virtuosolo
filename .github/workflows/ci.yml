@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cần các tag v* cho check:contract
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -25,6 +27,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:size
+      - run: pnpm check:contract
 
   # Ba trình duyệt chạy song song (mỗi trình duyệt một job) để mỗi job dưới ~15 phút.
   # Cả ba chạy toàn bộ bộ test; test cần thiết bị/tính năng mà trình duyệt đó không có được `test.skip` kèm lý do

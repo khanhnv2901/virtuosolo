@@ -25,9 +25,6 @@ export function stringHz(s: ViolinString, a4: number): number {
   return midiToHz(s.midi, a4)
 }
 
-/** Thứ tự lên dây an toàn: từ A, rồi D, G, E (luôn lên từ dưới lên). */
-export const TUNING_ORDER: readonly ViolinString['id'][] = ['A', 'D', 'G', 'E']
-
 /** Mẫu ngón thế tay 1: số nửa cung (semitone) từ dây buông tới ngón 0–4. */
 export type FingerPatternId = 'high2' | 'low2'
 

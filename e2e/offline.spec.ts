@@ -31,6 +31,14 @@ test.describe('offline (SPEC §15.2)', () => {
 
     await page.goto('/cong-cu/len-day')
     await expect(page.getByRole('heading', { level: 1, name: 'Lên dây' })).toBeVisible()
+    // Trang Giới thiệu nằm trong precache (SPEC §16.2).
+    await page.goto('/gioi-thieu')
+    await expect(page.getByRole('heading', { level: 1, name: 'Giới thiệu' })).toBeVisible()
+    await expect(page.getByTestId('about-libraries')).toBeVisible()
+    // Giấy phép bên thứ ba (toàn văn OFL/MIT) cũng dùng được offline.
+    const licenceUrl = await page.getByTestId('about-third-party').getAttribute('href')
+    const licenceText = await page.evaluate(async (u) => (await fetch(u as string)).text(), licenceUrl)
+    expect(licenceText).toContain('SIL OPEN FONT LICENSE')
     await page.goto('/tien-do')
     await expect(page.getByRole('heading', { level: 1, name: 'Tiến độ' })).toBeVisible()
     await page.reload()

@@ -1,5 +1,4 @@
 import { test as base } from '@playwright/test'
-import config from '../playwright.config'
 
 export * from '@playwright/test'
 
@@ -61,8 +60,9 @@ const REASONS: Record<Need, string> = {
 
 export const test = base.extend<{ deviceGuard: void }, { hasWebAudio: boolean }>({
   hasWebAudio: [
-    async ({ browser }, use) => {
-      const page = await browser.newPage({ baseURL: config.use?.baseURL })
+    async ({ browser }, use, workerInfo) => {
+      // baseURL của project đang chạy (không phải cấu hình chung), SPEC §16.5.
+      const page = await browser.newPage({ baseURL: workerInfo.project.use.baseURL })
       await page.goto('/cai-dat')
       // Thử thật như người dùng: bấm chuột rồi resume AudioContext (có thể không có thiết bị âm thanh, vd. CI Linux).
       await page.evaluate(() => {

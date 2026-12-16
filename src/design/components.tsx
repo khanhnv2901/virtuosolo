@@ -54,11 +54,6 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   )
 }
 
-/** Tầng 1 — giấy nhạc: khu vực đọc/liệt kê nhẹ, không bọc hộp nổi. */
-export function PaperSurface({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx('paper-surface py-4', className)} {...rest} />
-}
-
 const FACEPLATE_PAD = { none: 'p-0', sm: 'p-2.5 sm:p-4', md: 'p-4 sm:p-6' } as const
 const TRAY_PAD = { none: 'p-0', sm: 'p-2', md: 'p-3 sm:p-4' } as const
 const SURFACE_RADIUS = { md: 'rounded-[var(--radius-md)]', lg: 'rounded-[var(--radius-lg)]' } as const

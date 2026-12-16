@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { clippedElements, horizontalOverflow, MAIN_PAGES, seedProgress, TEXT_SPACING_CSS } from './support'
+import { clippedElements, expectRendered, horizontalOverflow, MAIN_PAGES, seedProgress, TEXT_SPACING_CSS } from './support'
 
 // WCAG 1.4.10 (320 px, tương đương phóng 400 %), 1.4.4 (phóng 200 % ≈ khung 640 px) và 1.4.12 (khoảng cách chữ).
 // Không cần thiết bị → chạy ở cả ba trình duyệt.
@@ -11,6 +11,7 @@ test.describe('trợ năng: reflow và khoảng cách chữ (SPEC §15.4)', () =
       for (const path of MAIN_PAGES) {
         await page.goto(path)
         await expect(page.locator('main h1').first()).toBeVisible()
+        await expectRendered(page, path)
         expect(await horizontalOverflow(page), `${lang} ${path}`).toBe(0)
       }
     })
@@ -23,6 +24,7 @@ test.describe('trợ năng: reflow và khoảng cách chữ (SPEC §15.4)', () =
       await page.goto(path)
       // Khung thấp (≤ 400 px cao) dùng bố cục gọn của điện thoại nằm ngang: h1 của vài trang được ẩn có chủ đích.
       await expect(page.locator('main h1').first()).toBeAttached()
+      await expectRendered(page, path)
       expect(await horizontalOverflow(page), path).toBe(0)
     }
     await page.goto('/')
@@ -39,6 +41,7 @@ test.describe('trợ năng: reflow và khoảng cách chữ (SPEC §15.4)', () =
       for (const path of MAIN_PAGES) {
         await page.goto(path)
         await expect(page.locator('main h1').first()).toBeVisible()
+        await expectRendered(page, path)
         await page.addStyleTag({ content: TEXT_SPACING_CSS })
         expect(await horizontalOverflow(page), `${path} tràn ngang`).toBe(0)
         expect(await clippedElements(page), `${path} bị cắt chữ`).toEqual([])

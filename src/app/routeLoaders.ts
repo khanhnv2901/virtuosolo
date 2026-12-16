@@ -15,9 +15,10 @@ export const loaders = {
   settings: () => import('../features/settings/SettingsPage'),
   vibrato: () => import('../features/vibrato/VibratoPage'),
   mirror: () => import('../features/mirror/MirrorPage'),
+  about: () => import('../features/about/AboutPage'),
 } as const
 
-const PATHS: ReadonlyArray<[RegExp, keyof typeof loaders]> = [
+export const PATHS: ReadonlyArray<[RegExp, keyof typeof loaders]> = [
   [/^\/hoc\/[^/]+$/, 'lesson'],
   [/^\/hoc\/?$/, 'learnMap'],
   [/^\/cong-cu\/len-day\/?$/, 'tuner'],
@@ -30,6 +31,7 @@ const PATHS: ReadonlyArray<[RegExp, keyof typeof loaders]> = [
   [/^\/luyen-tap\/[^/]+$/, 'practice'],
   [/^\/tien-do\/?$/, 'progress'],
   [/^\/cai-dat\/?$/, 'settings'],
+  [/^\/gioi-thieu\/?$/, 'about'],
 ]
 
 /** Bắt đầu nạp chunk của route ứng với `pathname` (đã bỏ basename). Lỗi nạp bỏ qua: React.lazy sẽ thử lại và báo lỗi. */

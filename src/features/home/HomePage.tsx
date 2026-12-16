@@ -109,6 +109,12 @@ export default function HomePage() {
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rosin-ink">{t.home.reminderTitle}</p>
         <p className="mt-1 font-display text-xl leading-snug">{reminder}</p>
       </Card>
+
+      <p className="text-center text-sm">
+        <Link to="/gioi-thieu" data-testid="home-about-link" className="inline-flex min-h-11 items-center">
+          {t.about.homeLink}
+        </Link>
+      </p>
     </div>
   )
 }

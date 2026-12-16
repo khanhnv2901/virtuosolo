@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { BookIcon, Button, Card } from '../../design'
 import { t } from '../../i18n'
 
-const KEY = 'virtuosolo.quicksteps.collapsed'
+export const QUICKSTEPS_KEY = 'virtuosolo.quicksteps.collapsed'
+const KEY = QUICKSTEPS_KEY
 
 function readCollapsed(): boolean {
   try {

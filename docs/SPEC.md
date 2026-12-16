@@ -86,6 +86,13 @@ Người tự học violin thất bại vì năm khoảng trống mà giáo viê
 - Chạy và được kiểm thử trên WebKit và Firefox ngoài Chromium; dùng offline đầy đủ; thông báo khi có phiên bản mới thay vì cập nhật im lặng; nhập được dữ liệu của mọi phiên bản cũ; báo rõ khi không lưu được; xong phần trợ năng còn lại (phóng to, khoảng cách chữ); trang lỗi và lỗi nạp chunk.
 - Không thêm tính năng hay nội dung dạy mới. Thiết kế chi tiết: §15. Phát hành 2026-12-12.
 
+### v1.0.0 — "Bản 1.0"
+- Cam kết ổn định theo SemVer: tệp xuất, đường dẫn (bài học, bài tập, công cụ) và khoá lưu trữ là "hợp đồng công khai", chỉ được thêm, không được đổi hay bỏ trước 2.0; có test khoá lại.
+- Trang **Giới thiệu** (`/gioi-thieu`): app là gì và không là gì, an toàn khi tập, quyền riêng tư, nguồn và giấy phép, góp ý.
+- Giấy phép: mã nguồn MIT; giáo trình, bài tập và hình minh hoạ của dự án CC BY-SA 4.0; giai điệu và bản khắc thuộc phạm vi công cộng giữ nguyên.
+- README hai ngôn ngữ; danh sách kiểm tra trên thiết bị thật; sửa các điểm nhỏ còn lại từ đánh giá v0.9.
+- Không thêm tính năng tập hay nội dung dạy mới. Thiết kế chi tiết: §16.
+
 Ngoài phạm vi (chưa làm): tài khoản/đồng bộ đám mây, backend, thanh toán, nhạc cụ khác, AI chấm tư thế.
 
 ## 3. Kiến trúc
@@ -283,6 +290,14 @@ type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
 ```
 `migrate` nâng V1 → V2 không mất dữ liệu; nhập dữ liệu chấp nhận cả V1 và V2, chuẩn hoá và cắt bỏ trường lạ như ở v0.1. Trường `history` được thêm vào (so với bản nháp đầu) vì `best`/`last` không đủ để vẽ xu hướng theo bài tập. `accuracy` ∈ [0, 1] = (số nốt "chuẩn" + "gần") / số nốt được chấm.
 
+### Hợp đồng dữ liệu (từ v1.0, SemVer)
+
+Ba thứ là **hợp đồng công khai** (chi tiết §16.1); bản 1.x chỉ được **thêm**, phá vỡ = 2.0:
+
+1. **Tệp xuất** (`buildExportFile`): mọi tệp xuất từ v0.1 trở đi luôn nhập được; có fixture cho từng thế hệ (`src/store/fixtures/exports.ts`, gồm v0.9). Bản mới chỉ thêm trường tuỳ chọn.
+2. **Đường dẫn**: các route trong `src/app/publicRoutes.ts` (đóng băng, có test) và mọi id bài học, id bài tập trong `src/content/violin/stable-ids.json` (chỉ thêm dòng, có test).
+3. **Khoá lưu trữ**: `virtuosolo.progress`, `virtuosolo.today`, `virtuosolo.persistAsked` (và khoá thu gọn "Các bước nhanh"). Định dạng `virtuosolo.progress` chỉ được nâng qua `migrate`.
+
 ## 7. Chất lượng
 
 - `pnpm lint` (ESLint + typescript-eslint), `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e` đều phải xanh trước khi merge.
@@ -294,6 +309,7 @@ type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
 ## 8. Quy trình phát hành
 
 - Nhánh `main` luôn phát hành được. Việc làm trên nhánh `feat/*` / `fix/*` → PR → CI xanh → review → merge (squash).
+- **Ổn định từ 1.0**: tệp xuất, route, id bài học/bài tập và khoá lưu trữ là hợp đồng công khai (§6 "Hợp đồng dữ liệu", §16.1); chỉ được thêm trong 1.x, đổi hay bỏ = 2.0 và phải có test khoá.
 - Commit theo Conventional Commits. Phiên bản theo SemVer; `CHANGELOG.md` cập nhật trong PR.
 - CI (`.github/workflows/ci.yml`): lint, typecheck, test, build, e2e trên mọi PR và push `main`.
 - Triển khai: chưa gắn với một nhà cung cấp cụ thể; `dist/` là site tĩnh thuần, đặt lên máy chủ tĩnh bất kỳ (nhớ đặt `VITE_BASE` nếu không ở gốc tên miền).
@@ -707,3 +723,56 @@ E2E cho các mục 1–3 (bề rộng 390 và 1280×800, vi/en); ảnh chụp tr
 
 - Unit: nhập các fixture §15.3; xử lý lỗi lưu trữ; `tendencyAvg` từ vòng lặp đầu.
 - E2E: ba trình duyệt (§15.1); offline (§15.2); thông báo cập nhật; lưu trữ bị chặn; khoảng cách chữ và 320 px (§15.4); lỗi nạp chunk.
+
+## 16. v1.0.0 — thiết kế chi tiết
+
+"Bản 1.0" — không thêm tính năng tập hay nội dung dạy mới. Mục tiêu: hứa ổn định cho người dùng (dữ liệu và đường dẫn không bị phá), nói rõ app là gì và xử lý dữ liệu ra sao, và có giấy phép rõ ràng cho repo công khai.
+
+### 16.1 Hợp đồng công khai (SemVer)
+
+Từ 1.0, những thứ sau là **hợp đồng công khai**; bản 1.x chỉ được **thêm**, không đổi tên, đổi nghĩa hay bỏ. Phá vỡ = 2.0.
+
+1. **Tệp xuất** (`buildExportFile`): mọi tệp xuất từ v0.1 trở đi luôn nhập được (đã có fixture §15.3; thêm fixture **v0.9**). Bản mới chỉ thêm trường tuỳ chọn; trường lạ vẫn bị cắt khi nhập như cũ.
+2. **Đường dẫn**: các route trong `App.tsx` (`/`, `/hoc`, `/hoc/:lessonId`, `/cong-cu`, `/cong-cu/*`, `/luyen-tap`, `/luyen-tap/:exerciseId`, `/tien-do`, `/cai-dat`, và `/gioi-thieu` mới), cùng **mọi id bài học và id bài tập** hiện có. Nếu sau này cần đổi, id cũ phải chuyển hướng sang id mới.
+3. **Khoá lưu trữ**: `virtuosolo.progress`, `virtuosolo.today`, `virtuosolo.persistAsked` (và khoá thu gọn "Các bước nhanh" §14.4). Định dạng `virtuosolo.progress` chỉ được nâng qua `migrate`.
+
+Thực thi bằng test:
+- `src/content/violin/stable-ids.json`: danh sách đóng băng tất cả id bài học và bài tập (vi; bản en phải khớp như đã có). Unit test: mọi id trong tệp vẫn tồn tại (thêm id mới thì được, test nhắc thêm vào tệp). Tệp chỉ được thêm dòng.
+- Unit/e2e test: danh sách route đóng băng (mỗi route mở được, không rơi vào 404); deep link tới một bài học và một bài tập ở mỗi chặng.
+- Ghi hợp đồng vào §6 (mục "Hợp đồng dữ liệu") và §8.
+
+### 16.2 Trang Giới thiệu (`/gioi-thieu`)
+
+Một trang chữ, đọc tốt ở 320 px, vi + en (chuỗi trong `src/i18n`), các mục có tiêu đề và mục lục neo:
+
+1. **Virtuosolo là gì** — công cụ và giáo trình cho người lớn tự học violin, chạy hoàn toàn trong trình duyệt. **Không thay thế giáo viên**: nên có giáo viên xem tư thế ít nhất vài buổi, nhất là ở Chặng 0–2; giáo trình **chưa được giáo viên violin duyệt** (nói thẳng, khớp §2 v0.4).
+2. **An toàn khi tập** — chung, không dạy kỹ thuật mới: nghỉ vài phút sau mỗi 20–30 phút; đau hoặc tê ở cổ, vai, cổ tay, ngón tay thì dừng, không tập qua cơn đau; giữ âm lượng tai nghe vừa phải khi dùng drone/metronome; với trẻ em cần người lớn hướng dẫn.
+3. **Quyền riêng tư** — âm thanh micro và hình camera chỉ xử lý trong máy, không ghi lại trừ đoạn tự quay ở Gương (chỉ trong bộ nhớ, mất khi rời trang); tiến độ chỉ nằm trong bộ nhớ trình duyệt (liệt kê khoá §16.1.3); không tài khoản, không cookie, không phân tích, không gọi dịch vụ ngoài lúc chạy; cách xuất và xoá dữ liệu (liên kết tới Cài đặt).
+4. **Nguồn và giấy phép** — mã nguồn MIT; nội dung của dự án CC BY-SA 4.0; giai điệu dân gian/cổ điển thuộc phạm vi công cộng (tự chép lại); hình bàn tay/tư thế đồ lại từ bản khắc phạm vi công cộng (Honeyman 1883, Spohr 1832, Schroeder 1920); các hình còn lại do dự án tự vẽ; phông Fraunces và Be Vietnam Pro (SIL OFL 1.1); thư viện chính (React, React Router, Zustand, abcjs, pitchy, Workbox — MIT). Danh sách thư viện sinh từ `package.json` lúc build hoặc viết tay kèm unit test so với `dependencies` (không để lệch).
+5. **Góp ý** — liên kết tới trang Issues của repo GitHub (liên kết thường, không gọi mạng lúc chạy).
+6. Phiên bản và ngày build (đã có ở Cài đặt; hiện lại ở đây).
+
+Lối vào: mục "Về Virtuosolo" ở Cài đặt thành liên kết tới trang này; một liên kết nhỏ "Giới thiệu" ở cuối trang chủ. Trang có trong precache và chạy offline.
+
+### 16.3 Giấy phép trong repo
+
+- `LICENSE` — MIT, áp dụng cho mã nguồn (mọi thứ trừ phần ghi ở dưới). Chủ thể: "The Virtuosolo authors". `package.json` thêm `"license": "MIT"`.
+- `LICENSE-CONTENT.md` — CC BY-SA 4.0 cho `src/content/**` (giáo trình, bài tập, chữ trên sơ đồ) và hình minh hoạ của dự án, kèm liên kết tới văn bản pháp lý chính thức; ghi rõ ngoại lệ: giai điệu và bản khắc thuộc phạm vi công cộng, phông chữ theo OFL, thư viện theo giấy phép riêng.
+- README nhắc cả hai.
+
+### 16.4 README và tài liệu
+
+- README hai phần **Tiếng Việt** và **English**: app làm gì, tính năng chính, quyền riêng tư (một đoạn), giấy phép, phát triển, tự host (chung chung: `dist/` là site tĩnh; `VITE_BASE`). Không nêu nơi đang chạy bản công khai.
+- `docs/DEVICE-TEST.md`: danh sách kiểm tra trên thiết bị thật (điện thoại Android/iPhone, máy tính; đàn thật): lên dây cả bốn dây; metronome nghe rõ khi đang kéo; một bài tập có chấm điểm với micro (cài đặt "chuẩn/gần" hợp lý); Gương camera trước và sau; cài PWA, dùng offline, nhận bản cập nhật; xuất rồi nhập dữ liệu; xoay ngang. Mỗi mục có cột "kết quả" để điền.
+
+### 16.5 Điểm nhỏ còn lại từ đánh giá v0.9
+
+1. Precache còn 4 mục trùng (manifest và 3 biểu tượng): `includeManifestIcons: false` hoặc bỏ `png`/`webmanifest` khỏi `globPatterns`; `check:size` báo lỗi nếu precache có URL trùng.
+2. Error boundary bọc dải thông báo/thanh buổi tập: chữ riêng "Phần này của giao diện gặp lỗi." thay vì "Không mở được trang này.".
+3. `e2e/fixtures.ts` lấy `baseURL` từ project đang chạy (`testInfo.project.use.baseURL`), không từ cấu hình chung.
+
+### 16.6 Kiểm thử v1.0
+
+- Unit: `stable-ids.json` (mọi id còn tồn tại); route đóng băng; fixture nhập v0.9; danh sách thư viện ở trang Giới thiệu khớp `dependencies`; precache không trùng.
+- E2E: `/gioi-thieu` vi/en, mở từ Cài đặt và trang chủ, axe không lỗi, 320 px không cuộn ngang, chạy offline; deep link mỗi chặng.
+- Trước khi phát hành: một lượt **đánh giá toàn bộ app** (không chỉ diff): chữ vi/en lệch nhau, liên kết hỏng, lỗi console trên mọi route, phụ thuộc/export không dùng, nội dung khớp §5.

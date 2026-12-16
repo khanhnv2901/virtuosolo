@@ -46,7 +46,7 @@ export class RouteErrorBoundary extends Component<Props, State> {
     if (this.props.chrome) {
       return (
         <div role="alert" data-testid="chrome-error" className="mb-4 flex flex-wrap items-center gap-3">
-          <span>{t.app.errorTitle}.</span>
+          <span>{t.app.chromeErrorTitle}.</span>
           <Button onClick={this.reload}>{t.app.errorReload}</Button>
         </div>
       )

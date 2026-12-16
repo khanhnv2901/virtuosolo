@@ -60,10 +60,6 @@ export function rotateGuide(g: Guide, deltaDeg: number): Guide {
   return { ...g, angle: normalizeAngle(g.angle + deltaDeg) }
 }
 
-export function setGuideAngle(g: Guide, deg: number): Guide {
-  return { ...g, angle: normalizeAngle(deg) }
-}
-
 /** Lật gương theo trục dọc giữa khung: x → 1 − x, góc đổi dấu. */
 export function mirrorGuide(g: Guide): Guide {
   return { ...g, cx: 1 - g.cx, angle: normalizeAngle(-g.angle) }

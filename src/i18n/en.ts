@@ -23,6 +23,7 @@ export const en: Dictionary = {
     updateDismiss: 'Later',
     updateDismissAria: 'Later — dismiss the new-version notice',
     errorTitle: 'Could not open this page',
+    chromeErrorTitle: 'This part of the interface ran into an error',
     errorBody: 'The connection may have dropped or the app was updated. Your progress is safe. Please try again.',
     errorRetry: 'Try again',
     errorReload: 'Reload page',
@@ -374,6 +375,64 @@ export const en: Dictionary = {
     about: 'About Virtuosolo',
     aboutBody: 'A static app: no backend, no tracking. Version',
     buildDate: 'Build date',
+  },
+  about: {
+    title: 'About',
+    lead: 'What Virtuosolo is, practising safely, where your data lives, licences and how to give feedback.',
+    toc: 'On this page',
+    settingsLink: 'About Virtuosolo: what it is, safety, licences',
+    homeLink: 'About',
+    sections: {
+      what: {
+        title: 'What Virtuosolo is',
+        paragraphs: [
+          'Virtuosolo is a set of tools and a course for adults teaching themselves violin, running entirely in your browser: a tuner, a metronome, pitch practice with your microphone, and a course that starts from zero.',
+          'Virtuosolo does not replace a teacher. Ask a violin teacher to look at your posture for at least a few lessons, especially in Stages 0–2 (holding the violin, holding the bow, your first sound). A teacher sees what a microphone and a camera cannot.',
+          'This course has not yet been reviewed by a violin teacher. If you are a teacher and would like to read it, please get in touch through the last section of this page.',
+        ],
+      },
+      safety: {
+        title: 'Practising safely',
+        paragraphs: ['These are general reminders, not technique instructions.'],
+        items: [
+          'Take a few minutes’ break after every 20–30 minutes of practice.',
+          'If you feel pain or numbness in your neck, shoulder, arm, wrist or fingers, stop; do not practise through pain. If it lasts, ask a teacher or a doctor.',
+          'Keep headphone volume moderate when using the drone or the metronome.',
+          'Children should practise with an adult guiding them.',
+        ],
+      },
+      privacy: {
+        title: 'Privacy',
+        paragraphs: [
+          'Sound from the microphone and video from the camera are processed on your device only and are not recorded. The single exception is a self-recording in the Mirror: it stays in memory only and disappears when you leave the page; it is never saved or uploaded.',
+          'Your progress and settings live only in this browser’s storage, under the keys below. Virtuosolo has no accounts, uses no cookies, has no analytics, and calls no outside service while it runs.',
+        ],
+        keysLabel: 'Storage keys in this browser:',
+        dataLink: 'Export or delete your data in Settings',
+      },
+      sources: {
+        title: 'Sources and licences',
+        paragraphs: [
+          'The source code is under the MIT licence. The course, the exercises, the text on diagrams and the illustrations drawn by the project are under CC BY-SA 4.0.',
+          'The folk and classical melodies are in the public domain and were transcribed by the project. The hand, posture and bow-hold pictures are traced into vector lines from public-domain engravings by Honeyman (1883), Spohr (1832) and Schroeder (1920); the other illustrations are drawn by the project.',
+          'The fonts Fraunces and Be Vietnam Pro are under the SIL OFL 1.1.',
+        ],
+        librariesLabel: 'Libraries used:',
+        licenseCode: 'Code licence (MIT)',
+        licenseContent: 'Content licence (CC BY-SA 4.0)',
+        legalCode: 'Official legal code of CC BY-SA 4.0',
+      },
+      feedback: {
+        title: 'Feedback',
+        paragraphs: ['Found a bug, something unclear, or want to comment on the course? You can open a new item on the project’s Issues page (a GitHub account is needed).'],
+        link: 'Open the Issues page on GitHub',
+      },
+      version: {
+        title: 'Version',
+        version: 'Version',
+        buildDate: 'Build date',
+      },
+    },
   },
   home: {
     title: 'Today',

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { sanitizeLoopPending, buildExportFile, importFile, computeStreak, emptyProgress, totalMinutes, useProgress, validateImport } from './progress'
-import { ALL_EXPORTS, exportV01, exportV02, exportV03, exportV07, exportV08, exportFileLocked, exportFileUnlocked } from './fixtures/exports'
+import { ALL_EXPORTS, exportV01, exportV02, exportV03, exportV07, exportV08, exportV09, exportFileV09, exportFileLocked, exportFileUnlocked } from './fixtures/exports'
 
 describe('nhập tệp xuất của mọi phiên bản cũ (SPEC §15.3)', () => {
   beforeEach(() => useProgress.setState({ ...emptyProgress('vi'), unlockAll: false, loopPending: {} }))
@@ -57,6 +57,14 @@ describe('nhập tệp xuất của mọi phiên bản cũ (SPEC §15.3)', () =>
   })
   it('v0.8: giữ thời gian chờ', () => {
     expect(validateImport(exportV08)?.settings.startDelaySec).toBe(5)
+  })
+
+  it('v0.9: giữ bài 7.2 đã xong, buổi tập mới nhất và thời gian chờ; tệp xuất thật nhập được', () => {
+    const p = validateImport(exportV09)
+    expect(p?.lessons['7.2']?.completedAt).toBe('2026-12-10T09:00:00.000Z')
+    expect(p?.settings).toMatchObject({ startDelaySec: 3, theme: 'light' })
+    expect(importFile(exportFileV09)).toEqual({ ok: true, unlockAll: true })
+    expect(useProgress.getState().sessions).toEqual(exportV09.sessions)
   })
 
   describe('tệp xuất thật có unlockAll ở cấp cao nhất', () => {

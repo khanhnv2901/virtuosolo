@@ -20,6 +20,7 @@ export const vi = {
     updateDismiss: 'Để sau',
     updateDismissAria: 'Để sau — đóng thông báo phiên bản mới',
     errorTitle: 'Không mở được trang này',
+    chromeErrorTitle: 'Phần này của giao diện gặp lỗi',
     errorBody: 'Có thể mạng vừa mất hoặc phiên bản đã đổi. Tiến độ của bạn vẫn an toàn. Thử lại nhé.',
     errorRetry: 'Thử lại',
     errorReload: 'Tải lại trang',
@@ -367,6 +368,64 @@ export const vi = {
     about: 'Về Virtuosolo',
     aboutBody: 'Ứng dụng tĩnh, không backend, không theo dõi. Phiên bản',
     buildDate: 'Ngày build',
+  },
+  about: {
+    title: 'Giới thiệu',
+    lead: 'Virtuosolo là gì, an toàn khi tập, dữ liệu của bạn nằm ở đâu, giấy phép và cách góp ý.',
+    toc: 'Trên trang này',
+    settingsLink: 'Về Virtuosolo: giới thiệu, an toàn, giấy phép',
+    homeLink: 'Giới thiệu',
+    sections: {
+      what: {
+        title: 'Virtuosolo là gì',
+        paragraphs: [
+          'Virtuosolo là bộ công cụ và giáo trình cho người lớn tự học violin, chạy hoàn toàn trong trình duyệt: lên dây, giữ nhịp, luyện cao độ bằng micro, và một giáo trình đi từ con số không.',
+          'Virtuosolo không thay thế giáo viên. Bạn nên nhờ một giáo viên violin xem tư thế của bạn ít nhất vài buổi, nhất là ở Chặng 0–2 (cầm đàn, cầm vĩ, tiếng đàn đầu tiên). Một người thầy nhìn thấy điều mà micro và camera không thấy.',
+          'Giáo trình này chưa được giáo viên violin nào duyệt. Nếu bạn là giáo viên và muốn đọc giúp, xin hãy góp ý qua mục cuối trang.',
+        ],
+      },
+      safety: {
+        title: 'An toàn khi tập',
+        paragraphs: ['Đây là những lưu ý chung, không phải hướng dẫn kỹ thuật.'],
+        items: [
+          'Nghỉ vài phút sau mỗi 20–30 phút tập.',
+          'Nếu thấy đau hoặc tê ở cổ, vai, cánh tay, cổ tay hay ngón tay thì dừng lại; đừng tập qua cơn đau. Đau kéo dài thì hãy hỏi giáo viên hoặc bác sĩ.',
+          'Giữ âm lượng tai nghe vừa phải khi dùng nốt nền (drone) hay metronome.',
+          'Trẻ em cần có người lớn hướng dẫn khi tập.',
+        ],
+      },
+      privacy: {
+        title: 'Quyền riêng tư',
+        paragraphs: [
+          'Âm thanh từ micro và hình từ camera chỉ được xử lý ngay trong máy bạn và không được ghi lại. Ngoại lệ duy nhất là đoạn tự quay trong Gương: nó chỉ nằm trong bộ nhớ và mất khi bạn rời trang; không được lưu, không được tải lên.',
+          'Tiến độ và cài đặt chỉ nằm trong bộ nhớ của trình duyệt này, ở các khoá dưới đây. Virtuosolo không có tài khoản, không dùng cookie, không có phân tích, và không gọi dịch vụ bên ngoài khi chạy.',
+        ],
+        keysLabel: 'Khoá lưu trữ trong trình duyệt:',
+        dataLink: 'Xuất hoặc xoá dữ liệu ở Cài đặt',
+      },
+      sources: {
+        title: 'Nguồn và giấy phép',
+        paragraphs: [
+          'Mã nguồn dùng giấy phép MIT. Giáo trình, bài tập, chữ trên sơ đồ và các hình minh hoạ do dự án vẽ dùng giấy phép CC BY-SA 4.0.',
+          'Các giai điệu dân gian và cổ điển thuộc phạm vi công cộng và được dự án tự chép lại. Hình bàn tay, tư thế và cách cầm vĩ được đồ lại thành đường vector từ các bản khắc thuộc phạm vi công cộng của Honeyman (1883), Spohr (1832) và Schroeder (1920); các hình còn lại do dự án tự vẽ.',
+          'Phông chữ Fraunces và Be Vietnam Pro theo giấy phép SIL OFL 1.1.',
+        ],
+        librariesLabel: 'Thư viện đang dùng:',
+        licenseCode: 'Giấy phép mã nguồn (MIT)',
+        licenseContent: 'Giấy phép nội dung (CC BY-SA 4.0)',
+        legalCode: 'Văn bản pháp lý chính thức của CC BY-SA 4.0',
+      },
+      feedback: {
+        title: 'Góp ý',
+        paragraphs: ['Gặp lỗi, thấy chỗ nào khó hiểu, hay muốn góp ý cho giáo trình? Bạn có thể mở một mục mới trên trang Issues của dự án (cần tài khoản GitHub).'],
+        link: 'Mở trang Issues trên GitHub',
+      },
+      version: {
+        title: 'Phiên bản',
+        version: 'Phiên bản',
+        buildDate: 'Ngày build',
+      },
+    },
   },
   home: {
     title: 'Hôm nay',

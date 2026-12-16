@@ -39,7 +39,14 @@ for (const lang of ['vi', 'en']) {
 // Precache (SPEC §15.2): mọi tệp js/css/woff2 trong dist/assets phải nằm trong danh sách precache của dist/sw.js,
 // nếu không trang sẽ không chạy được khi mất mạng (chunk lười không có sẵn).
 const sw = readFileSync(new URL('sw.js', dist), 'utf8')
-const precached = new Set([...sw.matchAll(/url:\s*"([^"]+)"/g)].map((m) => m[1]))
+const precacheUrls = [...sw.matchAll(/url:\s*"([^"]+)"/g)].map((m) => m[1])
+const precached = new Set(precacheUrls)
+// URL trùng làm Workbox báo lỗi/ghi đè không rõ ràng và phình danh sách precache (SPEC §16.5).
+const duplicates = [...new Set(precacheUrls.filter((u, i) => precacheUrls.indexOf(u) !== i))]
+if (duplicates.length > 0) {
+  console.error(`Precache có URL trùng: ${duplicates.join(', ')}`)
+  failed = true
+}
 const wanted = assets.filter((f) => /\.(js|css|woff2)$/.test(f)).map((f) => `assets/${f}`)
 const missing = wanted.filter((f) => !precached.has(f))
 const kib = [...precached].reduce((n, f) => {

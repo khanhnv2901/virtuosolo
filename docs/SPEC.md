@@ -290,6 +290,14 @@ type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
 ```
 `migrate` nâng V1 → V2 không mất dữ liệu; nhập dữ liệu chấp nhận cả V1 và V2, chuẩn hoá và cắt bỏ trường lạ như ở v0.1. Trường `history` được thêm vào (so với bản nháp đầu) vì `best`/`last` không đủ để vẽ xu hướng theo bài tập. `accuracy` ∈ [0, 1] = (số nốt "chuẩn" + "gần") / số nốt được chấm.
 
+### Hợp đồng dữ liệu (từ v1.0, SemVer)
+
+Ba thứ là **hợp đồng công khai** (chi tiết §16.1); bản 1.x chỉ được **thêm**, phá vỡ = 2.0:
+
+1. **Tệp xuất** (`buildExportFile`): mọi tệp xuất từ v0.1 trở đi luôn nhập được; có fixture cho từng thế hệ (`src/store/fixtures/exports.ts`, gồm v0.9). Bản mới chỉ thêm trường tuỳ chọn.
+2. **Đường dẫn**: các route trong `src/app/publicRoutes.ts` (đóng băng, có test) và mọi id bài học, id bài tập trong `src/content/violin/stable-ids.json` (chỉ thêm dòng, có test).
+3. **Khoá lưu trữ**: `virtuosolo.progress`, `virtuosolo.today`, `virtuosolo.persistAsked` (và khoá thu gọn "Các bước nhanh"). Định dạng `virtuosolo.progress` chỉ được nâng qua `migrate`.
+
 ## 7. Chất lượng
 
 - `pnpm lint` (ESLint + typescript-eslint), `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e` đều phải xanh trước khi merge.
@@ -301,6 +309,7 @@ type ProgressV2 = Omit<ProgressV1, 'version' | 'settings'> & {
 ## 8. Quy trình phát hành
 
 - Nhánh `main` luôn phát hành được. Việc làm trên nhánh `feat/*` / `fix/*` → PR → CI xanh → review → merge (squash).
+- **Ổn định từ 1.0**: tệp xuất, route, id bài học/bài tập và khoá lưu trữ là hợp đồng công khai (§6 "Hợp đồng dữ liệu", §16.1); chỉ được thêm trong 1.x, đổi hay bỏ = 2.0 và phải có test khoá.
 - Commit theo Conventional Commits. Phiên bản theo SemVer; `CHANGELOG.md` cập nhật trong PR.
 - CI (`.github/workflows/ci.yml`): lint, typecheck, test, build, e2e trên mọi PR và push `main`.
 - Triển khai: chưa gắn với một nhà cung cấp cụ thể; `dist/` là site tĩnh thuần, đặt lên máy chủ tĩnh bất kỳ (nhớ đặt `VITE_BASE` nếu không ở gốc tên miền).

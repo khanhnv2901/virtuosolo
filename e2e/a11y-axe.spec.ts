@@ -31,6 +31,7 @@ const ROUTES: Route[] = [
   { name: 'exercise player', path: '/luyen-tap/open-a-quarters', unlockAll: true },
   { name: 'progress', path: '/tien-do' },
   { name: 'settings', path: '/cai-dat' },
+  { name: 'about', path: '/gioi-thieu' },
   { name: 'settings delete dialog', path: '/cai-dat', prepare: openDeleteDialog },
   { name: 'not found', path: '/khong-co-trang-nay' },
 ]
@@ -52,7 +53,7 @@ async function seed(page: Page, lang: Lang, theme: Theme, unlockAll: boolean) {
 }
 
 /** Ma trận đầy đủ chỉ chạy cho vi + sáng; en và tối chạy trên bộ đại diện để e2e không quá lâu. */
-const REPRESENTATIVE = new Set(['home', 'lesson 7.3', 'tuner', 'vibrato meter', 'exercise player', 'settings', 'settings delete dialog', 'not found'])
+const REPRESENTATIVE = new Set(['home', 'lesson 7.3', 'tuner', 'vibrato meter', 'exercise player', 'settings', 'about', 'settings delete dialog', 'not found'])
 
 for (const viewport of [
   { width: 375, height: 812 },

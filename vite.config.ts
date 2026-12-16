@@ -21,6 +21,8 @@ export default defineConfig({
     VitePWA({
       // `prompt`: bản mới chờ người học bấm "Tải lại" (SPEC §15.2), không tự tải lại giữa buổi tập.
       registerType: 'prompt',
+      // Biểu tượng đã nằm trong `globPatterns` (png); không để plugin thêm lần nữa → precache không có mục trùng (SPEC §16.5).
+      includeManifestIcons: false,
       manifest: {
         name: 'Virtuosolo — tự học violin',
         short_name: 'Virtuosolo',
@@ -38,7 +40,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
         // Di trú một lần từ bản tự cập nhật cũ (v0.8-): xem public/sw-migrate.js.

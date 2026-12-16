@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Button, Card, Notice, PageHeader, Segmented, Slider, Toggle } from '../../design'
 import { getStages, type StageId } from '../../content/violin'
 import { t } from '../../i18n'
@@ -335,7 +336,10 @@ export default function SettingsPage() {
       </Card>
 
       <p className="text-sm text-ink-faint">
-        {t.settings.about} · {t.settings.aboutBody} {__APP_VERSION__} · {t.settings.buildDate} {__BUILD_DATE__}
+        <Link to="/gioi-thieu" className="font-semibold">
+          {t.settings.about}
+        </Link>{' '}
+        · {t.settings.aboutBody} {__APP_VERSION__} · {t.settings.buildDate} {__BUILD_DATE__}
       </p>
     </div>
   )

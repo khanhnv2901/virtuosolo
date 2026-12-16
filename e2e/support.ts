@@ -32,7 +32,7 @@ export async function seedProgress(page: Page, opts: SeedOptions = {}): Promise<
 }
 
 /** Các trang chính dùng cho kiểm tra trợ năng/bố cục. */
-export const MAIN_PAGES = ['/', '/hoc', '/hoc/0.1', '/hoc/2.2', '/cong-cu', '/cong-cu/len-day', '/cong-cu/metronome', '/cong-cu/drone', '/cong-cu/can-dan', '/luyen-tap', '/luyen-tap/even-bow', '/cong-cu/guong', '/cong-cu/rung-ngon', '/tien-do', '/cai-dat'] as const
+export const MAIN_PAGES = ['/', '/hoc', '/hoc/0.1', '/hoc/2.2', '/cong-cu', '/cong-cu/len-day', '/cong-cu/metronome', '/cong-cu/drone', '/cong-cu/can-dan', '/luyen-tap', '/luyen-tap/even-bow', '/cong-cu/guong', '/cong-cu/rung-ngon', '/tien-do', '/cai-dat', '/gioi-thieu'] as const
 
 /** CSS khoảng cách chữ theo WCAG 1.4.12. */
 export const TEXT_SPACING_CSS = `

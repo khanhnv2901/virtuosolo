@@ -24,6 +24,7 @@ const ProgressPage = lazy(loaders.progress)
 const SettingsPage = lazy(loaders.settings)
 const VibratoPage = lazy(loaders.vibrato)
 const MirrorPage = lazy(loaders.mirror)
+const AboutPage = lazy(loaders.about)
 
 function NotFound() {
   return (
@@ -56,6 +57,7 @@ export function AppRoutes() {
             <Route path="luyen-tap/:exerciseId" element={<PracticePage />} />
             <Route path="tien-do" element={<ProgressPage />} />
             <Route path="cai-dat" element={<SettingsPage />} />
+            <Route path="gioi-thieu" element={<AboutPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
       </Routes>

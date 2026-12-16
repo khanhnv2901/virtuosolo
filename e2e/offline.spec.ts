@@ -31,6 +31,10 @@ test.describe('offline (SPEC §15.2)', () => {
 
     await page.goto('/cong-cu/len-day')
     await expect(page.getByRole('heading', { level: 1, name: 'Lên dây' })).toBeVisible()
+    // Trang Giới thiệu nằm trong precache (SPEC §16.2).
+    await page.goto('/gioi-thieu')
+    await expect(page.getByRole('heading', { level: 1, name: 'Giới thiệu' })).toBeVisible()
+    await expect(page.getByTestId('about-libraries')).toBeVisible()
     await page.goto('/tien-do')
     await expect(page.getByRole('heading', { level: 1, name: 'Tiến độ' })).toBeVisible()
     await page.reload()

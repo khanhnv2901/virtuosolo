@@ -4,6 +4,21 @@
 
 ## [Chưa phát hành]
 
+"Bản 1.0" — v1.0.0 (thiết kế ở `docs/SPEC.md` §16). Không thêm tính năng tập hay nội dung dạy mới.
+
+### Hợp đồng công khai (SemVer)
+- Từ 1.0, **tệp xuất, đường dẫn, id bài học/bài tập và khoá lưu trữ** chỉ được thêm, không đổi hay bỏ trước 2.0. Có test khoá: `src/content/violin/stable-ids.json` (mọi id bài học và bài tập), danh sách route đóng băng `src/app/publicRoutes.ts`, fixture tệp xuất **v0.9**; e2e mở từng route và deep link tới một bài học và một bài tập ở mỗi chặng. Ghi vào SPEC §6 ("Hợp đồng dữ liệu") và §8.
+
+### Thêm
+- Trang **Giới thiệu** (`/gioi-thieu`, vi + en): app là gì và không là gì (nói thẳng giáo trình chưa được giáo viên violin duyệt), an toàn khi tập, quyền riêng tư (liệt kê khoá lưu trữ), nguồn và giấy phép (danh sách thư viện có test khớp `dependencies`), góp ý (trang Issues của repo), phiên bản và ngày build. Mở từ Cài đặt ("Về Virtuosolo") và từ liên kết nhỏ cuối trang chủ; nằm trong precache và chạy offline.
+- **Giấy phép**: `LICENSE` (MIT, mã nguồn), `LICENSE-CONTENT.md` (CC BY-SA 4.0 cho giáo trình, bài tập và hình của dự án; nêu ngoại lệ), `"license": "MIT"` trong `package.json`.
+- README hai ngôn ngữ (Tiếng Việt / English) và `docs/DEVICE-TEST.md` — danh sách kiểm tra trên thiết bị thật có cột kết quả.
+
+### Sửa
+- Precache không còn mục trùng (`includeManifestIcons: false`, bỏ `webmanifest` khỏi `globPatterns`); `pnpm check:size` báo lỗi nếu precache có URL trùng.
+- Error boundary của dải thông báo/thanh buổi tập có chữ riêng ("Phần này của giao diện gặp lỗi.") thay vì "Không mở được trang này.".
+- `e2e/fixtures.ts` lấy `baseURL` từ project đang chạy thay vì từ cấu hình chung.
+
 ## [0.9.0] - 2026-12-12
 
 "Sẵn sàng 1.0" — v0.9.0 (thiết kế ở `docs/SPEC.md` §15). Không thêm tính năng hay nội dung dạy mới.
